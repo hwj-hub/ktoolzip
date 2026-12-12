@@ -1,0 +1,3163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5ea8">
+<title>거래명세서 만들기 · 품목만 넣으면 공급가액·부가세·미수금까지, A4 인쇄·PDF·엑셀 저장</title>
+<link rel="canonical" href="https://ktoolzip.com/trade_statement/">
+<meta name="description" content="거래명세서·거래명세표·납품서·물품수령증·간이영수증을 빈칸만 채워 바로 만듭니다. 품명·수량·단가를 넣으면 공급가액과 부가세, 「일금 ○○○원정」 한글 금액이 자동으로 채워지고, 부가세 별도·포함·면세·영세율과 원 단위 절사 방식까지 고를 수 있습니다. 전잔액·입금액을 넣으면 미수 잔액이 계산되고, 사업자등록번호는 체크섬으로 오타를 잡아 줍니다. 공급자 보관용·공급받는자 보관용 2매를 A4 한 장에 찍어 인쇄하거나 PDF·이미지·엑셀(xlsx)로 저장하세요. 거래처와 자주 쓰는 품목을 저장하면 두 번째부터는 고르기만 하면 됩니다. 입력한 내용은 서버로 전송되지 않고, 설치도 회원가입도 없이 휴대폰에서도 됩니다.">
+<meta property="og:title" content="거래명세서 만들기 · 공급가액·부가세·미수금 자동, PDF·엑셀 저장">
+<meta property="og:description" content="품명·수량·단가만 넣으면 공급가액·부가세·합계와 한글 금액, 전잔액·입금액·미수 잔액까지 자동으로. A4 2매 인쇄·PDF·이미지·엑셀 저장. 입력한 내용은 서버로 전송되지 않습니다.">
+<meta property="og:type" content="website">
+<!-- 링크 미리보기 그림: 스크래퍼는 절대 주소만 읽으므로 배포 주소로 적는다. 그림은 make_thumbnail.py 의 make_og() 가 만든 og-image.png(1200×630) -->
+<meta property="og:image" content="https://ktoolzip.com/trade_statement/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="거래명세서 만들기 — 품명·수량·단가를 넣으면 공급가액·부가세·합계와 미수 잔액이 자동으로 채워지는 거래명세서 미리보기">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%A7%BE%3C/text%3E%3C/svg%3E">
+<style>
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  color-scheme:light dark;
+  --bg:#eef2f6; --card:#fff; --card2:#f4f7fa; --fg:#14202a; --muted:#566573; --line:#dbe3ea;
+  --accent:#0f5ea8; --accent2:#2b84d4; --afg:#fff;
+  --ok:#0f766e; --okbg:#e6f3f7; --warn:#b45309; --warnbg:#fef4e6; --danger:#c81e1e; --dangerbg:#fdecec;
+  --info:#475569; --infobg:#eef1f6;
+  --shadow:0 1px 2px rgba(20,28,36,.05),0 8px 24px -14px rgba(20,28,36,.32);
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){
+ :root{
+  --bg:#0b1117; --card:#131c25; --card2:#111821; --fg:#e8f0f7; --muted:#a2b3c2; --line:#26323d;
+  --accent:#67b7f0; --accent2:#a3d4f8; --afg:#08202f;
+  --ok:#34d399; --okbg:#0f2a22; --warn:#fbbf24; --warnbg:#2a2110; --danger:#f87171; --dangerbg:#2c1414;
+  --info:#c3ccd8; --infobg:#1f242e;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -16px rgba(0,0,0,.8);
+ }
+}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px calc(70px + env(safe-area-inset-bottom))}
+.hide{display:none !important}
+.nw{white-space:nowrap}
+/* ── 인앱 브라우저 안내 띠 ── 앱 안 WebView 는 파일을 내려받지 못한다 */
+.iabar{display:none;align-items:center;gap:10px;margin:10px 0 0;padding:11px 12px;border-radius:12px;
+  background:var(--warnbg);border:1px solid color-mix(in srgb,var(--warn) 34%,transparent);line-height:1.5}
+body.inapp .iabar{display:flex}
+.iabar .ia-t{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--fg)}
+.iabar .ia-t small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.iabar .ia-go{flex:0 0 auto;font:inherit;font-size:12.5px;font-weight:800;color:#fff;border:0;border-radius:999px;
+  padding:9px 14px;min-height:38px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+@media (prefers-color-scheme:dark){.iabar .ia-go{color:var(--afg)}}
+/* 닫기는 휴대폰에서 누르기 쉽게 36px(터치 대상 최소) */
+.iabar .ia-x{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;
+  color:var(--muted);font:inherit;font-size:12px;line-height:1;cursor:pointer}
+/* ── 앱 안에서 열었을 때 막는 창 ── 토스트(z-index 99)보다는 아래에 둔다 */
+.iamodal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;
+  background:rgba(8,14,20,.72);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+body.ia-lock{overflow:hidden}
+body.ia-lock .iamodal{display:flex}
+body.ia-lock .wrap{pointer-events:none}
+.iasheet{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  width:100%;max-width:420px;max-height:92vh;overflow:auto;padding:22px 18px 16px;text-align:center}
+.iasheet .iaic{font-size:34px;line-height:1;margin-bottom:10px}
+.iasheet h2{font-size:17.5px;font-weight:800;letter-spacing:-.02em;margin:0 0 10px;line-height:1.45}
+.iap{font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.7;margin:0 0 14px}
+.iap b{color:var(--fg);font-weight:800}
+.iasteps{text-align:left;margin:0 0 16px;padding:12px 14px 12px 32px;border-radius:12px;background:var(--card2);
+  font-size:13px;font-weight:600;color:var(--muted);line-height:1.7}
+.iasteps li+li{margin-top:5px}
+.iasteps b{color:var(--fg);font-weight:800}
+.iabtn{display:block;width:100%;font:inherit;font-size:15px;font-weight:800;color:#fff;border:0;border-radius:12px;
+  padding:14px;min-height:52px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.iabtn{color:var(--afg)}}
+.iafine{margin:12px 0 0;font-size:12px;font-weight:600;color:var(--muted);line-height:1.6}
+.iafine button{font:inherit;font-size:12px;font-weight:700;color:var(--muted);background:none;border:0;padding:6px 8px;
+  text-decoration:underline;cursor:pointer;min-height:36px}
+.dwarn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);font-size:12.5px;font-weight:700;line-height:1.6}
+/* 문장 속 단추라 줄 높이는 그대로 두고(음수 여백) 누르는 면만 넓힌다 */
+.dwarn button{font:inherit;font-size:12.5px;font-weight:800;color:var(--accent);background:none;border:0;padding:9px 2px;margin:-9px 0;
+  text-decoration:underline;cursor:pointer}
+/* PC 옆 칸 — 미리보기 카드 바로 위 320×50 · 옆 칸 맨 아래(점검 결과 밑) 320×100 (좁은 화면에서는 둘 다 숨긴다) */
+@media (max-width:979px){}
+@media (min-width:980px){
+body.anch .wrap{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+body.anch #toast{bottom:calc(118px + env(safe-area-inset-bottom))}
+
+
+#doneCard{border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+.dmsg{margin:0 0 10px;font-size:14px;font-weight:700;line-height:1.6}
+.dsteps{margin:0;padding:0 0 0 20px;font-size:13px;font-weight:600;line-height:1.75;color:var(--muted)}
+.dsteps b{color:var(--fg);font-weight:800}
+
+header{text-align:center;padding:14px 0 2px}
+.logo{display:inline-flex;align-items:center;gap:9px;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.logo .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+.tag{font-size:14.5px;font-weight:600;color:var(--muted);margin:8px 0 0;text-wrap:balance}
+.tag b{color:var(--fg)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.badge{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--okbg);color:var(--ok);border:1px solid transparent}
+.badge.gray{background:var(--card2);color:var(--muted);border-color:var(--line)}
+
+.toolbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+
+/* ── 두 칸 배치 · 넓은 화면에서 미리보기를 옆에 붙인다 ── */
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}
+@media (min-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr) 430px;align-items:start}
+  /* 옆 칸 맨 위에 광고가 들어가므로 미리보기 높이를 그만큼 줄여 「PDF로 저장」이 화면 안에 남게 한다.
+     옆 칸은 화면 높이 안에서 따로 스크롤한다 — sticky 만 두면 옆 칸이 화면보다 길 때
+     맨 위에서 저장했을 때 펼쳐지는 완료 카드(300×250)가 화면 아래로 빠진다 */
+  .side{position:sticky;top:8px;max-height:100vh;overflow:auto;padding-bottom:10px;scrollbar-width:thin}
+  .side .pv-pages{max-height:calc(100vh - 480px);min-height:320px;overflow:auto}
+}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-top:14px}
+.card h2{font-size:12px;font-weight:800;color:var(--muted);margin:0 0 12px;letter-spacing:.07em;
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;margin-right:6px;
+  background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);letter-spacing:0;font-size:11.5px}
+.card h2 .opt{font-size:10.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;letter-spacing:.02em}
+
+/* ── 폼 ── */
+.row{margin-top:14px}
+.lab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:800;margin-bottom:7px}
+.lab .hint{font-weight:500;color:var(--muted);font-size:12px;text-align:right}
+.lab>span:first-child{flex:0 0 auto}
+input[type=text],input[type=tel],input[type=date],select,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--card2);
+  border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;width:100%;min-width:0}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block}
+input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--muted) 70%,transparent)}
+textarea{resize:vertical;line-height:1.6}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.grid2{display:flex;gap:10px;flex-wrap:wrap}
+.grid2>div{flex:1 1 180px;min-width:0}
+.grid2>div.wide{flex:2 1 240px}
+.seg{display:flex;gap:5px;flex-wrap:wrap}
+.seg button,.rgrid button,.tgrid button{flex:1 1 0;border:1px solid var(--line);background:var(--card2);color:var(--muted);font:inherit;
+  font-size:13.5px;font-weight:800;padding:9px 8px;border-radius:10px;cursor:pointer;min-height:46px;transition:.15s;min-width:72px}
+.seg button:hover,.rgrid button:hover,.tgrid button:hover{border-color:var(--accent)}
+.seg button.on,.rgrid button.on,.tgrid button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.seg button .s,.rgrid button .s,.tgrid button .s{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:1px;line-height:1.4}
+.seg button.on .s,.rgrid button.on .s,.tgrid button.on .s{color:var(--accent)}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.rgrid button{min-width:0;padding:8px 6px}
+@media (min-width:600px){.rgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* 문서 종류 — 휴대폰 2칸, 넓으면 4칸 */
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.tgrid button{min-width:0;padding:11px 10px;text-align:left;min-height:64px}
+.tgrid button b{display:block;font-size:14.5px;font-weight:800;color:var(--fg)}
+.tgrid button.on b{color:var(--accent)}
+@media (min-width:700px){.tgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.rinfo{margin-top:10px;border-radius:11px;padding:9px 11px 9px 12px;font-size:12.5px;font-weight:700;line-height:1.65;border-left:3px solid}
+.rinfo:empty{display:none}
+.rinfo.ok{background:var(--okbg);color:var(--ok)}
+.rinfo.warn{background:var(--warnbg);color:var(--warn)}
+.rinfo.info{background:var(--infobg);color:var(--info)}
+.chk{display:flex;align-items:flex-start;gap:9px;font-size:14px;font-weight:700;cursor:pointer;padding:8px 0;margin-top:4px}
+.chk input{width:20px;height:20px;accent-color:var(--accent);flex:0 0 auto;margin:2px 0 0}
+.chk .d{display:block;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.6;margin-top:1px}
+.unit{display:flex;gap:8px;align-items:center}
+.unit input{flex:1 1 auto}
+.unit span{flex:0 0 auto;font-size:14px;font-weight:800;color:var(--muted)}
+.unit.short input{flex:0 1 90px;text-align:center}
+.sub{border-left:3px solid color-mix(in srgb,var(--accent) 30%,transparent);padding-left:12px;margin-left:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chips:empty{display:none}
+.chips button{border:1px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;
+  padding:6px 11px;border-radius:999px;cursor:pointer;min-height:38px;text-align:left}
+.chips button:hover{border-color:var(--accent);color:var(--accent)}
+.chips button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.party{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;background:var(--card2)}
+.party.first{margin-top:0}
+.party .grid2{margin-top:8px}
+.party .grid2:first-of-type{margin-top:0}
+.party input,.party textarea{background:var(--card)}
+.ph{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;margin-bottom:9px}
+.ph em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;background:var(--card)}
+.fine{font-size:12px;font-weight:600;color:var(--muted);line-height:1.65;margin:9px 0 0}
+.fine b{color:var(--fg)}
+.cnote{font-size:12px;font-weight:700;color:var(--accent);margin:7px 0 0;line-height:1.6}
+.cnote:empty{display:none}
+
+.mini{border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:13px;font-weight:700;
+  padding:9px 14px;border-radius:999px;cursor:pointer;min-height:42px;transition:.15s}
+.mini:hover{border-color:var(--accent)}
+.btn{flex:1 1 130px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-size:14px;font-weight:800;
+  padding:11px 12px;border-radius:12px;cursor:pointer;min-height:48px;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:progress}
+.btn.pri{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.btn.pri{color:var(--afg)}}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions .btn.pri{flex-basis:100%}
+
+/* ── 서명 목록 ── */
+.pv h2 .pvinfo{letter-spacing:.02em;font-weight:700}
+.pv-pages{display:flex;flex-direction:column;gap:12px;background:color-mix(in srgb,var(--muted) 14%,var(--card2));border-radius:12px;padding:12px;
+  border:1px solid var(--line)}
+.pv-pages canvas{display:block;width:100%;height:auto;background:#fff;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.18),0 6px 18px -10px rgba(0,0,0,.35);cursor:zoom-in}
+
+/* ── 점검 ── */
+.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.checks li{position:relative;border-radius:11px;padding:9px 11px 9px 34px;font-size:12.5px;font-weight:600;line-height:1.65}
+.checks li b{font-weight:800}
+.checks li::before{position:absolute;left:10px;top:9px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;
+  font-size:10.5px;font-weight:900;line-height:1}
+.checks li.ok{background:var(--okbg);color:var(--ok)}
+.checks li.ok::before{content:"✓";background:var(--ok);color:var(--okbg)}
+.checks li.info{background:var(--infobg);color:var(--info)}
+.checks li.info::before{content:"i";background:var(--info);color:var(--infobg)}
+.checks li.warn{background:var(--warnbg);color:var(--warn)}
+.checks li.warn::before{content:"!";background:var(--warn);color:var(--warnbg)}
+.checks li.bad{background:var(--dangerbg);color:var(--danger)}
+.checks li.bad::before{content:"✕";background:var(--danger);color:var(--dangerbg)}
+
+/* ── 안내 ── */
+.steps{list-style:none;margin:0;padding:0;counter-reset:st}
+.steps li{position:relative;padding-left:32px;margin-bottom:12px;font-size:14px;font-weight:600;line-height:1.7;counter-increment:st}
+.steps li:last-child{margin-bottom:0}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;
+  font-size:12px;font-weight:800;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.steps li b{font-weight:800}
+.steps li .d{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.tbw{overflow-x:auto;margin:0 -2px;-webkit-overflow-scrolling:touch}
+table.kt{width:100%;min-width:560px;border-collapse:collapse;font-size:13px;line-height:1.6}
+table.kt th,table.kt td{border:1px solid var(--line);padding:9px 10px;vertical-align:top;text-align:left}
+table.kt th{background:var(--card2);font-weight:800;white-space:nowrap}
+table.kt td b{font-weight:800}
+table.kt td.k{font-weight:800;white-space:nowrap}
+.tnote{font-size:12px;font-weight:600;color:var(--muted);line-height:1.7;margin:10px 0 0}
+details{border-top:1px solid var(--line);padding:12px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;padding:10px 0;margin:-10px 0}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋ ";color:var(--accent);font-weight:800}
+details[open] summary::before{content:"－ "}
+details p{margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.8}
+details p b{color:var(--fg)}
+
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-height:1.8}
+footer b{color:var(--fg)}
+footer a{color:inherit}
+
+/* ══ 주의 문구 ══ */
+.nbx{border:1px solid var(--warn);border-radius:14px;background:var(--warnbg);padding:14px 15px;margin-top:14px}
+.nbx-h{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;color:var(--warn);margin:0 0 10px}
+.nbx-h .ic{flex:0 0 auto;width:19px;height:19px;border-radius:6px;background:var(--warn);color:var(--warnbg);
+  font-size:12px;font-weight:800;display:grid;place-items:center;line-height:1}
+.nbx ul{list-style:none;margin:0;padding:0}
+.nbx li{position:relative;padding-left:12px;margin-bottom:7px;font-size:12px;font-weight:600;line-height:1.68;color:var(--warn)}
+.nbx li:last-child{margin-bottom:0}
+.nbx li::before{content:"·";position:absolute;left:1px;top:-1px;font-weight:800}
+.nbx li b{font-weight:800}
+.nbx .nbx-f{margin:11px 0 0;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--warn) 32%,transparent);
+  font-size:12px;font-weight:700;line-height:1.72;color:var(--warn)}
+.nbx .nbx-f b{font-weight:800}
+
+/* ── 모달 (서명 · 크게 보기) ── */
+.modal{position:fixed;inset:0;z-index:80;background:rgba(8,16,13,.6);display:flex;align-items:flex-end;justify-content:center;
+  padding:0}
+@media (min-width:640px){.modal{align-items:center;padding:20px}}
+.sheet{background:var(--card);border-radius:18px 18px 0 0;width:100%;max-width:560px;padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+  box-shadow:0 -10px 40px -10px rgba(0,0,0,.5)}
+@media (min-width:640px){.sheet{border-radius:18px}}
+.sh-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;margin-bottom:10px}
+.sh-h b{font-weight:800}
+.x{border:0;background:var(--card2);color:var(--fg);width:40px;height:40px;border-radius:50%;font-size:16px;cursor:pointer}
+.padwrap{position:relative;border:1px dashed color-mix(in srgb,var(--muted) 60%,transparent);border-radius:12px;background:#fff;overflow:hidden;touch-action:none}
+#pad{display:block;width:100%;height:220px;touch-action:none;cursor:crosshair}
+.padhint{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:12.5px;font-weight:700;color:#9a9eb0;pointer-events:none}
+.padline{position:absolute;left:8%;right:8%;bottom:40px;border-bottom:1px solid #e1e3ec;pointer-events:none}
+.sh-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sh-a .btn{flex:1 1 100px}
+.viewer{position:absolute;inset:0;display:flex;flex-direction:column;background:#4c5552}
+.vbar{display:flex;align-items:center;gap:8px;padding:8px 10px calc(8px);background:var(--card);border-bottom:1px solid var(--line)}
+.vbar b{flex:1 1 auto;font-size:14px;font-weight:800}
+.vpages{flex:1 1 auto;overflow:auto;padding:14px;-webkit-overflow-scrolling:touch}
+.vpages canvas{display:block;margin:0 auto 14px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+
+/* ── 모바일 하단 바 ── */
+#mbar{position:fixed;left:0;right:0;bottom:0;z-index:50;transform:translateY(115%);transition:transform .22s;
+  background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 22px -14px rgba(0,0,0,.55);
+  padding:9px 14px calc(9px + env(safe-area-inset-bottom))}
+#mbar.on{transform:none}
+#mbar .in{max-width:700px;margin:0 auto;display:flex;align-items:center;gap:10px}
+#mbar .k{flex:1 1 auto;min-width:0;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.03em}
+#mbar .k b{display:block;font-size:13.5px;font-weight:800;color:var(--fg);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mbar .go{flex:0 0 auto;font:inherit;font-size:13px;font-weight:800;color:#fff;padding:10px 15px;border-radius:999px;border:0;cursor:pointer;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));min-height:42px}
+@media (prefers-color-scheme:dark){#mbar .go{color:var(--afg)}}
+@media (min-width:980px){#mbar{display:none}}
+
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#14201c;color:#fff;font-size:13.5px;font-weight:700;line-height:1.5;
+  padding:10px 16px;border-radius:14px;width:max-content;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){#toast{background:#e8f1ee;color:#0b1f19}}
+
+#printArea{display:none}
+@media print{
+  @page{size:A4;margin:0}
+  html,body{background:#fff !important}
+  body>*:not(#printArea){display:none !important}
+  #printArea{display:block !important}
+  #printArea img{display:block;width:210mm;height:297mm;page-break-after:always;break-after:page}
+  #printArea img:last-child{page-break-after:auto;break-after:auto}
+}
+
+@media (max-width:430px){
+  .lab{flex-direction:column;align-items:stretch;gap:2px}
+  .lab .hint{text-align:left}
+  .card{padding:14px}
+  .seg button{font-size:13px;min-width:0}
+  .rgrid button{font-size:13px}
+  .tag{font-size:14px}
+  .rsbox{padding-left:0}
+  .tgrid button b{font-size:14px}
+}
+
+/* ══════════════════════════════════════════════════════════════
+   거래명세서 전용 — 품목 표 · 합계 · 저장 목록
+   ══════════════════════════════════════════════════════════════ */
+
+/* 품목 한 줄. 휴대폰은 두 단(품명이 한 줄 전체), PC 는 한 줄에 다 넣는다.
+   표(table)를 쓰지 않은 이유 — 390px 화면에서 7칸짜리 표는 가로로 넘치고,
+   입력칸을 42px 로 잡으면 한 칸이 30px 밑으로 내려간다 */
+.items{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.ithead{display:none}
+.it{border:1px solid var(--line);border-radius:12px;background:var(--card2);padding:10px 10px 8px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 8px;align-items:end}
+.it .f{min-width:0}
+.it .f.w{grid-column:1 / -1}
+.it .f label{display:block;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:-.01em;margin:0 0 3px}
+.it input,.it select{width:100%;min-height:42px;padding:9px 10px;font-size:15px}
+.it input.num{text-align:right;font-variant-numeric:tabular-nums}
+.it .cal{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:flex-end;
+  border-top:1px dashed var(--line);margin-top:2px;padding-top:7px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.it .cal b{color:var(--fg);font-weight:800;font-variant-numeric:tabular-nums}
+.it .cal .rm{margin-right:auto}
+.it .rm{font:inherit;font-size:12px;font-weight:800;color:var(--danger);background:transparent;border:1px solid var(--line);
+  border-radius:999px;min-height:36px;padding:0 12px;cursor:pointer}
+.it .rm:hover{border-color:var(--danger)}
+.it .mv{font:inherit;font-size:12px;font-weight:800;color:var(--muted);background:transparent;border:1px solid var(--line);
+  border-radius:999px;width:36px;height:36px;line-height:1;cursor:pointer}
+.it .mv:disabled{opacity:.35;cursor:default}
+.it.on{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--card)}
+/* 넓은 칸에서는 표처럼 한 줄로. 화면 폭이 아니라 「카드가 실제로 얼마나 넓은가」로 판단한다 —
+   PC 에서도 옆 칸(미리보기)이 있어 본문 칸은 500~680px 사이로 좁다 */
+#cItems{container-type:inline-size}
+@container (min-width:600px){
+  .ithead{display:grid;grid-template-columns:var(--itc);gap:6px;padding:0 10px 2px;
+    font-size:11px;font-weight:800;color:var(--muted);letter-spacing:-.01em}
+  .ithead span:nth-child(n+4):nth-child(-n+7){text-align:right}
+  .it{grid-template-columns:var(--itc);align-items:center;padding:8px 10px;gap:6px}
+  .it .f.w{grid-column:auto}
+  .it .f label{display:none}
+  .it input,.it select{min-height:38px;padding:7px 7px;font-size:13px}
+  /* DOM 순서는 「… 단가 · 비고 · 공급가액 · 세액 · 단추」인데, 넓은 칸에서는 머리글(… 공급가액 · 세액 · 비고)에
+     맞춰 보여야 해서 order 로 비고를 계산값 뒤로 보낸다 */
+  .it .f:nth-child(6){order:8}
+  .it .cal{display:contents}
+  .it .cal .v{font-size:13px;font-weight:800;color:var(--fg);text-align:right;font-variant-numeric:tabular-nums;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .it .cal .v[data-v="supply"]{order:6}
+  .it .cal .v[data-v="tax"]{order:7}
+  .it .cal .v.mut{color:var(--muted);font-weight:700}
+  .it .cal .btns{display:flex;gap:3px;justify-content:flex-end;order:9}
+  .it .cal .rm{margin-right:0;min-height:28px;padding:0 7px;font-size:11px;white-space:nowrap}
+  .it .cal .mv{width:26px;height:28px;font-size:10px}
+}
+:root{--itc:46px minmax(64px,1.2fr) 78px 40px 70px 78px 66px minmax(48px,.8fr) 96px}
+.itfoot{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.itfoot .mini{flex:0 0 auto}
+
+/* 합계 상자 */
+.sumbox{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--card2);overflow:hidden}
+.sumbox .sr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 13px;font-size:13.5px;
+  font-weight:700;color:var(--muted);border-top:1px solid var(--line)}
+.sumbox .sr:first-child{border-top:0}
+.sumbox .sr b{font-size:15px;font-weight:800;color:var(--fg);font-variant-numeric:tabular-nums}
+.sumbox .sr.tot{background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--fg);font-weight:800}
+.sumbox .sr.tot b{font-size:19px;letter-spacing:-.02em}
+.sumbox .sr.due b{color:var(--danger)}
+.sumbox .kor{padding:8px 13px;border-top:1px dashed var(--line);font-size:12.5px;font-weight:700;color:var(--muted);text-align:right}
+.sumbox .kor b{color:var(--fg)}
+
+/* 저장해 둔 거래처·품목 */
+.savebar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.savebar .tt{font-size:11.5px;font-weight:800;color:var(--muted);margin-right:2px}
+.sv{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--fg);
+  border-radius:999px;min-height:36px;padding:0 10px 0 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.sv:hover{border-color:var(--accent)}
+.sv .x{font-size:11px;color:var(--muted);border:0;background:transparent;font:inherit;cursor:pointer;padding:0 2px}
+.sv .x:hover{color:var(--danger)}
+
+/* 사업자등록번호 확인 줄 */
+.bz{font-size:12px;font-weight:700;margin-top:4px;min-height:0}
+.bz.ok{color:var(--ok)}
+.bz.bad{color:var(--danger)}
+
+/* 도장·서명 얹기 */
+.stamps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px}
+.st{border:1px solid var(--line);border-radius:12px;background:var(--card2);padding:10px;text-align:center}
+.st .who{font-size:12.5px;font-weight:800;color:var(--fg);margin-bottom:6px}
+.st .who small{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-top:2px}
+.st .th{height:66px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--line);border-radius:10px;
+  background:var(--card);margin-bottom:8px;overflow:hidden}
+.st .th img{max-width:100%;max-height:100%;object-fit:contain}
+.st .th span{font-size:11.5px;font-weight:700;color:var(--muted)}
+.st .bt{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+
+/* 미리보기 위 안내 */
+.pvhint{font-size:11.5px;font-weight:700;color:var(--muted);margin:-2px 0 8px;text-align:center}
+</style>
+<style id="kz-home-style">.kz-home{max-width:1100px;margin:0 auto;padding:10px 16px 0;display:flex;gap:10px;align-items:baseline;font-size:13px;line-height:1.4;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif}.kz-home a{color:inherit;opacity:.72;text-decoration:none;font-weight:700}.kz-home a:hover,.kz-home a:focus-visible{opacity:1;text-decoration:underline}.kz-home span{color:inherit;opacity:.42}</style>
+</head>
+<body>
+<div class="kz-home"><a href="/">🏠 ktoolzip 홈</a><span>무료 웹 도구 모음</span></div>
+<div class="wrap">
+
+
+
+
+<!-- 네이버·카카오 앱 안에서 열렸을 때만 보이는 띠 (body.inapp)
+     WebView 는 파일 저장이 막혀 있어, 입력을 시작하기 전에 옮겨 가는 편이 낫다 -->
+<div class="iabar" id="iabar">
+  <div class="ia-t"><span id="iaMsg">앱 안에서 열려서 파일 저장이 안 될 수 있어요.</span>
+    <small id="iaSub">입력하기 전에 옮기면 다시 쓰지 않아도 됩니다.</small></div>
+  <button class="ia-go" id="iaGo" type="button">크롬에서 열기</button>
+  <button class="ia-x" id="iaX" type="button" aria-label="안내 닫기">✕</button>
+</div>
+
+<header>
+  <div class="logo"><span class="ico">🧾</span><span>거래명세서 만들기</span></div>
+  <p class="tag">품명·수량·단가만 넣으면 <b>공급가액·부가세·합계</b>와 <b>미수 잔액</b>까지 자동으로 · <b>A4 2매</b> 인쇄 · PDF·이미지·엑셀 저장</p>
+  <div class="badges">
+    <span class="badge">🔒 입력 내용이 서버로 전송되지 않음</span>
+    <span class="badge gray">PDF · 이미지 · 엑셀(xlsx)</span>
+    <span class="badge gray">거래처 · 품목 저장</span>
+    <span class="badge gray">무료 · 설치·가입 없음</span>
+  </div>
+</header>
+
+<div class="toolbar">
+  <button class="mini" id="btnSample" type="button">✨ 예시로 채워 보기</button>
+  <button class="mini" id="btnReset" type="button">↺ 처음부터 다시</button>
+</div>
+
+<div class="layout">
+<main id="form">
+
+<!-- 1. 문서 종류 -->
+<section class="card" id="cType">
+  <h2><span><span class="n">1</span>어떤 문서를 만드나요</span></h2>
+  <div class="tgrid" data-seg="type">
+    <button type="button" data-v="stmt"><b>거래명세서</b><span class="s">물건·용역을 넘기며 내역을 적어 주는 문서</span></button>
+    <button type="button" data-v="deliver"><b>납품서</b><span class="s">납품한 물건과 수량을 적어 함께 보내는 문서</span></button>
+    <button type="button" data-v="receive"><b>물품수령증</b><span class="s">받은 쪽이 받았다고 확인해 주는 문서</span></button>
+    <button type="button" data-v="receipt"><b>간이영수증</b><span class="s">돈을 받았음을 적어 주는 작은 영수증</span></button>
+  </div>
+  <div class="rinfo info" id="typeInfo"></div>
+  <div class="grid2 row">
+    <div>
+      <div class="lab"><span>제목</span><span class="hint">서식에 찍히는 이름</span></div>
+      <div class="seg" data-seg="title" id="titleSeg"></div>
+    </div>
+    <div>
+      <div class="lab"><span>거래일자</span><span class="hint">서식 위쪽에 들어갑니다</span></div>
+      <input type="date" data-k="date" aria-label="거래일자">
+    </div>
+  </div>
+  <div class="grid2 row" id="copyRow">
+    <div>
+      <div class="lab"><span>인쇄 매수</span><span class="hint">A4 한 장에 몇 매</span></div>
+      <div class="seg" data-seg="copies">
+        <button type="button" data-v="2">2매(양쪽 보관용)</button>
+        <button type="button" data-v="1">1매(크게)</button>
+      </div>
+    </div>
+    <div>
+      <div class="lab"><span>글꼴</span><span class="hint hide" id="serifHint">이 기기엔 명조 글꼴이 없어요</span></div>
+      <div class="seg" data-seg="font">
+        <button type="button" data-v="sans">고딕체</button>
+        <button type="button" data-v="serif">명조체</button>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="lab"><span>문서번호</span><span class="hint">비워 두면 안 찍힙니다</span></div>
+    <input type="text" data-k="docNo" placeholder="예: 2026-0918-01" aria-label="문서번호" maxlength="30">
+  </div>
+</section>
+
+<!-- 2. 공급자 -->
+<section class="card" id="cSup">
+  <h2><span><span class="n">2</span>공급자 (내 회사)</span><span class="opt" id="supOpt"></span></h2>
+  <div class="savebar" id="supSaved"></div>
+  <div class="party first">
+    <div class="grid2">
+      <div>
+        <div class="lab"><span>사업자등록번호</span></div>
+        <input type="tel" data-k="sup.biz" placeholder="000-00-00000" inputmode="numeric" maxlength="12" aria-label="공급자 사업자등록번호">
+        <div class="bz" id="supBz"></div>
+      </div>
+      <div>
+        <div class="lab"><span>상호 (법인명)</span></div>
+        <input type="text" data-k="sup.name" placeholder="예: 가나다상사" maxlength="40" aria-label="공급자 상호">
+      </div>
+    </div>
+    <div class="grid2">
+      <div>
+        <div class="lab"><span>대표자 성명</span></div>
+        <input type="text" data-k="sup.ceo" placeholder="예: 홍길동" maxlength="20" aria-label="공급자 대표자">
+      </div>
+      <div>
+        <div class="lab"><span>전화 · 팩스</span></div>
+        <input type="text" data-k="sup.tel" placeholder="예: 02-0000-0000" maxlength="40" aria-label="공급자 전화">
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="wide">
+        <div class="lab"><span>사업장 주소</span></div>
+        <input type="text" data-k="sup.addr" placeholder="예: 서울특별시 ○○구 ○○로 00, 3층" maxlength="80" aria-label="공급자 주소">
+      </div>
+    </div>
+    <div class="grid2">
+      <div>
+        <div class="lab"><span>업태</span></div>
+        <input type="text" data-k="sup.biz1" placeholder="예: 도매 및 소매업" maxlength="30" aria-label="공급자 업태">
+      </div>
+      <div>
+        <div class="lab"><span>종목</span></div>
+        <input type="text" data-k="sup.biz2" placeholder="예: 문구·사무용품" maxlength="30" aria-label="공급자 종목">
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <button class="mini" id="btnSupSave" type="button">💾 내 회사로 저장</button>
+  </div>
+  <p class="fine">저장한 회사 정보는 <b>이 브라우저에만</b> 남고 어디로도 전송되지 않습니다.</p>
+</section>
+
+<!-- 3. 공급받는 자 -->
+<section class="card" id="cBuy">
+  <h2><span><span class="n">3</span>공급받는 자 (거래처)</span></h2>
+  <div class="savebar" id="buySaved"></div>
+  <div class="party">
+    <div class="grid2">
+      <div>
+        <div class="lab"><span>사업자등록번호</span><span class="hint">개인이면 비워 두세요</span></div>
+        <input type="tel" data-k="buy.biz" placeholder="000-00-00000" inputmode="numeric" maxlength="12" aria-label="공급받는자 사업자등록번호">
+        <div class="bz" id="buyBz"></div>
+      </div>
+      <div>
+        <div class="lab"><span>상호 (성명)</span></div>
+        <input type="text" data-k="buy.name" placeholder="예: 라마바문구" maxlength="40" aria-label="공급받는자 상호">
+      </div>
+    </div>
+    <div class="grid2">
+      <div>
+        <div class="lab"><span>대표자 성명</span></div>
+        <input type="text" data-k="buy.ceo" placeholder="예: 김철수" maxlength="20" aria-label="공급받는자 대표자">
+      </div>
+      <div>
+        <div class="lab"><span>전화</span></div>
+        <input type="text" data-k="buy.tel" placeholder="예: 031-000-0000" maxlength="40" aria-label="공급받는자 전화">
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="wide">
+        <div class="lab"><span>사업장 주소</span></div>
+        <input type="text" data-k="buy.addr" placeholder="예: 경기도 ○○시 ○○로 000" maxlength="80" aria-label="공급받는자 주소">
+      </div>
+    </div>
+    <div class="grid2">
+      <div>
+        <div class="lab"><span>업태</span></div>
+        <input type="text" data-k="buy.biz1" placeholder="예: 소매업" maxlength="30" aria-label="공급받는자 업태">
+      </div>
+      <div>
+        <div class="lab"><span>종목</span></div>
+        <input type="text" data-k="buy.biz2" placeholder="예: 문구" maxlength="30" aria-label="공급받는자 종목">
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <button class="mini" id="btnBuySave" type="button">💾 거래처로 저장</button>
+  </div>
+</section>
+
+<!-- 4. 품목 -->
+<section class="card" id="cItems">
+  <h2><span><span class="n">4</span>품목</span><span class="opt" id="itemOpt"></span></h2>
+  <div class="grid2 row">
+    <div>
+      <div class="lab"><span>부가세</span><span class="hint">단가를 어떻게 적었나요</span></div>
+      <div class="seg" data-seg="vat">
+        <button type="button" data-v="add">별도</button>
+        <button type="button" data-v="inc">포함</button>
+        <button type="button" data-v="free">면세</button>
+        <button type="button" data-v="zero">영세율</button>
+      </div>
+    </div>
+    <div>
+      <div class="lab"><span>원 단위</span><span class="hint">1원 미만 처리</span></div>
+      <div class="seg" data-seg="round">
+        <button type="button" data-v="round">반올림</button>
+        <button type="button" data-v="floor">버림</button>
+        <button type="button" data-v="ceil">올림</button>
+      </div>
+    </div>
+  </div>
+  <div class="rinfo" id="vatInfo"></div>
+  <div class="savebar" id="itemSaved"></div>
+  <div class="ithead" aria-hidden="true">
+    <span>월일</span><span>품명</span><span>규격</span><span>수량</span><span>단가</span><span id="hSupply">공급가액</span><span id="hTax">세액</span><span>비고</span><span></span>
+  </div>
+  <div class="items" id="items"></div>
+  <div class="itfoot">
+    <button class="mini" id="btnAdd" type="button">＋ 품목 추가</button>
+    <button class="mini" id="btnAdd5" type="button">＋ 5줄 더</button>
+    <button class="mini" id="btnItemSave" type="button">💾 이 품목들 저장</button>
+    <button class="mini" id="btnClearItems" type="button">비우기</button>
+  </div>
+  <div class="sumbox" id="sumBox"></div>
+</section>
+
+<!-- 5. 결제 · 잔액 -->
+<section class="card" id="cPay">
+  <h2><span><span class="n">5</span>결제 · 잔액</span><span class="opt">안 쓰면 비워 두세요</span></h2>
+  <div class="grid2 row" id="balRow">
+    <div>
+      <div class="lab"><span>전잔액 (이월)</span><span class="hint">지난 거래에서 남은 미수금</span></div>
+      <div class="unit"><input type="tel" data-k="prevBal" inputmode="numeric" placeholder="0" aria-label="전잔액"><span>원</span></div>
+    </div>
+    <div>
+      <div class="lab"><span>입금액</span><span class="hint">이번에 받은 돈</span></div>
+      <div class="unit"><input type="tel" data-k="paid" inputmode="numeric" placeholder="0" aria-label="입금액"><span>원</span></div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="lab"><span>결제 방법</span></div>
+    <div class="seg" data-seg="payWay">
+      <button type="button" data-v="">안 적음</button>
+      <button type="button" data-v="현금">현금</button>
+      <button type="button" data-v="계좌이체">계좌이체</button>
+      <button type="button" data-v="카드">카드</button>
+      <button type="button" data-v="외상">외상</button>
+    </div>
+  </div>
+  <div class="row">
+    <div class="lab"><span>입금 계좌</span><span class="hint">서식 아래에 찍힙니다</span></div>
+    <input type="text" data-k="account" placeholder="예: ○○은행 000-0000-0000 (예금주 가나다상사)" maxlength="60" aria-label="입금 계좌">
+  </div>
+  <div class="grid2 row">
+    <div>
+      <div class="lab"><span>인수자</span><span class="hint">받은 사람 이름</span></div>
+      <input type="text" data-k="receiver" placeholder="예: 김철수" maxlength="20" aria-label="인수자">
+    </div>
+    <div>
+      <div class="lab"><span>담당자</span><span class="hint">우리 쪽 담당</span></div>
+      <input type="text" data-k="charge" placeholder="예: 홍길동 대리" maxlength="20" aria-label="담당자">
+    </div>
+  </div>
+  <div class="row">
+    <div class="lab"><span>비고 · 전달 사항</span></div>
+    <textarea data-k="memo" rows="2" placeholder="예: 다음 납품은 9월 30일 예정입니다." maxlength="200" aria-label="비고"></textarea>
+  </div>
+</section>
+
+<!-- 6. 도장 · 서명 -->
+<section class="card" id="cStamp">
+  <h2><span><span class="n">6</span>도장 · 서명 얹기</span><span class="opt">안 넣어도 됩니다</span></h2>
+  <div class="stamps">
+    <div class="st">
+      <div class="who">공급자 도장<small>대표자 이름 뒤 (인) 자리</small></div>
+      <div class="th" id="thSup"><span>비어 있음</span></div>
+      <div class="bt">
+        <button class="mini" type="button" data-sign="sup">그림 올리기</button>
+        <button class="mini hide" type="button" data-unsign="sup">지우기</button>
+      </div>
+    </div>
+    <div class="st">
+      <div class="who">인수자 서명<small>받은 쪽이 확인하는 자리</small></div>
+      <div class="th" id="thRcv"><span>비어 있음</span></div>
+      <div class="bt">
+        <button class="mini" type="button" data-sign="rcv">서명·그림</button>
+        <button class="mini hide" type="button" data-unsign="rcv">지우기</button>
+      </div>
+    </div>
+  </div>
+  <p class="fine">흰 바탕은 투명하게 바꿔 넣습니다. <b>본인(또는 권한을 받은 사람)의 도장·서명만</b> 넣으세요.
+    도장 그림이 없으면 <a href="https://jakup.com/tools/stamp" target="_blank" rel="noopener">도장 만들기</a>·<a href="https://jakup.com/tools/nameplate" target="_blank" rel="noopener">회사 명판 만들기</a>에서 만들 수 있습니다.</p>
+</section>
+
+</main>
+
+<aside class="side" id="side">
+  
+  
+  <section class="card pv" id="pvCard">
+    <h2><span>미리보기</span><span class="pvinfo" id="pvInfo">A4</span></h2>
+    <div class="pv-pages" id="pvPages" title="눌러서 크게 보기"></div>
+    <p class="pvhint">눌러서 크게 볼 수 있어요</p>
+    <div class="actions">
+      <button class="btn pri" id="btnPdf" type="button">📄 PDF로 저장</button>
+      <button class="btn" id="btnXlsx" type="button">📊 엑셀 파일</button>
+      <button class="btn" id="btnImg" type="button">🖼️ 이미지</button>
+      <button class="btn" id="btnPrint" type="button">🖨️ 인쇄</button>
+      <button class="btn hide" id="btnShare" type="button">📤 공유</button>
+    </div>
+    <p class="fine">엑셀 파일(.xlsx)은 셀마다 값이 들어 있어 금액을 고치거나 다른 서식에 붙여 쓸 수 있습니다.</p>
+  </section>
+
+  
+  <section class="card hide" id="doneCard">
+    <h2><span>저장했습니다</span><button class="mini" id="doneHide" type="button">닫기</button></h2>
+    <p class="dmsg" id="doneMsg"></p>
+    <ol class="dsteps" id="doneSteps"></ol>
+    <p class="dwarn hide" id="doneInapp">저장된 파일이 안 보이나요? 앱 안 브라우저는 내려받기가 막혀 있습니다.
+      <button type="button" id="doneGo">다른 브라우저로 열기</button></p>
+    
+  </section>
+
+  <section class="card">
+    <h2><span>점검 결과</span><span class="pvinfo" id="chkInfo"></span></h2>
+    <ul class="checks" id="checks"></ul>
+  </section>
+
+  
+  
+</aside>
+</div>
+
+
+
+
+<!-- 안내 -->
+<section class="card">
+  <h2><span>거래명세서, 이렇게 씁니다</span></h2>
+  <ol class="steps">
+    <li><b>거래명세서는 세금계산서가 아닙니다.</b><span class="d">물건이나 용역을 넘기면서 「무엇을 몇 개, 얼마에 넘겼는지」를 적어 주는 문서입니다. 법에 정해진 서식이 없어 회사마다 모양이 다르고, 이 문서만으로는 부가가치세 매입세액을 공제받을 수 없습니다. 세금계산서·계산서·신용카드 매출전표·현금영수증(적격증빙)은 따로 발행해야 합니다.</span></li>
+    <li><b>공급자·공급받는 자 칸을 먼저 채우세요.</b><span class="d">등록번호·상호·대표자·주소·업태·종목을 세금계산서와 같은 항목으로 적어 두면, 나중에 세금계산서를 끊을 때 그대로 옮기면 됩니다. 이 도구는 사업자등록번호의 마지막 자리(검증번호)를 계산해 오타를 잡아 줍니다.</span></li>
+    <li><b>단가를 부가세 별도로 적었는지, 포함해서 적었는지 고르세요.</b><span class="d">엑셀 양식을 받아 쓰다 금액이 어긋나는 가장 흔한 원인입니다. 「별도」면 수량×단가가 공급가액이고 그 10%가 세액, 「포함」이면 수량×단가가 합계라 1.1로 나눠 공급가액을 거꾸로 구합니다. 면세 품목(농·축·수산물, 도서 등)과 영세율(수출)은 세액이 없습니다.</span></li>
+    <li><b>전잔액과 입금액을 적으면 미수 잔액이 나옵니다.</b><span class="d">거래명세서가 견적서·청구서와 다른 점이 이 칸입니다. 지난달에 남은 금액(전잔액)에 이번 합계를 더하고 받은 돈(입금액)을 빼면 지금 남은 외상값이 됩니다.</span></li>
+    <li><b>A4 한 장에 2매로 인쇄해 한 장씩 나눠 가지세요.</b><span class="d">위는 공급받는 자 보관용, 아래는 공급자 보관용입니다. 가운데 자르는 선을 따라 자르면 됩니다. 받는 쪽 인수자 서명을 받아 두면 「받았다」는 증거가 됩니다.</span></li>
+    <li><b>보관 기간은 5년입니다.</b><span class="d">사업과 관련된 거래 증명서류는 법인세 신고기한이 지난 날부터 5년간 보관해야 합니다(법인세법 제116조 제1항, 개인사업자는 소득세법 제160조의2). 종이로 주고받았어도 사진·PDF로 남겨 두면 찾기 쉽습니다.</span></li>
+  </ol>
+</section>
+
+<section class="card">
+  <h2><span>거래명세서 · 세금계산서 · 간이영수증, 무엇이 다른가</span></h2>
+  <div class="tbw">
+    <table class="kt">
+      <thead><tr><th>문서</th><th>무엇을 위한 문서인가</th><th>부가세 매입세액 공제 · 비용 인정</th></tr></thead>
+      <tbody>
+        <tr><td class="k">거래명세서<br>(거래명세표)</td><td>물건·용역을 넘기며 품목·수량·단가·금액을 적어 주고받는 문서. 법정 서식이 없다</td><td><b>적격증빙이 아닙니다.</b> 거래 사실을 뒷받침하는 보조 자료일 뿐이라, 세금계산서 등을 따로 받아야 합니다</td></tr>
+        <tr><td class="k">세금계산서<br>계산서</td><td>부가가치세법에 따라 공급자가 발행하는 법정 증빙. 등록번호·공급가액·세액·작성 연월일이 필요적 기재사항</td><td><b>적격증빙입니다.</b> 매입세액 공제를 받을 수 있습니다(면세 거래는 계산서)</td></tr>
+        <tr><td class="k">신용카드 매출전표<br>현금영수증(지출증빙)</td><td>카드로 결제하거나 현금영수증을 지출증빙용으로 발급받은 경우</td><td><b>적격증빙입니다.</b> 세금계산서를 따로 받지 않아도 됩니다</td></tr>
+        <tr><td class="k">간이영수증<br>(금전등록기 영수증)</td><td>돈을 받았다는 사실만 적은 영수증</td><td><b>건당 3만원 이하</b>(부가세 포함)만 인정됩니다. 3만원을 넘으면 비용으로는 인정돼도 <b>증빙불비가산세 2%</b>가 붙습니다</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tnote">근거: 부가가치세법 제32조(세금계산서 등), 법인세법 제116조 제2항(적격증빙 4가지)·제75조의5(증명서류 수취 불성실 가산세 100분의 2), 법인세법 시행령 제158조 제2항 제1호(건당 3만원 이하), 소득세법 제160조의2. 2026년 9월 기준이며 세법은 자주 바뀝니다.</p>
+</section>
+
+<section class="card">
+  <h2><span>자주 묻는 질문</span></h2>
+  <details>
+    <summary>거래명세서만 주고 세금계산서를 안 끊어도 되나요?</summary>
+    <p>사업자끼리의 과세 거래라면 <b>세금계산서를 발행해야 합니다.</b> 거래명세서는 세법상 증빙이 아니라서, 이것만 주고받으면 받는 쪽은 매입세액을 공제받지 못하고 공급하는 쪽도 세금계산서 미발급 가산세를 물 수 있습니다. 실무에서는 물건을 넘길 때 거래명세서를 주고, 월말에 한 달 치를 모아 세금계산서를 끊는 경우가 많습니다.</p>
+  </details>
+  <details>
+    <summary>단가를 부가세 포함으로 적었는데 공급가액이 안 맞아요.</summary>
+    <p>부가세 포함 금액을 1.1로 나눌 때 <b>1원 미만이 떨어지지 않기 때문</b>입니다. 예를 들어 11,000원은 딱 10,000원 + 1,000원이지만 10,000원은 9,090.909…원이 나옵니다. 이 도구는 「원 단위」에서 반올림·버림·올림을 고를 수 있고, <b>공급가액 + 세액이 항상 합계와 같아지도록</b> 세액을 합계에서 빼서 구합니다. 세금계산서를 끊을 때 상대방 계산과 1~2원 차이가 나면 이 처리 방식이 다른 경우입니다.</p>
+  </details>
+  <details>
+    <summary>품목마다 세액을 적었더니 합계의 10%와 다릅니다.</summary>
+    <p>품목별로 10%를 구해 반올림한 뒤 더하면, 공급가액 합계에 10%를 곱한 값과 <b>몇 원 차이가 날 수 있습니다.</b> 둘 다 틀린 계산이 아니며 실무에서는 회사마다 다르게 씁니다. 이 도구는 차이가 생기면 점검 결과에 「품목별 합산 ○원 · 합계의 10% ○원」으로 알려 줍니다. 세금계산서는 보통 <b>공급가액 합계의 10%</b>로 끊습니다.</p>
+  </details>
+  <details>
+    <summary>간이영수증은 얼마까지 쓸 수 있나요?</summary>
+    <p>지출하는 쪽 기준으로 <b>건당 3만원(부가세 포함) 이하</b>면 간이영수증을 받아도 됩니다. 3만원을 넘으면 세금계산서·계산서·신용카드 매출전표·현금영수증 중 하나를 받아야 하고, 안 받으면 그 금액의 <b>2%가 가산세</b>로 붙습니다(법인세법 제75조의5). 한 건을 여러 장으로 쪼개 3만원 이하로 만드는 것은 인정되지 않습니다.</p>
+  </details>
+  <details>
+    <summary>도장이 꼭 있어야 하나요?</summary>
+    <p>거래명세서는 법정 서식이 아니라서 <b>도장이 없어도 문서로서 유효합니다.</b> 다만 실무에서는 공급자 직인이 찍혀 있어야 받는 쪽이 안심하고, 인수자 서명이 있으면 「물건을 받았다」는 증거가 됩니다. 이 도구는 도장·서명 그림을 얹을 수 있고, 흰 바탕은 자동으로 투명하게 바꿉니다.</p>
+  </details>
+  <details>
+    <summary>입력한 내용이 서버로 넘어가나요?</summary>
+    <p>아닙니다. 계산·미리보기·PDF·엑셀 만들기까지 모두 <b>브라우저 안에서</b> 이루어집니다. 저장해 둔 회사·거래처·품목도 이 브라우저에만 남습니다. 공용 PC 에서 쓰셨다면 「처음부터 다시」를 눌러 지우세요.</p>
+  </details>
+</section>
+
+<!-- ══ 주의 문구 ══ -->
+<div class="nbx">
+  <div class="nbx-h"><span class="ic">!</span><span>보내기 전에 확인하세요</span></div>
+  <ul>
+    <li><b>이 도구는 일반적인 거래명세서 양식을 만들어 주는 도구이며, 세무 자문이 아닙니다.</b> 계산 결과는 참고용이고
+      실제 신고·납부 금액과 다를 수 있으니, 부가가치세 신고나 증빙 처리는 <b>세무대리인이나 관할 세무서(국세상담센터 126)</b>에 확인하세요.</li>
+    <li><b>거래명세서는 세법상 적격증빙이 아닙니다.</b> 매입세액 공제를 받으려면 세금계산서·계산서·신용카드 매출전표·현금영수증을 따로 받아야 합니다
+      (법인세법 제116조 제2항). 이 안내는 2026년 9월 기준이며 세법은 자주 바뀝니다.</li>
+    <li><b>보내기 전에 숫자를 눈으로 다시 확인하세요.</b> 수량·단가·부가세 방식·원 단위 처리 중 하나만 달라도 합계가 바뀝니다.
+      상대방과 금액이 어긋나면 「부가세 별도/포함」과 「세액을 품목별로 계산했는지 합계로 계산했는지」를 먼저 맞춰 보세요.</li>
+    <li><b>사실과 다른 내용을 적지 마세요.</b> 실제로 없었던 거래를 적은 명세서는 세금계산서 등 부정 발급·허위 증빙으로 이어져
+      가산세나 형사 처벌의 문제가 될 수 있습니다. 남의 도장·서명 그림을 얹는 것도 안 됩니다.</li>
+  </ul>
+  <p class="nbx-f">이 도구는 <b>있는 그대로 제공되며</b>, 만든 문서의 내용이나 사용 결과로 발생한 분쟁·손해에 대해
+    <b>제작자와 운영자는 법적 책임을 지지 않습니다.</b></p>
+</div>
+
+<footer>
+  <b>거래명세서 만들기</b> · 거래명세서 · 거래명세표 · 납품서 · 물품수령증 · 간이영수증<br>
+  함께 보면 좋은 도구: <a href="https://jakup.com/tools/quote" target="_blank" rel="noopener">견적서 만들기</a> · <a href="https://jakup.com/tools/stamp" target="_blank" rel="noopener">도장 만들기</a> · <a href="https://jakup.com/tools/nameplate" target="_blank" rel="noopener">회사 명판 만들기</a> · <a href="https://jakup.com/tools/payslip" target="_blank" rel="noopener">임금명세서 만들기</a><br>
+  PDF는 기기 글꼴의 윤곽선을 따 넣어 확대해도 깨지지 않고, 글자 복사·검색이 됩니다 · 엑셀은 Office Open XML(.xlsx)<br>
+  입력한 내용은 어디에도 전송되지 않으며, 페이지를 연 뒤에는 인터넷 없이도 동작합니다 · 외부 라이브러리 없음
+</footer>
+</div>
+
+<!-- 앱 안(네이버·카카오톡 등)에서 열렸을 때 작성을 막는 창.
+     WebView 는 파일 내려받기를 못 해서, 문서를 다 만들어도 저장이 안 된다 -->
+<div class="iamodal" id="iaModal" role="dialog" aria-modal="true" aria-labelledby="iaTitle">
+  <div class="iasheet">
+    <div class="iaic">📱</div>
+    <h2 id="iaTitle">앱 안에서는 파일이 저장되지 않습니다</h2>
+    <p class="iap" id="iaDesc"></p>
+    <ol class="iasteps" id="iaSteps"></ol>
+    <button class="iabtn" id="iaGo2" type="button">크롬에서 열기</button>
+    <p class="iafine"><button type="button" id="iaStay">저장은 안 해도 돼요 · 그냥 볼게요</button></p>
+  </div>
+</div>
+
+<!-- 도장·서명 창 -->
+<div class="modal hide" id="signModal" role="dialog" aria-modal="true" aria-labelledby="signTitle">
+  <div class="sheet">
+    <div class="sh-h"><b id="signTitle">서명하기</b><button class="x" id="signClose" type="button" aria-label="닫기">✕</button></div>
+    <div class="padwrap"><canvas id="pad"></canvas><div class="padline"></div><span class="padhint" id="padHint">여기에 손가락이나 마우스로 서명하세요</span></div>
+    <div class="sh-a">
+      <button class="btn" id="padClear" type="button">지우기</button>
+      <button class="btn" id="padLoad" type="button">🖼️ 도장·서명 그림</button>
+      <button class="btn pri" id="padOk" type="button">넣기</button>
+    </div>
+    <input type="file" id="padFile" accept="image/*" hidden>
+    <p class="fine">그림을 불러오면 흰 바탕은 투명하게 바꿉니다. 본인의 서명·도장만 넣으세요.</p>
+  </div>
+</div>
+
+<!-- 크게 보기 -->
+<div class="modal hide" id="viewModal" role="dialog" aria-modal="true" aria-label="크게 보기">
+  <div class="viewer">
+    <div class="vbar"><b>크게 보기</b><button class="mini" id="viewZoom" type="button">확대</button><button class="x" id="viewClose" type="button" aria-label="닫기">✕</button></div>
+    <div class="vpages" id="viewPages"></div>
+  </div>
+</div>
+
+
+
+
+<div id="mbar"><div class="in"><div class="k">미리보기 · 저장<b id="mbarTxt">A4 거래명세서</b></div><button class="go" id="mbarGo" type="button">문서 보기 ↓</button></div></div>
+<div id="printArea"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ══════════════════════════════════════════════════════════
+   거래명세서 만들기 — 라이브러리 없이 순수 JS
+
+   [흐름]
+     입력(S) → calcAll(): 부가세 방식·원 단위 처리로 공급가액·세액·미수를 구하고
+     → layoutDoc(): A4 칸 좌표로 그릴 명령(ops) 을 만들어
+     → 미리보기(캔버스)·PDF(Type3 윤곽선)·이미지·인쇄가 같은 명령을 쓴다.
+     엑셀(xlsx) 만 따로 — 칸에 수식을 넣어 수량·단가를 고치면 합계가 따라 바뀜다.
+   ══════════════════════════════════════════════════════════ */
+const $ = id => document.getElementById(id);
+const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const esc = s => String(s).replace(/[&<>"']/g, c => ESC[c]);
+let toastT = 0;
+function toast(msg, ms) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2600);
+}
+const won = n => (Math.round(n) || 0).toLocaleString('ko-KR');
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const digits = s => String(s == null ? '' : s).replace(/[^\d]/g, '');
+const num = s => { const v = parseFloat(String(s == null ? '' : s).replace(/,/g, '')); return isFinite(v) ? v : NaN; };
+const fmtRate = r => String(Math.round(r * 1000) / 1000);
+/* 배경 탭에서도 느려지지 않는 양보(타이머는 배경 탭에서 1초로 늘어난다) */
+const _ych = new MessageChannel(); const _yq = [];
+_ych.port1.onmessage = () => { const f = _yq.shift(); if (f) f(); };
+const yieldUI = () => new Promise(r => { _yq.push(r); _ych.port2.postMessage(0); });
+
+/* ── 날짜 (문자열 YYYY-MM-DD 로만 다룬다 — 시간대 오차를 피하려고) ── */
+function parseD(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  if (!m) return null;
+  const y = +m[1], mo = +m[2], d = +m[3];
+  if (mo < 1 || mo > 12 || d < 1 || d > 31 || y < 1900 || y > 2200) return null;
+  return { y, m: mo, d };
+}
+const iso = (y, m, d) => y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+function todayISO() { const t = new Date(); return iso(t.getFullYear(), t.getMonth() + 1, t.getDate()); }
+/* k개월 뒤 같은 날(없는 날이면 그달 말일) */
+function addMonths(s, k, day) {
+  const p = parseD(s); if (!p) return '';
+  let mm = p.m - 1 + k;
+  const y = p.y + Math.floor(mm / 12);
+  mm = ((mm % 12) + 12) % 12;
+  const last = new Date(y, mm + 1, 0).getDate();
+  return iso(y, mm + 1, Math.min(day || p.d, last));
+}
+const dayNo = s => { const p = parseD(s); return p ? Date.UTC(p.y, p.m - 1, p.d) / 864e5 : NaN; };
+const daysBetween = (a, b) => dayNo(b) - dayNo(a);
+function kDate(s) { const p = parseD(s); return p ? `${p.y}년 ${p.m}월 ${p.d}일` : ''; }
+/* 기간을 "1년 2개월 3일" 로 */
+function spanText(a, b) {
+  if (!parseD(a) || !parseD(b) || dayNo(b) <= dayNo(a)) return '';
+  let m = 0;
+  while (m < 1200 && dayNo(addMonths(a, m + 1)) <= dayNo(b)) m++;
+  const d = daysBetween(addMonths(a, m), b);
+  const y = Math.floor(m / 12), mo = m % 12;
+  return [y ? y + '년' : '', mo ? mo + '개월' : '', d ? d + '일' : ''].filter(Boolean).join(' ');
+}
+
+/* ── 조사 (받침) ── */
+function jong(str) {                // 0 받침 없음 · 1 받침 · 2 ㄹ 받침
+  let s = String(str).trim();
+  for (let k = 0; k < 4; k++) {      // 끝의 괄호 설명은 건너뛴다: 자동차(00가0000) → 자동차
+    s = s.replace(/[\s’”'"」』]+$/, '');
+    const i = /\)$/.test(s) ? s.lastIndexOf('(') : -1;
+    if (i > 0) { s = s.slice(0, i); continue; }
+    break;
+  }
+  s = s.replace(/[\s)\]}」』’”'"]+$/, '');
+  if (!s) return 0;
+  const c = s.charCodeAt(s.length - 1);
+  if (c >= 0xAC00 && c <= 0xD7A3) { const j = (c - 0xAC00) % 28; return j === 0 ? 0 : j === 8 ? 2 : 1; }
+  const ch = s[s.length - 1];
+  if (/[0-9]/.test(ch)) return ({ '0': 1, '1': 2, '3': 1, '6': 1, '7': 2, '8': 2 })[ch] || 0;
+  if (/[lL]/.test(ch)) return 2;
+  if (/[mnMN]/.test(ch)) return 1;
+  return 0;
+}
+const JO = {
+  을: w => jong(w) ? '을' : '를',
+  이: w => jong(w) ? '이' : '가',
+  은: w => jong(w) ? '은' : '는',
+  과: w => jong(w) ? '과' : '와',
+  으로: w => jong(w) === 1 ? '으로' : '로'
+};
+
+/* ════════════════════════════════════════════════════════════
+   금액 → 한글 (위·변조를 막으려고 십·백·천 앞의 '일'도 쓴다: 일천만)
+   ════════════════════════════════════════════════════════════ */
+function korAmount(n) {
+  n = Math.floor(n);
+  const D = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], U = ['', '십', '백', '천'], B = ['', '만', '억', '조'];
+  if (!(n > 0)) return '영';
+  let out = '', g = 0;
+  while (n > 0 && g < B.length) {
+    const part = n % 10000;
+    if (part) {
+      let s = '';
+      for (let k = 3; k >= 0; k--) { const d = Math.floor(part / Math.pow(10, k)) % 10; if (d) s += D[d] + U[k]; }
+      out = s + B[g] + out;
+    }
+    n = Math.floor(n / 10000); g++;
+  }
+  return out;
+}
+const amountPhrase = n => `금 ${korAmount(n)}원정(₩${won(n)})`;
+/* 화면용 짧은 표기: 1억 2,345만 6,789원 */
+function shortWon(n) {
+  n = Math.floor(n); if (!(n > 0)) return '0원';
+  const eok = Math.floor(n / 1e8), man = Math.floor(n % 1e8 / 1e4), rest = n % 1e4;
+  return [eok ? eok.toLocaleString('ko-KR') + '억' : '', man ? man.toLocaleString('ko-KR') + '만' : '', rest ? rest.toLocaleString('ko-KR') : ''].filter(Boolean).join(' ') + '원';
+}
+/* ════════════════════════════════════════════════════════════
+   글꼴 · 글자 폭 · 윤곽선
+   ════════════════════════════════════════════════════════════ */
+const FACES = {
+  serif: '"Batang","바탕","BatangChe","AppleMyungjo","Noto Serif KR","Noto Serif CJK KR","Source Han Serif K","Nanum Myeongjo","NanumMyeongjo",serif',
+  sans: '"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Nanum Gothic","NanumGothic",sans-serif'
+};
+const fkey = (face, bold) => (face === 'sans' ? 'sans' : 'serif') + (bold ? '-b' : '');
+function fcss(key, px) {
+  const bold = key.slice(-2) === '-b';
+  return (bold ? 'bold ' : '') + px + 'px ' + FACES[bold ? key.slice(0, -2) : key];
+}
+let _mctx = null;
+function mctx() {
+  if (!_mctx) { const c = document.createElement('canvas'); c.width = 8; c.height = 8; _mctx = c.getContext('2d'); }
+  return _mctx;
+}
+/* 이 기기에 한글 명조 글꼴이 있나 — 명조·고딕으로 '명' 을 그려 화소가 다르면 있다 */
+let SERIF_OK = true;
+function detectSerif() {
+  try {
+    const c = document.createElement('canvas'); c.width = 56; c.height = 56;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    const draw = f => { x.clearRect(0, 0, 56, 56); x.font = '44px ' + f; x.fillText('명', 4, 46); return x.getImageData(0, 0, 56, 56).data; };
+    const a = draw(FACES.serif), b = draw(FACES.sans);
+    let diff = 0;
+    for (let i = 3; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 60) diff++;
+    return diff > 40;
+  } catch (e) { return true; }
+}
+/* 글자 폭 (em) — 1/1000 em 로 반올림해 PDF 의 Widths 와 똑같이 맞춘다 */
+const _adv = new Map();
+function adv(key, ch) {
+  const k = key + '|' + ch;
+  let v = _adv.get(k);
+  if (v === undefined) {
+    const c = mctx(); c.font = fcss(key, 200);
+    v = Math.round(c.measureText(ch).width / 200 * 1000) / 1000;
+    _adv.set(k, v);
+  }
+  return v;
+}
+
+/* 알파 격자 → 닫힌 윤곽선들 (픽셀 좌표). 안쪽을 오른쪽에 두고 도는 방향으로 일관되게 만든다 */
+function marchAlpha(A, W, H, T) {
+  const HN = W * H;
+  const next = new Int32Array(2 * HN).fill(-1);
+  const px = new Float32Array(2 * HN), py = new Float32Array(2 * HN);
+  const cr = [0, 0, 0, 0], ct = [0, 0, 0, 0];
+  for (let y = 0; y < H - 1; y++) {
+    const r0 = y * W, r1 = r0 + W;
+    for (let x = 0; x < W - 1; x++) {
+      const tl = A[r0 + x], tr = A[r0 + x + 1], br = A[r1 + x + 1], bl = A[r1 + x];
+      const it = tl > T, ir = tr > T, ib = br > T, il = bl > T;
+      if (it === ir && ir === ib && ib === il) continue;
+      let n = 0;
+      if (it !== ir) { const e = r0 + x; px[e] = x + 0.5 + (T - tl) / (tr - tl); py[e] = y + 0.5; cr[n] = e; ct[n++] = it ? 1 : 0; }
+      if (ir !== ib) { const e = HN + r0 + x + 1; px[e] = x + 1.5; py[e] = y + 0.5 + (T - tr) / (br - tr); cr[n] = e; ct[n++] = ir ? 1 : 0; }
+      if (ib !== il) { const e = r1 + x; px[e] = x + 0.5 + (T - bl) / (br - bl); py[e] = y + 1.5; cr[n] = e; ct[n++] = ib ? 1 : 0; }
+      if (il !== it) { const e = HN + r0 + x; px[e] = x + 0.5; py[e] = y + 0.5 + (T - tl) / (bl - tl); cr[n] = e; ct[n++] = il ? 1 : 0; }
+      if (n === 2) {
+        if (ct[0]) next[cr[0]] = cr[1]; else next[cr[1]] = cr[0];
+      } else if (n === 4) {
+        const connected = (tl + tr + br + bl) / 4 > T;
+        for (let k = 0; k < 4; k++) if (ct[k]) next[cr[k]] = cr[connected ? (k + 1) % 4 : (k + 3) % 4];
+      }
+    }
+  }
+  const loops = [];
+  for (let e0 = 0; e0 < 2 * HN; e0++) {
+    if (next[e0] < 0) continue;
+    const pts = [];
+    let e = e0, guard = 0;
+    while (e >= 0 && guard++ < 1e6) {
+      const nx = next[e];
+      if (nx < 0) break;
+      pts.push(px[e], py[e]);
+      next[e] = -1;
+      e = nx;
+      if (e === e0) break;
+    }
+    if (pts.length >= 6) loops.push(pts);
+  }
+  return loops;
+}
+/* 더글러스-포이커 (닫힌 다각형) */
+function simplifyLoop(p, eps) {
+  const n = p.length / 2;
+  if (n <= 4) return p;
+  let far = 0, fd = -1;
+  for (let i = 1; i < n; i++) { const d = (p[2 * i] - p[0]) ** 2 + (p[2 * i + 1] - p[1]) ** 2; if (d > fd) { fd = d; far = i; } }
+  const keep = new Uint8Array(n); keep[0] = 1; keep[far] = 1;
+  const e2 = eps * eps;
+  const stack = [[0, far], [far, n]];
+  while (stack.length) {
+    const [a, b] = stack.pop();
+    if (b - a < 2) continue;
+    const ax = p[2 * a], ay = p[2 * a + 1], bi = b % n, bx = p[2 * bi], by = p[2 * bi + 1];
+    const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+    let best = -1, bd = -1;
+    for (let i = a + 1; i < b; i++) {
+      const qx = p[2 * i] - ax, qy = p[2 * i + 1] - ay;
+      let d;
+      if (L2 < 1e-12) d = qx * qx + qy * qy;
+      else { const c = qx * dy - qy * dx; d = c * c / L2; }
+      if (d > bd) { bd = d; best = i; }
+    }
+    if (bd > e2) { keep[best] = 1; stack.push([a, best], [best, b]); }
+  }
+  const out = [];
+  for (let i = 0; i < n; i++) if (keep[i]) out.push(p[2 * i], p[2 * i + 1]);
+  return out;
+}
+const TRACE_EM = 256;
+const _trace = new Map();
+let _tcanvas = null;
+/* 글자 하나 → { adv, bbox:[x0,y0,x1,y1], path } — 좌표는 1/1000 em, y 는 위쪽이 + */
+function traceGlyph(key, ch) {
+  const ck = key + '|' + ch;
+  let g = _trace.get(ck);
+  if (g) return g;
+  g = { adv: Math.round(adv(key, ch) * 1000), bbox: [0, 0, 0, 0], path: '' };
+  if (!/\s/.test(ch)) {
+    const E = TRACE_EM, pad = 4;
+    if (!_tcanvas) _tcanvas = document.createElement('canvas');
+    const c0 = mctx(); c0.font = fcss(key, E);
+    const m = c0.measureText(ch);
+    const left = Math.ceil(Math.max(0, m.actualBoundingBoxLeft || 0)) + pad;
+    const right = Math.ceil(Math.max(m.width, m.actualBoundingBoxRight || m.width)) + pad;
+    const asc = Math.ceil(Math.max(m.actualBoundingBoxAscent || E, 1)) + pad;
+    const desc = Math.ceil(Math.max(m.actualBoundingBoxDescent || E * 0.3, 0)) + pad;
+    const W = Math.min(2048, left + right + 2), H = Math.min(2048, asc + desc + 2);
+    const c = _tcanvas; c.width = W; c.height = H;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.clearRect(0, 0, W, H);
+    ctx.font = fcss(key, E);
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#000';
+    ctx.fillText(ch, left, asc);
+    const d = ctx.getImageData(0, 0, W, H).data;
+    const A = new Uint8Array(W * H);
+    for (let i = 0, j = 3; i < A.length; i++, j += 4) A[i] = d[j];
+    const loops = marchAlpha(A, W, H, 127.5);
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const parts = [];
+    const S = 1000 / E;
+    for (const lp of loops) {
+      const q = simplifyLoop(lp, 0.35);
+      if (q.length < 6) continue;
+      let area = 0;
+      for (let i = 0, n = q.length / 2; i < n; i++) { const j = (i + 1) % n; area += q[2 * i] * q[2 * j + 1] - q[2 * j] * q[2 * i + 1]; }
+      if (Math.abs(area) < 1.2) continue;
+      let s = '';
+      for (let i = 0; i < q.length; i += 2) {
+        const X = Math.round((q[i] - left) * S), Y = Math.round((asc - q[i + 1]) * S);
+        if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
+        s += X + ' ' + Y + (i ? ' l\n' : ' m\n');
+      }
+      parts.push(s + 'h\n');
+    }
+    if (parts.length) { g.path = parts.join('') + 'f\n'; g.bbox = [x0, y0, x1, y1]; }
+  }
+  _trace.set(ck, g);
+  return g;
+}
+
+/* ════════════════════════════════════════════════════════════
+   문서 종류 · 상태
+   ════════════════════════════════════════════════════════════ */
+const TYPES = {
+  stmt: {
+    name: '거래명세서', titles: ['거래명세서', '거래명세표', '물품거래명세서'],
+    info: '물건이나 용역을 넘기면서 <b>품명·수량·단가·금액</b>을 적어 주는 문서입니다. 법에 정해진 서식이 없어 회사마다 모양이 다르고, <b>세금계산서는 따로</b> 발행해야 합니다.',
+    bal: true, receiver: true
+  },
+  deliver: {
+    name: '납품서', titles: ['납품서', '거래명세서 (납품용)', '납 품 명 세 서'],
+    info: '납품한 물건과 수량을 적어 <b>물건과 함께 보내는</b> 문서입니다. 받는 쪽이 수량을 맞춰 보고 인수자 서명을 해 주면 인수증이 됩니다.',
+    bal: false, receiver: true
+  },
+  receive: {
+    name: '물품수령증', titles: ['물품수령증', '물품인수증', '인 수 증'],
+    info: '물건을 <b>받은 쪽이 받았다고 확인해</b> 주는 문서입니다. 아래쪽 인수자 칸에 받은 사람이 서명·날인합니다.',
+    bal: false, receiver: true
+  },
+  receipt: {
+    name: '간이영수증', titles: ['영 수 증', '간이영수증', '금전영수증'],
+    info: '돈을 받았음을 적어 주는 영수증입니다. 지출하는 쪽에서는 <b>건당 3만원(부가세 포함) 이하</b>만 증빙으로 인정되고, 넘으면 증빙불비가산세 2%가 붙습니다.',
+    bal: false, receiver: false
+  }
+};
+const VATS = {
+  add: { name: '부가세 별도', rate: 0.1, col: true, note: '단가는 <b>부가세를 뺀 금액</b>입니다. 수량 × 단가가 공급가액이고, 그 10%가 세액입니다.' },
+  inc: { name: '부가세 포함', rate: 0.1, col: true, note: '단가에 <b>부가세가 들어 있습니다.</b> 수량 × 단가를 1.1로 나눠 공급가액을 거꾸로 구하고, 나머지를 세액으로 봅니다.' },
+  free: { name: '면세', rate: 0, col: false, note: '면세 재화·용역(미가공 농·축·수산물, 도서, 의료·교육 등)은 부가가치세가 붙지 않습니다. 세금계산서가 아니라 <b>계산서</b>를 발행합니다.' },
+  zero: { name: '영세율', rate: 0, col: true, note: '수출 등 영세율 거래는 세율이 <b>0%</b>입니다. 세액 칸은 0으로 찍히고, 세금계산서는 영세율로 발행합니다.' }
+};
+const SIGN_KEYS = ['sup', 'rcv'];
+const SKEY = 'trade_statement.v1';        /* 지금 쓰던 내용 (세션) */
+const BKEY = 'trade_statement.book';      /* 저장해 둔 회사·거래처·품목 (오래 보관) */
+
+const emptyParty = () => ({ biz: '', name: '', ceo: '', addr: '', tel: '', biz1: '', biz2: '' });
+const emptyItem = () => ({ d: '', n: '', spec: '', qty: '', price: '', memo: '' });
+
+function defaults() {
+  return {
+    type: 'stmt',
+    titles: { stmt: '거래명세서', deliver: '납품서', receive: '물품수령증', receipt: '영 수 증' },
+    date: todayISO(),
+    docNo: '',
+    copies: '2',
+    font: 'sans',
+    vat: 'add',
+    round: 'round',
+    sup: emptyParty(),
+    buy: emptyParty(),
+    items: [emptyItem(), emptyItem(), emptyItem()],
+    prevBal: '', paid: '', payWay: '', account: '', receiver: '', charge: '', memo: '',
+    sign: {}
+  };
+}
+let S = defaults();
+
+/* 저장 — 지금 쓰던 내용은 세션에, 회사·거래처·품목은 오래 남긴다 */
+function save() {
+  try { sessionStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) { /* 용량이 넘치면 그냥 넘어간다 */ }
+}
+function load() {
+  try {
+    const raw = sessionStorage.getItem(SKEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw);
+    if (!v || typeof v !== 'object') return null;
+    const d = defaults();
+    const out = Object.assign(d, v);
+    out.titles = Object.assign(d.titles, v.titles || {});
+    out.sup = Object.assign(emptyParty(), v.sup || {});
+    out.buy = Object.assign(emptyParty(), v.buy || {});
+    out.items = Array.isArray(v.items) && v.items.length ? v.items.map(it => Object.assign(emptyItem(), it)) : d.items;
+    out.sign = v.sign && typeof v.sign === 'object' ? v.sign : {};
+    return out;
+  } catch (e) { return null; }
+}
+/* 저장해 둔 목록 { sup:[], buy:[], items:[] } */
+let BOOK = { sup: [], buy: [], items: [] };
+function loadBook() {
+  try {
+    const v = JSON.parse(localStorage.getItem(BKEY) || 'null');
+    if (v && typeof v === 'object') {
+      BOOK = { sup: Array.isArray(v.sup) ? v.sup : [], buy: Array.isArray(v.buy) ? v.buy : [], items: Array.isArray(v.items) ? v.items : [] };
+    }
+  } catch (e) { /* 무시 */ }
+}
+function saveBook() {
+  try { localStorage.setItem(BKEY, JSON.stringify(BOOK)); }
+  catch (e) { toast('저장 공간이 가득 찼습니다. 저장해 둔 거래처를 지워 보세요.'); }
+}
+
+/* ════════════════════════════════════════════════════════════
+   사업자등록번호 — 마지막 자리는 검증번호라 오타를 잡을 수 있다
+   가중치 [1,3,7,1,3,7,1,3,5] 를 앞 9자리에 곱해 더하고,
+   9번째 자리 × 5 의 십의 자리를 한 번 더 더한 뒤 10 에서 뺀 나머지
+   ════════════════════════════════════════════════════════════ */
+const BIZ_W = [1, 3, 7, 1, 3, 7, 1, 3, 5];
+function bizCheck(v) {
+  const d = digits(v);
+  if (!d) return { st: '', msg: '' };
+  if (d.length < 10) return { st: '', msg: '' };
+  if (d.length > 10) return { st: 'bad', msg: '사업자등록번호는 10자리입니다.' };
+  let sum = 0;
+  for (let i = 0; i < 9; i++) sum += BIZ_W[i] * (+d[i]);
+  sum += Math.floor(BIZ_W[8] * (+d[8]) / 10);
+  const chk = (10 - (sum % 10)) % 10;
+  return chk === +d[9]
+    ? { st: 'ok', msg: '확인됐습니다 (검증번호 일치)' }
+    : { st: 'bad', msg: '검증번호가 맞지 않습니다 — 숫자를 다시 확인하세요' };
+}
+const bizFmt = v => {
+  const d = digits(v).slice(0, 10);
+  if (d.length <= 3) return d;
+  if (d.length <= 5) return d.slice(0, 3) + '-' + d.slice(3);
+  return d.slice(0, 3) + '-' + d.slice(3, 5) + '-' + d.slice(5);
+};
+
+/* ════════════════════════════════════════════════════════════
+   계산 — 부가세 방식과 원 단위 처리가 금액을 가른다
+   · 별도 : 공급가액 = 수량 × 단가,      세액 = 공급가액 × 10%
+   · 포함 : 합계    = 수량 × 단가,      공급가액 = 합계 ÷ 1.1,  세액 = 합계 − 공급가액
+     → 세액을 따로 반올림하지 않고 「합계 − 공급가액」으로 두어야
+        공급가액 + 세액 = 합계 가 항상 맞는다(1원이 남지 않는다)
+   ════════════════════════════════════════════════════════════ */
+const n0 = v => { const x = num(v); return isFinite(x) ? x : 0; };
+function rnd(v, mode) {
+  if (!isFinite(v)) return 0;
+  if (mode === 'floor') return Math.floor(v);
+  if (mode === 'ceil') return Math.ceil(v);
+  return Math.round(v);
+}
+function calcItem(it, s) {
+  const qtyRaw = String(it.qty == null ? '' : it.qty).trim();
+  const qty = n0(it.qty), price = n0(it.price);
+  const has = !!String(it.n || '').trim() || !!qtyRaw || !!String(it.price || '').trim();
+  const v = VATS[s.vat] || VATS.add;
+  const mult = qtyRaw ? qty : 1;                 /* 수량을 비워 두면 「금액만 적은 줄」로 본다 */
+  const gross = mult * price;
+  let supply = 0, tax = 0;
+  if (has) {
+    if (s.vat === 'inc') {
+      const tot = rnd(gross, s.round);
+      supply = rnd(tot / (1 + v.rate), s.round);
+      tax = tot - supply;                        /* 따로 반올림하지 않아야 공급가액 + 세액 = 합계 */
+    } else {
+      supply = rnd(gross, s.round);
+      tax = v.rate ? rnd(supply * v.rate, s.round) : 0;
+    }
+  }
+  return { has, qtyRaw, qty, price, supply, tax, total: supply + tax };
+}
+function calcAll(s) {
+  const rows = s.items.map(it => calcItem(it, s));
+  const used = rows.filter(r => r.has);
+  const supply = used.reduce((a, r) => a + r.supply, 0);
+  const tax = used.reduce((a, r) => a + r.tax, 0);
+  const v = VATS[s.vat] || VATS.add;
+  /* 합계 기준으로 한 번에 구한 세액 — 품목별 합산과 몇 원 다를 수 있다 */
+  const taxAtOnce = s.vat === 'inc' ? tax : (v.rate ? rnd(supply * v.rate, s.round) : 0);
+  const total = supply + tax;
+  const prev = n0(s.prevBal), paid = n0(s.paid);
+  return {
+    rows, n: used.length, supply, tax, total, taxAtOnce,
+    prev, paid, due: prev + total - paid
+  };
+}
+/* ════════════════════════════════════════════════════════════
+   쪽 배치 — 거래명세서는 글이 흐르는 문서가 아니라 「칸이 정해진 서식」이라
+   줄 나누기 대신 상자 좌표를 직접 잡는다.
+   A4 한 장에 1매(크게) 또는 2매(위: 공급받는자 보관용 · 아래: 공급자 보관용)
+   ════════════════════════════════════════════════════════════ */
+const PG = { W: 595.28, H: 841.89, L: 32, R: 32, T: 32, B: 32 };
+const CW = PG.W - PG.L - PG.R;      /* 531.28 */
+const CH = PG.H - PG.T - PG.B;      /* 777.89 */
+const CUTGAP = 18;                  /* 2매 사이 자르는 선 자리 */
+
+class Lay {
+  constructor(face) { this.face = face; this.pages = []; this.add(); }
+  add() { this.pg = { ops: [] }; this.pages.push(this.pg); return this.pg; }
+  key(b) { return fkey(this.face, b); }
+  w(s, z, b) { const k = this.key(b); let t = 0; for (const ch of String(s)) t += adv(k, ch); return t * z; }
+  txt(x, y, s, z, b, c) { if (s !== '' && s != null) this.pg.ops.push({ o: 't', x, y, s: String(s), z, b: !!b, c: c || 0 }); }
+  line(x1, y1, x2, y2, w, c) { this.pg.ops.push({ o: 'l', x1, y1, x2, y2, w: w == null ? 0.6 : w, c: c || 0 }); }
+  rect(x, y, w, h, fill, stroke, lw) { this.pg.ops.push({ o: 'r', x, y, w, h, f: fill == null ? null : fill, s: stroke == null ? null : stroke, lw: lw || 0.6 }); }
+  img(x, y, w, h, ref) { this.pg.ops.push({ o: 'i', x, y, w, h, ref }); }
+  /* 칸 안에 글자 — 넘치면 글자를 줄이고, 그래도 넘치면 끝을 … 로 자른다 */
+  cell(x, y, w, h, text, o) {
+    o = o || {};
+    let s = String(text == null ? '' : text);
+    if (!s) return;
+    const b = !!o.b, c = o.c || 0, pad = o.pad == null ? 3 : o.pad;
+    const avail = w - pad * 2;
+    let z = o.z || 9;
+    const min = o.min == null ? Math.min(6.4, z) : o.min;
+    while (z > min && this.w(s, z, b) > avail) z -= 0.25;
+    if (this.w(s, z, b) > avail) {
+      const arr = Array.from(s);
+      while (arr.length > 1 && this.w(arr.join('') + '…', z, b) > avail) arr.pop();
+      s = arr.join('') + '…';
+    }
+    const tw = this.w(s, z, b);
+    const al = o.al || 'l';
+    const tx = al === 'c' ? x + (w - tw) / 2 : al === 'r' ? x + w - pad - tw : x + pad;
+    this.txt(tx, y + h / 2 + z * 0.36, s, z, b, c);
+  }
+}
+/* 짧은 이름은 글자 사이를 벌려 서식처럼 보이게 — 「거 래 명 세 서」 */
+const spread = s => Array.from(String(s).replace(/\s+/g, '')).join(' ');
+
+/* 아래쪽 안내 줄처럼 길어질 수 있는 글은 두 줄까지 나눠 넣는다.
+   한 줄로 우겨넣고 … 로 자르면 계좌번호가 잘려 쓸모가 없어진다 */
+function cell2(L, x, y, w, h, text, o) {
+  o = o || {};
+  const s = String(text == null ? '' : text).trim();
+  if (!s) return;
+  const b = !!o.b, c = o.c || 0, pad = o.pad == null ? 5 : o.pad, avail = w - pad * 2;
+  const z = o.z || 8;
+  if (L.w(s, z, b) <= avail) { L.cell(x, y, w, h, s, o); return; }
+  const words = s.split(' ');
+  let a = '', bb = '';
+  for (const wd of words) {
+    const t = a ? a + ' ' + wd : wd;
+    if (!bb && L.w(t, z * 0.92, b) <= avail) a = t; else bb = bb ? bb + ' ' + wd : wd;
+  }
+  const z2 = z * 0.92, lh = h / 2;
+  L.cell(x, y, w, lh, a, Object.assign({}, o, { z: z2, min: 6 }));
+  L.cell(x, y + lh, w, lh, bb, Object.assign({}, o, { z: z2, min: 6 }));
+}
+
+/* ── 한 매 그리기 ──────────────────────────────────────────
+   box: {x, y, w, h} · part: 'buy'(공급받는자 보관용) | 'sup'(공급자 보관용)
+   ck : 이 쪽에 들어갈 품목 줄 [{it, c}] · last: 마지막 쪽인가 */
+function drawForm(L, box, s, all, ck, part, pageNo, pageN, big) {
+  const T = TYPES[s.type], V = VATS[s.vat] || VATS.add;
+  const x = box.x, w = box.w;
+  let y = box.y;
+  const last = pageNo === pageN;
+  const rowH = big ? 17 : 15;
+  const zc = big ? 9.5 : 8.6;                /* 칸 글자 */
+  const zl = big ? 8.6 : 7.8;                /* 라벨 글자 */
+
+  /* 1. 제목 줄 */
+  const titleH = big ? 42 : 32;
+  const tz = big ? 21 : 16;
+  const title = spread(s.titles[s.type] || T.name);
+  L.txt(x + (w - L.w(title, tz, true)) / 2, y + titleH / 2 + tz * 0.38, title, tz, true);
+  if (s.docNo) L.cell(x, y + titleH / 2 - 7, w * 0.3, 14, 'No. ' + s.docNo, { z: zl, c: 0.35 });
+  const mark = part === 'sup' ? '( 공급자 보관용 )' : '( 공급받는자 보관용 )';
+  L.cell(x + w * 0.62, y + titleH / 2 - 7, w * 0.38, 14, mark, { z: zl, al: 'r', c: 0.35 });
+  if (pageN > 1) L.cell(x + w * 0.62, y + titleH / 2 + 3, w * 0.38, 12, pageNo + ' / ' + pageN, { z: zl - 0.6, al: 'r', c: 0.45 });
+  y += titleH;
+
+  /* 2. 공급받는 자 · 공급자 상자 (왼쪽이 받는 쪽 — 실무 서식과 같은 순서) */
+  const infoRow = big ? 16 : 14.5;
+  const infoH = infoRow * 4;
+  const half = w / 2, vlab = 15, inner = half - vlab, labW = big ? 48 : 44;
+  const valW = inner - labW;
+  const party = (px, p, who, isSup) => {
+    L.rect(px, y, half, infoH, null, 0, 0.9);
+    L.rect(px, y, vlab, infoH, 0.9);
+    /* 세로 라벨 — 글자를 한 자씩 내려 쓴다 */
+    const ch = Array.from(who);
+    const lz = Math.min(zl, (infoH - 8) / ch.length * 0.8);
+    let ly = y + (infoH - ch.length * (lz * 1.25)) / 2 + lz;
+    for (const c of ch) { L.txt(px + (vlab - L.w(c, lz, true)) / 2, ly, c, lz, true, 0.08); ly += lz * 1.25; }
+    L.line(px + vlab, y, px + vlab, y + infoH, 0.5);
+    const rows = [
+      [['등록번호', bizFmt(p.biz), 1]],
+      [['상호', p.name, 0.58], ['성명', p.ceo, 0.42]],
+      [['사업장', p.addr, 1]],
+      [['업태', p.biz1, 0.58], ['종목', p.biz2, 0.42]]
+    ];
+    rows.forEach((row, ri) => {
+      const ry = y + ri * infoRow;
+      if (ri) L.line(px + vlab, ry, px + half, ry, 0.4);
+      let cx = px + vlab;
+      row.forEach((cl, ci) => {
+        const cw = (inner) * cl[2];
+        const lw2 = ci ? labW * 0.72 : labW;
+        if (ci) L.line(cx, ry, cx, ry + infoRow, 0.4);
+        L.rect(cx, ry, lw2, infoRow, 0.955);
+        L.cell(cx, ry, lw2, infoRow, cl[0], { z: zl, al: 'c', c: 0.12, b: true, pad: 1 });
+        L.line(cx + lw2, ry, cx + lw2, ry + infoRow, 0.4);
+        const vx = cx + lw2, vw = cw - lw2;
+        let val = cl[1] || '';
+        /* 대표자 이름 뒤 (인) 자리 — 도장 그림이 있으면 그 위에 겹쳐 얹는다 */
+        if (cl[0] === '성명' && val) {
+          L.cell(vx, ry, vw - 16, infoRow, val, { z: zc, pad: 3 });
+          L.cell(vx + vw - 17, ry, 16, infoRow, '(인)', { z: zl - 0.4, al: 'c', c: 0.5, pad: 0 });
+          const sg = isSup ? S.sign.sup : null;
+          if (sg && sg.w && sg.h) {
+            const bh = infoRow + 6, k = Math.min(bh / sg.h, 34 / sg.w);
+            L.img(vx + vw - 9 - sg.w * k / 2, ry + infoRow / 2 - sg.h * k / 2, sg.w * k, sg.h * k, 'sup');
+          }
+        } else {
+          L.cell(vx, ry, vw, infoRow, val, { z: zc, pad: 3 });
+        }
+        cx += cw;
+      });
+    });
+  };
+  party(x, s.buy, '공급받는자', false);
+  party(x + half, s.sup, '공급자', true);
+  y += infoH;
+
+  /* 3. 날짜 · 합계금액 줄 */
+  const dateH = big ? 24 : 21;
+  L.rect(x, y, w, dateH, 0.975, 0, 0.9);
+  const p = parseD(s.date);
+  const dstr = p ? `${p.y} 년 ${String(p.m).padStart(2, ' ')} 월 ${String(p.d).padStart(2, ' ')} 일` : '';
+  L.cell(x, y, w * 0.3, dateH, dstr, { z: zc + 0.6, al: 'c', b: true });
+  L.line(x + w * 0.3, y, x + w * 0.3, y + dateH, 0.5);
+  const lbl = s.type === 'receipt' ? '영수 금액' : '합계금액';
+  L.cell(x + w * 0.3, y, 58, dateH, lbl, { z: zl, al: 'c', b: true, c: 0.15 });
+  L.cell(x + w * 0.3 + 58, y, w * 0.7 - 58, dateH,
+    `금 ${korAmount(all.total)}원정   (₩${won(all.total)})`, { z: zc + 0.4, b: true, al: 'r' });
+  y += dateH;
+
+  /* 4. 품목 표 */
+  const withTax = V.col;
+  const cols = withTax
+    ? [['월일', 34, 'c'], ['품　　명', 150, 'l'], ['규격', 62, 'c'], ['수량', 40, 'r'], ['단가', 64, 'r'], ['공급가액', 74, 'r'], ['세액', 64, 'r'], ['비고', 43.28, 'l']]
+    : [['월일', 34, 'c'], ['품　　명', 178, 'l'], ['규격', 70, 'c'], ['수량', 42, 'r'], ['단가', 70, 'r'], ['금액', 82, 'r'], ['비고', 55.28, 'l']];
+  const scale = w / CW;
+  const cw = cols.map(c => c[1] * scale);
+  const headH = big ? 18 : 16;
+  const tableTop = y;
+  L.rect(x, y, w, headH, 0.9);
+  let cx = x;
+  cols.forEach((c, i) => {
+    if (i) L.line(cx, y, cx, y + headH, 0.4);
+    L.cell(cx, y, cw[i], headH, c[0], { z: zl, al: 'c', b: true, c: 0.1, pad: 1 });
+    cx += cw[i];
+  });
+  y += headH;
+  const rowsTop = y;
+  ck.forEach((r, i) => {
+    const ry = y + i * rowH;
+    if (i) L.line(x, ry, x + w, ry, 0.35, 0.35);
+    if (!r) return;
+    const it = r.it, c = r.c;
+    const vals = withTax
+      ? [it.d || '', it.n || '', it.spec || '', c.qtyRaw ? String(num(it.qty)) : '', c.price ? won(c.price) : '', c.has ? won(c.supply) : '', c.has ? won(c.tax) : '', it.memo || '']
+      : [it.d || '', it.n || '', it.spec || '', c.qtyRaw ? String(num(it.qty)) : '', c.price ? won(c.price) : '', c.has ? won(c.supply) : '', it.memo || ''];
+    let vx = x;
+    cols.forEach((cl, j) => {
+      L.cell(vx, ry, cw[j], rowH, vals[j], { z: zc, al: cl[2], pad: j === 1 ? 4 : 3 });
+      vx += cw[j];
+    });
+  });
+  y += ck.length * rowH;
+  /* 세로 줄은 표 전체에 한 번에 */
+  let vx2 = x;
+  for (let i = 0; i < cols.length - 1; i++) { vx2 += cw[i]; L.line(vx2, rowsTop, vx2, y, 0.4); }
+  L.line(x, rowsTop, x + w, rowsTop, 0.5);
+
+  /* 합계(또는 소계) 줄 */
+  const sumH = big ? 19 : 17;
+  const pageSup = ck.reduce((a, r) => a + (r && r.c.has ? r.c.supply : 0), 0);
+  const pageTax = ck.reduce((a, r) => a + (r && r.c.has ? r.c.tax : 0), 0);
+  L.rect(x, y, w, sumH, 0.93, 0, 0.9);
+  const nameEnd = cw[0] + cw[1] + cw[2] + cw[3] + cw[4];
+  L.cell(x, y, nameEnd, sumH, last ? (pageN > 1 ? '합　　계 (전체)' : '합　　계') : '소　　계 (다음 장에 계속)', { z: zl + 0.4, al: 'c', b: true, c: 0.08 });
+  L.line(x + nameEnd, y, x + nameEnd, y + sumH, 0.5);
+  const sSup = last ? all.supply : pageSup, sTax = last ? all.tax : pageTax;
+  L.cell(x + nameEnd, y, cw[5], sumH, won(sSup), { z: zc + 0.4, al: 'r', b: true });
+  if (withTax) {
+    L.line(x + nameEnd + cw[5], y, x + nameEnd + cw[5], y + sumH, 0.4);
+    L.cell(x + nameEnd + cw[5], y, cw[6], sumH, won(sTax), { z: zc + 0.4, al: 'r', b: true });
+    L.line(x + nameEnd + cw[5] + cw[6], y, x + nameEnd + cw[5] + cw[6], y + sumH, 0.4);
+    L.cell(x + nameEnd + cw[5] + cw[6], y, cw[7], sumH, '', { z: zc });
+  }
+  y += sumH;
+  L.rect(x, tableTop, w, y - tableTop, null, 0, 0.9);
+
+  /* 5. 정산 상자 — 전잔액 · 이번 합계 · 입금 · 미수 (거래명세서만, 마지막 장) */
+  if (T.bal && last) {
+    const bh = big ? 26 : 23;
+    const cells = [['전잔액', all.prev], ['이번 합계', all.total], ['합　계', all.prev + all.total], ['입금액', all.paid], ['미수 잔액', all.due]];
+    const bw = w / cells.length;
+    L.rect(x, y, w, bh, null, 0, 0.9);
+    cells.forEach((c, i) => {
+      const bx = x + i * bw;
+      if (i) L.line(bx, y, bx, y + bh, 0.4);
+      const isDue = i === cells.length - 1;
+      if (isDue) L.rect(bx, y, bw, bh, 0.94);
+      L.cell(bx, y + 1, bw, bh * 0.44, c[0], { z: zl - 0.2, al: 'c', b: true, c: 0.3, pad: 1 });
+      L.cell(bx, y + bh * 0.42, bw, bh * 0.58 - 1, won(c[1]), { z: zc + (isDue ? 1 : 0.2), al: 'c', b: isDue, pad: 2 });
+    });
+    y += bh;
+  }
+
+  /* 6. 아래 줄 — 결제 방법 · 계좌 · 인수자 */
+  const fh = big ? 24 : 21;
+  const bits = [];
+  if (s.payWay) bits.push('결제 ' + s.payWay);
+  if (s.account) bits.push('입금 ' + s.account);
+  if (s.memo) bits.push(String(s.memo).replace(/\s*\n\s*/g, ' '));
+  if (s.charge) bits.push('담당 ' + s.charge);
+  const noteW = T.receiver ? w * 0.63 : w;
+  L.rect(x, y, w, fh, null, 0, 0.9);
+  cell2(L, x, y, noteW, fh, bits.join('  ·  '), { z: zl + 0.2, c: 0.2, pad: 5 });
+  if (T.receiver) {
+    L.line(x + noteW, y, x + noteW, y + fh, 0.5);
+    const rx = x + noteW, rw = w - noteW;
+    const rlab = s.type === 'receive' ? '수령인' : '인수자';
+    L.cell(rx, y, 40, fh, rlab, { z: zl, al: 'c', b: true, c: 0.25 });
+    L.line(rx + 40, y, rx + 40, y + fh, 0.4);
+    L.cell(rx + 40, y, rw - 58, fh, s.receiver || '', { z: zc, pad: 4 });
+    L.cell(rx + rw - 20, y, 18, fh, '(인)', { z: zl - 0.4, al: 'c', c: 0.5, pad: 0 });
+    const sg = S.sign.rcv;
+    if (sg && sg.w && sg.h) {
+      const k = Math.min((fh + 4) / sg.h, 44 / sg.w);
+      L.img(rx + rw - 11 - sg.w * k / 2, y + fh / 2 - sg.h * k / 2, sg.w * k, sg.h * k, 'rcv');
+    }
+  }
+  y += fh;
+  return y;
+}
+
+/* ── 간이영수증 ── 한 매가 작아 따로 그린다. 인자는 drawForm 과 같은 순서로 둔다
+   (layoutDoc·fitRows 가 둘 중 하나를 골라 같은 방식으로 부르기 때문) */
+function drawReceipt(L, box, s, all, ck, part, pageNo, pageN, big) {
+  const x = box.x, w = box.w;
+  let y = box.y;
+  const zc = big ? 10 : 9, zl = big ? 8.8 : 8;
+  L.rect(x, y, w, box.h, null, 0, 1.1);
+  const px = x + 12, pw = w - 24;
+  y += big ? 14 : 10;
+  const title = spread(s.titles.receipt || '영 수 증');
+  const tz = big ? 22 : 17;
+  L.txt(x + (w - L.w(title, tz, true)) / 2, y + tz, title, tz, true);
+  if (s.docNo) L.cell(px, y + 2, pw * 0.4, 14, 'No. ' + s.docNo, { z: zl, c: 0.4 });
+  L.cell(px + pw * 0.6, y + 2, pw * 0.4, 14, part === 'sup' ? '( 발행자 보관용 )' : '( 영수증 원본 )', { z: zl, al: 'r', c: 0.4 });
+  y += tz + (big ? 12 : 8);
+
+  const rowH = big ? 20 : 17;
+  /* 받는 사람 */
+  L.cell(px, y, pw, rowH, (s.buy.name || '') + (s.buy.name ? '  ' : '') + '귀하', { z: zc + 1, b: true });
+  L.line(px, y + rowH - 2, px + Math.min(pw * 0.6, 240), y + rowH - 2, 0.5);
+  y += rowH + 2;
+  /* 금액 */
+  L.rect(px, y, pw, rowH + 6, 0.96, 0, 0.8);
+  L.cell(px, y, 46, rowH + 6, '금　액', { z: zl, al: 'c', b: true, c: 0.2 });
+  L.line(px + 46, y, px + 46, y + rowH + 6, 0.4);
+  L.cell(px + 46, y, pw - 46, rowH + 6, `금 ${korAmount(all.total)}원정   (₩${won(all.total)})`, { z: zc + 1, b: true, al: 'r' });
+  y += rowH + 10;
+  /* 품목 */
+  const cols = [['품　　목', pw * 0.44, 'l'], ['수량', pw * 0.12, 'r'], ['단가', pw * 0.2, 'r'], ['금액', pw * 0.24, 'r']];
+  const hH = big ? 17 : 15;
+  L.rect(px, y, pw, hH, 0.9);
+  let cx = px;
+  cols.forEach((c, i) => { if (i) L.line(cx, y, cx, y + hH, 0.4); L.cell(cx, y, c[1], hH, c[0], { z: zl, al: 'c', b: true, c: 0.1, pad: 1 }); cx += c[1]; });
+  const top = y; y += hH;
+  ck.forEach((r, i) => {
+    const ry = y + i * rowH;
+    if (i) L.line(px, ry, px + pw, ry, 0.35, 0.35);
+    if (!r) return;
+    const it = r.it, c = r.c;
+    const vals = [it.n || '', c.qtyRaw ? String(num(it.qty)) : '', c.price ? won(c.price) : '', c.has ? won(c.total) : ''];
+    let vx = px;
+    cols.forEach((cl, j) => { L.cell(vx, ry, cl[1], rowH, vals[j], { z: zc - 0.4, al: cl[2] }); vx += cl[1]; });
+  });
+  y += ck.length * rowH;
+  let vx2 = px;
+  for (let i = 0; i < cols.length - 1; i++) { vx2 += cols[i][1]; L.line(vx2, top, vx2, y, 0.4); }
+  L.rect(px, top, pw, y - top, null, 0, 0.8);
+  y += big ? 10 : 7;
+
+  const p = parseD(s.date);
+  const dstr = p ? `${p.y} 년 ${p.m} 월 ${p.d} 일` : '';
+  L.cell(px, y, pw, rowH, '위 금액을 정히 영수함.', { z: zc, b: true, al: 'c' });
+  y += rowH;
+  L.cell(px, y, pw, rowH, dstr, { z: zc, al: 'c' });
+  y += rowH + (big ? 6 : 3);
+
+  /* 공급자 */
+  const bx = px + pw * 0.34, bw = pw * 0.66;
+  const lines = [
+    ['등록번호', bizFmt(s.sup.biz)],
+    ['상　　호', s.sup.name],
+    ['성　　명', s.sup.ceo],
+    ['주　　소', s.sup.addr],
+    ['업태/종목', [s.sup.biz1, s.sup.biz2].filter(Boolean).join(' / ')]
+  ].filter(l => l[1] || l[0] === '성　　명');
+  const lh = big ? 15 : 13;
+  L.rect(bx, y, bw, lines.length * lh, null, 0, 0.7);
+  lines.forEach((l, i) => {
+    const ly = y + i * lh;
+    if (i) L.line(bx, ly, bx + bw, ly, 0.3, 0.4);
+    L.rect(bx, ly, 54, lh, 0.96);
+    L.cell(bx, ly, 54, lh, l[0], { z: zl - 0.4, al: 'c', b: true, c: 0.2, pad: 1 });
+    L.line(bx + 54, ly, bx + 54, ly + lh, 0.35);
+    if (l[0] === '성　　명') {
+      L.cell(bx + 54, ly, bw - 54 - 18, lh, l[1] || '', { z: zc - 0.6, pad: 3 });
+      L.cell(bx + bw - 19, ly, 18, lh, '(인)', { z: zl - 0.8, al: 'c', c: 0.5, pad: 0 });
+      const sg = S.sign.sup;
+      if (sg && sg.w && sg.h) {
+        const k = Math.min((lh + 6) / sg.h, 34 / sg.w);
+        L.img(bx + bw - 10 - sg.w * k / 2, ly + lh / 2 - sg.h * k / 2, sg.w * k, sg.h * k, 'sup');
+      }
+    } else L.cell(bx + 54, ly, bw - 54, lh, l[1] || '', { z: zc - 0.6, pad: 3 });
+  });
+  return y + lines.length * lh;
+}
+
+/* ── 몇 줄이 한 매에 들어가나 ──
+   칸 높이를 손으로 더해 두면 문구가 두 줄이 되거나 공급자 줄 수가 달라질 때 어긋난다
+   → 빈 줄로 한 번 그려 보고 상자 밖으로 나가면 줄이고, 남으면 늘린다 */
+function fitRows(s, boxH, big, all) {
+  const bottom = PG.T + boxH;
+  const draw = s.type === 'receipt' ? drawReceipt : drawForm;
+  const measure = per => {
+    const t = new Lay('sans');
+    return draw(t, { x: PG.L, y: PG.T, w: CW, h: boxH }, s, all, new Array(per).fill(null), 'buy', 1, 1, big);
+  };
+  let per = Math.max(1, rowsPerBox(s, boxH, big));
+  let guard = 0;
+  while (per > 1 && measure(per) > bottom && guard++ < 60) per--;
+  while (per < 60 && measure(per + 1) <= bottom && guard++ < 120) per++;
+  return per;
+}
+function rowsPerBox(s, boxH, big) {
+  const T = TYPES[s.type], V = VATS[s.vat] || VATS.add;
+  if (s.type === 'receipt') {
+    const rowH = big ? 20 : 17;
+    const fixed = (big ? 14 : 10) + (big ? 22 : 17) + (big ? 12 : 8) + (big ? 20 : 17) + 2 +
+      (big ? 26 : 23) + 10 + (big ? 17 : 15) + (big ? 10 : 7) + (big ? 20 : 17) * 2 + (big ? 6 : 3) + (big ? 15 : 13) * 5 + 10;
+    return Math.max(2, Math.floor((boxH - fixed) / rowH));
+  }
+  const rowH = big ? 17 : 15;
+  const fixed = (big ? 42 : 32) + (big ? 16 : 14.5) * 4 + (big ? 24 : 21) + (big ? 18 : 16) +
+    (big ? 19 : 17) + (T.bal ? (big ? 26 : 23) : 0) + (big ? 24 : 21);
+  return Math.max(3, Math.floor((boxH - fixed) / rowH));
+}
+
+function layoutDoc(s) {
+  const face = s.font === 'sans' ? 'sans' : 'serif';
+  const all = calcAll(s);
+  const big = s.copies === '1';
+  const boxH = big ? CH : (CH - CUTGAP) / 2;
+  const per = fitRows(s, boxH, big, all);
+
+  /* 실제로 쓴 줄만 뽑되, 서식이 휑해 보이지 않게 빈 줄로 채운다 */
+  const used = [];
+  s.items.forEach((it, i) => { const c = all.rows[i]; if (c.has) used.push({ it, c }); });
+  const chunks = [];
+  if (!used.length) chunks.push([]);
+  for (let i = 0; i < used.length; i += per) chunks.push(used.slice(i, i + per));
+  const pages = chunks.map(ck => { const a = ck.slice(); while (a.length < per) a.push(null); return a; });
+
+  const L = new Lay(face);
+  pages.forEach((ck, i) => {
+    if (i) L.add();
+    const draw = s.type === 'receipt' ? drawReceipt : drawForm;
+    if (big) {
+      draw(L, { x: PG.L, y: PG.T, w: CW, h: boxH }, s, all, ck, 'buy', i + 1, pages.length, true);
+    } else {
+      draw(L, { x: PG.L, y: PG.T, w: CW, h: boxH }, s, all, ck, 'buy', i + 1, pages.length, false);
+      /* 가운데 자르는 선 */
+      const cy = PG.T + boxH + CUTGAP / 2;
+      L.line(PG.L - 8, cy, PG.W - PG.R + 8, cy, 0.35, 0.55);
+      L.cell(PG.L, cy - 9, CW, 9, '✂ 자르는 선', { z: 6.6, al: 'c', c: 0.55, pad: 0 });
+      draw(L, { x: PG.L, y: PG.T + boxH + CUTGAP, w: CW, h: boxH }, s, all, ck, 'sup', i + 1, pages.length, false);
+    }
+  });
+  return { pages: L.pages, face, all, per };
+}
+
+function buildDoc(s) {
+  const T = TYPES[s.type];
+  return { title: s.titles[s.type] || T.name, name: T.name };
+}
+/* ════════════════════════════════════════════════════════════
+   그리기 — 캔버스 (미리보기 · 이미지 · 인쇄)
+   ════════════════════════════════════════════════════════════ */
+const SIGN_IMG = new Map();
+/* 윤곽선(PDF 와 같은 글리프)을 Path2D 로 — 저장·인쇄용 그림은 이것으로 그린다.
+   바탕체는 작은 크기에서 글꼴 속 비트맵 글자를 꺼내 써서(24px 안팎) fillText 결과가 PDF 와 달라진다 */
+const _p2d = new Map();
+function glyphPath(key, ch) {
+  const k = key + '|' + ch;
+  let p = _p2d.get(k);
+  if (p === undefined) {
+    const g = traceGlyph(key, ch);
+    p = null;
+    if (g.path) {
+      p = new Path2D();
+      for (const ln of g.path.split(/\n/)) {
+        const a = ln.split(' ');
+        if (a.length === 3) { if (a[2] === 'm') p.moveTo(+a[0], -a[1]); else p.lineTo(+a[0], -a[1]); }
+        else if (ln === 'h') p.closePath();
+      }
+    }
+    _p2d.set(k, p);
+  }
+  return p;
+}
+const grayCss = v => { const k = Math.round(255 * (v || 0)); return `rgb(${k},${k},${k})`; };
+function paintPage(ctx, page, sc, face, vector) {
+  ctx.save();
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, PG.W * sc, PG.H * sc);
+  ctx.textBaseline = 'alphabetic';
+  ctx.lineCap = 'butt';
+  let font = '';
+  for (const op of page.ops) {
+    if (op.o === 't') {
+      const key = fkey(face, op.b), f = fcss(key, op.z * sc);
+      if (f !== font) { ctx.font = f; font = f; }
+      ctx.fillStyle = grayCss(op.c);
+      let x = op.x;
+      const gs = op.z * sc / 1000;
+      for (const ch of op.s) {
+        if (!/\s/.test(ch)) {
+          if (!vector) ctx.fillText(ch, x * sc, op.y * sc);
+          else { const p = glyphPath(key, ch); if (p) { ctx.save(); ctx.translate(x * sc, op.y * sc); ctx.scale(gs, gs); ctx.fill(p); ctx.restore(); } }
+        }
+        x += ch === ' ' && op.sp != null ? op.sp : adv(key, ch) * op.z;
+      }
+    } else if (op.o === 'l') {
+      ctx.strokeStyle = grayCss(op.c); ctx.lineWidth = Math.max(0.75, op.w * sc);
+      ctx.beginPath(); ctx.moveTo(op.x1 * sc, op.y1 * sc); ctx.lineTo(op.x2 * sc, op.y2 * sc); ctx.stroke();
+    } else if (op.o === 'r') {
+      if (op.f != null) { ctx.fillStyle = grayCss(op.f); ctx.fillRect(op.x * sc, op.y * sc, op.w * sc, op.h * sc); }
+      if (op.s != null) { ctx.strokeStyle = grayCss(op.s); ctx.lineWidth = Math.max(0.75, op.lw * sc); ctx.strokeRect(op.x * sc, op.y * sc, op.w * sc, op.h * sc); }
+    } else if (op.o === 'i') {
+      const im = SIGN_IMG.get(op.ref);
+      if (im && im.complete && im.naturalWidth) ctx.drawImage(im, op.x * sc, op.y * sc, op.w * sc, op.h * sc);
+    }
+  }
+  ctx.restore();
+}
+function pageCanvas(page, face, sc, vector) {
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(PG.W * sc); cv.height = Math.round(PG.H * sc);
+  paintPage(cv.getContext('2d'), page, sc, face, vector);
+  return cv;
+}
+const canvasBlob = (cv, type, q) => new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('toBlob')), type || 'image/png', q));
+
+/* 여러 쪽을 세로로 이은 한 장 — 카톡으로 보내기 좋게. iOS 캔버스 면적 한계(약 1,670만 화소) 아래로 */
+async function makeImage(lay) {
+  const pages = lay.pages;
+  const gapPt = 14;
+  let sc = 1654 / PG.W;                         // 200dpi
+  const area = s => Math.round(PG.W * s) * Math.round((PG.H * pages.length + gapPt * (pages.length - 1)) * s);
+  while (area(sc) > 14e6) sc *= 0.92;
+  const w = Math.round(PG.W * sc), ph = Math.round(PG.H * sc), gap = Math.round(gapPt * sc);
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = ph * pages.length + gap * (pages.length - 1);
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#cfc8be'; ctx.fillRect(0, 0, cv.width, cv.height);
+  for (let i = 0; i < pages.length; i++) {
+    ctx.save(); ctx.translate(0, i * (ph + gap));
+    ctx.beginPath(); ctx.rect(0, 0, w, ph); ctx.clip();
+    paintPage(ctx, pages[i], sc, lay.face, true);
+    ctx.restore();
+    await yieldUI();
+  }
+  return canvasBlob(cv, 'image/png');
+}
+
+/* ════════════════════════════════════════════════════════════
+   PDF — 직접 쓴다 (글자는 Type3 윤곽선, 서명은 SMask 달린 이미지)
+   ════════════════════════════════════════════════════════════ */
+const te = new TextEncoder();
+const latin1 = s => { const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 255; return u; };
+const pf = n => { const v = Math.round(n * 1000) / 1000; return Object.is(v, -0) ? '0' : String(v); };
+async function deflate(u8) {
+  if (typeof CompressionStream === 'undefined') return null;
+  try {
+    const st = new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate'));
+    return new Uint8Array(await new Response(st).arrayBuffer());
+  } catch (e) { return null; }
+}
+async function pdfStream(dict, u8) {
+  const z = u8.length > 60 ? await deflate(u8) : null;
+  return z && z.length < u8.length ? { dict: dict + ' /Filter /FlateDecode', data: z } : { dict, data: u8 };
+}
+const utf16hex = s => { let h = 'FEFF'; for (let i = 0; i < s.length; i++) h += s.charCodeAt(i).toString(16).toUpperCase().padStart(4, '0'); return h; };
+class PdfW {
+  constructor() { this.objs = [null]; }
+  alloc() { this.objs.push(null); return this.objs.length - 1; }
+  set(n, body) { this.objs[n] = body; }
+  blob(root, info) {
+    const parts = [], offs = [];
+    let off = 0;
+    const push = u => { parts.push(u); off += u.length; };
+    push(latin1('%PDF-1.7\n%' + String.fromCharCode(226, 227, 207, 211) + '\n'));
+    for (let i = 1; i < this.objs.length; i++) {
+      offs[i] = off;
+      const o = this.objs[i];
+      if (o && o.data) {
+        push(latin1(`${i} 0 obj\n<< ${o.dict} /Length ${o.data.length} >>\nstream\n`)); push(o.data); push(latin1('\nendstream\nendobj\n'));
+      } else push(latin1(`${i} 0 obj\n${o == null ? 'null' : o}\nendobj\n`));
+    }
+    const xref = off;
+    let x = `xref\n0 ${this.objs.length}\n0000000000 65535 f \n`;
+    for (let i = 1; i < this.objs.length; i++) x += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+    let id = ''; for (let i = 0; i < 16; i++) id += Math.floor(Math.random() * 256).toString(16).padStart(2, '0');
+    x += `trailer\n<< /Size ${this.objs.length} /Root ${root} 0 R /Info ${info} 0 R /ID [<${id}> <${id}>] >>\nstartxref\n${xref}\n%%EOF\n`;
+    push(latin1(x));
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+}
+/* 새 글자용 Type3 글꼴 묶음 — 한 벌에 코드 223개(33~255, 32 는 띄어쓰기), 넘치면 다음 벌 */
+class Type3Set {
+  constructor() { this.byKey = new Map(); this.seq = 0; }
+  encode(key, text) {
+    let list = this.byKey.get(key);
+    if (!list) { list = []; this.byKey.set(key, list); }
+    const out = [];
+    let cur = null;
+    for (const ch of Array.from(text)) {
+      let chunk = null, code = 0;
+      if (ch === ' ') { chunk = (cur && cur.chunk) || list[list.length - 1] || this.newChunk(key, list); code = 32; }
+      else {
+        for (const c of list) { const v = c.codes.get(ch); if (v !== undefined) { chunk = c; code = v; break; } }
+        if (!chunk) {
+          chunk = list[list.length - 1];
+          if (!chunk || chunk.next > 255) chunk = this.newChunk(key, list);
+          code = chunk.next++;
+          chunk.codes.set(ch, code);
+        }
+      }
+      if (!cur || cur.chunk !== chunk) { cur = { chunk, codes: [], chars: [] }; out.push(cur); }
+      cur.codes.push(code); cur.chars.push(ch);
+    }
+    return out;
+  }
+  newChunk(key, list) { const c = { key, id: ++this.seq, codes: new Map([[' ', 32]]), next: 33, ref: 0 }; list.push(c); return c; }
+  count() { let n = 0; for (const list of this.byKey.values()) for (const c of list) n += c.codes.size; return n; }
+  async build(W, progress) {
+    const total = this.count(); let done = 0;
+    for (const [key, list] of this.byKey) {
+      for (const c of list) {
+        const fontRef = W.alloc();
+        c.ref = fontRef;
+        const procs = [], diffs = [], uni = [];
+        const widths = new Array(224).fill(0);
+        let bx0 = 0, by0 = 0, bx1 = 0, by1 = 0;
+        const entries = Array.from(c.codes.entries()).sort((a, b) => a[1] - b[1]);
+        for (const [ch, code] of entries) {
+          const g = traceGlyph(key, ch);
+          const body = `${g.adv} 0 ${g.bbox.join(' ')} d1\n${g.path}`;
+          const n = W.alloc();
+          W.set(n, await pdfStream('', te.encode(body)));
+          procs.push(`/g${code} ${n} 0 R`);
+          diffs.push(`${code} /g${code}`);
+          widths[code - 32] = g.adv;
+          bx0 = Math.min(bx0, g.bbox[0]); by0 = Math.min(by0, g.bbox[1]); bx1 = Math.max(bx1, g.bbox[2]); by1 = Math.max(by1, g.bbox[3]);
+          uni.push([code, ch]);
+          if (++done % 24 === 0) { if (progress) progress(done / total); await yieldUI(); }
+        }
+        const tu = W.alloc();
+        W.set(tu, await pdfStream('', te.encode(toUnicodeCMap(uni))));
+        W.set(fontRef, `<< /Type /Font /Subtype /Type3 /FontBBox [${bx0} ${by0} ${bx1} ${by1}] /FontMatrix [0.001 0 0 0.001 0 0] ` +
+          `/CharProcs << ${procs.join(' ')} >> /Encoding << /Type /Encoding /Differences [${diffs.join(' ')}] >> ` +
+          `/FirstChar 32 /LastChar 255 /Widths [${widths.join(' ')}] /Resources << /ProcSet [/PDF] >> /ToUnicode ${tu} 0 R >>`);
+      }
+    }
+  }
+}
+function toUnicodeCMap(pairs) {
+  const hx = (v, n) => v.toString(16).toUpperCase().padStart(n, '0');
+  let s = '/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n' +
+    '/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n1 begincodespacerange\n<00> <FF>\nendcodespacerange\n';
+  for (let i = 0; i < pairs.length; i += 100) {
+    const blk = pairs.slice(i, i + 100);
+    s += blk.length + ' beginbfchar\n';
+    for (const [code, ch] of blk) {
+      let u = '';
+      for (let k = 0; k < ch.length; k++) u += hx(ch.charCodeAt(k), 4);
+      s += '<' + hx(code, 2) + '> <' + u + '>\n';
+    }
+    s += 'endbfchar\n';
+  }
+  return s + 'endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n';
+}
+async function pdfImage(W, im) {
+  let w = im.naturalWidth, h = im.naturalHeight;
+  const k = Math.min(1, 900 / w, 400 / h);
+  w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const x = cv.getContext('2d'); x.drawImage(im, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data;
+  const n = w * h, rgb = new Uint8Array(n * 3), a = new Uint8Array(n);
+  for (let i = 0, j = 0, q = 0; i < n; i++, j += 4, q += 3) { rgb[q] = d[j]; rgb[q + 1] = d[j + 1]; rgb[q + 2] = d[j + 2]; a[i] = d[j + 3]; }
+  const sm = W.alloc();
+  W.set(sm, await pdfStream(`/Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceGray /BitsPerComponent 8`, a));
+  const io = W.alloc();
+  W.set(io, await pdfStream(`/Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /SMask ${sm} 0 R`, rgb));
+  return io;
+}
+async function makePDF(lay, title, progress) {
+  const W = new PdfW();
+  const cat = W.alloc(), pagesN = W.alloc(), info = W.alloc();
+  const t3 = new Type3Set();
+  const imgs = new Map();
+  let imgSeq = 0;
+  const contents = [];
+  for (const pg of lay.pages) {
+    const out = ['0 J 0 j'];
+    const fonts = new Set(), used = new Set();
+    let lastFill = -1;
+    const fill = g => { if (g !== lastFill) { out.push(pf(g) + ' g'); lastFill = g; } };
+    for (const op of pg.ops) {
+      if (op.o === 't') {
+        const key = fkey(lay.face, op.b);
+        fill(op.c || 0);
+        let x = op.x;
+        const y = PG.H - op.y;
+        const tw = op.sp != null ? op.sp - adv(key, ' ') * op.z : 0;     // 띄어쓰기 폭 보정(Tw 는 코드 32 에만 붙는다)
+        for (const sg of t3.encode(key, op.s)) {
+          fonts.add(sg.chunk);
+          let hex = '';
+          for (const cd of sg.codes) hex += cd.toString(16).padStart(2, '0');
+          out.push(`BT /T${sg.chunk.id} ${pf(op.z)} Tf ${pf(tw)} Tw ${pf(x)} ${pf(y)} Td <${hex}> Tj ET`);
+          for (const ch of sg.chars) x += ch === ' ' && op.sp != null ? op.sp : adv(key, ch) * op.z;
+        }
+      } else if (op.o === 'l') {
+        out.push(`${pf(op.w)} w ${pf(op.c || 0)} G ${pf(op.x1)} ${pf(PG.H - op.y1)} m ${pf(op.x2)} ${pf(PG.H - op.y2)} l S`);
+      } else if (op.o === 'r') {
+        if (op.f != null) { fill(op.f); out.push(`${pf(op.x)} ${pf(PG.H - op.y - op.h)} ${pf(op.w)} ${pf(op.h)} re f`); }
+        if (op.s != null) out.push(`${pf(op.lw)} w ${pf(op.s)} G ${pf(op.x)} ${pf(PG.H - op.y - op.h)} ${pf(op.w)} ${pf(op.h)} re S`);
+      } else if (op.o === 'i') {
+        const im = SIGN_IMG.get(op.ref);
+        if (!im || !im.naturalWidth) continue;
+        if (!imgs.has(op.ref)) imgs.set(op.ref, { id: ++imgSeq, n: await pdfImage(W, im) });
+        const e = imgs.get(op.ref);
+        used.add(op.ref);
+        out.push(`q ${pf(op.w)} 0 0 ${pf(op.h)} ${pf(op.x)} ${pf(PG.H - op.y - op.h)} cm /Im${e.id} Do Q`);
+      }
+    }
+    contents.push({ s: out.join('\n') + '\n', fonts, used });
+  }
+  await t3.build(W, progress);
+  const kids = [];
+  for (const ct of contents) {
+    const cn = W.alloc();
+    W.set(cn, await pdfStream('', latin1(ct.s)));
+    const fr = Array.from(ct.fonts).map(c => `/T${c.id} ${c.ref} 0 R`).join(' ');
+    const xr = Array.from(ct.used).map(r => `/Im${imgs.get(r).id} ${imgs.get(r).n} 0 R`).join(' ');
+    const pn = W.alloc();
+    W.set(pn, `<< /Type /Page /Parent ${pagesN} 0 R /MediaBox [0 0 ${pf(PG.W)} ${pf(PG.H)}] ` +
+      `/Resources << /ProcSet [/PDF /Text /ImageC] /Font << ${fr} >>${xr ? ` /XObject << ${xr} >>` : ''} >> /Contents ${cn} 0 R >>`);
+    kids.push(pn);
+  }
+  W.set(pagesN, `<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`);
+  W.set(cat, `<< /Type /Catalog /Pages ${pagesN} 0 R /ViewerPreferences << /DisplayDocTitle true >> >>`);
+  const t = new Date(), p2 = v => String(v).padStart(2, '0');
+  const ds = `${t.getFullYear()}${p2(t.getMonth() + 1)}${p2(t.getDate())}${p2(t.getHours())}${p2(t.getMinutes())}${p2(t.getSeconds())}`;
+  W.set(info, `<< /Title <${utf16hex(title)}> /Creator <${utf16hex('거래명세서 만들기')}> /Producer (trade_statement) /CreationDate (D:${ds}) >>`);
+  return W.blob(cat, info);
+}
+
+const xesc = s => String(s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '').replace(/[&<>"]/g, c => ESC[c]);
+
+/* 무압축(stored) zip — docx 는 이것으로 충분하다 */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u) { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC_T[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files) {
+  const d = new Date();
+  const dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(), tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const parts = [], central = [];
+  let off = 0;
+  for (const f of files) {
+    const nm = te.encode(f.name), crc = crc32(f.data), sz = f.data.length;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, tm, true); h.setUint16(12, dt, true); h.setUint32(14, crc, true); h.setUint32(18, sz, true); h.setUint32(22, sz, true);
+    h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), nm, f.data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, tm, true); c.setUint16(14, dt, true); c.setUint32(16, crc, true); c.setUint32(20, sz, true); c.setUint32(24, sz, true);
+    c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), nm);
+    off += 30 + nm.length + sz;
+  }
+  const cdSize = central.reduce((a, u) => a + u.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, cdSize, true); e.setUint32(16, off, true);
+  const all = parts.concat(central, [new Uint8Array(e.buffer)]);
+  const out = new Uint8Array(all.reduce((a, u) => a + u.length, 0));
+  let p = 0; for (const u of all) { out.set(u, p); p += u.length; }
+  return out;
+}
+
+/* ════════════════════════════════════════════════════════════
+   엑셀(xlsx) — Office Open XML SpreadsheetML.
+   「거래명세서 양식 엑셀」을 찾는 사람이 많아, 값만 박아 넣지 않고
+   수량·단가를 고치면 공급가액·세액·합계·한글 금액·미수 잔액이 따라 바뀌도록 수식으로 넣는다.
+   문자열은 sharedStrings 없이 inlineStr 로 — 파일 하나가 줄어든다
+
+   [배치] 칸 폭은 품목 표에 맞춘다(월일·품명·규격·수량·단가·공급가액·세액·비고).
+   다른 표가 같은 열을 쓰면 좁은 열에 긴 글이 들어가 잘린다(2026-09-18 실제 화면:
+   사업장 주소가 단가 열에, 「공급받는자」가 월일 열에 들어가 잘렸다) →
+   공급자·공급받는 자는 가로 한 줄씩이 아니라 「항목 × 두 회사」 세로 표로 돌려
+   값 칸을 여러 열에 걸쳐 병합하고, 정산은 「항목 · 값」 두 칸짜리 세로 표로 둔다.
+   ════════════════════════════════════════════════════════════ */
+const COLN = n => { let s = ''; n = n + 1; while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); } return s; };
+
+/* 스타일 번호 — styles.xml 의 cellXfs 순서와 같아야 한다 */
+const XS = { plain: 0, title: 1, head: 2, lab: 3, text: 4, num: 5, bnum: 6, btext: 7, note: 8, ctext: 9, big: 10, warn: 11, kor: 12, hint: 13 };
+
+function xlStyles() {
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<numFmts count="1"><numFmt numFmtId="176" formatCode="#,##0"/></numFmts>' +
+    '<fonts count="6">' +
+    '<font><sz val="10"/><name val="맑은 고딕"/><family val="2"/></font>' +
+    '<font><b/><sz val="10"/><name val="맑은 고딕"/><family val="2"/></font>' +
+    '<font><b/><sz val="18"/><name val="맑은 고딕"/><family val="2"/></font>' +
+    '<font><sz val="9"/><color rgb="FF555555"/><name val="맑은 고딕"/><family val="2"/></font>' +
+    '<font><b/><sz val="12"/><name val="맑은 고딕"/><family val="2"/></font>' +
+    '<font><b/><sz val="11"/><name val="맑은 고딕"/><family val="2"/></font>' +
+    '</fonts>' +
+    '<fills count="4">' +
+    '<fill><patternFill patternType="none"/></fill>' +
+    '<fill><patternFill patternType="gray125"/></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFEDF1F5"/><bgColor indexed="64"/></patternFill></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFFFF4E6"/><bgColor indexed="64"/></patternFill></fill>' +
+    '</fills>' +
+    '<borders count="2">' +
+    '<border><left/><right/><top/><bottom/><diagonal/></border>' +
+    '<border><left style="thin"><color rgb="FF9AA6B2"/></left><right style="thin"><color rgb="FF9AA6B2"/></right>' +
+    '<top style="thin"><color rgb="FF9AA6B2"/></top><bottom style="thin"><color rgb="FF9AA6B2"/></bottom><diagonal/></border>' +
+    '</borders>' +
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+    '<cellXfs count="14">' +
+    /* 0 plain */
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center"/></xf>' +
+    /* 1 title */
+    '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+    /* 2 head */
+    '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+    /* 3 lab */
+    '<xf numFmtId="0" fontId="3" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+    /* 4 text — 칸보다 길면 잘리지 않고 글자가 줄어든다 */
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" shrinkToFit="1"/></xf>' +
+    /* 5 num */
+    '<xf numFmtId="176" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+    /* 6 bnum */
+    '<xf numFmtId="176" fontId="1" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+    /* 7 btext */
+    '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+    /* 8 note */
+    '<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>' +
+    /* 9 ctext */
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" shrinkToFit="1"/></xf>' +
+    /* 10 big */
+    '<xf numFmtId="176" fontId="4" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+    /* 11 warn */
+    '<xf numFmtId="176" fontId="4" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+    /* 12 kor — 한글 금액 */
+    '<xf numFmtId="0" fontId="5" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" shrinkToFit="1"/></xf>' +
+    /* 13 hint — 정산 칸 옆 설명(테두리 없음) */
+    '<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>' +
+    '</cellXfs>' +
+    '<cellStyles count="1"><cellStyle name="표준" xfId="0" builtinId="0"/></cellStyles>' +
+    '</styleSheet>';
+}
+
+function makeXLSX(s) {
+  const all = calcAll(s), V = VATS[s.vat] || VATS.add, T = TYPES[s.type];
+  const withTax = V.col;
+  const NC = withTax ? 8 : 7;                 /* 칸 수 */
+  const LAST = NC - 1;
+  const rows = [];                             /* [{n, h, cells:[{c, v, t, f, s}]}] — c 는 0부터인 칸 번호 */
+  const merges = [];
+  let r = 0;                                   /* 지금 줄 번호(1부터) */
+  const txt = (c, v, st) => ({ c, v: v == null ? '' : String(v), t: 's', s: st == null ? XS.text : st });
+  const nmb = (c, v, st) => ({ c, v, t: 'n', s: st == null ? XS.num : st });
+  const fml = (c, f, v, st) => ({ c, f, v, s: st == null ? XS.num : st });
+  /* 병합 칸 — 엑셀은 병합 범위의 테두리를 칸마다 따로 그린다. 첫 칸에만 스타일을 주면
+     선이 첫 칸 폭에서 끊기므로, 나머지 칸도 같은 스타일의 빈 칸으로 채운다 */
+  const span = (c1, c2, first) => {
+    const out = [first];
+    for (let c = c1 + 1; c <= c2; c++) out.push(txt(c, '', first.s));
+    out.m = [c1, c2];
+    return out;
+  };
+  const put = (parts, h) => {
+    r++;
+    const cells = [];
+    for (const p of parts) {
+      if (!p) continue;
+      if (Array.isArray(p)) {
+        cells.push(...p);
+        if (p.m && p.m[1] > p.m[0]) merges.push(COLN(p.m[0]) + r + ':' + COLN(p.m[1]) + r);
+      } else cells.push(p);
+    }
+    cells.sort((a, b) => a.c - b.c);          /* 한 줄 안의 칸은 열 순서대로 써야 엑셀이 받아들인다 */
+    rows.push({ n: r, h, cells });
+    return r;
+  };
+
+  /* 제목 · 문서 정보 */
+  put([span(0, LAST, txt(0, s.titles[s.type] || T.name, XS.title))], 30);
+  put([txt(0, '문서번호', XS.lab), txt(1, s.docNo || '', XS.ctext),
+    txt(2, '거래일자', XS.lab), span(3, 4, txt(3, kDate(s.date), XS.ctext)),
+    txt(5, '부가세', XS.lab), span(6, LAST, txt(6, V.name, XS.ctext))], 20);
+  put([], 8);
+
+  /* 공급받는 자 · 공급자 — 인쇄 서식과 같은 순서(왼쪽이 받는 쪽) */
+  const L1 = 1, L2 = 3, R1 = 4, R2 = LAST;
+  put([txt(0, '구분', XS.head), span(L1, L2, txt(L1, '공급받는자', XS.head)), span(R1, R2, txt(R1, '공급자', XS.head))], 20);
+  const prow = (lab, a, b, st) => put([txt(0, lab, XS.lab), span(L1, L2, txt(L1, a, st)), span(R1, R2, txt(R1, b, st))], 19);
+  prow('등록번호', bizFmt(s.buy.biz), bizFmt(s.sup.biz), XS.ctext);
+  prow('상호', s.buy.name, s.sup.name);
+  prow('대표자', s.buy.ceo, s.sup.ceo);
+  prow('사업장 주소', s.buy.addr, s.sup.addr);
+  prow('업태', s.buy.biz1, s.sup.biz1);
+  prow('종목', s.buy.biz2, s.sup.biz2);
+  prow('전화', s.buy.tel, s.sup.tel);
+  put([], 8);
+
+  /* 품목 */
+  const heads = withTax
+    ? ['월일', '품명', '규격', '수량', '단가', '공급가액', '세액', '비고']
+    : ['월일', '품명', '규격', '수량', '단가', '금액', '비고'];
+  put(heads.map((h, i) => txt(i, h, XS.head)), 20);
+  const first = r + 1;
+  const used = all.rows.map((c, i) => ({ c, it: s.items[i] })).filter(o => o.c.has);
+  const list = used.length ? used : [{ c: calcItem(emptyItem(), s), it: emptyItem() }];
+  /* 수식 — 「원 단위」 선택에 맞춰 ROUND/ROUNDDOWN/ROUNDUP 을 쓴다 */
+  const R = s.round === 'floor' ? 'ROUNDDOWN' : s.round === 'ceil' ? 'ROUNDUP' : 'ROUND';
+  list.forEach(o => {
+    const rn = r + 1;
+    const q = 'D' + rn, p = 'E' + rn, sup = 'F' + rn;
+    /* 수량 칸이 비면 도구처럼 1 로 본다 — 「1×단가」로 박아 두면 엑셀에서 나중에 수량을 적어도 합계가 안 바뀐다 */
+    const mult = `IF(${q}="",1,${q})`;
+    const fSup = s.vat === 'inc' ? `${R}(${R}(${mult}*${p},0)/1.1,0)` : `${R}(${mult}*${p},0)`;
+    const fTax = s.vat === 'inc' ? `${R}(${mult}*${p},0)-${sup}` : (V.rate ? `${R}(${sup}*0.1,0)` : '0');
+    const cells = [txt(0, o.it.d || '', XS.ctext), txt(1, o.it.n || ''), txt(2, o.it.spec || '', XS.ctext),
+      o.c.qtyRaw ? nmb(3, o.c.qty) : txt(3, '', XS.num), nmb(4, o.c.price), fml(5, fSup, o.c.supply)];
+    if (withTax) cells.push(fml(6, fTax, o.c.tax));
+    cells.push(txt(LAST, o.it.memo || ''));
+    put(cells, 19);
+  });
+  const lastRow = r;
+  const sr = put([span(0, 4, txt(0, '합　계', XS.btext)),
+    fml(5, `SUM(F${first}:F${lastRow})`, all.supply, XS.bnum),
+    withTax ? fml(6, `SUM(G${first}:G${lastRow})`, all.tax, XS.bnum) : null,
+    txt(LAST, '', XS.btext)], 22);
+  const tr = put([span(0, 4, txt(0, withTax ? '총 합계 (공급가액 + 세액)' : '총 합계', XS.btext)),
+    span(5, LAST, fml(5, withTax ? `F${sr}+G${sr}` : `F${sr}`, all.total, XS.big))], 26);
+  /* 한글 금액도 수식으로 — 저장 때 글자로 박아 두면 수량을 고친 뒤 숫자와 한글이 어긋난다.
+     NUMBERSTRING 은 한글 엑셀에만 있는 함수라, 없는 프로그램(구글 시트 등)에서는 IFERROR 가 숫자 표기로 대신한다 */
+  const korF = `IFERROR("금 "&NUMBERSTRING(F${tr},1)&"원정","금 "&TEXT(F${tr},"#,##0")&"원정")`;
+  put([txt(0, '한글 금액', XS.lab), span(1, LAST, fml(1, korF, `금 ${korAmount(all.total)}원정`, XS.kor))], 22);
+  put([], 8);
+
+  /* 정산 — 「항목 · 값 · 설명」 세로 표 */
+  if (T.bal) {
+    const b1 = put([txt(0, '전잔액', XS.lab), nmb(1, all.prev), txt(2, '지난 거래에서 남은 외상값', XS.hint)], 20);
+    const b2 = put([txt(0, '이번 합계', XS.lab), fml(1, `F${tr}`, all.total), txt(2, '이 명세서의 총 합계', XS.hint)], 20);
+    const b3 = put([txt(0, '합계', XS.lab), fml(1, `B${b1}+B${b2}`, all.prev + all.total), txt(2, '전잔액 + 이번 합계', XS.hint)], 20);
+    const b4 = put([txt(0, '입금액', XS.lab), nmb(1, all.paid), txt(2, '이번에 받은 돈', XS.hint)], 20);
+    put([txt(0, '미수 잔액', XS.lab), fml(1, `B${b3}-B${b4}`, all.due, XS.warn), txt(2, '지금 남은 외상값 (합계 - 입금액)', XS.hint)], 24);
+    put([], 8);
+  }
+  /* 결제 · 비고 */
+  const mk = (lab, val) => put([txt(0, lab, XS.lab), span(1, LAST, txt(1, val, XS.text))], 20);
+  if (s.payWay) mk('결제 방법', s.payWay);
+  if (s.account) mk('입금 계좌', s.account);
+  if (s.receiver || T.receiver) mk(s.type === 'receive' ? '수령인' : '인수자', s.receiver);
+  if (s.charge) mk('담당자', s.charge);
+  if (s.memo) mk('비고', String(s.memo).replace(/\s*\n\s*/g, ' '));
+  put([], 10);
+  put([span(0, LAST, txt(0, '※ 거래명세서는 세법상 적격증빙이 아닙니다. 부가가치세 매입세액 공제를 받으려면 세금계산서·계산서·신용카드 매출전표·현금영수증을 따로 받아야 합니다(법인세법 제116조 제2항). 이 파일의 금액은 참고용입니다.', XS.note))], 34);
+
+  /* ── XML ── */
+  const widths = withTax ? [11, 26, 14, 8, 12, 14, 12, 14] : [11, 30, 16, 8, 13, 15, 16];
+  let cols = '<cols>';
+  widths.forEach((w, i) => { cols += `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`; });
+  cols += '</cols>';
+  let sd = '<sheetData>';
+  for (const row of rows) {
+    const ht = row.h ? ` ht="${row.h}" customHeight="1"` : '';
+    sd += `<row r="${row.n}"${ht}>`;
+    for (const c of row.cells) {
+      const ref = COLN(c.c) + row.n;
+      if (c.f != null) {
+        /* 글자를 돌려주는 수식은 t="str" 로 계산값을 적어 둔다 */
+        if (typeof c.v === 'string') sd += `<c r="${ref}" s="${c.s}" t="str"><f>${xesc(c.f)}</f><v>${xesc(c.v)}</v></c>`;
+        else sd += `<c r="${ref}" s="${c.s}"><f>${xesc(c.f)}</f><v>${isFinite(c.v) ? c.v : 0}</v></c>`;
+      } else if (c.t === 'n') sd += `<c r="${ref}" s="${c.s}"><v>${isFinite(c.v) ? c.v : 0}</v></c>`;
+      else if (c.v === '') sd += `<c r="${ref}" s="${c.s}"/>`;
+      else sd += `<c r="${ref}" s="${c.s}" t="inlineStr"><is><t xml:space="preserve">${xesc(c.v)}</t></is></c>`;
+    }
+    sd += '</row>';
+  }
+  sd += '</sheetData>';
+  const mg = merges.length ? `<mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '';
+  const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' +
+    `<sheetViews><sheetView workbookViewId="0" showGridLines="0"><selection activeCell="A1" sqref="A1"/></sheetView></sheetViews>` +
+    '<sheetFormatPr defaultRowHeight="18"/>' + cols + sd + mg +
+    '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>' +
+    '<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/>' +
+    '</worksheet>';
+
+  const wb = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+    '<workbookPr/><sheets><sheet name="' + xesc((TYPES[s.type] || {}).name || '거래명세서') + '" sheetId="1" r:id="rId1"/></sheets>' +
+    '<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>';
+  const ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+    '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+    '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>' +
+    '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>' +
+    '</Types>';
+  const rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>' +
+    '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>' +
+    '</Relationships>';
+  const wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+    '</Relationships>';
+  const iso8601 = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+  const core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
+    `<dc:title>${xesc(s.titles[s.type] || T.name)}</dc:title><cp:lastModifiedBy>trade_statement</cp:lastModifiedBy>` +
+    `<dcterms:created xsi:type="dcterms:W3CDTF">${iso8601}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${iso8601}</dcterms:modified></cp:coreProperties>`;
+  const app = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">' +
+    '<Application>trade_statement</Application></Properties>';
+
+  const f = (name, str) => ({ name, data: te.encode(str) });
+  return new Blob([zipStore([
+    f('[Content_Types].xml', ct),
+    f('_rels/.rels', rels),
+    f('docProps/core.xml', core),
+    f('docProps/app.xml', app),
+    f('xl/workbook.xml', wb),
+    f('xl/_rels/workbook.xml.rels', wbRels),
+    f('xl/styles.xml', xlStyles()),
+    f('xl/worksheets/sheet1.xml', sheet)
+  ])], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function dataUrlBytes(url) {
+  const b64 = String(url).split(',')[1] || '';
+  const bin = atob(b64); const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+function getK(path) { return path.split('.').reduce((o, k) => (o == null ? o : o[k]), S); }
+function setK(path, v) {
+  const ks = path.split('.'); let o = S;
+  for (let i = 0; i < ks.length - 1; i++) o = o[ks[i]];
+  o[ks[ks.length - 1]] = v;
+}
+
+/* 미리보기도 PDF 와 같은 윤곽선 글자로 그린다. 아직 윤곽선을 따지 않은 글자가 있으면
+   우선 fillText 로 바로 보여 주고, 뒤에서 조금씩 따 둔 다음 다시 그린다(처음 한 번만 걸린다) */
+let traceJob = 0;
+function missingGlyphs(lay) {
+  const out = [], seen = new Set();
+  for (const pg of lay.pages) for (const op of pg.ops) {
+    if (op.o !== 't') continue;
+    const key = fkey(lay.face, op.b);
+    for (const ch of op.s) {
+      if (/\s/.test(ch)) continue;
+      const k = key + '|' + ch;
+      if (!_trace.has(k) && !seen.has(k)) { seen.add(k); out.push([key, ch]); }
+    }
+  }
+  return out;
+}
+async function traceLater(lay, todo, job) {
+  for (let i = 0; i < todo.length; i++) {
+    if (job !== traceJob) return;
+    traceGlyph(todo[i][0], todo[i][1]);
+    if (i % 12 === 11) await yieldUI();
+  }
+  if (job === traceJob && CUR && CUR.lay === lay) renderPreview(lay);
+}
+function renderPreview(lay) {
+  const box = $('pvPages');
+  const w = Math.max(200, box.clientWidth - 24);
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  const sc = w * dpr / PG.W;
+  const todo = missingGlyphs(lay);
+  const vector = todo.length === 0;
+  while (box.children.length > lay.pages.length) box.lastChild.remove();
+  lay.pages.forEach((pg, i) => {
+    let cv = box.children[i];
+    if (!cv) { cv = document.createElement('canvas'); cv.setAttribute('role', 'img'); box.appendChild(cv); }
+    cv.setAttribute('aria-label', `미리보기 ${i + 1}쪽`);
+    const W = Math.round(PG.W * sc), H = Math.round(PG.H * sc);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    paintPage(cv.getContext('2d'), pg, sc, lay.face, vector);
+  });
+  $('pvInfo').textContent = `A4 · ${lay.pages.length}쪽`;
+  const job = ++traceJob;
+  if (!vector) traceLater(lay, todo, job);
+}
+
+function download(blob, name) {
+  if (IA.on) { downloadInApp(blob, name); return; }     /* 앱 안 WebView 는 blob: 을 받지 못한다 */
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+async function busy(btn, label, fn) {
+  if (btn.disabled) return;
+  const old = btn.innerHTML;
+  btn.disabled = true; btn.textContent = label;
+  try { await fn(); } catch (e) { console.error(e); toast('만드는 중 문제가 생겼습니다: ' + (e && e.message || e)); }
+  finally { btn.disabled = false; btn.innerHTML = old; }
+}
+function ensureCur() { clearTimeout(refreshT); refresh(); return CUR; }
+let pdfCache = null;
+async function buildPdfBlob(btn) {
+  const cur = ensureCur();
+  if (pdfCache && pdfCache.v === cur.v) return pdfCache.blob;
+  const blob = await makePDF(cur.lay, cur.doc.title, f => { if (btn) btn.textContent = `PDF 만드는 중 ${Math.round(f * 100)}%`; });
+  pdfCache = { v: cur.v, blob };
+  return blob;
+}
+
+/* ════════════════════════════════════════════════════════════
+   서명 창 — 손가락·마우스로 그리기, 또는 도장·서명 그림 불러오기(흰 바탕 → 투명)
+   ════════════════════════════════════════════════════════════ */
+const PAD = { key: null, ctx: null, drawing: false, last: null, dirty: false, dpr: 1 };
+
+function closeSign() { $('signModal').classList.add('hide'); PAD.key = null; }
+function padPos(e) { const r = $('pad').getBoundingClientRect(); return { x: (e.clientX - r.left) * PAD.dpr, y: (e.clientY - r.top) * PAD.dpr, t: e.timeStamp }; }
+function padDown(e) {
+  e.preventDefault();
+  const cv = $('pad');
+  try { cv.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
+  PAD.drawing = true; PAD.last = padPos(e); PAD.lastW = 2.6 * PAD.dpr;
+  $('padHint').classList.add('hide');
+  const c = PAD.ctx; c.fillStyle = '#16120e';
+  c.beginPath(); c.arc(PAD.last.x, PAD.last.y, PAD.lastW / 2, 0, Math.PI * 2); c.fill();
+  PAD.dirty = true;
+}
+function padMove(e) {
+  if (!PAD.drawing) return;
+  e.preventDefault();
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  const c = PAD.ctx;
+  for (const ev of evs) {
+    const p = padPos(ev), q = PAD.last;
+    const dist = Math.hypot(p.x - q.x, p.y - q.y), dt = Math.max(1, p.t - q.t);
+    const speed = dist / dt / PAD.dpr;                       // px/ms
+    const target = clamp(3.4 - speed * 1.1, 1.6, 3.4) * PAD.dpr;
+    const w = PAD.lastW * 0.7 + target * 0.3;
+    c.strokeStyle = '#16120e'; c.lineWidth = w;
+    c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(p.x, p.y); c.stroke();
+    PAD.last = p; PAD.lastW = w;
+  }
+}
+function padUp() { PAD.drawing = false; }
+function padClear() { const cv = $('pad'); PAD.ctx.clearRect(0, 0, cv.width, cv.height); PAD.dirty = false; $('padHint').classList.remove('hide'); }
+/* 그림을 불러와 흰 바탕을 투명하게 */
+async function padLoadFile(file) {
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  try {
+    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('그림을 열 수 없습니다')); i.src = url; });
+    const cv = $('pad'), c = PAD.ctx;
+    c.clearRect(0, 0, cv.width, cv.height);
+    const k = Math.min((cv.width - 20) / im.naturalWidth, (cv.height - 20) / im.naturalHeight, 4);
+    const w = im.naturalWidth * k, h = im.naturalHeight * k;
+    c.drawImage(im, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
+    const d = c.getImageData(0, 0, cv.width, cv.height), a = d.data;
+    for (let i = 0; i < a.length; i += 4) {
+      const mn = Math.min(a[i], a[i + 1], a[i + 2]);
+      const ink = 255 - mn;                                  // 흰색에서 얼마나 먼가
+      const al = clamp((ink - 28) * 255 / 90, 0, 255);
+      a[i + 3] = Math.round(a[i + 3] * al / 255);
+    }
+    c.putImageData(d, 0, 0);
+    PAD.dirty = true;
+    $('padHint').classList.add('hide');
+  } catch (e) { toast(e.message || '그림을 열 수 없습니다'); }
+  finally { URL.revokeObjectURL(url); }
+}
+function padOk() {
+  const key = PAD.key;
+  if (!key) return;
+  if (!PAD.dirty) { closeSign(); return; }
+  const cv = $('pad');
+  const d = PAD.ctx.getImageData(0, 0, cv.width, cv.height).data;
+  let x0 = cv.width, y0 = cv.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) {
+    if (d[(y * cv.width + x) * 4 + 3] > 10) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  if (x1 < 0) { closeSign(); return; }
+  const m = Math.round(4 * PAD.dpr);
+  x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(cv.width - 1, x1 + m); y1 = Math.min(cv.height - 1, y1 + m);
+  const w = x1 - x0 + 1, h = y1 - y0 + 1;
+  const k = Math.min(1, 720 / w, 320 / h);
+  const out = document.createElement('canvas');
+  out.width = Math.max(1, Math.round(w * k)); out.height = Math.max(1, Math.round(h * k));
+  out.getContext('2d').drawImage(cv, x0, y0, w, h, 0, 0, out.width, out.height);
+  S.sign[key] = { url: out.toDataURL('image/png'), w: out.width, h: out.height };
+  loadSignImages();
+  closeSign();
+  syncUI(); refreshSoon();
+  toast('서명을 넣었습니다. 미리보기에서 위치를 확인하세요.');
+}
+
+/* ── 크게 보기 ── */
+let viewZoom = 1;
+function openViewer() {
+  if (!CUR) return;
+  $('viewModal').classList.remove('hide');
+  drawViewer();
+}
+function drawViewer() {
+  const box = $('viewPages');
+  box.textContent = '';
+  const avail = Math.min(900, window.innerWidth - 28) * viewZoom;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const sc = avail * dpr / PG.W;
+  for (const pg of CUR.lay.pages) {
+    const cv = pageCanvas(pg, CUR.lay.face, sc, true);
+    cv.style.width = avail + 'px';
+    box.appendChild(cv);
+  }
+  $('viewZoom').textContent = viewZoom > 1 ? '화면 맞춤' : '확대';
+}
+
+/* ── 인쇄 — 쪽 그림을 인쇄 전용 영역에 붙이고 나머지는 @media print 로 숨긴다 ── */
+let printUrls = [];
+async function preparePrint() {
+  const cur = ensureCur();
+  const pa = $('printArea');
+  pa.textContent = '';
+  const urls = [];
+  for (const pg of cur.lay.pages) {
+    const blob = await canvasBlob(pageCanvas(pg, cur.lay.face, 2.4, true), 'image/png');
+    const u = URL.createObjectURL(blob); urls.push(u);
+    const im = new Image(); im.src = u; im.alt = '';
+    pa.appendChild(im);
+    await yieldUI();
+  }
+  await Promise.all(Array.from(pa.querySelectorAll('img')).map(im => im.decode ? im.decode().catch(() => 0) : 0));
+  printUrls = urls;
+}
+async function doPrint() {
+  await preparePrint();
+  const pa = $('printArea'), urls = printUrls;
+  const done = () => { pa.textContent = ''; urls.forEach(u => URL.revokeObjectURL(u)); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  window.print();
+  setTimeout(() => { if (pa.children.length) done(); }, 120000);
+}
+
+/* ════════════════════════════════════════════════════════════
+   인앱 브라우저 (네이버·카카오톡 앱 안에서 열었을 때)
+
+   앱 안 화면은 OS 가 주는 WebView 인데 내려받기 기능이 없다. blob: 주소를 넘기면
+   아무 일도 일어나지 않고 끝난다(카카오 공식 안내: a[download] 는 안드로이드만,
+   iOS 는 data: 주소 방식). 서버가 없는 도구라 응답 헤더로 내려줄 수도 없다.
+     ① 저장은 blob: 대신 data: 주소로 시도한다
+     ② 시작하기 전에 창을 띄워 브라우저를 옮기게 한다 — 다 쓰고 나서 옮기면
+        내용을 다시 써야 한다(내용은 그 탭에만 보관)
+     ③ 아이폰은 사파리를 강제로 열 수 없어 주소 복사 + 메뉴 안내로 간다
+   ════════════════════════════════════════════════════════════ */
+const UA = navigator.userAgent || '';
+const IA = {
+  naver: /NAVER\(inapp/i.test(UA),
+  kakao: /KAKAOTALK/i.test(UA),
+  line: /\bLine\//i.test(UA),
+  ios: /iPhone|iPad|iPod/i.test(UA),
+  android: /Android/i.test(UA)
+};
+IA.on = IA.naver || IA.kakao || IA.line ||
+  /Instagram|FBAN|FBAV|FB_IAB|DaumApps|everytimeApp|band\/|KAKAOSTORY/i.test(UA) ||
+  (IA.android && /;\s*wv\)/i.test(UA));   /* 안드로이드 WebView 표시 */
+
+/* 다른 브라우저로 넘기기. 앱마다 길이 달라 순서대로 고른다 */
+function externalUrl() {
+  const url = location.href;
+  if (IA.kakao) return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+  if (IA.line) return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'openExternalBrowser=1';
+  /* 안드로이드는 크롬을 직접 연다. 크롬이 없으면 fallback 주소로 되돌아온다 */
+  if (IA.android) return 'intent://' + url.replace(/^https?:\/\//i, '') +
+    '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+  return '';          /* 아이폰은 사파리를 강제로 열 수 없다 */
+}
+function copyAddr(guide) {
+  const url = location.href;
+  const done = () => toast(guide ? '주소를 복사했습니다. 사파리를 열고 붙여 넣거나, 오른쪽 아래 메뉴에서 「다른 브라우저로 열기」를 누르세요.' : '주소를 복사했습니다.', 5200);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, () => fallbackCopy(url, done)); return; }
+  } catch (e) { /* 아래로 */ }
+  fallbackCopy(url, done);
+}
+function fallbackCopy(text, done) {
+  const t = document.createElement('textarea');
+  t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+  try { document.execCommand('copy'); done(); } catch (e) { toast('주소를 길게 눌러 복사해 주세요.', 4200); }
+  t.remove();
+}
+/* 앱 안에서는 blob: 이 통하지 않아 data: 주소로 바꿔 넘긴다.
+   data: 는 문자열이라 너무 크면 앱이 통째로 거부한다 — 명세서 PDF 는 수백 KB 남짓이지만 이미지 저장은 커질 수 있어 상한을 둔다 */
+function downloadInApp(blob, name) {
+  const how = () => '위쪽 「' + $('iaGo').textContent + '」를 눌러 주세요.';
+  if (blob.size > 10 * 1024 * 1024) { toast('앱 안에서는 10MB가 넘는 파일을 저장할 수 없습니다. ' + how(), 5600); return; }
+  const go = href => {
+    const a = document.createElement('a');
+    a.href = href; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  const fr = new FileReader();
+  fr.onload = () => { try { go(fr.result); } catch (e) { /* 안내로 넘어간다 */ } };
+  fr.onerror = () => toast('앱 안에서는 저장이 막혀 있습니다. ' + how(), 5200);
+  fr.readAsDataURL(blob);
+}
+/* 앱 안에서 열렸으면 작성을 막고 창을 띄운다.
+   띠만 띄워 두면 다 채운 뒤에야 저장이 안 되는 걸 알게 되는데,
+   입력은 그 탭에만 있어서 브라우저를 옮기는 순간 처음부터 다시 써야 한다 */
+function initInApp() {
+  if (!IA.on) return;
+  const app = IA.naver ? '네이버 앱' : IA.kakao ? '카카오톡' : IA.line ? '라인' : '앱';
+  const copyOnly = IA.ios && !IA.kakao && !IA.line;   /* 아이폰은 사파리를 강제로 열 수 없다 */
+  /* 카카오·라인은 앱의 자체 통로(kakaotalk:// · openExternalBrowser)로 기본 브라우저가 열린다.
+     크롬을 콕 집어 여는 것은 안드로이드 intent:// 뿐이라 단추 문구와 순서를 나눈다 */
+  const chromeIntent = IA.android && !IA.kakao && !IA.line;
+
+  document.body.classList.add('inapp');
+  $('iaMsg').textContent = app + ' 안에서는 파일 저장이 안 됩니다.';
+  $('doneInapp').classList.remove('hide');
+
+  $('iaDesc').innerHTML = '<b>' + app + '</b> 안에서 열렸습니다. 이 화면에서는 ' +
+    '<b>PDF·엑셀·이미지 어느 것도 저장되지 않습니다.</b> 명세서를 다 만들어도 받을 수 없으니 ' +
+    '<b>쓰기 전에</b> 브라우저를 옮겨 주세요. 인쇄 창도 대개 뜨지 않습니다.';
+  const steps = copyOnly
+    ? ['아래 <b>주소 복사</b>를 누르세요.',
+       '오른쪽 아래 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르거나, <b>사파리</b> 주소창에 붙여 넣으세요.']
+    : chromeIntent
+      ? ['아래 <b>크롬에서 열기</b>를 누르세요.',
+         '크롬이 없으면 오른쪽 위 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.']
+      : ['아래 <b>다른 브라우저로 열기</b>를 누르세요.',
+         '열리지 않으면 ' + (IA.ios ? '화면의' : '오른쪽 위') + ' <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.'];
+  $('iaSteps').innerHTML = steps.map(s => '<li>' + s + '</li>').join('');
+  const label = copyOnly ? '주소 복사' : chromeIntent ? '크롬에서 열기' : '다른 브라우저로 열기';
+  $('iaGo').textContent = label;
+  $('iaGo2').textContent = label;
+  $('doneGo').textContent = label;
+  $('iaSub').textContent = copyOnly
+    ? '사파리에 붙여 넣거나, 오른쪽 아래 메뉴에서 「다른 브라우저로 열기」를 누르세요.'
+    : '저장하려면 브라우저를 옮겨 주세요.';
+
+  /* 윗머리 띠를 ✕ 로 닫았으면 새로 고쳐도 띠는 다시 띄우지 않는다(막는 창은 열 때마다 뜬다) */
+  let hidden = false;
+  try { hidden = sessionStorage.getItem('trade_statement.iahide') === '1'; } catch (e) { /* 무시 */ }
+  if (hidden) document.body.classList.remove('inapp');
+  lockInApp(true);
+}
+/* 창이 떠 있는 동안에는 뒤쪽 입력칸을 아예 만지지 못하게 한다 */
+function lockInApp(on) {
+  document.body.classList.toggle('ia-lock', on);
+  const w = document.querySelector('.wrap');
+  if (on) w.setAttribute('inert', ''); else w.removeAttribute('inert');
+  if (!on) $('iaModal').blur();
+}
+/* 아이폰에서 주소를 복사했으면 창 안에서 바로 알려 준다 — 토스트는 창 위에 잠깐 떴다 사라진다 */
+function iaCopied() {
+  $('iaDesc').innerHTML = '주소를 <b>복사했습니다.</b> 이제 <b>사파리</b>를 열고 주소창에 붙여 넣으세요.';
+  $('iaSteps').innerHTML = '<li>홈 화면에서 <b>사파리</b>를 엽니다.</li>' +
+    '<li>주소창을 길게 눌러 <b>붙여넣기</b> 하세요.</li>' +
+    '<li>또는 이 화면 오른쪽 아래 <b>메뉴</b> → 「다른 브라우저로 열기」.</li>';
+}
+
+
+const AD = { /* ktoolzip: 이 사이트에는 광고 코드를 넣지 않습니다. */
+  started: true, off: true, pc: false, closed: true, popup: false, overlay: false, ready: false,
+  units: {},
+  init(){}, put(){}, show(){}, showSide(){}, done(){}, hideDone(){}, load(){}, sync(){},
+  onScreen(){ return false; } };
+
+/* 휴대폰: 입력칸을 내려가는 동안 미리보기가 화면 밖에 있으면 아래 바를 띄운다 */
+function updateMbar() {
+  const r = $('pvCard').getBoundingClientRect();
+  const on = $('form').getBoundingClientRect().top < 0 && r.top > window.innerHeight;
+  $('mbar').classList.toggle('on', on);
+  AD.sync(on);
+}
+
+/* ════════════════════════════════════════════════════════════
+   화면
+   ════════════════════════════════════════════════════════════ */
+function loadSignImages() {
+  SIGN_IMG.clear();
+  for (const key of SIGN_KEYS) {
+    const sg = S.sign[key];
+    if (!sg || !sg.url) continue;
+    const im = new Image();
+    im.onload = () => refreshSoon();
+    im.src = sg.url;
+    SIGN_IMG.set(key, im);
+  }
+}
+function segValue(name) {
+  if (name === 'title') return S.titles[S.type];
+  const v = S[name];
+  return typeof v === 'boolean' ? (v ? '1' : '0') : String(v == null ? '' : v);
+}
+/* 입력칸 ← 상태 */
+function fillForm() {
+  document.querySelectorAll('[data-k]').forEach(el => {
+    const v = getK(el.dataset.k);
+    if (el.type === 'checkbox') el.checked = !!v;
+    else if (document.activeElement !== el) el.value = v == null ? '' : v;
+  });
+  renderItems();
+  syncUI();
+}
+
+/* ── 품목 줄 ── */
+/* 저장해 둔 값이나 예시는 쉼표 없이 들어올 수 있다 — 화면에 넣을 때 천 단위를 붙인다 */
+const moneyDisp = v => { const t = String(v == null ? '' : v).trim(); if (!t) return ''; return /^[\d,]+$/.test(t) ? won(parseInt(digits(t) || '0', 10)) : t; };
+function itemRow(i, it) {
+  const e = esc;
+  return `<div class="it" data-i="${i}">` +
+    `<div class="f"><label>월일</label><input type="text" data-f="d" value="${e(it.d || '')}" placeholder="9/18" maxlength="8" aria-label="${i + 1}번째 품목 월일"></div>` +
+    `<div class="f w"><label>품명</label><input type="text" data-f="n" value="${e(it.n || '')}" placeholder="품명을 적으세요" maxlength="60" aria-label="${i + 1}번째 품명"></div>` +
+    `<div class="f"><label>규격</label><input type="text" data-f="spec" value="${e(it.spec || '')}" placeholder="규격" maxlength="30" aria-label="${i + 1}번째 규격"></div>` +
+    `<div class="f"><label>수량</label><input type="tel" class="num" data-f="qty" value="${e(it.qty || '')}" placeholder="0" inputmode="decimal" maxlength="10" aria-label="${i + 1}번째 수량"></div>` +
+    `<div class="f"><label>단가</label><input type="tel" class="num money" data-f="price" value="${e(moneyDisp(it.price))}" placeholder="0" inputmode="numeric" maxlength="14" aria-label="${i + 1}번째 단가"></div>` +
+    `<div class="f"><label>비고</label><input type="text" data-f="memo" value="${e(it.memo || '')}" placeholder="비고" maxlength="30" aria-label="${i + 1}번째 비고"></div>` +
+    `<div class="cal">` +
+      `<span class="v" data-v="supply"></span><span class="v mut" data-v="tax"></span>` +
+      `<span class="btns"><button class="mv" type="button" data-mv="-1" aria-label="위로">▲</button>` +
+      `<button class="mv" type="button" data-mv="1" aria-label="아래로">▼</button>` +
+      `<button class="rm" type="button" data-rm="1">삭제</button></span>` +
+    `</div></div>`;
+}
+function renderItems() {
+  const box = $('items');
+  box.innerHTML = S.items.map((it, i) => itemRow(i, it)).join('');
+  syncItemValues();
+}
+/* 줄마다 계산 결과를 채운다 (DOM 을 다시 만들지 않는다 — 입력 중 커서가 튀지 않게) */
+function syncItemValues() {
+  const V = VATS[S.vat] || VATS.add;
+  const rows = S.items.map(it => calcItem(it, S));
+  Array.from($('items').children).forEach((el, i) => {
+    const c = rows[i];
+    if (!c) return;
+    el.classList.toggle('on', c.has);
+    const sp = el.querySelector('[data-v="supply"]'), tx = el.querySelector('[data-v="tax"]');
+    if (sp) sp.textContent = c.has ? (isPC() ? won(c.supply) : '공급가액 ' + won(c.supply) + '원') : '';
+    if (tx) tx.textContent = !c.has ? '' : !V.col ? (isPC() ? '－' : '') : (isPC() ? won(c.tax) : '세액 ' + won(c.tax) + '원');
+    const up = el.querySelector('[data-mv="-1"]'), dn = el.querySelector('[data-mv="1"]');
+    if (up) up.disabled = i === 0;
+    if (dn) dn.disabled = i === S.items.length - 1;
+  });
+}
+const isPC = () => $('cItems').clientWidth >= 600;
+
+/* ── 저장해 둔 회사·거래처·품목 ── */
+function renderSaved() {
+  const mk = (box, list, label) => {
+    if (!list.length) { box.innerHTML = ''; return; }
+    box.innerHTML = `<span class="tt">${label}</span>` + list.map((v, i) =>
+      `<button class="sv" type="button" data-pick="${i}">${esc(v.label)}<span class="x" data-del="${i}" role="button" aria-label="지우기">✕</span></button>`).join('');
+  };
+  mk($('supSaved'), BOOK.sup, '내 회사');
+  mk($('buySaved'), BOOK.buy, '거래처');
+  mk($('itemSaved'), BOOK.items, '품목 묶음');
+}
+
+/* ── 화면 맞추기 ── */
+function syncUI() {
+  const T = TYPES[S.type], V = VATS[S.vat] || VATS.add;
+  /* 세그먼트 단추 */
+  document.querySelectorAll('[data-seg]').forEach(seg => {
+    const name = seg.dataset.seg, cur = segValue(name);
+    seg.querySelectorAll('button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === cur));
+  });
+  /* 제목 고르기 */
+  const ts = $('titleSeg');
+  const want = T.titles.map(t => `<button type="button" data-v="${esc(t)}">${esc(t)}</button>`).join('');
+  if (ts.dataset.k !== S.type) { ts.innerHTML = want; ts.dataset.k = S.type; }
+  ts.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.titles[S.type]));
+  $('typeInfo').innerHTML = T.info;
+  $('vatInfo').className = 'rinfo info';
+  $('vatInfo').innerHTML = V.note + (S.round !== 'round'
+    ? ` 1원 미만은 <b>${S.round === 'floor' ? '버립니다' : '올립니다'}</b>.` : '');
+  /* 사업자등록번호 확인 */
+  [['sup', 'supBz'], ['buy', 'buyBz']].forEach(([k, id]) => {
+    const r = bizCheck(S[k].biz);
+    const el = $(id);
+    el.className = 'bz' + (r.st ? ' ' + r.st : '');
+    el.textContent = r.msg;
+  });
+  /* 문서 종류에 따라 감출 것 */
+  $('balRow').classList.toggle('hide', !T.bal);
+  $('cPay').classList.toggle('hide', false);
+  $('copyRow').querySelector('[data-seg="copies"]').parentElement.classList.toggle('hide', false);
+  $('hTax').textContent = V.col ? '세액' : '－';
+  /* 도장·서명 미리보기 */
+  [['sup', 'thSup'], ['rcv', 'thRcv']].forEach(([k, id]) => {
+    const sg = S.sign[k], box = $(id);
+    box.innerHTML = sg && sg.url ? `<img src="${sg.url}" alt="">` : '<span>비어 있음</span>';
+    const off = document.querySelector(`[data-unsign="${k}"]`);
+    if (off) off.classList.toggle('hide', !(sg && sg.url));
+  });
+  $('serifHint').classList.toggle('hide', SERIF_OK);
+  renderSaved();
+  renderSum();
+}
+function renderSum() {
+  const a = calcAll(S), V = VATS[S.vat] || VATS.add, T = TYPES[S.type];
+  const rows = [];
+  rows.push(`<div class="sr"><span>품목 ${a.n}개 · 공급가액</span><b>${won(a.supply)}원</b></div>`);
+  if (V.col) rows.push(`<div class="sr"><span>부가세 (${V.name})</span><b>${won(a.tax)}원</b></div>`);
+  rows.push(`<div class="sr tot"><span>합계 금액</span><b>${won(a.total)}원</b></div>`);
+  if (T.bal && (a.prev || a.paid)) {
+    rows.push(`<div class="sr"><span>전잔액 + 이번 합계 − 입금액</span><b>${won(a.prev)} + ${won(a.total)} − ${won(a.paid)}</b></div>`);
+    rows.push(`<div class="sr due"><span>미수 잔액</span><b>${won(a.due)}원</b></div>`);
+  }
+  rows.push(`<div class="kor">일금 <b>${korAmount(a.total)}원정</b></div>`);
+  $('sumBox').innerHTML = rows.join('');
+}
+
+/* ── 점검 ── */
+function checks(s, pages) {
+  const out = [], a = calcAll(s), T = TYPES[s.type], V = VATS[s.vat] || VATS.add;
+  const need = [];
+  if (!String(s.sup.name || '').trim()) need.push('공급자 상호');
+  if (!String(s.buy.name || '').trim()) need.push('공급받는 자 상호');
+  if (!a.n) need.push('품목');
+  if (need.length) out.push({ lv: 'bad', h: `<b>${need.join(' · ')}</b>을(를) 아직 안 채웠습니다.` });
+  else out.push({ lv: 'ok', h: `공급자 · 공급받는 자 · 품목 ${a.n}개가 모두 채워졌습니다.` });
+
+  [['sup', '공급자'], ['buy', '공급받는 자']].forEach(([k, nm]) => {
+    const r = bizCheck(s[k].biz);
+    if (r.st === 'bad') out.push({ lv: 'bad', h: `<b>${nm} 사업자등록번호</b>의 검증번호가 맞지 않습니다 — 숫자를 다시 확인하세요.` });
+    else if (r.st === 'ok') out.push({ lv: 'ok', h: `${nm} 사업자등록번호 <b>${bizFmt(s[k].biz)}</b> 확인.` });
+  });
+
+  if (V.col && V.rate && a.supply) {
+    const d = a.tax - a.taxAtOnce;
+    if (d) out.push({
+      lv: 'info',
+      h: `세액을 <b>품목별로 계산해 더하면 ${won(a.tax)}원</b>, <b>공급가액 합계의 10%로 한 번에 구하면 ${won(a.taxAtOnce)}원</b>입니다(${d > 0 ? '+' : ''}${won(d)}원 차이). 세금계산서는 보통 합계의 10%로 끊습니다.`
+    });
+  }
+  if (s.vat === 'inc' && a.n) out.push({ lv: 'info', h: `단가에 <b>부가세가 들어 있는</b> 것으로 계산했습니다. 상대방과 금액이 어긋나면 이 설정을 먼저 맞춰 보세요.` });
+  if (s.vat === 'free' && a.n) out.push({ lv: 'info', h: `면세 거래라 세액이 없습니다. 이런 거래는 세금계산서가 아니라 <b>계산서</b>를 발행합니다.` });
+
+  if (s.type === 'receipt') {
+    if (a.total > 30000) out.push({ lv: 'warn', h: `합계가 <b>3만원을 넘습니다.</b> 받는 쪽이 사업자라면 간이영수증으로는 증빙이 안 되고 증빙불비가산세 2%가 붙을 수 있습니다 — <b>세금계산서·현금영수증·카드전표</b>를 끊어 주세요.` });
+    else if (a.total) out.push({ lv: 'ok', h: `합계 <b>${won(a.total)}원</b> — 건당 3만원(부가세 포함) 이하라 간이영수증으로 증빙됩니다.` });
+  } else {
+    out.push({ lv: 'info', h: `거래명세서는 <b>세법상 적격증빙이 아닙니다.</b> 과세 거래라면 세금계산서를 따로 발행하세요(법인세법 제116조 제2항).` });
+  }
+
+  if (T.bal && a.due < 0) out.push({ lv: 'warn', h: `입금액이 합계보다 많아 잔액이 <b>${won(a.due)}원</b>입니다. 선수금이면 그대로 두어도 되지만 숫자를 한 번 확인하세요.` });
+  if (T.bal && a.due > 0 && a.paid) out.push({ lv: 'info', h: `받을 돈이 <b>${won(a.due)}원</b> 남습니다.` });
+
+  const empt = s.items.filter(it => String(it.n || '').trim() && !n0(it.price)).length;
+  if (empt) out.push({ lv: 'warn', h: `품명은 적었는데 <b>단가가 빈 줄이 ${empt}개</b> 있습니다.` });
+
+  if (!s.sign.sup) out.push({ lv: 'info', h: `공급자 <b>도장</b>을 얹으면 받는 쪽이 더 믿습니다(법으로 요구되는 것은 아닙니다).` });
+  if (T.receiver && !String(s.receiver || '').trim()) out.push({ lv: 'info', h: `<b>인수자</b> 칸을 비워 두면 인쇄한 뒤 손으로 받아도 됩니다.` });
+
+  out.push({ lv: 'ok', h: `A4 <b>${pages}쪽</b> · ${s.copies === '1' ? '한 장에 1매' : '한 장에 2매(자르는 선 있음)'}` });
+  return out;
+}
+
+/* ── 새로 그리기 ── */
+let CUR = null, refreshT = 0, version = 0;
+function refreshSoon() { clearTimeout(refreshT); refreshT = setTimeout(refresh, 90); }
+function refresh() {
+  const doc = buildDoc(S);
+  const lay = layoutDoc(S);
+  CUR = { doc, lay, v: ++version };
+  pdfCache = null;
+  renderPreview(lay);
+  syncItemValues();
+  renderSum();
+  const ck = checks(S, lay.pages.length);
+  $('checks').innerHTML = ck.map(x => `<li class="${x.lv}">${x.h}</li>`).join('');
+  const nb = ck.filter(x => x.lv === 'bad').length, nw = ck.filter(x => x.lv === 'warn').length;
+  $('chkInfo').textContent = nb ? `확인 필요 ${nb + nw}` : nw ? `주의 ${nw}` : '문제 없음';
+  $('mbarTxt').textContent = `${doc.title} · 합계 ${won(lay.all.total)}원`;
+  save();
+}
+
+/* ── 저장 파일 이름 ── */
+function fileBase() {
+  const clean = v => String(v || '').trim().replace(/[\\/:*?"<>|\s]+/g, '');
+  const d = (parseD(S.date) ? S.date : todayISO()).replace(/-/g, '');
+  const who = clean(S.buy.name);
+  return `${clean(S.titles[S.type] || TYPES[S.type].name)}${who ? '_' + who : ''}_${d}`;
+}
+
+/* ── 도장·서명 창 ── */
+function openSign(key) {
+  PAD.key = key;
+  $('signTitle').textContent = key === 'sup' ? '공급자 도장' : '인수자 서명';
+  $('signModal').classList.remove('hide');
+  const cv = $('pad');
+  const r = cv.getBoundingClientRect();
+  PAD.dpr = Math.min(3, window.devicePixelRatio || 1);
+  cv.width = Math.round(r.width * PAD.dpr); cv.height = Math.round(r.height * PAD.dpr);
+  PAD.ctx = cv.getContext('2d');
+  PAD.ctx.lineCap = 'round'; PAD.ctx.lineJoin = 'round';
+  PAD.dirty = false;
+  $('padHint').classList.remove('hide');
+  updateMbar();
+}
+
+/* 저장이 끝난 뒤 펼치는 카드의 안내 */
+function doneSteps() {
+  if (S.type === 'receipt') return [
+    '<b>금액과 날짜</b>를 한 번 더 확인하세요 — 영수증은 다시 받기 어렵습니다.',
+    '<b>3만원을 넘는 거래</b>라면 받는 쪽을 위해 세금계산서·현금영수증·카드전표를 끊어 주세요.',
+    '발행자 보관용 한 장은 <b>따로 보관</b>하세요(5년).'];
+  return [
+    '<b>A4 한 장에 2매</b>로 인쇄해 자르는 선을 따라 자르고, 받는 쪽에 위쪽 한 장을 주세요.',
+    '물건을 넘기며 <b>인수자 서명</b>을 받아 두면 「받았다」는 증거가 됩니다.',
+    '과세 거래라면 <b>세금계산서를 따로 발행</b>하고, 이 명세서는 5년간 보관하세요.'];
+}
+
+/* ── 예시 ── */
+function sample() {
+  const t = S.type, today = todayISO(), p = parseD(today);
+  const d = defaults();
+  d.font = S.font; d.type = t; d.date = today; d.copies = S.copies; d.titles = S.titles;
+  Object.assign(d.sup, {
+    biz: '123-45-67891', name: '가나다상사', ceo: '홍길동',
+    addr: '서울특별시 ○○구 ○○로 00, 3층', tel: '02-0000-0000', biz1: '도매 및 소매업', biz2: '문구·사무용품'
+  });
+  Object.assign(d.buy, {
+    biz: '987-65-43215', name: '라마바문구', ceo: '김철수',
+    addr: '경기도 ○○시 ○○로 000', tel: '031-000-0000', biz1: '소매업', biz2: '문구'
+  });
+  const md = `${p.m}/${p.d}`;
+  d.items = [
+    { d: md, n: 'A4 복사용지', spec: '80g · 2500매', qty: '4', price: '23000', memo: '' },
+    { d: md, n: '모나미 볼펜 153', spec: '흑 · 12자루', qty: '10', price: '4800', memo: '' },
+    { d: md, n: '포스트잇 플래그', spec: '5색', qty: '6', price: '3500', memo: '' },
+    { d: md, n: '배송비', spec: '', qty: '', price: '4000', memo: '착불 아님' },
+    emptyItem()
+  ];
+  if (t === 'receipt') d.items = d.items.slice(0, 3).concat([emptyItem()]);
+  d.prevBal = '180000'; d.paid = '100000';
+  d.payWay = '계좌이체'; d.account = '○○은행 000-0000-0000 (예금주 가나다상사)';
+  d.receiver = '김철수'; d.charge = '홍길동 대리';
+  d.memo = '다음 납품은 9월 30일 예정입니다.';
+  S = d;
+  SIGN_IMG.clear();
+  fillForm(); refresh();
+  toast('예시(가나다상사 → 라마바문구)로 채웠습니다. 부가세 별도·포함을 바꿔 보세요.', 4200);
+}
+function resetAll() {
+  if (!confirm('입력한 내용과 도장·서명을 모두 지울까요? (저장해 둔 거래처·품목은 남습니다)')) return;
+  const f = S.font, t = S.type, c = S.copies;
+  S = defaults(); S.font = f; S.type = t; S.copies = c;
+  SIGN_IMG.clear();
+  try { sessionStorage.removeItem(SKEY); } catch (e) { /* 무시 */ }
+  fillForm(); refresh();
+  toast('처음 상태로 돌렸습니다.');
+}
+
+/* ── 숫자 입력칸: 치는 동안 천 단위 쉼표를 넣고 커서를 지켜 준다 ── */
+function bindMoneyInput(el) {
+  const apply = () => {
+    const before = el.value, caret = el.selectionStart || 0;
+    const digitsBefore = digits(before.slice(0, caret)).length;
+    const d = digits(before).replace(/^0+(?=\d)/, '').slice(0, 12);
+    const v = d ? parseInt(d, 10) : 0;
+    const f = v ? won(v) : '';
+    if (f !== before) {
+      el.value = f;
+      let pos = 0, seen = 0;
+      while (pos < f.length && seen < digitsBefore) { if (/\d/.test(f[pos])) seen++; pos++; }
+      try { el.setSelectionRange(pos, pos); } catch (e) { /* 무시 */ }
+    }
+    return d;
+  };
+  el.addEventListener('input', () => { apply(); });
+}
+
+/* ════════════════════════════════════════════════════════════
+   이벤트
+   ════════════════════════════════════════════════════════════ */
+function init() {
+  SERIF_OK = detectSerif();
+  loadBook();
+  const restored = load();
+  if (restored) S = restored;
+  else S.date = todayISO();
+  if (!SERIF_OK && S.font === 'serif') S.font = 'sans';
+  loadSignImages();
+  fillForm();
+  refresh();
+
+  /* 일반 입력칸 */
+  document.querySelectorAll('[data-k]').forEach(el => {
+    const k = el.dataset.k;
+    const isMoney = k === 'prevBal' || k === 'paid';
+    if (isMoney) bindMoneyInput(el);
+    const h = () => {
+      let v = el.type === 'checkbox' ? el.checked : el.value;
+      if (k === 'sup.biz' || k === 'buy.biz') { v = bizFmt(v); if (el.value !== v) el.value = v; }
+      setK(k, v);
+      if (k === 'sup.biz' || k === 'buy.biz') syncUI();
+      refreshSoon();
+    };
+    el.addEventListener('input', h);
+    el.addEventListener('change', h);
+  });
+
+  /* 세그먼트 */
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-seg] button[data-v]');
+    if (!b) return;
+    const seg = b.closest('[data-seg]'), name = seg.dataset.seg;
+    if (name === 'title') S.titles[S.type] = b.dataset.v;
+    else S[name] = b.dataset.v;
+    if (name === 'font' && b.dataset.v === 'serif' && !SERIF_OK) toast('이 기기에는 한글 명조 글꼴이 없어 고딕으로 보일 수 있습니다.', 3600);
+    syncUI(); refreshSoon();
+  });
+
+  /* 품목 */
+  const items = $('items');
+  items.addEventListener('input', e => {
+    const inp = e.target.closest('input[data-f]');
+    if (!inp) return;
+    const i = +inp.closest('.it').dataset.i, f = inp.dataset.f;
+    if (inp.classList.contains('money')) {
+      const before = inp.value, caret = inp.selectionStart || 0;
+      const db = digits(before.slice(0, caret)).length;
+      const d = digits(before).replace(/^0+(?=\d)/, '').slice(0, 12);
+      const fv = d ? won(parseInt(d, 10)) : '';
+      if (fv !== before) {
+        inp.value = fv;
+        let pos = 0, seen = 0;
+        while (pos < fv.length && seen < db) { if (/\d/.test(fv[pos])) seen++; pos++; }
+        try { inp.setSelectionRange(pos, pos); } catch (er) { /* 무시 */ }
+      }
+    }
+    S.items[i][f] = inp.value;
+    syncItemValues(); renderSum(); refreshSoon();
+  });
+  items.addEventListener('click', e => {
+    const row = e.target.closest('.it');
+    if (!row) return;
+    const i = +row.dataset.i;
+    if (e.target.closest('[data-rm]')) {
+      S.items.splice(i, 1);
+      if (!S.items.length) S.items.push(emptyItem());
+      renderItems(); refresh();
+      return;
+    }
+    const mv = e.target.closest('[data-mv]');
+    if (mv) {
+      const j = i + (+mv.dataset.mv);
+      if (j < 0 || j >= S.items.length) return;
+      const t = S.items[i]; S.items[i] = S.items[j]; S.items[j] = t;
+      renderItems(); refresh();
+    }
+  });
+  $('btnAdd').addEventListener('click', () => { S.items.push(emptyItem()); renderItems(); refresh(); focusLast(); });
+  $('btnAdd5').addEventListener('click', () => { for (let i = 0; i < 5; i++) S.items.push(emptyItem()); renderItems(); refresh(); focusLast(); });
+  $('btnClearItems').addEventListener('click', () => {
+    if (!confirm('품목을 모두 지울까요?')) return;
+    S.items = [emptyItem(), emptyItem(), emptyItem()];
+    renderItems(); refresh();
+  });
+
+  /* 저장해 둔 목록 */
+  $('btnSupSave').addEventListener('click', () => {
+    if (!String(S.sup.name || '').trim()) { toast('공급자 상호를 먼저 적어 주세요.'); return; }
+    const v = { label: S.sup.name, p: Object.assign({}, S.sup) };
+    BOOK.sup = BOOK.sup.filter(x => x.label !== v.label); BOOK.sup.unshift(v); BOOK.sup = BOOK.sup.slice(0, 6);
+    saveBook(); renderSaved(); toast('내 회사로 저장했습니다. 다음에는 눌러서 불러오세요.');
+  });
+  $('btnBuySave').addEventListener('click', () => {
+    if (!String(S.buy.name || '').trim()) { toast('거래처 상호를 먼저 적어 주세요.'); return; }
+    const v = { label: S.buy.name, p: Object.assign({}, S.buy) };
+    BOOK.buy = BOOK.buy.filter(x => x.label !== v.label); BOOK.buy.unshift(v); BOOK.buy = BOOK.buy.slice(0, 20);
+    saveBook(); renderSaved(); toast('거래처로 저장했습니다.');
+  });
+  $('btnItemSave').addEventListener('click', () => {
+    const used = S.items.filter(it => String(it.n || '').trim());
+    if (!used.length) { toast('저장할 품목이 없습니다.'); return; }
+    const label = used[0].n + (used.length > 1 ? ` 외 ${used.length - 1}` : '');
+    const v = { label, list: used.map(it => Object.assign({}, it, { d: '' })) };
+    BOOK.items = BOOK.items.filter(x => x.label !== label); BOOK.items.unshift(v); BOOK.items = BOOK.items.slice(0, 12);
+    saveBook(); renderSaved(); toast('품목 묶음을 저장했습니다.');
+  });
+  const pickHandler = (box, list, apply) => box.addEventListener('click', e => {
+    const del = e.target.closest('[data-del]');
+    if (del) { e.stopPropagation(); list.splice(+del.dataset.del, 1); saveBook(); renderSaved(); return; }
+    const b = e.target.closest('[data-pick]');
+    if (!b) return;
+    apply(list[+b.dataset.pick]);
+    fillForm(); refresh();
+  });
+  pickHandler($('supSaved'), BOOK.sup, v => { S.sup = Object.assign(emptyParty(), v.p); toast('내 회사 정보를 불러왔습니다.'); });
+  pickHandler($('buySaved'), BOOK.buy, v => { S.buy = Object.assign(emptyParty(), v.p); toast('거래처 정보를 불러왔습니다.'); });
+  pickHandler($('itemSaved'), BOOK.items, v => {
+    const p = parseD(S.date), md = p ? `${p.m}/${p.d}` : '';
+    S.items = v.list.map(it => Object.assign(emptyItem(), it, { d: md }));
+    S.items.push(emptyItem());
+    toast('품목을 불러왔습니다. 수량만 고치면 됩니다.');
+  });
+
+  /* 도장 · 서명 */
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-sign]'), u = e.target.closest('[data-unsign]');
+    if (a) { openSign(a.dataset.sign); return; }
+    if (u) { delete S.sign[u.dataset.unsign]; loadSignImages(); syncUI(); refresh(); }
+  });
+  $('signClose').addEventListener('click', () => { closeSign(); updateMbar(); });
+  $('padClear').addEventListener('click', padClear);
+  $('padOk').addEventListener('click', () => { padOk(); updateMbar(); });
+  $('padLoad').addEventListener('click', () => $('padFile').click());
+  $('padFile').addEventListener('change', e => { padLoadFile(e.target.files && e.target.files[0]); e.target.value = ''; });
+  const pad = $('pad');
+  pad.addEventListener('pointerdown', padDown);
+  pad.addEventListener('pointermove', padMove);
+  window.addEventListener('pointerup', padUp);
+  pad.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+
+  /* 크게 보기 */
+  $('pvPages').addEventListener('click', () => { openViewer(); updateMbar(); });
+  $('viewClose').addEventListener('click', () => { $('viewModal').classList.add('hide'); updateMbar(); });
+  $('viewZoom').addEventListener('click', () => { viewZoom = viewZoom > 1 ? 1 : 1.9; drawViewer(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!$('viewModal').classList.contains('hide')) { $('viewModal').classList.add('hide'); updateMbar(); }
+    else if (!$('signModal').classList.contains('hide')) { closeSign(); updateMbar(); }
+  });
+
+  /* 저장 */
+  $('btnPdf').addEventListener('click', e => busy(e.currentTarget, 'PDF 만드는 중…', async () => {
+    const blob = await buildPdfBlob(e.currentTarget);
+    download(blob, fileBase() + '.pdf');
+    AD.done('PDF 파일을 내려받았습니다. 이렇게 하면 됩니다.', doneSteps());
+  }));
+  $('btnXlsx').addEventListener('click', e => busy(e.currentTarget, '엑셀 만드는 중…', async () => {
+    ensureCur();
+    const blob = makeXLSX(S);
+    download(blob, fileBase() + '.xlsx');
+    AD.done('엑셀 파일(.xlsx)을 내려받았습니다. 수량·단가를 고치면 합계가 따라 바뀝니다.', doneSteps());
+  }));
+  $('btnImg').addEventListener('click', e => busy(e.currentTarget, '이미지 만드는 중…', async () => {
+    const cur = ensureCur();
+    const blob = await makeImage(cur.lay);
+    download(blob, fileBase() + '.png');
+    AD.done('이미지로 저장했습니다. 카톡·문자로 바로 보낼 수 있어요.', doneSteps());
+  }));
+  $('btnPrint').addEventListener('click', e => busy(e.currentTarget, '인쇄 준비 중…', async () => { await doPrint(); }));
+  if (navigator.share && navigator.canShare) {
+    try {
+      const probe = new File([new Uint8Array(1)], 'a.pdf', { type: 'application/pdf' });
+      if (navigator.canShare({ files: [probe] })) $('btnShare').classList.remove('hide');
+    } catch (er) { /* 무시 */ }
+  }
+  $('btnShare').addEventListener('click', e => busy(e.currentTarget, '준비 중…', async () => {
+    const blob = await buildPdfBlob(e.currentTarget);
+    await navigator.share({ files: [new File([blob], fileBase() + '.pdf', { type: 'application/pdf' })], title: CUR.doc.title });
+  }));
+
+  $('btnSample').addEventListener('click', sample);
+  $('btnReset').addEventListener('click', resetAll);
+  $('doneHide').addEventListener('click', () => AD.hideDone());
+  $('mbarGo').addEventListener('click', () => { $('pvCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+
+  /* 앱 안 브라우저 */
+  initInApp();
+  const goOut = () => { const u = externalUrl(); if (u) { location.href = u; return; } copyAddr(true); iaCopied(); };
+  $('iaGo').addEventListener('click', goOut);
+  $('iaGo2').addEventListener('click', goOut);
+  $('doneGo').addEventListener('click', goOut);
+  $('iaX').addEventListener('click', () => {
+    document.body.classList.remove('inapp');
+    try { sessionStorage.setItem('trade_statement.iahide', '1'); } catch (er) { /* 무시 */ }
+  });
+  $('iaStay').addEventListener('click', () => { lockInApp(false); updateMbar(); AD.init(); });
+
+  /* 하단 바 · 오버형 */
+  const sync = () => updateMbar();
+  window.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', () => { sync(); renderPreview(CUR.lay); syncItemValues(); });
+  document.addEventListener('focusin', sync);
+  document.addEventListener('focusout', () => setTimeout(sync, 60));
+  sync();
+
+  /* 광고 — 막는 창이 떠 있으면 창을 닫을 때 부른다 */
+  if (!document.body.classList.contains('ia-lock')) AD.init();
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

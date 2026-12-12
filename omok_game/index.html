@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6e64">
+<title>오목 게임 — 컴퓨터와 1인 · 둘이서 2인 오목 두기 (렌주룰 금수 표시 · 무료)</title>
+<link rel="canonical" href="https://ktoolzip.com/omok_game/">
+<meta name="description" content="브라우저에서 바로 두는 무료 오목 게임. 컴퓨터와 1인(입문~최강 5단계), 한 화면에서 둘이 번갈아 2인 모두 돼요. 렌주룰·일반룰(쌍삼 금지)·자유룰을 고르면 3·3, 4·4, 장목 금수 자리를 ✕로 보여 주고, 무르기·힌트·수순 번호·기보 복사·기보 링크 공유·다시 보기까지. 가입·설치 없이 휴대폰에서도 실수 없이 두 번 눌러 둘 수 있어요.">
+<meta property="og:title" content="오목 게임 — 컴퓨터와 1인 · 둘이서 2인">
+<meta property="og:description" content="설치·가입 없이 바로 두는 오목. 컴퓨터 5단계, 렌주룰 금수(3·3·4·4·장목) 표시, 무르기·힌트·기보 링크. 무료.">
+<meta property="og:type" content="website">
+<!-- 링크 미리보기 그림: 스크래퍼는 절대 주소만 읽으므로 배포 주소로 적는다. 그림은 make_thumbnail.py 가 만든 og-image.png(1200×630) -->
+<meta property="og:image" content="https://ktoolzip.com/omok_game/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="오목 게임 — 컴퓨터와 두는 15줄 오목판, 흑 다섯 줄 승리와 3·3 금수 ✕ 표시">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23dcb272'/%3E%3Cpath d='M30 10v80M50 10v80M70 10v80M10 30h80M10 50h80M10 70h80' stroke='%236b4a1c' stroke-width='3'/%3E%3Ccircle cx='50' cy='50' r='15' fill='%23161616'/%3E%3Ccircle cx='70' cy='30' r='15' fill='%23fafafa' stroke='%23555' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  color-scheme:light dark;
+  --bg:#f3f1ec; --card:#fff; --card2:#f8f6f2; --fg:#1b1a17; --muted:#5f5a52; --line:#e4dfd6;
+  --accent:#0f6e64; --accent2:#13897b; --afg:#fff;
+  --ok:#0f766e; --okbg:#e6f3f1; --warn:#b45309; --warnbg:#fef4e6; --danger:#c81e1e; --dangerbg:#fdecec;
+  --info:#475569; --infobg:#eef1f6;
+  --shadow:0 1px 2px rgba(30,20,10,.06),0 8px 24px -14px rgba(30,20,10,.34);
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){
+ :root{
+  --bg:#0f0e0c; --card:#1a1815; --card2:#14130f; --fg:#f2eee7; --muted:#b5ada0; --line:#332f28;
+  --accent:#5fd4c1; --accent2:#2dd4bf; --afg:#04211d;
+  --ok:#34d399; --okbg:#0f2a22; --warn:#fbbf24; --warnbg:#2a2110; --danger:#f87171; --dangerbg:#2c1414;
+  --info:#c3ccd8; --infobg:#1f242e;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -16px rgba(0,0,0,.8);
+ }
+}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px calc(70px + env(safe-area-inset-bottom))}
+.hide{display:none !important}
+.nw{white-space:nowrap}
+/* PC 옆 칸 — 기보 카드 바로 위 320×50 (좁은 화면에서는 숨긴다) */
+@media (max-width:979px){}
+@media (min-width:980px){
+body.anch .wrap{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+body.anch #toast{bottom:calc(118px + env(safe-area-inset-bottom))}
+
+
+#doneCard{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.res{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--card2)}
+.res .ri{flex:0 0 auto;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:26px;
+  background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.res b{display:block;font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.4}
+.res span{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.dmsg{margin:10px 0 0;font-size:13.5px;font-weight:600;line-height:1.7;color:var(--muted)}
+.dmsg b{color:var(--fg)}
+
+header{text-align:center;padding:10px 0 0}
+.logo{display:inline-flex;align-items:center;gap:9px;font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0}
+.logo .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+.logo .ico svg{width:26px;height:26px}
+.tag{font-size:14px;font-weight:600;color:var(--muted);margin:6px 0 0;text-wrap:balance}
+.tag b{color:var(--fg)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.badge{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--okbg);color:var(--ok);border:1px solid transparent}
+.badge.gray{background:var(--card2);color:var(--muted);border-color:var(--line)}
+@media (max-width:599px){.badges{display:none}}
+
+/* ── 두 칸 배치 · 넓은 화면에서 기보·설정을 옆에 붙인다 ── */
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}
+@media (min-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr) 400px;align-items:start}
+  .side{position:sticky;top:8px;max-height:100vh;overflow:auto;padding-bottom:10px;scrollbar-width:thin}
+}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-top:14px}
+.card h2{font-size:12px;font-weight:800;color:var(--muted);margin:0 0 12px;letter-spacing:.07em;
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 .opt{font-size:10.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;letter-spacing:.02em}
+
+/* ── 폼 ── */
+.row{margin-top:14px}
+.row:first-of-type{margin-top:0}
+.lab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:800;margin-bottom:7px}
+.lab .hint{font-weight:500;color:var(--muted);font-size:12px;text-align:right}
+.lab>span:first-child{flex:0 0 auto}
+select{font:inherit;font-size:16px;color:var(--fg);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:42px}
+select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.seg{display:flex;gap:5px;flex-wrap:wrap}
+.seg button{flex:1 1 0;border:1px solid var(--line);background:var(--card2);color:var(--muted);font:inherit;
+  font-size:13.5px;font-weight:800;padding:8px 6px;border-radius:10px;cursor:pointer;min-height:46px;transition:.15s;min-width:0}
+.seg button:hover{border-color:var(--accent)}
+.seg button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.seg button .s{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:1px;line-height:1.35}
+.seg button.on .s{color:var(--accent)}
+.fine{font-size:12px;font-weight:600;color:var(--muted);line-height:1.65;margin:9px 0 0}
+.fine b{color:var(--fg)}
+.mini{border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:13px;font-weight:700;
+  padding:8px 14px;border-radius:999px;cursor:pointer;min-height:42px;transition:.15s}
+.mini:hover{border-color:var(--accent)}
+.btn{flex:1 1 130px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-size:14px;font-weight:800;
+  padding:11px 12px;border-radius:12px;cursor:pointer;min-height:48px;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.pri{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.btn.pri{color:var(--afg)}}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions .btn.pri{flex-basis:100%}
+
+/* ══ 대국판 ══ */
+#game{padding:12px}
+.modebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:var(--bw);max-width:100%;margin:0 auto 8px}
+.modebar .seg{flex:1 1 220px}
+.modebar .seg button{min-height:42px;font-size:13.5px}
+.modebar label.lv{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--muted);flex:0 0 auto}
+.modebar label.lv select{font-size:14px;font-weight:800;padding:6px 8px;min-height:42px}
+/* 판 크기 — 휴대폰은 폭에 맞추고, 넓은 화면은 화면 높이 안에 들어가게 */
+#game{--bw:min(100%,560px)}
+@media (min-width:980px){#game{--bw:min(100%,max(380px,calc(100vh - 300px)))}}
+@media (max-height:520px) and (orientation:landscape){#game{--bw:min(100%,max(260px,calc(100vh - 40px)))}}
+.bw{width:var(--bw);max-width:100%;margin:0 auto}
+.ps{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 6px;border-radius:10px;transition:background .2s}
+.ps.turn{background:color-mix(in srgb,var(--accent) 11%,transparent)}
+.ps .pav{flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line)}
+.ps .pav i{width:20px;height:20px;border-radius:50%;display:block}
+.ps .pav i.b{background:radial-gradient(circle at 35% 30%,#666,#111 60%)}
+.ps .pav i.w{background:radial-gradient(circle at 35% 30%,#fff,#ddd 70%);border:1px solid #999}
+.ps .pn{flex:0 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.ps .pn b{font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps .pn small{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+.ps .pn small.think{color:var(--accent)}
+.board{position:relative;width:100%;aspect-ratio:1/1;border-radius:6px;overflow:hidden;user-select:none;-webkit-user-select:none;
+  box-shadow:0 2px 4px rgba(0,0,0,.18),0 12px 28px -14px rgba(0,0,0,.5);-webkit-touch-callout:none;background:#dcb272}
+.board canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+.board.wait canvas{cursor:progress}
+.board.fade{animation:bfade .32s ease}
+@keyframes bfade{from{opacity:.25}to{opacity:1}}
+.ps .pcnt{flex:1 1 auto;text-align:right;font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap}
+.ps .pcnt.warn{color:var(--danger)}
+/* 두 번 눌러 놓기 — 상태 줄 안의 「여기에 두기」 */
+.stat .go{display:inline-flex;align-items:center;gap:6px;margin:6px 4px 0;font:inherit;font-size:14px;font-weight:800;border-radius:999px;
+  padding:8px 16px;min-height:42px;cursor:pointer;border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.stat .go{color:var(--afg)}}
+.stat .go .st{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.35)}
+.stat .go .st.b{background:#161616}.stat .go .st.w{background:#fafafa}
+.stat .x{display:inline-block;margin:6px 4px 0;font:inherit;font-size:13px;font-weight:800;border-radius:999px;padding:8px 14px;min-height:42px;
+  cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+/* flex 로 두면 글과 굵은 글 사이 띄어쓰기가 사라진다 — 그냥 블록으로 */
+.stat{margin:8px auto 0;width:var(--bw);max-width:100%;min-height:42px;padding:10px 12px;border-radius:12px;background:var(--card2);
+  font-size:14px;font-weight:700;line-height:1.5;text-align:center;display:block}
+.stat b{font-weight:800}
+.stat.chk{background:var(--dangerbg);color:var(--danger)}
+.stat.aim{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.stat.end{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.stat.view{background:var(--infobg);color:var(--info)}
+.dots::after{content:'';display:inline-block;width:1.2em;text-align:left;animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+.ctrls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:var(--bw);max-width:100%;margin:8px auto 0}
+.ctrls button{border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-size:11.5px;font-weight:800;border-radius:12px;
+  min-height:52px;padding:5px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.25;transition:.15s}
+.ctrls button i{font-style:normal;font-size:18px;line-height:1.1}
+.ctrls button:hover:not(:disabled){border-color:var(--accent)}
+.ctrls button:disabled{opacity:.4;cursor:default}
+.ctrls button.warn{border-color:var(--danger);color:var(--danger);background:var(--dangerbg)}
+/* 판 안에서 묻는 띠(새로 시작·기권) — 창으로 막지 않는다 */
+.cfm{width:var(--bw);max-width:100%;margin:8px auto 0;padding:11px 12px;border-radius:12px;background:var(--warnbg);
+  border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);font-size:13.5px;font-weight:700;line-height:1.55}
+.cfm .cb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cfm .cb button{flex:1 1 90px;font:inherit;font-size:13.5px;font-weight:800;border-radius:10px;min-height:44px;cursor:pointer;
+  border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.cfm .cb button.go{background:var(--warn);border-color:var(--warn);color:#fff}
+@media (prefers-color-scheme:dark){.cfm .cb button.go{color:#201400}}
+
+/* ── 기보 ── */
+.mlist{display:grid;grid-template-columns:34px 1fr 1fr;gap:2px 4px;max-height:260px;overflow:auto;font-size:14px;font-weight:700;
+  font-variant-numeric:tabular-nums;padding:2px;border:1px solid var(--line);border-radius:10px;background:var(--card2);min-height:46px;align-content:start}
+@media (min-width:980px){.mlist{max-height:calc(100vh - 470px);min-height:120px}}
+.mlist .mn{color:var(--muted);font-size:12px;display:flex;align-items:center;justify-content:flex-end;padding-right:4px}
+.mlist button{font:inherit;text-align:left;border:0;background:transparent;color:var(--fg);border-radius:7px;padding:5px 8px;min-height:34px;cursor:pointer}
+.mlist button:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.mlist button.cur{background:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.mlist button.cur{color:var(--afg)}}
+.mlist .emp{grid-column:1/-1;font-size:12.5px;font-weight:600;color:var(--muted);padding:10px 8px}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.nav button{font:inherit;font-size:15px;font-weight:800;border:1px solid var(--line);background:var(--card2);color:var(--fg);border-radius:10px;min-height:42px;cursor:pointer}
+.nav button:disabled{opacity:.4;cursor:default}
+
+/* ── 안내 ── */
+#guide h3.wh{font-size:15.5px;font-weight:800;margin:22px 0 8px;letter-spacing:-.01em}
+#guide h3.wh span{font-size:12px;font-weight:700;color:var(--muted);margin-left:6px}
+#guide .gp{font-size:14px;font-weight:500;line-height:1.85;margin:8px 0 0}
+#guide .gp b{font-weight:800}
+.tbw{overflow-x:auto;margin:0 -2px;-webkit-overflow-scrolling:touch}
+table.kt{width:100%;min-width:460px;border-collapse:collapse;font-size:13px;line-height:1.6}
+table.kt th,table.kt td{border:1px solid var(--line);padding:8px 9px;vertical-align:middle;text-align:left}
+table.kt th{background:var(--card2);font-weight:800;white-space:nowrap}
+table.kt td b{font-weight:800}
+table.kt td.k{font-weight:800;white-space:nowrap}
+.steps{list-style:none;margin:0;padding:0;counter-reset:st}
+.steps li{position:relative;padding-left:32px;margin-bottom:12px;font-size:14px;font-weight:600;line-height:1.7;counter-increment:st}
+.steps li:last-child{margin-bottom:0}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;
+  font-size:12px;font-weight:800;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.steps li b{font-weight:800}
+.steps li .d{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+/* 모양 보기(작은 판) */
+.learn{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:10px}
+@media (min-width:760px){.learn{grid-template-columns:300px minmax(0,1fr);align-items:start}}
+.learn .lbd{width:min(100%,300px);margin:0 auto}
+.learn .lbd canvas{width:100%;aspect-ratio:1/1;display:block;border-radius:6px;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+.learn .lseg{display:flex;flex-wrap:wrap;gap:5px}
+.learn .lseg button{flex:1 1 76px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font:inherit;font-size:13px;font-weight:800;
+  border-radius:10px;min-height:42px;cursor:pointer;padding:6px}
+.learn .lseg button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.learn .lcap{margin:10px 0 0;font-size:14px;font-weight:600;line-height:1.8;padding:12px 13px;border-radius:12px;background:var(--card2)}
+.learn .lcap b{font-weight:800}
+details{border-top:1px solid var(--line);padding:12px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;padding:10px 0;margin:-10px 0}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋ ";color:var(--accent);font-weight:800}
+details[open] summary::before{content:"－ "}
+details p{margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.8}
+details p b{color:var(--fg)}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-height:1.8}
+footer b{color:var(--fg)}
+footer a{color:inherit;display:inline-block;padding:3px 0}
+/* ══ 주의 문구 ══ */
+.nbx{border:1px solid var(--warn);border-radius:14px;background:var(--warnbg);padding:14px 15px;margin-top:14px}
+.nbx-h{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;color:var(--warn);margin:0 0 10px}
+.nbx-h .ic{flex:0 0 auto;font-size:14px}
+.nbx ul{list-style:none;margin:0;padding:0}
+.nbx li{position:relative;padding-left:12px;margin-bottom:7px;font-size:12px;font-weight:600;line-height:1.68;color:var(--warn)}
+.nbx li:last-child{margin-bottom:0}
+.nbx li::before{content:"·";position:absolute;left:1px;top:-1px;font-weight:800}
+.nbx li b{font-weight:800}
+.nbx .nbx-f{margin:11px 0 0;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--warn) 32%,transparent);
+  font-size:12px;font-weight:700;line-height:1.72;color:var(--warn)}
+.nbx .nbx-f b{font-weight:800}
+#toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#1d1912;color:#fff;font-size:13.5px;font-weight:700;line-height:1.5;
+  padding:10px 16px;border-radius:14px;width:max-content;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){#toast{background:#efe9dd;color:#1d1912}}
+@media (max-width:430px){
+  .tag .t2{display:none}
+  .ps{min-height:36px;padding:2px 6px}
+  .ctrls button{min-height:48px}
+  .lab{flex-direction:column;align-items:stretch;gap:2px}
+  .lab .hint{text-align:left}
+  .card{padding:14px}
+  #game{padding:10px 8px}
+  .wrap{padding-left:10px;padding-right:10px}
+  .tag{font-size:13px}
+  .logo{font-size:20px}
+}
+</style>
+<style id="kz-home-style">.kz-home{max-width:1100px;margin:0 auto;padding:10px 16px 0;display:flex;gap:10px;align-items:baseline;font-size:13px;line-height:1.4;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif}.kz-home a{color:inherit;opacity:.72;text-decoration:none;font-weight:700}.kz-home a:hover,.kz-home a:focus-visible{opacity:1;text-decoration:underline}.kz-home span{color:inherit;opacity:.42}</style>
+</head>
+<body>
+<div class="kz-home"><a href="/">🏠 ktoolzip 홈</a><span>무료 웹 도구 모음</span></div>
+<div class="wrap">
+
+
+
+
+<header>
+  <h1 class="logo"><span class="ico" id="logoIco"></span><span>오목 게임</span></h1>
+  <p class="tag"><b>설치·가입 없이 바로 두는 오목</b><span class="t2"> · <span class="nw">컴퓨터와 1인</span> · <span class="nw">한 화면 둘이서 2인</span></span></p>
+  <div class="badges">
+    <span class="badge">● 컴퓨터 5단계</span>
+    <span class="badge gray">렌주룰 금수 ✕ 표시</span>
+    <span class="badge gray">무르기 · 힌트 · 기보 링크</span>
+    <span class="badge gray">무료 · 오프라인</span>
+  </div>
+</header>
+
+<div class="layout">
+<main id="main">
+  <!-- 대국판 -->
+  <section class="card" id="game" aria-label="오목판">
+    <div class="modebar">
+      <div class="seg" id="modeSeg" role="group" aria-label="누구와 둘까요">
+        <button type="button" data-v="ai">🤖 컴퓨터와</button>
+        <button type="button" data-v="two">👥 둘이서</button>
+      </div>
+      <label class="lv" id="lvWrap">실력
+        <select id="lvSel" aria-label="컴퓨터 실력">
+          <option value="1">1 입문</option><option value="2">2 초급</option><option value="3">3 중급</option><option value="4">4 고급</option><option value="5">5 최강</option>
+        </select>
+      </label>
+    </div>
+    <div class="bw">
+      <div class="ps" id="psTop"><span class="pav" id="pavTop"></span><span class="pn"><b id="pnTop"></b><small id="plTop"></small></span><span class="pcnt" id="pcTop"></span></div>
+      <div class="board" id="board">
+        <canvas id="cv" aria-label="오목판 — 놓을 자리를 누르세요"></canvas>
+      </div>
+      <div class="ps" id="psBot"><span class="pav" id="pavBot"></span><span class="pn"><b id="pnBot"></b><small id="plBot"></small></span><span class="pcnt" id="pcBot"></span></div>
+    </div>
+    <div class="stat" id="stat" role="status" aria-live="polite"></div>
+    <div class="ctrls">
+      <button type="button" id="bUndo"><i>↶</i>무르기</button>
+      <button type="button" id="bHint"><i>💡</i>힌트</button>
+      <button type="button" id="bNum" aria-pressed="false"><i>①</i>수 번호</button>
+      <button type="button" id="bResign"><i>🏳️</i>기권</button>
+      <button type="button" id="bSound" aria-pressed="true"><i id="sndIco">🔊</i>소리</button>
+    </div>
+    <div class="cfm hide" id="cfmGame"></div>
+  </section>
+
+  <!-- 새 게임 설정 -->
+  <section class="card" id="setCard">
+    <h2><span>새 게임 설정</span><span class="opt">고르고 시작</span></h2>
+    <div class="row">
+      <span class="lab"><span>상대</span></span>
+      <div class="seg" data-seg="mode">
+        <button type="button" data-v="ai">🤖 컴퓨터<span class="s">혼자 두기 · 1인</span></button>
+        <button type="button" data-v="two">👥 친구와 한 화면<span class="s">번갈아 두기 · 2인</span></button>
+      </div>
+    </div>
+    <div class="row" data-for="ai">
+      <span class="lab"><span>컴퓨터 실력</span><span class="hint" id="lvHint"></span></span>
+      <div class="seg" data-seg="level">
+        <button type="button" data-v="1">입문</button><button type="button" data-v="2">초급</button><button type="button" data-v="3">중급</button><button type="button" data-v="4">고급</button><button type="button" data-v="5">최강</button>
+      </div>
+    </div>
+    <div class="row" data-for="ai">
+      <span class="lab"><span>내 돌</span><span class="hint">흑이 먼저 둬요</span></span>
+      <div class="seg" data-seg="color">
+        <button type="button" data-v="b">⚫ 흑<span class="s">먼저 두기</span></button><button type="button" data-v="w">⚪ 백<span class="s">나중에 두기</span></button><button type="button" data-v="r">🎲 무작위</button>
+      </div>
+    </div>
+    <div class="row">
+      <span class="lab"><span>규칙</span><span class="hint" id="ruleHint"></span></span>
+      <div class="seg" data-seg="rule">
+        <button type="button" data-v="renju">렌주룰<span class="s">흑만 3·3·4·4·장목 금지</span></button>
+        <button type="button" data-v="normal">일반룰<span class="s">흑백 모두 3·3 금지</span></button>
+        <button type="button" data-v="free">자유룰<span class="s">금지 없음</span></button>
+      </div>
+    </div>
+    <div class="row">
+      <span class="lab"><span>판 크기</span><span class="hint">대회는 15줄</span></span>
+      <div class="seg" data-seg="size">
+        <button type="button" data-v="15">15줄<span class="s">오목판</span></button><button type="button" data-v="19">19줄<span class="s">바둑판</span></button>
+      </div>
+    </div>
+    <div class="row">
+      <span class="lab"><span>돌 놓는 법</span><span class="hint" id="tapHint"></span></span>
+      <div class="seg" data-seg="tap">
+        <button type="button" data-v="2">두 번 눌러 놓기<span class="s">휴대폰 실수 방지</span></button>
+        <button type="button" data-v="1">한 번에 놓기<span class="s">마우스로 빠르게</span></button>
+      </div>
+    </div>
+    <div class="row">
+      <span class="lab"><span>도움 표시</span><span class="hint">두는 중에도 바뀌어요</span></span>
+      <div class="seg" data-seg="aid">
+        <button type="button" data-v="all">모두<span class="s">금수 ✕ · 위험 알림</span></button>
+        <button type="button" data-v="forbid">금수 ✕ 만</button>
+        <button type="button" data-v="off">끄기<span class="s">실전처럼</span></button>
+      </div>
+    </div>
+    <div class="actions"><button class="btn pri" id="bStart" type="button">▶ 새 게임 시작</button></div>
+    <div class="cfm hide" id="cfmSet"></div>
+    <p class="fine">두던 판은 이 브라우저에 저장돼서, 창을 닫았다 다시 열어도 이어서 둘 수 있어요.</p>
+  </section>
+</main>
+<aside id="side" class="side">
+  
+  
+  <!-- 대국 결과 카드 — 판이 끝나면 펼친다. 휴대폰에서는 판 바로 아래로 옮긴다 -->
+  <section class="card hide" id="doneCard">
+    <h2><span>대국 결과</span><button class="mini" id="doneHide" type="button">닫기</button></h2>
+    <div class="res"><span class="ri" id="resIc">🏆</span><div><b id="resT"></b><span id="resS"></span></div></div>
+    <p class="dmsg" id="doneMsg"></p>
+    <div class="actions">
+      <button class="btn pri" id="bAgain" type="button">▶ 한 판 더</button>
+      <button class="btn" id="bLvUp" type="button">⬆ 한 단계 올려 두기</button>
+      <button class="btn" id="bSwap" type="button">⇄ 돌 바꿔 한 판 더</button>
+      <button class="btn" id="bLink2" type="button">🔗 기보 링크 복사</button>
+      <button class="btn" id="bReview" type="button">⏮ 처음부터 다시 보기</button>
+    </div>
+    
+  </section>
+  <section class="card" id="movesCard">
+    <h2><span>수순</span><span class="opt" id="mvCount">0수</span></h2>
+    <div class="mlist" id="mlist"></div>
+    <div class="nav" role="group" aria-label="수순 다시 보기">
+      <button type="button" id="nFirst" aria-label="빈 판">⏮</button>
+      <button type="button" id="nPrev" aria-label="한 수 앞">◀</button>
+      <button type="button" id="nNext" aria-label="한 수 뒤">▶</button>
+      <button type="button" id="nLast" aria-label="지금 판">⏭</button>
+    </div>
+    <div class="actions">
+      <button class="btn" id="bCopy" type="button">📋 기보 복사</button>
+      <button class="btn" id="bLink" type="button">🔗 기보 링크</button>
+    </div>
+    <p class="fine">수를 누르면 그때 판을 볼 수 있어요. <b>기보 링크</b>를 보내면 받은 사람이 같은 판을 열어 처음부터 다시 보거나 이어서 둘 수 있어요.</p>
+  </section>
+</aside>
+</div>
+
+<section class="card" id="guide">
+  <h2><span>오목 규칙 쉽게 보기</span></h2>
+  <p class="gp" style="margin-top:0"><b>오목</b>은 바둑판 같은 줄 판의 교차점에 흑과 백이 돌을 하나씩 번갈아 놓아, 가로·세로·대각선 어느 쪽이든 <b>먼저 다섯 개를 한 줄로</b> 잇는 쪽이 이기는 게임이에요. 흑이 먼저 둬요. 먼저 두는 흑이 크게 유리해서, 흑에게만 몇 가지 모양을 금지하는 <b>렌주룰</b>이 대회 규칙이에요. 이 도구는 금지된 자리(금수)를 <b>✕</b>로 보여 주고 아예 못 두게 막아 줘서, 규칙을 다 외우지 않아도 바로 둘 수 있어요.</p>
+
+  <h3 class="wh">규칙 세 가지 비교 <span>새 게임 설정에서 고르기</span></h3>
+  <div class="tbw"><table class="kt">
+    <tr><th></th><th>렌주룰</th><th>일반룰</th><th>자유룰</th></tr>
+    <tr><td class="k">흑 3·3</td><td><b>금지</b></td><td><b>금지</b></td><td>됨</td></tr>
+    <tr><td class="k">흑 4·4</td><td><b>금지</b></td><td>됨</td><td>됨</td></tr>
+    <tr><td class="k">흑 장목(여섯 이상)</td><td><b>금지</b></td><td>둘 수 있지만 승리 아님</td><td>승리</td></tr>
+    <tr><td class="k">백 3·3 · 4·4</td><td>됨</td><td>3·3만 <b>금지</b></td><td>됨</td></tr>
+    <tr><td class="k">백 장목</td><td>승리</td><td>둘 수 있지만 승리 아님</td><td>승리</td></tr>
+    <tr><td class="k">이렇게 많이 써요</td><td>대회·공식 규칙</td><td>집·학교에서 흔히 「쌍삼 금지」라고 부르는 방식</td><td>처음 배울 때</td></tr>
+  </table></div>
+  <p class="fine">어느 규칙이든 <b>다섯을 딱 맞게 만들면</b> 그 수가 동시에 3·3이나 4·4여도 이겨요. 4·3(넷 하나와 열린 셋 하나를 한 번에)은 모든 규칙에서 둘 수 있고, 흑이 이기는 대표적인 수예요.</p>
+
+  <h3 class="wh">모양과 금수 보기 <span>단추를 눌러 보세요</span></h3>
+  <div class="learn">
+    <div class="lbd"><canvas id="lcv" aria-label="예시 판"></canvas></div>
+    <div>
+      <div class="lseg" id="lseg">
+        <button type="button" data-v="o3">열린 셋</button><button type="button" data-v="o4">열린 넷</button><button type="button" data-v="f43">4·3</button>
+        <button type="button" data-v="f33">3·3 금수</button><button type="button" data-v="f44">4·4 금수</button><button type="button" data-v="over">장목 금수</button>
+        <button type="button" data-v="trap">금수로 이기기</button>
+      </div>
+      <p class="lcap" id="lcap"></p>
+    </div>
+  </div>
+
+  <h3 class="wh">이렇게 쓰세요</h3>
+  <ol class="steps sm">
+    <li><b>혼자 둘 때</b> — 「🤖 컴퓨터와」를 고르고 실력을 정해요. 처음이면 <b>입문</b>이나 <b>초급</b>부터, 이기면 한 단계씩 올려 보세요.<span class="d">실력은 두는 중에도 바꿀 수 있고, 다음 컴퓨터 수부터 바로 적용돼요.</span></li>
+    <li><b>둘이서 둘 때</b> — 「👥 둘이서」를 고르면 한 화면에서 흑과 백이 번갈아 둬요. 휴대폰을 가운데 놓고 둘이 함께 보면 돼요.</li>
+    <li><b>돌 놓기</b> — 휴대폰에서는 자리를 한 번 누르면 <b>희미한 돌</b>이 뜨고, 같은 자리를 한 번 더 누르거나 「여기에 두기」를 누르면 놓여요. 손가락이 칸보다 굵어 옆 칸에 놓이는 실수를 막아 줘요.<span class="d">마우스로 둘 때는 설정에서 「한 번에 놓기」를 고르면 바로 놓여요.</span></li>
+    <li><b>막히면</b> — 「💡 힌트」가 좋은 자리와 그 이유(다섯·막기·연속 넷 등)를 알려 주고, 「↶ 무르기」로 언제든 되돌릴 수 있어요.</li>
+    <li><b>끝난 뒤</b> — 수순의 수를 누르거나 ◀ ▶ 로 처음부터 다시 볼 수 있어요. 「🔗 기보 링크」를 보내면 친구도 같은 판을 볼 수 있어요.</li>
+  </ol>
+
+  <h3 class="wh">이기는 요령 다섯 가지</h3>
+  <ol class="steps sm">
+    <li><b>가운데부터</b> — 판 가장자리는 한쪽이 막혀 있어 다섯을 만들 길이 적어요. 첫 수는 가운데(천원)가 좋아요.</li>
+    <li><b>상대 열린 셋은 바로 막기</b> — 양쪽이 비어 있는 셋을 두면 다음에 열린 넷이 되고, 열린 넷은 양쪽 끝 어디로든 다섯이 돼서 막을 수 없어요.</li>
+    <li><b>넷은 공짜 수</b> — 넷을 두면 상대는 반드시 그 자리를 막아야 해요. 넷을 이어 두며 원하는 모양을 만드는 것이 <b>연속 넷(VCF)</b>이에요.</li>
+    <li><b>두 갈래로 노리기</b> — 한 수로 넷과 열린 셋을 함께 만들면(4·3) 하나밖에 못 막아요. 렌주룰에서 흑은 3·3·4·4가 금지라 4·3으로 이겨야 해요.</li>
+    <li><b>백은 금수를 노리기</b> — 렌주룰에서 흑이 막아야 할 자리가 흑의 금수면 흑은 그 자리를 막을 수 없어요. 「금수로 이기기」 예시를 눌러 보세요.</li>
+  </ol>
+  <details>
+    <summary>컴퓨터는 얼마나 잘 두나요?</summary>
+    <p><b>입문</b>은 눈앞의 모양만 보고 자주 흔들려 막을 곳을 놓치기도 해요. <b>초급</b>은 넷·열린 셋은 꼭 막지만 앞을 읽지 않고, <b>중급</b>은 몇 수 앞과 연속 넷을 읽어요. <b>고급</b>(약 1초)과 <b>최강</b>(약 2초)은 내 연속 넷뿐 아니라 상대의 연속 넷까지 미리 끊어서 쉽게 지지 않아요. 휴대폰이 느리면 같은 시간에 덜 읽어서 조금 약해질 수 있어요.</p>
+  </details>
+  <details>
+    <summary>✕ 표시가 있는 자리에 왜 못 두나요?</summary>
+    <p>지금 둘 차례인 쪽의 <b>금수</b> 자리예요. 렌주룰에서는 흑만, 일반룰에서는 흑백 모두 3·3이 금수예요. 금수는 규칙상 둘 수 없어서 이 도구가 막아 둬요. 설정의 「도움 표시 → 끄기」를 고르면 ✕ 표시만 숨기고, 금수 자리를 누르면 이유를 알려 줘요.</p>
+  </details>
+  <details>
+    <summary>3·3인데 금수가 아니라고 나와요.</summary>
+    <p>셋 가운데 하나가 한쪽이 막혀 있거나(닫힌 셋), 열린 넷이 되려면 또 금수 자리에 두어야 하는 셋이면 렌주룰에서 「셋」으로 치지 않아요. 이런 <b>거짓 3·3</b>은 둘 수 있어요. 또 그 수로 다섯이 딱 만들어지면 금수가 아니에요.</p>
+  </details>
+  <details>
+    <summary>무르기는 몇 번까지 되나요?</summary>
+    <p>횟수 제한이 없어요. 컴퓨터와 둘 때는 컴퓨터 수와 내 수를 함께 물려서 다시 내 차례로 돌아가요. 판이 끝난 뒤에도 물려서 이어 둘 수 있어요.</p>
+  </details>
+  <details>
+    <summary>하던 판이 사라졌어요.</summary>
+    <p>판은 이 브라우저 안에만 저장돼요. 같은 기기·같은 브라우저로 다시 열면 이어서 둘 수 있어요. 사생활 보호(시크릿) 창이거나 브라우저 기록을 지우면 함께 지워져요. 오래 남기고 싶으면 「🔗 기보 링크」를 복사해 두세요.</p>
+  </details>
+  <details>
+    <summary>인터넷이 없어도 되나요?</summary>
+    <p>네. 페이지를 한 번 열면 컴퓨터 수 읽기까지 모두 이 기기 안에서 돌아가서 인터넷 없이도 둘 수 있어요. 둔 수는 어디에도 보내지 않아요. 기보 링크도 둔 자리를 주소 뒤에 글자로 적은 것이라 서버에 저장되지 않아요.</p>
+  </details>
+</section>
+
+<div class="nbx">
+  <div class="nbx-h"><span class="ic">📌</span>알아 두세요</div>
+  <ul>
+    <li>렌주룰은 국제 렌주 규칙의 금수(흑 3·3·4·4·장목)를 따르지만, 대회에서 쓰는 개시 규칙(정해진 첫 세 수·교환 등)은 넣지 않았어요. 일반룰은 흔히 쓰는 「흑백 모두 쌍삼 금지, 장목은 승리 아님」 방식이며 모임마다 다를 수 있어요.</li>
+    <li>컴퓨터의 수와 힌트는 정해진 시간 안에서 고른 수라 언제나 가장 좋은 수는 아닐 수 있어요.</li>
+    <li>두던 판과 고른 설정은 이 브라우저에만 남고 어디로도 보내지 않아요.</li>
+  </ul>
+  <p class="nbx-f">이 도구는 <b>있는 그대로 제공되며</b>, 결과를 써서 생긴 일에 대해 <b>제작자와 운영자는 법적 책임을 지지 않습니다.</b> 돈을 거는 내기에 쓰지 마세요.</p>
+</div>
+<footer>
+  <b>오목 게임</b> · 오목 · 오목 게임 무료 · 컴퓨터 오목 · 오목 AI · 2인용 오목 · 오목 혼자 두기 · 렌주룰 · 오목 33 금수 · 오목 규칙<br>
+  함께 보면 좋은 도구: <a href="https://ktoolzip.com/chess_game/" target="_blank" rel="noopener">체스 게임</a> · <a href="https://ktoolzip.com/janggi_game/" target="_blank" rel="noopener">장기 게임</a> · <a href="https://ktoolzip.com/sudoku/" target="_blank" rel="noopener">스도쿠</a> · <a href="https://ktoolzip.com/minesweeper/" target="_blank" rel="noopener">지뢰찾기</a> · <a href="https://ktoolzip.com/yut_nori/" target="_blank" rel="noopener">윷놀이</a><br>
+  판 그림과 컴퓨터 수 읽기는 이 도구가 바로 그리고 셈합니다(2026년 12월) · 컴퓨터 5단계 · 한 화면 2인<br>
+  둔 수와 설정은 어디에도 전송되지 않으며, 페이지를 연 뒤에는 인터넷 없이도 동작합니다 · 외부 라이브러리 없음
+</footer>
+</div>
+
+
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ════════════════════════════════════════════════════════════
+   오목 게임 — 라이브러리 없이 순수 JS
+   규칙 엔진(렌주룰 흑 3·3·4·4·장목 금수 · 일반룰 쌍삼 금지 · 자유룰) ·
+   컴퓨터 5단계(모양 점수 + 알파-베타 + 연속 넷 읽기 · Web Worker) · 한 화면 2인 · 두 번 눌러 놓기 ·
+   무르기 · 힌트 · 수 번호 · 수순 다시 보기 · 기보 복사 · 기보 링크 · 이어 두기
+   둔 수와 고른 설정은 이 브라우저 밖으로 보내지 않는다
+   ════════════════════════════════════════════════════════════ */
+const $ = id => document.getElementById(id);
+let toastT = 0;
+function toast(msg, ms) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2600);
+}
+const coarse = () => window.matchMedia('(pointer:coarse)').matches;
+
+/* ── 기억 — 이 브라우저에만(localStorage, omok_game. 로 시작). 고른 설정·두던 판 ── */
+const KP = 'omok_game.';
+const lsGet = k => { try { return localStorage.getItem(KP + k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(KP + k, v); } catch (e) { /* 사생활 보호 창 등 — 기억만 못 한다 */ } };
+const lsDel = k => { try { localStorage.removeItem(KP + k); } catch (e) { /* 무시 */ } };
+
+/* ── 복사 — 앱 안 브라우저처럼 clipboard 가 막힌 곳은 고른 글을 execCommand 로 ── */
+function fallbackCopy(s, done) {
+  const ta = document.createElement('textarea');
+  ta.value = s; ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  ta.remove();
+  if (ok) done(); else toast('복사가 막혀 있어요. 길게 눌러 직접 복사해 주세요.', 3600);
+}
+function copyText(s, msg) {
+  const done = () => toast(msg, 3200);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) { navigator.clipboard.writeText(s).then(done, () => fallbackCopy(s, done)); return; }
+  } catch (e) { /* 아래로 */ }
+  fallbackCopy(s, done);
+}
+/* 받침 따라 조사 — 「나이트를 f3으로」 */
+const JONG = { 0: 21, 1: 8, 2: 0, 3: 16, 4: 0, 5: 0, 6: 1, 7: 8, 8: 8, 9: 0 };
+function hasJong(w) {
+  const ch = String(w).slice(-1);
+  if (/[0-9]/.test(ch)) return JONG[ch];
+  const c = ch.charCodeAt(0) - 0xAC00;
+  return c >= 0 && c <= 11171 ? c % 28 : 0;
+}
+const eul = w => w + (hasJong(w) ? '을' : '를');
+const ro = w => { const j = hasJong(w); return w + (j && j !== 8 ? '으로' : '로'); };
+const iga = w => w + (hasJong(w) ? '이' : '가');
+
+/* ════════════════════════════════════════════════════════════
+   오목 엔진 — 바깥 이름을 하나도 쓰지 않는다(Worker 로 통째로 떼어 보낸다)
+   · 칸 번호 p = y*n + x (x: 왼쪽부터 A…, y: 위에서부터. 화면 표기 줄 번호는 n - y)
+   · 돌 1 = 흑, 2 = 백. 흑이 먼저 둔다
+   · 룰
+       renju  렌주룰 — 흑만 3·3, 4·4, 장목(여섯 이상) 금지. 흑은 딱 다섯만 이김, 백은 다섯 이상 이김
+       normal 일반룰 — 흑백 모두 3·3 금지(4·4 는 됨). 둘 다 딱 다섯만 이김(장목은 둘 수는 있지만 승리 아님)
+       free   자유룰 — 금지 없음. 다섯 이상이면 이김
+   · 줄 모양은 둔 점 양쪽 다섯 칸(모두 11칸)을 3진수 열쇠로 만들어 처음 볼 때 한 번만 따져 둔다
+   ════════════════════════════════════════════════════════════ */
+function OMOK_ENGINE() {
+  const BLACK = 1, WHITE = 2;
+  const S_TWO = 1, S_OPEN2 = 2, S_THREE = 3, S_OPEN3 = 4, S_FOUR = 5, S_OPEN4 = 6, S_FIVE = 7, F_DBL4 = 8, F_OVER = 16;
+  const DX = [1, 0, 1, 1], DY = [0, 1, 1, -1];
+  const P3 = [1, 3, 9, 27, 81, 243, 729, 2187, 6561, 19683];
+  const MEMO = [new Uint8Array(59049).fill(255), new Uint8Array(59049).fill(255)];
+  const exactFor = (rule, c) => rule === 'normal' || (rule === 'renju' && c === BLACK);
+  /* 금수 규칙: 'r' 렌주 흑(3·3·4·4·장목) · 'n' 일반룰(3·3) · '' 없음 */
+  const forbidKind = (rule, c) => (rule === 'normal' ? 'n' : rule === 'renju' && c === BLACK ? 'r' : '');
+  const now = () => Date.now();
+
+  /* ── 한 줄(11칸, 가운데 5번이 방금 둔 돌) 모양 따지기 — 0 빈칸 · 1 내 돌 · 2 막힘(상대 돌·판 밖) ── */
+  function runC(a) { let lo = 5, hi = 5; while (lo > 0 && a[lo - 1] === 1) lo--; while (hi < 10 && a[hi + 1] === 1) hi++; return hi - lo + 1 + lo * 100 + hi * 10000; }
+  /* 가운데 돌을 포함해 다섯을 만드는 빈칸들 */
+  function comp(a, ex) {
+    const out = [];
+    for (let q = 0; q < 11; q++) {
+      if (a[q] !== 0) continue;
+      a[q] = 1;
+      const r = runC(a), L = r % 100, lo = Math.floor(r / 100) % 100, hi = Math.floor(r / 10000);
+      if (q >= lo && q <= hi && (ex ? L === 5 : L >= 5)) out.push(q);
+      a[q] = 0;
+    }
+    return out;
+  }
+  const straight = cp => cp.length >= 3 || (cp.length === 2 && cp[1] - cp[0] === 5);
+  function classify(a, ex) {
+    const L = runC(a) % 100;
+    if (L >= 5) return !ex || L === 5 ? S_FIVE : F_OVER;
+    const cp = comp(a, ex);
+    if (cp.length) return straight(cp) ? S_OPEN4 : cp.length >= 2 ? (S_FOUR | F_DBL4) : S_FOUR;
+    let o3 = false, t3 = false;
+    for (let q = 0; q < 11 && !o3; q++) {
+      if (a[q] !== 0) continue;
+      a[q] = 1; const c2 = comp(a, ex); a[q] = 0;
+      if (c2.length) { if (straight(c2)) o3 = true; else t3 = true; }
+    }
+    if (o3) return S_OPEN3;
+    if (t3) return S_THREE;
+    let o2 = false, t2 = false;
+    for (let q = 0; q < 11 && !o2; q++) {
+      if (a[q] !== 0) continue;
+      a[q] = 1;
+      for (let r = q + 1; r < 11 && !o2; r++) {
+        if (a[r] !== 0) continue;
+        a[r] = 1; const c2 = comp(a, ex); a[r] = 0;
+        if (c2.length) { if (straight(c2)) o2 = true; else t2 = true; }
+      }
+      a[q] = 0;
+    }
+    return o2 ? S_OPEN2 : t2 ? S_TWO : 0;
+  }
+  const A = new Int8Array(11);
+  function shapeKey(key, ex) {
+    const m = MEMO[ex ? 1 : 0];
+    let v = m[key];
+    if (v !== 255) return v;
+    let k = key;
+    for (let i = 0; i < 10; i++) { const d = k % 3; k = (k - d) / 3; A[i < 5 ? i : i + 1] = d; }
+    A[5] = 1;
+    v = classify(A, ex);
+    m[key] = v;
+    return v;
+  }
+  /* 판 위 점 (x,y) 를 c 가 두었다고 보고 방향 d 의 열쇠 */
+  function lineKey(b, n, x, y, d, c) {
+    const dx = DX[d], dy = DY[d];
+    let key = 0;
+    for (let k = 1; k <= 5; k++) {
+      const xx = x - k * dx, yy = y - k * dy;
+      let v = 2;
+      if (xx >= 0 && yy >= 0 && xx < n && yy < n) { const s = b[yy * n + xx]; v = s === 0 ? 0 : s === c ? 1 : 2; }
+      key += v * P3[5 - k];
+    }
+    for (let k = 1; k <= 5; k++) {
+      const xx = x + k * dx, yy = y + k * dy;
+      let v = 2;
+      if (xx >= 0 && yy >= 0 && xx < n && yy < n) { const s = b[yy * n + xx]; v = s === 0 ? 0 : s === c ? 1 : 2; }
+      key += v * P3[4 + k];
+    }
+    return key;
+  }
+  const shapeAt = (b, n, p, d, c, ex) => shapeKey(lineKey(b, n, p % n, (p - p % n) / n, d, c), ex);
+  /* 네 방향 모양 개수 [다섯, 열린넷, 넷(쌍넷은 2), 열린셋, 닫힌셋, 열린둘, 닫힌둘, 장목] */
+  const INF = new Int32Array(8);
+  function info(b, n, p, c, ex) {
+    INF.fill(0);
+    const x = p % n, y = (p - x) / n;
+    for (let d = 0; d < 4; d++) {
+      const sh = shapeKey(lineKey(b, n, x, y, d, c), ex), s = sh & 7;
+      if (sh & F_OVER) INF[7]++;
+      if (s === S_FIVE) INF[0]++;
+      else if (s === S_OPEN4) INF[1]++;
+      else if (s === S_FOUR) INF[2] += sh & F_DBL4 ? 2 : 1;
+      else if (s === S_OPEN3) INF[3]++;
+      else if (s === S_THREE) INF[4]++;
+      else if (s === S_OPEN2) INF[5]++;
+      else if (s === S_TWO) INF[6]++;
+    }
+    return INF;
+  }
+
+  /* ── 금수 — 렌주 정의를 따른다
+     · 다섯을 딱 만들면 금수가 아니다
+     · 3·3 의 「열린 셋」은 한 수 더 두어 열린 넷이 되는 셋인데, 그 한 수 자리가 또 금수면 셋으로 치지 않는다(거짓 3·3) ── */
+  function forbidden(b, n, p, c, rule, depth) {
+    const fk = forbidKind(rule, c);
+    if (!fk || b[p] !== 0) return false;
+    const x = p % n, y = (p - x) / n;
+    b[p] = c;
+    let five = false, over = false, fours = 0;
+    const o3 = [];
+    for (let d = 0; d < 4; d++) {
+      const sh = shapeKey(lineKey(b, n, x, y, d, c), true), s = sh & 7;
+      if (s === S_FIVE) five = true;
+      if (sh & F_OVER) over = true;
+      if (s === S_OPEN4) fours++;
+      else if (s === S_FOUR) fours += sh & F_DBL4 ? 2 : 1;
+      else if (s === S_OPEN3) o3.push(d);
+    }
+    let res = '';
+    if (!five) {
+      if (fk === 'r' && over) res = 'over';
+      else if (fk === 'r' && fours >= 2) res = '44';
+      else if (o3.length >= 2) {
+        let real = 0;
+        for (const d of o3) { if (realOpen3(b, n, x, y, d, c, rule, depth || 0)) real++; if (real >= 2) break; }
+        if (real >= 2) res = '33';
+      }
+    }
+    b[p] = 0;
+    return res;
+  }
+  function realOpen3(b, n, x, y, d, c, rule, depth) {
+    const dx = DX[d], dy = DY[d];
+    for (let k = -4; k <= 4; k++) {
+      if (!k) continue;
+      const xx = x + k * dx, yy = y + k * dy;
+      if (xx < 0 || yy < 0 || xx >= n || yy >= n) continue;
+      const q = yy * n + xx;
+      if (b[q] !== 0) continue;
+      b[q] = c;
+      const sh = shapeKey(lineKey(b, n, x, y, d, c), true);
+      b[q] = 0;
+      if ((sh & 7) === S_OPEN4 && (depth >= 2 || !forbidden(b, n, q, c, rule, depth + 1))) return true;
+    }
+    return false;
+  }
+
+  /* ── 판 ── */
+  function Game(n, rule) {
+    this.n = n; this.rule = rule;
+    this.b = new Int8Array(n * n);
+    this.nb = new Int16Array(n * n);   /* 두 칸 안에 돌이 몇 개 있나 — 후보 고르기 */
+    this.h = [];
+  }
+  Game.prototype.side = function () { return this.h.length % 2 ? WHITE : BLACK; };
+  Game.prototype.near = function (p, v) {
+    const n = this.n, x = p % n, y = (p - x) / n;
+    for (let yy = Math.max(0, y - 2); yy <= Math.min(n - 1, y + 2); yy++)
+      for (let xx = Math.max(0, x - 2); xx <= Math.min(n - 1, x + 2); xx++) this.nb[yy * n + xx] += v;
+  };
+  Game.prototype.play = function (p, c) { this.b[p] = c || this.side(); this.h.push(p); this.near(p, 1); };
+  Game.prototype.undo = function () { const p = this.h.pop(); if (p == null) return; this.b[p] = 0; this.near(p, -1); };
+  Game.prototype.forbiddenAt = function (p, c) { return forbidden(this.b, this.n, p, c || this.side(), this.rule, 0); };
+  Game.prototype.legal = function (p) { return p >= 0 && p < this.n * this.n && this.b[p] === 0 && !this.forbiddenAt(p); };
+  /* 방금 둔 p 가 다섯을 만들었나 — 이기는 줄의 칸들을 돌려준다 */
+  Game.prototype.winLine = function (p) {
+    const n = this.n, c = this.b[p];
+    if (!c) return null;
+    const ex = exactFor(this.rule, c), x = p % n, y = (p - x) / n;
+    for (let d = 0; d < 4; d++) {
+      let lo = 0, hi = 0;
+      while (true) { const xx = x + (lo - 1) * DX[d], yy = y + (lo - 1) * DY[d]; if (xx < 0 || yy < 0 || xx >= n || yy >= n || this.b[yy * n + xx] !== c) break; lo--; }
+      while (true) { const xx = x + (hi + 1) * DX[d], yy = y + (hi + 1) * DY[d]; if (xx < 0 || yy < 0 || xx >= n || yy >= n || this.b[yy * n + xx] !== c) break; hi++; }
+      const L = hi - lo + 1;
+      if (ex ? L === 5 : L >= 5) { const out = []; for (let k = lo; k <= hi; k++) out.push((y + k * DY[d]) * n + x + k * DX[d]); return out; }
+    }
+    return null;
+  };
+  /* 장목인가(일반룰은 둘 수는 있지만 이긴 게 아니라 알려 주려고) */
+  Game.prototype.overline = function (p) {
+    const n = this.n, c = this.b[p], x = p % n, y = (p - x) / n;
+    for (let d = 0; d < 4; d++) {
+      let L = 1;
+      for (const s of [-1, 1]) for (let k = 1; ; k++) { const xx = x + s * k * DX[d], yy = y + s * k * DY[d]; if (xx < 0 || yy < 0 || xx >= n || yy >= n || this.b[yy * n + xx] !== c) break; L++; }
+      if (L >= 6) return true;
+    }
+    return false;
+  };
+  Game.prototype.full = function () { return this.h.length >= this.n * this.n; };
+  /* 지금 둘 차례인 쪽의 금수 자리 [{p, why}] — 화면에 ✕ 로 보여 준다 */
+  Game.prototype.forbiddenList = function () {
+    const c = this.side(), fk = forbidKind(this.rule, c), out = [];
+    if (!fk) return out;
+    const n = this.n, b = this.b;
+    for (let p = 0; p < n * n; p++) {
+      if (b[p] || !this.nb[p]) continue;
+      const a = info(b, n, p, c, true);
+      if (a[0]) continue;
+      if (!(a[3] >= 2 || (fk === 'r' && (a[1] + a[2] >= 2 || a[7])))) continue;
+      const w = forbidden(b, n, p, c, this.rule, 0);
+      if (w) out.push({ p, why: w });
+    }
+    return out;
+  };
+  /* c 가 두면 다섯이 되는 자리 */
+  Game.prototype.fivePts = function (c) {
+    const n = this.n, b = this.b, ex = exactFor(this.rule, c), out = [];
+    for (let p = 0; p < n * n; p++) {
+      if (b[p] || !this.nb[p]) continue;
+      for (let d = 0; d < 4; d++) if ((shapeAt(b, n, p, d, c, ex) & 7) === S_FIVE) { out.push(p); break; }
+    }
+    return out;
+  };
+  /* 지금 돌들이 만든 위협 — 화면 안내용: 상대가 다음에 두면 다섯/열린 넷이 되는 자리 */
+  Game.prototype.threats = function (c) {
+    const n = this.n, b = this.b, ex = exactFor(this.rule, c), five = [], open4 = [];
+    for (let p = 0; p < n * n; p++) {
+      if (b[p] || !this.nb[p]) continue;
+      const a = info(b, n, p, c, ex);
+      if (a[0]) five.push(p);
+      else if ((a[1] || a[2] >= 2) && !forbidden(b, n, p, c, this.rule, 0)) open4.push(p);
+    }
+    return { five, open4 };
+  };
+
+  /* ════════ 컴퓨터 ════════ */
+  const WIN = 1e9;
+  function valueOf(a) {
+    if (a[0]) return 1e7;
+    let v = 0;
+    if (a[1] || a[2] >= 2) v += 2e5;
+    else if (a[2] && a[3]) v += 6e4;
+    else if (a[3] >= 2) v += 3e4;
+    return v + a[2] * 2500 + a[3] * 2000 + a[4] * 300 + a[5] * 160 + a[6] * 30;
+  }
+  /* 후보 수에 점수 매기기 — 공격(내 모양) + 수비(상대가 그 자리에 두었을 때 모양) */
+  function scoreMoves(g, c, stat) {
+    const n = g.n, b = g.b, o = 3 - c, exC = exactFor(g.rule, c), exO = exactFor(g.rule, o);
+    const fc = forbidKind(g.rule, c), fo = forbidKind(g.rule, o), out = [];
+    let oppFive = 0, ctr = (n - 1) / 2;
+    for (let p = 0; p < n * n; p++) {
+      if (b[p] || !g.nb[p]) continue;
+      const a = info(b, n, p, c, exC);
+      const att = valueOf(a);
+      if (fc && !a[0] && (a[3] >= 2 || (fc === 'r' && (a[1] + a[2] >= 2 || a[7]))) && forbidden(b, n, p, c, g.rule, 0)) {
+        /* 내가 못 두는 자리 — 그래도 상대 다섯 자리면 「못 막는다」를 세어야 한다 */
+        const d = info(b, n, p, o, exO); if (d[0]) oppFive++;
+        continue;
+      }
+      const d = info(b, n, p, o, exO);
+      let def = valueOf(d);
+      if (d[0]) oppFive++;
+      else if (fo && def >= 3e4 && (d[3] >= 2 || (fo === 'r' && (d[1] + d[2] >= 2 || d[7]))) && forbidden(b, n, p, o, g.rule, 0)) def = 0; /* 상대 금수 자리는 막을 필요가 없다 */
+      const x = p % n, y = (p - x) / n;
+      const cb = 12 - Math.abs(x - ctr) - Math.abs(y - ctr);
+      out.push({ p, att, def, f4: a[1] + a[2] > 0 ? 1 : 0, s: att + def * 0.9 + cb });
+    }
+    out.sort((u, v) => v.s - u.s);
+    if (stat) stat.oppFive = oppFive;
+    return out;
+  }
+  /* 상대가 다음 수로 이기는 모양(열린 넷·쌍넷·4·3·3·3)을 노리면 그 자리를 막거나 내가 넷을 두는 수만 본다 */
+  function forcedOr(ms, K) {
+    let oppMax = 0;
+    for (const m of ms) if (m.def > oppMax) oppMax = m.def;
+    if (oppMax < 3e4) return ms.slice(0, K);
+    const f = ms.filter(m => m.def >= 3e4 || m.f4);
+    return f.length ? f.slice(0, K + 4) : ms.slice(0, K);
+  }
+  /* 끝 판 점수 — 다섯 칸 창마다 한 색만 있는 창을 센다 */
+  const WS = [0, 1, 12, 140, 1500, 50000];
+  let WINS = null, WINS_N = 0;
+  function windows(n) {
+    if (WINS && WINS_N === n) return WINS;
+    const w = [];
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) for (let d = 0; d < 4; d++) {
+      const ex = x + 4 * DX[d], ey = y + 4 * DY[d];
+      if (ex < 0 || ey < 0 || ex >= n || ey >= n) continue;
+      w.push(y * n + x, DY[d] * n + DX[d]);
+    }
+    WINS = Int32Array.from(w); WINS_N = n;
+    return WINS;
+  }
+  function evaluate(g, c) {
+    const W = windows(g.n), b = g.b;
+    let s1 = 0, s2 = 0;
+    for (let i = 0; i < W.length; i += 2) {
+      const st = W[i], dd = W[i + 1];
+      let k1 = 0, k2 = 0;
+      for (let k = 0, q = st; k < 5; k++, q += dd) { const v = b[q]; if (v === 1) k1++; else if (v === 2) k2++; }
+      if (k1 && k2) continue;
+      if (k1) s1 += WS[k1]; else if (k2) s2 += WS[k2];
+    }
+    return c === BLACK ? s1 * 1.1 - s2 : s2 * 1.1 - s1;
+  }
+  function search(g, c, depth, alpha, beta, ply, S) {
+    S.nodes++;
+    if ((S.nodes & 255) === 0 && now() > S.deadline) S.stop = true;
+    if (S.stop) return 0;
+    const o = 3 - c, st = {};
+    const ms = scoreMoves(g, c, st);
+    if (!ms.length) return 0;
+    if (ms[0].att >= 1e7) return WIN - ply;
+    let cands;
+    if (st.oppFive) {
+      cands = ms.filter(m => m.def >= 1e7);
+      if (!cands.length) return -(WIN - ply - 1);
+      if (st.oppFive >= 2 && cands.length < 2) {
+        /* 두 곳을 한 번에 못 막는다 — 그래도 한 곳은 막아 본다(상대가 금수로 못 두는 경우까지) */
+      }
+    } else {
+      if (ms[0].att >= 2e5) return WIN - ply - 2;
+      if (depth <= 0 || ply >= 24) return evaluate(g, c);
+      cands = forcedOr(ms, S.K);
+    }
+    let best = -Infinity;
+    for (const m of cands) {
+      g.play(m.p, c);
+      const v = -search(g, o, st.oppFive ? depth : depth - 1, -beta, -alpha, ply + 1, S);
+      g.undo();
+      if (S.stop) return best === -Infinity ? 0 : best;
+      if (v > best) best = v;
+      if (v > alpha) alpha = v;
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+  /* 연속 넷으로 이기는 길(VCF) — 넷을 두면 상대는 그 한 자리를 막을 수밖에 없다 */
+  function fourMoves(g, c) {
+    const n = g.n, b = g.b, ex = exactFor(g.rule, c), fk = forbidKind(g.rule, c), out = [];
+    for (let p = 0; p < n * n; p++) {
+      if (b[p] || !g.nb[p]) continue;
+      const a = info(b, n, p, c, ex);
+      if (!(a[1] || a[2])) continue;
+      const pr = a[1] || a[2] >= 2 ? 3 : a[3] ? 2 : 1;
+      if (fk && (a[1] + a[2] >= 2 || a[3] >= 2 || a[7]) && forbidden(b, n, p, c, g.rule, 0)) continue;
+      out.push(p * 4 + pr);
+    }
+    out.sort((u, v) => (v & 3) - (u & 3));
+    return out.map(v => v >> 2);
+  }
+  function vcf(g, c, depth, S) {
+    S.vn = (S.vn || 0) + 1;
+    if (S.vn > S.vmax || (S.vn & 127) === 0 && now() > S.deadline) return null;
+    const o = 3 - c;
+    const my = g.fivePts(c);
+    if (my.length) return [my[0]];
+    if (depth <= 0) return null;
+    const op = g.fivePts(o);
+    if (op.length >= 2) return null;
+    let cands = fourMoves(g, c);
+    if (op.length === 1) cands = cands.filter(p => p === op[0]);
+    for (const p of cands) {
+      g.play(p, c);
+      let res = null;
+      const f = g.fivePts(c);
+      if (f.length >= 2) res = [p];
+      else if (f.length === 1) {
+        const q = f[0];
+        if (forbidden(g.b, g.n, q, o, g.rule, 0)) res = [p];          /* 막을 자리가 상대 금수 — 못 막는다 */
+        else {
+          g.play(q, o);
+          if (!g.winLine(q)) { const r = vcf(g, c, depth - 1, S); if (r) res = [p, q].concat(r); }
+          g.undo();
+        }
+      }
+      g.undo();
+      if (res) return res;
+    }
+    return null;
+  }
+  const LV = [null,
+    { k: 0 }, { k: 0 },
+    { k: 7, depth: 3, ms: 400, vcf: 8, vmax: 3000 },
+    { k: 9, depth: 6, ms: 1000, vcf: 12, vmax: 8000, oppv: 6, ovcf: 8 },
+    { k: 12, depth: 10, ms: 2000, vcf: 16, vmax: 20000, oppv: 10, ovcf: 12 }];
+  function rnd(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+
+  /* 생각하기 — {n, rule, moves:[p…], level, ms?, seed?} → {move, why, pv} */
+  function think(o) {
+    const n = o.n, g = new Game(n, o.rule);
+    for (const p of o.moves) g.play(p);
+    const R = rnd(o.seed || (now() & 0x7fffffff));
+    const lv = Math.max(1, Math.min(5, o.level | 0)), cfg = Object.assign({}, LV[lv], o.cfg || {});
+    const c = g.side(), op = 3 - c;
+    const ctr = (n >> 1) * n + (n >> 1);
+    if (!g.h.length) return { move: lv === 1 && R() < 0.5 ? ctr + Math.floor(R() * 3 - 1) + n * Math.floor(R() * 3 - 1) : ctr, why: 'open' };
+    const st = {};
+    const ms = scoreMoves(g, c, st);
+    if (!ms.length) return { move: null };
+    if (ms[0].att >= 1e7) return { move: ms[0].p, why: 'win' };
+    const blocks = ms.filter(m => m.def >= 1e7);
+    if (blocks.length) {
+      if (lv === 1 && R() < 0.15 && ms.length > 1) return { move: ms[1 + Math.floor(R() * Math.min(3, ms.length - 1))].p, why: 'miss' };
+      return { move: blocks[0].p, why: 'block' };
+    }
+    if (ms[0].att >= 2e5) return { move: ms[0].p, why: 'four' };
+    if (lv <= 2) {
+      /* 입문: 상위 몇 수 중 흔들려 고른다 · 초급: 거의 가장 좋은 수 */
+      if (lv === 1) {
+        let pool = ms.slice(0, 6);
+        if (R() < 0.35) pool = pool.filter(m => m.def < 2e5 || m === ms[0]);
+        const w = pool.map((m, i) => 1 / (i + 1.3)), sum = w.reduce((a, b) => a + b, 0);
+        let r = R() * sum;
+        for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) return { move: pool[i].p, why: 'heur' }; }
+        return { move: pool[0].p, why: 'heur' };
+      }
+      const top = ms.filter(m => m.s >= ms[0].s * 0.93).slice(0, 3);
+      return { move: top[Math.floor(R() * top.length)].p, why: 'heur' };
+    }
+    const S = { nodes: 0, stop: false, deadline: now() + (o.ms || cfg.ms), K: cfg.k, vmax: cfg.vmax, vn: 0 };
+    const v = vcf(g, c, cfg.vcf, S);
+    if (v && v.length) return { move: v[0], why: 'vcf', pv: v };
+    S.deadline = now() + (o.ms || cfg.ms);
+    let cands = forcedOr(ms, cfg.k);
+    /* 상대가 연속 넷으로 이기는 길이 있으면 그 길을 끊는 수만 남긴다 */
+    if (cfg.oppv) {
+      S.vmax = cfg.vmax; S.vn = 0;
+      const pre = vcf(g, op, cfg.ovcf, S);
+      if (pre) {
+        const pool = ms.slice(0, Math.max(cfg.k, 18));
+        const safe = [];
+        for (const m of pool) {
+          g.play(m.p, c); S.vn = 0;
+          const r = vcf(g, op, cfg.ovcf, S);
+          g.undo();
+          if (!r) safe.push(m);
+          if (safe.length >= cfg.oppv) break;
+        }
+        if (safe.length) cands = safe;
+      }
+    }
+    if (cands.length === 1) return { move: cands[0].p, why: 'only' };
+    let bestMove = cands[0].p, bestV = -Infinity;
+    for (let depth = 1; depth <= cfg.depth; depth++) {
+      let alpha = -Infinity, curBest = null, curV = -Infinity;
+      /* 앞 깊이에서 가장 좋았던 수부터 */
+      cands.sort((u, w) => (w.p === bestMove) - (u.p === bestMove));
+      for (const m of cands) {
+        g.play(m.p, c);
+        const val = -search(g, op, depth - 1, -Infinity, -alpha, 1, S);
+        g.undo();
+        if (S.stop) break;
+        if (val > curV) { curV = val; curBest = m.p; }
+        if (val > alpha) alpha = val;
+      }
+      if (S.stop && curBest == null) break;
+      if (curBest != null && !S.stop) { bestMove = curBest; bestV = curV; }
+      else if (curBest != null && curV > bestV) { bestMove = curBest; bestV = curV; }
+      if (S.stop || bestV >= WIN - 50) break;
+    }
+    return { move: bestMove, why: 'search', v: bestV, nodes: S.nodes };
+  }
+
+  return { BLACK, WHITE, Game, think, info, exactFor, forbidKind, vcf: (g, c, d) => vcf(g, c, d, { vmax: 50000, vn: 0, deadline: now() + 3000 }), shapeAt, S_OPEN3, S_OPEN4, S_FOUR, S_FIVE, S_THREE };
+}
+
+
+const AD = { /* ktoolzip: 이 사이트에는 광고 코드를 넣지 않습니다. */
+  started: true, off: true, pc: false, closed: true, popup: false, overlay: false, ready: false,
+  units: {},
+  init(){}, put(){}, show(){}, showSide(){}, done(){}, hideDone(){}, load(){}, sync(){},
+  onScreen(){ return false; } };
+/* 오버형을 내려 두는 카드 — 판·설정·기보·결과 */
+const WORK_CARDS = ['game', 'setCard', 'movesCard', 'doneCard'];
+
+/* ════════════════════════════════════════════════════════════
+   화면 — 판 그리기 · 누르기(두 번 눌러 놓기) · 컴퓨터 차례 · 무르기 · 힌트 · 수순 · 결과 카드 · 기보 링크
+   ════════════════════════════════════════════════════════════ */
+const ENG = OMOK_ENGINE();
+const LETTERS = 'ABCDEFGHIJKLMNOPQRS';
+const LV_NAME = ['', '입문', '초급', '중급', '고급', '최강'];
+const LV_HINT = ['', '자주 흔들려요 · 처음 배울 때', '넷·열린 셋은 꼭 막아요', '몇 수 앞과 연속 넷을 읽어요', '약 1초 · 상대 연속 넷도 끊어요', '약 2초 · 쉽게 안 져요'];
+const RULE_NAME = { renju: '렌주룰', normal: '일반룰', free: '자유룰' };
+const RULE_HINT = { renju: '대회 규칙 · 흑만 금수', normal: '쌍삼 금지 · 장목은 승리 아님', free: '다섯 이상이면 승리' };
+const WHY = { '33': '3·3', '44': '4·4', over: '장목' };
+const REASON = { five: '오목 완성', resign: '기권', full: '판이 가득 참' };
+const colName = c => (c === 1 ? '흑' : '백');
+const pad2 = n => (n < 10 ? '0' : '') + n;
+const cname = (p, n) => LETTERS[p % n] + (n - Math.floor(p / n));
+
+/* ── 설정(다음 새 게임에 쓰임) ── */
+const ST = { mode: 'ai', level: 2, color: 'b', rule: 'renju', size: 15, tap: '2', aid: 'all', sound: true, num: false };
+function loadSet() {
+  let o = {};
+  try { o = JSON.parse(lsGet('set') || '{}') || {}; } catch (e) { o = {}; }
+  if (o.mode === 'ai' || o.mode === 'two') ST.mode = o.mode;
+  if (o.level >= 1 && o.level <= 5) ST.level = o.level | 0;
+  if (['b', 'w', 'r'].includes(o.color)) ST.color = o.color;
+  if (RULE_NAME[o.rule]) ST.rule = o.rule;
+  if (o.size === 15 || o.size === 19) ST.size = o.size;
+  ST.tap = o.tap === '1' || o.tap === '2' ? o.tap : coarse() ? '2' : '1';
+  if (['all', 'forbid', 'off'].includes(o.aid)) ST.aid = o.aid;
+  if (typeof o.sound === 'boolean') ST.sound = o.sound;
+  if (typeof o.num === 'boolean') ST.num = o.num;
+}
+const saveSet = () => lsSet('set', JSON.stringify(ST));
+
+/* ── 지금 판 ── */
+const G = {
+  n: 15, rule: 'renju', mode: 'ai', level: 2, human: 1, g: null, moves: [], over: null,
+  view: null, aim: -1, hover: -1, hint: -1, hintText: '', hintBusy: false, started: 0, forb: [], warn: null
+};
+let thinking = false;
+const side = () => (G.moves.length % 2 ? 2 : 1);
+const humanTurn = () => !G.over && G.view == null && !thinking && (G.mode === 'two' || side() === G.human);
+const inProgress = () => G.moves.length > 0 && !G.over;
+
+/* ════════ 컴퓨터 — Web Worker 로 생각한다(안 되면 화면 쪽에서 짧게) ════════ */
+const AI = {
+  w: null, ok: true, seq: 0, pend: null,
+  make() {
+    if (this.w || !this.ok) return;
+    try {
+      const src = '"use strict";\n' + OMOK_ENGINE.toString() + '\nconst E = OMOK_ENGINE();\n' +
+        'onmessage = e => { const d = e.data; let r; try { r = E.think(d); } catch (err) { r = { error: String(err) }; } r.id = d.id; postMessage(r); };';
+      const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+      this.w = new Worker(url);
+      this.w.onmessage = e => this.got(e.data);
+      this.w.onerror = ev => { if (ev && ev.preventDefault) ev.preventDefault(); this.fail(); };
+    } catch (e) { this.ok = false; this.w = null; }
+  },
+  think(o) {
+    this.cancel();
+    return new Promise(res => {
+      const id = ++this.seq;
+      this.pend = { id, res, o };
+      this.make();
+      if (this.w) this.w.postMessage(Object.assign({ id }, o));
+      else setTimeout(() => this.local(id), 40);
+    });
+  },
+  got(d) {
+    if (!this.pend || d.id !== this.pend.id) return;
+    const p = this.pend; this.pend = null;
+    p.res(d.error ? this.localThink(p.o) : d);
+  },
+  local(id) {
+    if (!this.pend || this.pend.id !== id) return;
+    const p = this.pend; this.pend = null;
+    p.res(this.localThink(p.o));
+  },
+  /* 화면 쪽에서 생각할 때는 오래 붙잡지 않게 시간을 줄인다 */
+  localThink(o) {
+    const c = Object.assign({}, o, { ms: Math.min(700, o.ms || 700) });
+    try { return ENG.think(c); } catch (e) { return { move: null }; }
+  },
+  cancel() {
+    if (!this.pend) return;
+    this.pend = null;
+    if (this.w) { this.w.terminate(); this.w = null; }
+  },
+  fail() {
+    this.ok = false;
+    if (this.w) { this.w.terminate(); this.w = null; }
+    if (this.pend) { const id = this.pend.id; setTimeout(() => this.local(id), 0); }
+  }
+};
+
+/* ── 소리 — 짧게 만든 소리(파일 없음) ── */
+const SND = {
+  ctx: null,
+  play(kind) {
+    if (!ST.sound) return;
+    try {
+      if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; this.ctx = new AC(); }
+      const c = this.ctx;
+      if (c.state === 'suspended') c.resume();
+      const t = c.currentTime;
+      const tone = (f0, f1, dur, vol, type, at) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = type; o.frequency.setValueAtTime(f0, t + at); o.frequency.exponentialRampToValueAtTime(f1, t + at + dur);
+        g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(vol, t + at + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + at + dur);
+        o.connect(g); g.connect(c.destination); o.start(t + at); o.stop(t + at + dur + 0.03);
+      };
+      if (kind === 'stone') { tone(1500, 500, 0.035, 0.18, 'triangle', 0); tone(260, 140, 0.07, 0.22, 'sine', 0); }
+      else if (kind === 'bad') { tone(180, 160, 0.14, 0.16, 'square', 0); }
+      else if (kind === 'warn') { tone(880, 870, 0.1, 0.1, 'sine', 0); tone(660, 650, 0.12, 0.09, 'sine', 0.09); }
+      else if (kind === 'win') [523, 659, 784, 1046].forEach((f, i) => tone(f, f * 0.99, 0.2, 0.13, 'sine', i * 0.11));
+      else if (kind === 'lose') [523, 440, 349].forEach((f, i) => tone(f, f * 0.99, 0.24, 0.12, 'sine', i * 0.14));
+      else if (kind === 'draw') { tone(587, 580, 0.2, 0.12, 'sine', 0); tone(587, 580, 0.24, 0.12, 'sine', 0.18); }
+    } catch (e) { /* 소리가 막힌 기기 */ }
+  }
+};
+
+/* ════════ 판 그리기 — 캔버스 하나(큰 판·예시 판 같이 씀) ════════
+   o = { n, x0, y0, w(보이는 줄 수), stones:[{p,c,k}], last, num, xs:[p], dots:[p], rings:[p], hint, ghost:{p,c,a}, win:[p] , cross } */
+function drawBoard(cv, o) {
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  const W = cv.clientWidth || 300;
+  const PX = Math.round(W * dpr);
+  if (cv.width !== PX || cv.height !== PX) { cv.width = PX; cv.height = PX; }   /* 캔버스 기본 크기가 300×150 이라 높이도 꼭 본다 */
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const n = o.n, x0 = o.x0 || 0, y0 = o.y0 || 0, w = o.w || n;
+  const cell = W / (w + 1), off = cell;
+  const X = x => off + (x - x0) * cell, Y = y => off + (y - y0) * cell;
+  /* 나무 판 */
+  const bg = ctx.createLinearGradient(0, 0, W, W);
+  bg.addColorStop(0, '#e6c487'); bg.addColorStop(1, '#d3a55f');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, W);
+  ctx.globalAlpha = 0.07; ctx.strokeStyle = '#7a4d16'; ctx.lineWidth = 1;
+  for (let i = 0; i < 26; i++) { const yy = (i + 0.5) * W / 26 + Math.sin(i * 1.7) * 3; ctx.beginPath(); ctx.moveTo(0, yy); ctx.bezierCurveTo(W * 0.3, yy + 6, W * 0.6, yy - 5, W, yy + 2); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  /* 줄 — 판 끝이 아니면 보이는 칸 밖으로 반 칸 늘여 「이어진다」를 보인다 */
+  ctx.strokeStyle = 'rgba(70,42,12,.86)';
+  const lw = Math.max(1, cell * 0.045);
+  for (let i = 0; i < w; i++) {
+    const xi = x0 + i, yi = y0 + i;
+    if (xi < n) {
+      ctx.lineWidth = xi === 0 || xi === n - 1 ? lw * 2 : lw;
+      const t = y0 === 0 ? Y(0) : Y(y0) - cell * 0.5, b = y0 + w >= n ? Y(n - 1) : Y(y0 + w - 1) + cell * 0.3;   /* 아래·왼쪽은 좌표 글자와 안 겹치게 조금만 */
+      ctx.beginPath(); ctx.moveTo(X(xi), t); ctx.lineTo(X(xi), b); ctx.stroke();
+    }
+    if (yi < n) {
+      ctx.lineWidth = yi === 0 || yi === n - 1 ? lw * 2 : lw;
+      const l = x0 === 0 ? X(0) : X(x0) - cell * 0.3, r = x0 + w >= n ? X(n - 1) : X(x0 + w - 1) + cell * 0.5;
+      ctx.beginPath(); ctx.moveTo(l, Y(yi)); ctx.lineTo(r, Y(yi)); ctx.stroke();
+    }
+  }
+  /* 화점 */
+  const stars = n === 15 ? [3, 7, 11] : n === 19 ? [3, 9, 15] : [];
+  ctx.fillStyle = 'rgba(60,35,8,.9)';
+  for (const sx of stars) for (const sy of stars) {
+    if (n === 15 && (sx === 7) !== (sy === 7)) continue;
+    if (sx < x0 || sy < y0 || sx >= x0 + w || sy >= y0 + w) continue;
+    ctx.beginPath(); ctx.arc(X(sx), Y(sy), Math.max(2, cell * 0.11), 0, 7); ctx.fill();
+  }
+  /* 좌표 — 왼쪽 숫자 · 아래 글자 */
+  ctx.fillStyle = 'rgba(80,50,15,.85)';
+  ctx.font = '700 ' + Math.max(8, cell * 0.36).toFixed(1) + 'px Arial,sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let i = 0; i < w; i++) {
+    if (y0 + i < n) ctx.fillText(String(n - (y0 + i)), off * (x0 ? 0.36 : 0.42), Y(y0 + i));
+    if (x0 + i < n) ctx.fillText(LETTERS[x0 + i], X(x0 + i), W - off * 0.4);
+  }
+  const vis = p => { const x = p % n, y = (p - x) / n; return x >= x0 && y >= y0 && x < x0 + w && y < y0 + w; };
+  const P = p => [X(p % n), Y(Math.floor(p / n))];
+  const R = cell * 0.46;
+  const stone = (p, c, a) => {
+    const [cx, cy] = P(p);
+    ctx.globalAlpha = a == null ? 1 : a;
+    if (a == null) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.arc(cx + R * 0.1, cy + R * 0.14, R, 0, 7); ctx.fill(); }
+    const gr = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.38, R * 0.1, cx, cy, R);
+    if (c === 1) { gr.addColorStop(0, '#6a6a6a'); gr.addColorStop(0.45, '#1c1c1c'); gr.addColorStop(1, '#050505'); }
+    else { gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.6, '#f0f0ee'); gr.addColorStop(1, '#c9c9c4'); }
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
+    if (c === 2) { ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = Math.max(0.6, cell * 0.03); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+  };
+  /* 가로세로 겨냥선(두 번 눌러 놓기에서 고른 자리) */
+  if (o.cross != null && vis(o.cross)) {
+    const [cx, cy] = P(o.cross);
+    ctx.strokeStyle = 'rgba(15,110,100,.55)'; ctx.lineWidth = Math.max(1.5, cell * 0.07);
+    ctx.beginPath(); ctx.moveTo(X(x0), cy); ctx.lineTo(X(Math.min(n, x0 + w) - 1), cy); ctx.moveTo(cx, Y(y0)); ctx.lineTo(cx, Y(Math.min(n, y0 + w) - 1)); ctx.stroke();
+  }
+  for (const s of o.stones) if (vis(s.p)) stone(s.p, s.c);
+  /* 수 번호 */
+  if (o.num) {
+    ctx.font = '800 ' + (cell * 0.42).toFixed(1) + 'px Arial,sans-serif';
+    for (const s of o.stones) {
+      if (!vis(s.p) || !s.k) continue;
+      const [cx, cy] = P(s.p);
+      ctx.fillStyle = s.p === o.last ? '#e11d2e' : s.c === 1 ? '#fff' : '#111';
+      if (s.k >= 100) ctx.font = '800 ' + (cell * 0.34).toFixed(1) + 'px Arial,sans-serif';
+      ctx.fillText(String(s.k), cx, cy + cell * 0.02);
+      if (s.k >= 100) ctx.font = '800 ' + (cell * 0.42).toFixed(1) + 'px Arial,sans-serif';
+    }
+  } else if (o.last != null && o.last >= 0 && vis(o.last)) {
+    const [cx, cy] = P(o.last);
+    ctx.fillStyle = '#e11d2e'; ctx.beginPath(); ctx.arc(cx, cy, Math.max(2.5, cell * 0.13), 0, 7); ctx.fill();
+  }
+  /* 이긴 줄 */
+  if (o.win && o.win.length) {
+    const a = P(o.win[0]), b = P(o.win[o.win.length - 1]);
+    ctx.strokeStyle = 'rgba(225,29,46,.78)'; ctx.lineWidth = Math.max(3, cell * 0.16); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.lineCap = 'butt';
+  }
+  /* 금수 ✕ */
+  ctx.strokeStyle = '#d61f2c'; ctx.lineWidth = Math.max(1.6, cell * 0.09); ctx.lineCap = 'round';
+  for (const p of o.xs || []) {
+    if (!vis(p)) continue;
+    const [cx, cy] = P(p), d = cell * 0.24;
+    ctx.beginPath(); ctx.moveTo(cx - d, cy - d); ctx.lineTo(cx + d, cy + d); ctx.moveTo(cx + d, cy - d); ctx.lineTo(cx - d, cy + d); ctx.stroke();
+  }
+  ctx.lineCap = 'butt';
+  /* 점(갈 수 있는 자리) · 고리(좋은 자리) */
+  for (const p of o.dots || []) { if (!vis(p)) continue; const [cx, cy] = P(p); ctx.fillStyle = 'rgba(15,110,100,.85)'; ctx.beginPath(); ctx.arc(cx, cy, cell * 0.17, 0, 7); ctx.fill(); }
+  for (const p of o.rings || []) {
+    if (!vis(p)) continue;
+    const [cx, cy] = P(p);
+    ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = Math.max(2, cell * 0.1);
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.78, 0, 7); ctx.stroke();
+  }
+  if (o.hint != null && o.hint >= 0 && vis(o.hint)) {
+    const [cx, cy] = P(o.hint);
+    stone(o.hint, o.hintC || 1, 0.35);
+    ctx.strokeStyle = '#2563eb'; ctx.lineWidth = Math.max(2, cell * 0.11);
+    ctx.setLineDash([cell * 0.16, cell * 0.1]);
+    ctx.beginPath(); ctx.arc(cx, cy, R * 1.08, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (o.ghost && o.ghost.p >= 0 && vis(o.ghost.p)) {
+    stone(o.ghost.p, o.ghost.c, o.ghost.a);
+    if (o.ghost.ring) {
+      const [cx, cy] = P(o.ghost.p);
+      ctx.strokeStyle = o.ghost.c === 1 ? '#0f6e64' : '#0f6e64'; ctx.lineWidth = Math.max(2, cell * 0.09);
+      ctx.beginPath(); ctx.arc(cx, cy, R * 1.05, 0, 7); ctx.stroke();
+    }
+  }
+  return { cell, off, W };
+}
+
+let geo = null;
+function draw() {
+  const cv = $('cv'), n = G.n;
+  const upto = G.view == null ? G.moves.length : G.view;
+  const stones = [];
+  for (let i = 0; i < upto; i++) stones.push({ p: G.moves[i], c: i % 2 ? 2 : 1, k: i + 1 });
+  const o = { n, stones, num: ST.num, last: upto ? G.moves[upto - 1] : -1 };
+  if (G.view == null) {
+    if (G.over && G.over.line) o.win = G.over.line;
+    if (!G.over && ST.aid !== 'off' && !thinking && (G.mode === 'two' || side() === G.human)) o.xs = G.forb.map(f => f.p);
+    if (G.hint >= 0) { o.hint = G.hint; o.hintC = side(); }
+    if (G.aim >= 0) { o.ghost = { p: G.aim, c: side(), a: 0.62, ring: true }; o.cross = G.aim; }
+    else if (G.hover >= 0 && humanTurn() && !G.g.b[G.hover]) o.ghost = { p: G.hover, c: side(), a: 0.38 };
+  }
+  geo = drawBoard(cv, o);
+}
+
+/* ════════ 상태 줄 · 선수 줄 · 단추 · 수순 ════════ */
+function setStat(html, cls) { const s = $('stat'); s.innerHTML = html; s.className = 'stat' + (cls ? ' ' + cls : ''); }
+function who(c) {
+  if (G.mode === 'ai') return c === G.human ? '나' : '컴퓨터';
+  return colName(c);
+}
+function warnings() {
+  /* 지금 둘 사람에게 상대 위협을 알려 준다(도움 표시 「모두」일 때만) */
+  G.warn = null;
+  if (G.over || ST.aid !== 'all' || !G.moves.length) return;
+  const me = side(), op = 3 - me;
+  const t = G.g.threats(op);
+  if (t.five.length) G.warn = { k: 'five', p: t.five };
+  else if (t.open4.length) G.warn = { k: 'open', p: t.open4 };
+}
+function renderStatus() {
+  const n = G.n;
+  if (G.view != null) { setStat('수순 다시 보기 · <b>' + G.view + '</b> / ' + G.moves.length + '수 — ⏭ 를 누르면 지금 판으로', 'view'); return; }
+  if (G.over) { setStat(resultLine(), 'end'); return; }
+  if (thinking) { setStat('<span class="dots">🤖 컴퓨터(' + LV_NAME[G.level] + ')가 생각 중</span>'); return; }
+  if (G.hintBusy) { setStat('<span class="dots">💡 좋은 자리를 찾는 중</span>'); return; }
+  const c = side(), st = '<b>' + colName(c) + (G.mode === 'ai' ? '(' + who(c) + ')' : '') + '</b>';
+  if (G.aim >= 0) {
+    setStat('<b>' + cname(G.aim, n) + '</b>에 둘까요? 같은 자리를 한 번 더 눌러도 돼요.<br>' +
+      '<button type="button" class="go" id="goBtn"><span class="st ' + (c === 1 ? 'b' : 'w') + '"></span>' + cname(G.aim, n) + '에 두기</button>' +
+      '<button type="button" class="x" id="goX">취소</button>', 'aim');
+    return;
+  }
+  if (G.hintText) { setStat(G.hintText); return; }
+  if (G.warn) {
+    const ps = G.warn.p.slice(0, 3).map(p => '<b>' + cname(p, n) + '</b>').join('·');
+    /* 막을 자리가 하나면 「E6을 / J2를」 — 받침 따라 조사(숫자로 끝남) */
+    const one = G.warn.p.length === 1 ? (hasJong(cname(G.warn.p[0], n)) ? '을' : '를') : '';
+    if (G.warn.k === 'five') setStat('⚠ ' + colName(3 - c) + '이 넷을 만들었어요 — ' + ps + (one ? one + ' 막지 않으면 져요' : ' 두 곳이라 한 곳만 막을 수 있어요'), 'chk');
+    else setStat('⚠ ' + colName(3 - c) + '의 열린 셋 — ' + ps + (one ? one + ' 막아 보세요' : ' 가운데 한 곳을 막아 보세요'), 'chk');
+    return;
+  }
+  let s = st + ' 차례' + (G.mode === 'ai' && c === G.human ? ' — 놓을 자리를 누르세요' : '');
+  if (!G.moves.length) s += G.mode === 'ai' && c === G.human ? ' (첫 수는 가운데가 좋아요)' : '';
+  if (G.forb.length && ST.aid !== 'off') s += ' · 금수 ✕ ' + G.forb.length + '곳';
+  setStat(s);
+}
+function resultLine() {
+  const o = G.over;
+  if (o.winner === 0) return '🤝 비겼어요 · ' + REASON[o.reason];
+  const w = o.winner;
+  let s = (G.mode === 'ai' ? (w === G.human ? '🏆 내가 이겼어요' : '🤖 컴퓨터가 이겼어요') : '🏆 ' + colName(w) + ' 승') + ' · ' + REASON[o.reason];
+  if (o.line) s += ' (' + cname(o.line[0], G.n) + '⁠–⁠' + cname(o.line[o.line.length - 1], G.n) + ')';   /* 단어 이음표 — 좁은 화면에서 「(E13–」·「I9)」로 갈리지 않게 */
+  return s;
+}
+function renderStrips() {
+  const top = G.mode === 'ai' ? 3 - G.human : 2, bot = 3 - top;
+  const fill = (where, c) => {
+    $('pav' + where).innerHTML = '<i class="' + (c === 1 ? 'b' : 'w') + '"></i>';
+    $('pn' + where).textContent = G.mode === 'ai' ? (c === G.human ? '나' : '컴퓨터 · ' + LV_NAME[G.level]) : colName(c) + (c === 1 ? ' (먼저)' : '');
+    const sm = $('pl' + where);
+    sm.textContent = (G.mode === 'ai' ? colName(c) + (c === 1 ? ' · 먼저 둬요' : ' · 나중에 둬요') : c === 1 ? '먼저 둬요' : '나중에 둬요') + (G.rule === 'renju' && c === 1 ? ' · 금수 있음' : G.rule === 'normal' ? ' · 3·3 금지' : '');
+    let cnt = 0; for (let i = c - 1; i < G.moves.length; i += 2) cnt++;
+    $('pc' + where).textContent = '돌 ' + cnt;
+    $('ps' + where).classList.toggle('turn', !G.over && G.view == null && side() === c);
+    sm.classList.toggle('think', thinking && side() === c);
+  };
+  fill('Top', top); fill('Bot', bot);
+}
+function renderCtrls() {
+  $('bUndo').disabled = !G.moves.length || (G.mode === 'ai' && G.moves.length === 1 && G.human === 2);
+  $('bHint').disabled = !humanTurn() || G.hintBusy;
+  $('bResign').disabled = !!G.over || !G.moves.length;
+  $('bNum').setAttribute('aria-pressed', ST.num ? 'true' : 'false');
+  $('bNum').classList.toggle('on', ST.num);
+  $('sndIco').textContent = ST.sound ? '🔊' : '🔇';
+  $('bSound').setAttribute('aria-pressed', ST.sound ? 'true' : 'false');
+  $('board').classList.toggle('wait', thinking);
+}
+function renderMoves() {
+  const L = $('mlist'), N = G.moves.length;
+  $('mvCount').textContent = N + '수';
+  if (!N) { L.innerHTML = '<div class="emp">아직 둔 수가 없어요. 흑이 먼저 둬요.</div>'; }
+  else {
+    const cur = G.view == null ? N : G.view;
+    let h = '';
+    for (let i = 0; i < N; i += 2) {
+      h += '<span class="mn">' + (i + 1) + '</span>';
+      for (const j of [i, i + 1]) {
+        if (j >= N) { h += '<span></span>'; continue; }
+        h += '<button type="button" data-i="' + (j + 1) + '"' + (cur === j + 1 ? ' class="cur"' : '') + '>' + (j % 2 ? '○ ' : '● ') + cname(G.moves[j], G.n) + '</button>';
+      }
+    }
+    L.innerHTML = h;
+    const c = L.querySelector('.cur');
+    if (c && G.view == null) L.scrollTop = L.scrollHeight;
+    else if (c) { const r = c.offsetTop - L.clientHeight / 2; L.scrollTop = Math.max(0, r); }
+  }
+  const at = G.view == null ? N : G.view;
+  $('nFirst').disabled = $('nPrev').disabled = at === 0;
+  $('nNext').disabled = $('nLast').disabled = G.view == null;
+}
+function syncTop() {
+  document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === G.mode));
+  $('lvSel').value = String(G.level);
+  $('lvWrap').classList.toggle('hide', G.mode !== 'ai');
+}
+function render() { draw(); renderStrips(); renderStatus(); renderCtrls(); renderMoves(); syncTop(); }
+
+/* ── 금수 목록 다시 구하기(판이 바뀔 때만) ── */
+function refresh() {
+  G.forb = G.over ? [] : G.g.forbiddenList();
+  warnings();
+}
+
+/* ════════ 두기 ════════ */
+function place(p, by) {
+  if (G.over || G.g.b[p]) return false;
+  const c = side();
+  G.g.play(p, c); G.moves.push(p);
+  G.aim = -1; G.hint = -1; G.hintText = '';
+  SND.play('stone');
+  const line = G.g.winLine(p);
+  if (line) { endGame({ winner: c, reason: 'five', line }); return true; }
+  if (G.rule === 'normal' && G.g.overline(p)) toast('여섯 이상(장목)은 일반룰에서 이긴 걸로 치지 않아요.', 3200);
+  if (G.g.full()) { endGame({ winner: 0, reason: 'full' }); return true; }
+  refresh();
+  if (G.warn && G.warn.k === 'five' && (G.mode === 'two' || side() === G.human)) SND.play('warn');
+  save(); render();
+  maybeAI();
+  return true;
+}
+/* 판을 누름 — 두 번 눌러 놓기면 처음은 겨냥만 */
+function tapAt(p) {
+  if (G.view != null) { toast('수순 다시 보기 중이에요. ⏭ 를 누르면 지금 판으로 돌아와요.'); return; }
+  if (G.over) { toast('대국이 끝났어요. 「한 판 더」나 「↶ 무르기」를 눌러 보세요.'); return; }
+  if (thinking) { toast('컴퓨터가 생각 중이에요. 잠깐만 기다려 주세요.', 1800); return; }
+  if (G.mode === 'ai' && side() !== G.human) return;
+  if (G.g.b[p]) { if (G.aim >= 0) { G.aim = -1; render(); } return; }
+  const why = G.g.forbiddenAt(p);
+  if (why) {
+    SND.play('bad');
+    toast(colName(side()) + '은 여기에 둘 수 없어요 — ' + WHY[why] + ' 금수(' + RULE_NAME[G.rule] + ')', 3000);
+    if (G.aim >= 0) { G.aim = -1; render(); }
+    return;
+  }
+  if (ST.tap === '2' && G.aim !== p) { G.aim = p; G.hintText = ''; render(); return; }
+  place(p, 'me');
+}
+function pointAt(ev) {
+  if (!geo) return -1;
+  const r = $('cv').getBoundingClientRect();
+  const fx = (ev.clientX - r.left - geo.off) / geo.cell, fy = (ev.clientY - r.top - geo.off) / geo.cell;
+  const x = Math.round(fx), y = Math.round(fy);
+  if (x < 0 || y < 0 || x >= G.n || y >= G.n) return -1;
+  if (Math.hypot(fx - x, fy - y) > 0.62) return -1;
+  return y * G.n + x;
+}
+function bindBoard() {
+  const cv = $('cv');
+  cv.addEventListener('pointerdown', e => {
+    if (e.button && e.button !== 0) return;
+    const p = pointAt(e);
+    if (p >= 0) { e.preventDefault(); tapAt(p); }
+  });
+  let raf = 0, last = -1;
+  cv.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const p = pointAt(e);
+    if (p === last) return;
+    last = p; G.hover = p;
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); });
+  });
+  cv.addEventListener('pointerleave', () => { last = -1; G.hover = -1; draw(); });
+  $('stat').addEventListener('click', e => {
+    if (e.target.closest('#goBtn') && G.aim >= 0) place(G.aim, 'me');
+    else if (e.target.closest('#goX')) { G.aim = -1; render(); }
+  });
+  if (window.ResizeObserver) new ResizeObserver(() => draw()).observe($('board'));
+  else window.addEventListener('resize', draw);
+  document.addEventListener('keydown', e => {
+    if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowLeft') setView((G.view == null ? G.moves.length : G.view) - 1);
+    if (e.key === 'ArrowRight' && G.view != null) setView(G.view + 1);
+    if (e.key === 'Escape' && G.aim >= 0) { G.aim = -1; render(); }
+  });
+}
+
+/* 컴퓨터 차례 */
+function maybeAI() {
+  if (G.mode !== 'ai' || G.over || side() === G.human || thinking) return;
+  thinking = true; render();
+  const t0 = performance.now(), at = G.moves.length;
+  const stale = () => { if (G.moves.length === at) return false; thinking = false; maybeAI(); return true; };
+  AI.think({ n: G.n, rule: G.rule, moves: G.moves.slice(), level: G.level }).then(r => {
+    if (!thinking || stale()) return;
+    const wait = Math.max(0, 380 - (performance.now() - t0));
+    setTimeout(() => {
+      if (!thinking || stale()) return;
+      thinking = false;
+      let m = r && r.move != null && G.g.legal(r.move) ? r.move : -1;
+      if (m < 0) { for (let p = 0; p < G.n * G.n; p++) if (G.g.nb[p] && G.g.legal(p)) { m = p; break; } }
+      if (m < 0) { for (let p = 0; p < G.n * G.n; p++) if (G.g.legal(p)) { m = p; break; } }
+      if (m >= 0) place(m, 'ai'); else render();
+    }, wait);
+  });
+}
+function stopAI() { if (thinking) { thinking = false; AI.cancel(); } if (G.hintBusy) { G.hintBusy = false; AI.cancel(); } }
+
+/* ── 끝 ── */
+function endGame(o) {
+  stopAI();
+  G.over = { winner: o.winner, reason: o.reason, line: o.line || null, at: Date.now() };
+  G.aim = -1; G.hint = -1; G.hintText = ''; G.forb = []; G.warn = null;
+  save(); render();
+  SND.play(o.winner === 0 ? 'draw' : G.mode === 'ai' && o.winner !== G.human ? 'lose' : 'win');
+  clearTimeout(endGame.t);
+  endGame.t = setTimeout(showDone, 750);
+}
+function fmtDur(ms) {
+  const s = Math.max(1, Math.round(ms / 1000)), m = Math.floor(s / 60);
+  if (m >= 60) return Math.floor(m / 60) + '시간' + (m % 60 ? ' ' + (m % 60) + '분' : '');
+  return m ? m + '분' + (s % 60 ? ' ' + (s % 60) + '초' : '') : s + '초';   /* 딱 떨어지면 「3분」(「3분 0초」 아님) */
+}
+function showDone() {
+  if (!G.over) return;
+  const o = G.over, w = o.winner;
+  const meWin = G.mode === 'ai' && w === G.human;
+  $('resIc').textContent = w === 0 ? '🤝' : G.mode === 'ai' && !meWin ? '🤖' : '🏆';
+  $('resT').textContent = resultLine().replace(/^\S+\s/, '');
+  $('resS').textContent = G.moves.length + '수 · ' + fmtDur((o.at || Date.now()) - G.started) + ' · ' + RULE_NAME[G.rule] + ' ' + G.n + '줄' + (G.mode === 'ai' ? ' · 컴퓨터 ' + LV_NAME[G.level] : ' · 둘이서');
+  let msg = '';
+  if (o.reason === 'five') msg = colName(w) + '이 ' + cname(o.line[0], G.n) + '부터 ' + cname(o.line[o.line.length - 1], G.n) + '까지 다섯을 이었어요. ';
+  else if (o.reason === 'resign') msg = colName(3 - w) + '이 기권했어요. ';
+  else msg = '더 둘 자리가 없어요. ';
+  if (G.mode === 'ai') {
+    if (meWin) msg += G.level < 5 ? '<b>' + LV_NAME[G.level + 1] + '</b> 단계에 도전해 보세요.' : '최강 단계를 이겼어요. 대단해요!';
+    else if (w) msg += '「↶ 무르기」로 돌아가 다른 자리를 두어 보거나, 「처음부터 다시 보기」로 어디서 놓쳤는지 찾아보세요.';
+  } else msg += '「🔗 기보 링크 복사」로 오늘 판을 남겨 둘 수 있어요.';
+  $('doneMsg').innerHTML = msg;
+  const up = $('bLvUp');
+  up.classList.toggle('hide', !(meWin && G.level < 5));
+  if (meWin && G.level < 5) up.textContent = '⬆ ' + LV_NAME[G.level + 1] + '으로 한 판 더';
+  $('bSwap').classList.toggle('hide', G.mode !== 'ai');
+  $('bSwap').textContent = '⇄ ' + (G.human === 1 ? '백' : '흑') + '으로 바꿔 한 판 더';
+  AD.done();
+}
+
+/* ── 무르기 ── */
+function undo() {
+  if (!G.moves.length) return;
+  stopAI();
+  if (G.view != null) G.view = null;
+  let k = 1;
+  if (G.mode === 'ai') k = ((G.moves.length - 1) % 2 ? 2 : 1) === G.human ? 1 : 2;
+  k = Math.min(k, G.moves.length);
+  if (G.mode === 'ai' && G.human === 2 && G.moves.length - k < 1) k = G.moves.length - 1;   /* 컴퓨터 첫 수는 남긴다 */
+  if (k <= 0) return;
+  for (let i = 0; i < k; i++) { G.g.undo(); G.moves.pop(); }
+  const wasOver = !!G.over;
+  G.over = null; G.aim = -1; G.hint = -1; G.hintText = '';
+  if (wasOver) AD.hideDone();
+  refresh(); save(); render();
+  maybeAI();
+}
+
+/* ── 힌트 ── */
+const HINT_WHY = {
+  win: '여기 두면 <b>다섯</b>이에요!', block: '상대가 다음에 <b>다섯</b>을 만드는 자리라 꼭 막아야 해요.',
+  four: '열린 넷이나 쌍넷이 돼서 <b>이기는</b> 자리예요.', only: '상대 위협을 막을 수 있는 거의 유일한 자리예요.',
+  search: '공격과 수비를 함께 본 좋은 자리예요.', heur: '공격과 수비를 함께 본 좋은 자리예요.', open: '첫 수는 가운데가 좋아요.'
+};
+function hint() {
+  if (!humanTurn() || G.hintBusy) return;
+  G.hintBusy = true; G.hintText = ''; G.aim = -1; render();
+  const at = G.moves.length;
+  AI.think({ n: G.n, rule: G.rule, moves: G.moves.slice(), level: 4, ms: 700 }).then(r => {
+    if (!G.hintBusy || G.moves.length !== at) return;
+    G.hintBusy = false;
+    if (r && r.move != null && !G.over && G.g.legal(r.move)) {
+      G.hint = r.move;
+      let why = HINT_WHY[r.why] || HINT_WHY.search;
+      if (r.why === 'vcf') why = '넷을 이어 두면 이기는 길(<b>연속 넷</b>, ' + Math.ceil(r.pv.length / 2) + '수)이 있어요.';
+      G.hintText = '💡 추천 자리: <b>' + cname(r.move, G.n) + '</b> · ' + why + (ST.tap === '2' ? ' 파란 고리를 두 번 누르면 놓여요.' : '');
+    }
+    render();
+  });
+}
+
+/* ── 기권 · 새 게임 묻기 ── */
+function ask(id, msg, btns) {
+  const box = $(id);
+  box.innerHTML = '<div>' + msg + '</div><div class="cb"></div>';
+  const cb = box.querySelector('.cb');
+  btns.forEach(([label, cls, fn]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = label; if (cls) b.className = cls;
+    b.addEventListener('click', () => { box.classList.add('hide'); if (fn) fn(); });
+    cb.appendChild(b);
+  });
+  box.classList.remove('hide');
+  const r = box.getBoundingClientRect();
+  if (r.bottom > window.innerHeight || r.top < 0) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function hideAsk() { ['cfmGame', 'cfmSet'].forEach(id => $(id).classList.add('hide')); }
+function resign() {
+  if (G.over || !G.moves.length) return;
+  if (G.mode === 'ai') {
+    ask('cfmGame', '기권하면 컴퓨터가 이긴 것으로 끝나요. 기권할까요?', [['기권하기', 'go', () => endGame({ winner: 3 - G.human, reason: 'resign' })], ['계속 두기', '', null]]);
+  } else {
+    const c = side();
+    ask('cfmGame', '지금 둘 차례인 <b>' + colName(c) + '</b>이 기권할까요?', [[colName(c) + ' 기권', 'go', () => endGame({ winner: 3 - c, reason: 'resign' })], ['계속 두기', '', null]]);
+  }
+}
+
+/* ── 새 게임 ── */
+function newGame(opt) {
+  stopAI(); hideAsk();
+  G.mode = ST.mode; G.level = ST.level; G.rule = ST.rule; G.n = ST.size;
+  G.human = ST.color === 'w' ? 2 : ST.color === 'r' ? (Math.random() < 0.5 ? 1 : 2) : 1;
+  if (opt && opt.human) G.human = opt.human;
+  G.g = new ENG.Game(G.n, G.rule); G.moves = [];
+  G.over = null; G.view = null; G.aim = -1; G.hover = -1; G.hint = -1; G.hintText = ''; G.hintBusy = false;
+  G.started = Date.now();
+  AD.hideDone();
+  refresh(); save(); render();
+  const B = $('board'); B.classList.remove('fade'); void B.offsetWidth; B.classList.add('fade');
+  if (G.mode === 'ai' && ST.color === 'r' && !(opt && opt.human)) toast('이번 판은 ' + (G.human === 2 ? '백이에요. 컴퓨터(흑)가 먼저 둬요.' : '흑이에요. 먼저 두세요.'), 3200);
+  maybeAI();
+}
+function askNew(where, label, then, cancel) {
+  if (inProgress()) ask(where, '지금 판을 그만두고 ' + label + '새 게임을 시작할까요?', [['새로 시작', 'go', () => { newGame(); if (then) then(); }], ['계속 두기', '', () => { if (cancel) cancel(); syncSetUI(); }]]);
+  else { newGame(); if (then) then(); }
+}
+
+/* ════════ 저장 · 이어 두기 · 기보 링크 ════════ */
+function save() {
+  lsSet('cur', JSON.stringify({ v: 1, n: G.n, rule: G.rule, mode: G.mode, level: G.level, human: G.human, moves: G.moves, over: G.over, started: G.started }));
+}
+/* 수순을 처음부터 다시 둬 본다 — 규칙에 어긋나는 수가 있으면 거기서 멈춘다 */
+function replay(n, rule, moves) {
+  const g = new ENG.Game(n, rule), ok = [];
+  let over = null;
+  for (const p of moves) {
+    if (over || !(p >= 0 && p < n * n) || !g.legal(p)) break;
+    g.play(p); ok.push(p);
+    const line = g.winLine(p);
+    if (line) over = { winner: g.b[p], reason: 'five', line, at: Date.now() };
+    else if (g.full()) over = { winner: 0, reason: 'full', at: Date.now() };
+  }
+  return { g, moves: ok, over };
+}
+function load(o) {
+  const n = o.n === 19 ? 19 : 15, rule = RULE_NAME[o.rule] ? o.rule : 'renju';
+  const r = replay(n, rule, (o.moves || []).map(Number));
+  G.n = n; G.rule = rule; G.g = r.g; G.moves = r.moves;
+  G.mode = o.mode === 'two' ? 'two' : 'ai';
+  G.level = o.level >= 1 && o.level <= 5 ? o.level | 0 : 2;
+  G.human = o.human === 2 ? 2 : 1;
+  G.over = r.over || (o.over && o.over.reason === 'resign' && r.moves.length === (o.moves || []).length ? { winner: o.over.winner === 2 ? 2 : 1, reason: 'resign', at: +o.over.at || Date.now() } : null);
+  G.started = +o.started || Date.now();
+  G.view = null; G.aim = -1; G.hint = -1; G.hintText = '';
+  refresh();
+}
+function restore() {
+  let o;
+  try { o = JSON.parse(lsGet('cur') || 'null'); } catch (e) { o = null; }
+  if (!o || o.v !== 1 || !Array.isArray(o.moves) || o.moves.length > 361) return false;
+  load(o);
+  return true;
+}
+const SITE = 'https://ktoolzip.com/omok_game/';
+function linkCode() {
+  return 'g=' + G.rule[0] + G.n + '.' + G.moves.map(p => pad36(p)).join('');
+}
+const pad36 = p => { const s = p.toString(36); return s.length < 2 ? '0' + s : s; };
+function fromHash() {
+  const m = /[#&]g=([rnf])(15|19)\.([0-9a-z]*)/.exec(location.hash || '');
+  if (!m) return false;
+  const rule = { r: 'renju', n: 'normal', f: 'free' }[m[1]], n = +m[2], s = m[3];
+  const moves = [];
+  for (let i = 0; i + 1 < s.length; i += 2) moves.push(parseInt(s.substr(i, 2), 36));
+  stopAI();
+  load({ n, rule, mode: 'two', level: ST.level, human: 1, moves, started: Date.now() });
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 무시 */ }
+  save();
+  return true;
+}
+function kibo() {
+  const d = new Date(G.started), n = G.n;
+  let s = '[오목 게임] ' + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' · ' + RULE_NAME[G.rule] + ' · ' + n + '줄\n';
+  s += '흑: ' + (G.mode === 'ai' ? (G.human === 1 ? '나' : '컴퓨터(' + LV_NAME[G.level] + ')') : '흑') + ' / 백: ' + (G.mode === 'ai' ? (G.human === 2 ? '나' : '컴퓨터(' + LV_NAME[G.level] + ')') : '백') + '\n';
+  s += '결과: ' + (G.over ? resultLine().replace(/^\S+\s/, '') : '두는 중') + ' · ' + G.moves.length + '수\n';
+  const tok = G.moves.map((p, i) => (i + 1) + '.' + cname(p, n));
+  let line = '', out = '';
+  for (const t of tok) { if (line && line.length + 1 + t.length > 60) { out += line + '\n'; line = t; } else line = line ? line + ' ' + t : t; }
+  return s + out + line + '\n' + SITE + '#' + linkCode() + '\n';
+}
+function setView(k) {
+  if (k != null && k >= G.moves.length) k = null;
+  if (k != null && k < 0) k = 0;
+  G.view = k; G.aim = -1;
+  render();
+}
+
+/* ════════ 설정 화면 ════════ */
+function syncSetUI() {
+  document.querySelectorAll('#setCard [data-seg]').forEach(seg => {
+    const k = seg.dataset.seg;
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(ST[k]) === b.dataset.v));
+  });
+  document.querySelectorAll('#setCard [data-for]').forEach(r => r.classList.toggle('hide', r.dataset.for !== ST.mode));
+  $('lvHint').textContent = LV_HINT[ST.level];
+  $('ruleHint').textContent = RULE_HINT[ST.rule];
+  $('tapHint').textContent = ST.tap === '2' ? '희미한 돌 → 한 번 더' : '누르면 바로 놓여요';
+}
+function bindUI() {
+  document.querySelectorAll('#setCard [data-seg]').forEach(seg => {
+    seg.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const k = seg.dataset.seg, v = b.dataset.v;
+      ST[k] = k === 'level' || k === 'size' ? +v : v;
+      saveSet(); syncSetUI();
+      if (k === 'level' && G.mode === 'ai' && !G.over) { G.level = ST.level; save(); render(); toast('컴퓨터 실력을 「' + LV_NAME[ST.level] + '」으로 바꿨어요. 다음 수부터 적용돼요.'); }
+      if (k === 'aid') { warnings(); render(); }
+      if (k === 'tap') { G.aim = -1; render(); }
+      if ((k === 'rule' || k === 'size') && inProgress()) toast('규칙·판 크기는 「새 게임 시작」을 누르면 바뀌어요.', 2600);
+    });
+  });
+  $('bStart').addEventListener('click', () => askNew('cfmSet', '', () => $('game').scrollIntoView({ behavior: 'smooth', block: 'start' })));
+  $('modeSeg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const v = b.dataset.v;
+    if (v === G.mode && !G.over && G.moves.length) return;
+    const prev = ST.mode;
+    ST.mode = v; saveSet(); syncSetUI();
+    askNew('cfmGame', v === 'ai' ? '「컴퓨터와」 ' : '「둘이서」 ', null, () => { ST.mode = prev; saveSet(); });
+  });
+  $('lvSel').addEventListener('change', e => {
+    const v = +e.target.value;
+    ST.level = v; saveSet(); syncSetUI();
+    if (G.mode === 'ai') { G.level = v; save(); render(); toast('컴퓨터 실력을 「' + LV_NAME[v] + '」으로 바꿨어요. 다음 수부터 적용돼요.'); }
+    e.target.blur(); AD.sync();
+  });
+  $('bUndo').addEventListener('click', undo);
+  $('bHint').addEventListener('click', hint);
+  $('bNum').addEventListener('click', () => { ST.num = !ST.num; saveSet(); render(); });
+  $('bResign').addEventListener('click', resign);
+  $('bSound').addEventListener('click', () => { ST.sound = !ST.sound; saveSet(); renderCtrls(); if (ST.sound) SND.play('stone'); });
+  const toGame = () => $('game').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('bAgain').addEventListener('click', () => { AD.hideDone(); newGame({ human: G.mode === 'ai' ? G.human : 0 }); toGame(); });
+  $('bLvUp').addEventListener('click', () => { ST.level = Math.min(5, G.level + 1); saveSet(); syncSetUI(); AD.hideDone(); newGame({ human: G.human }); toGame(); });
+  $('bSwap').addEventListener('click', () => { AD.hideDone(); newGame({ human: 3 - G.human }); toGame(); });
+  $('bReview').addEventListener('click', () => { setView(0); toGame(); });
+  $('doneHide').addEventListener('click', () => AD.hideDone());
+  $('bCopy').addEventListener('click', () => copyText(kibo(), '기보를 복사했어요. 메모장이나 메신저에 붙여 넣으세요.'));
+  const cl = () => copyText(SITE + '#' + linkCode(), '기보 링크를 복사했어요. 받은 사람이 열면 같은 판이 보여요.');
+  $('bLink').addEventListener('click', cl); $('bLink2').addEventListener('click', cl);
+  $('mlist').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(+b.dataset.i === G.moves.length ? null : +b.dataset.i); });
+  $('nFirst').addEventListener('click', () => setView(0));
+  $('nPrev').addEventListener('click', () => setView((G.view == null ? G.moves.length : G.view) - 1));
+  $('nNext').addEventListener('click', () => { if (G.view != null) setView(G.view + 1); });
+  $('nLast').addEventListener('click', () => setView(null));
+  let raf = 0;
+  const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; AD.sync(); }); };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  document.addEventListener('focusin', onScroll); document.addEventListener('focusout', onScroll);
+  window.addEventListener('hashchange', () => { if (fromHash()) { AD.hideDone(); render(); toast('받은 기보를 열었어요. 이어서 두거나 ⏮ 로 처음부터 볼 수 있어요.', 3600); } });
+}
+
+/* ════════ 모양 보기(안내의 작은 판) — 15줄 판의 9×9 칸만(보통 D~L, 4~12 줄) 보여 준다 ════════ */
+const LEARN = {
+  o3: { b: 'F8 G8 H8', dots: 'E8 I8', cap: '<b>열린 셋</b> — 양쪽 끝이 모두 비어 있는 셋이에요. 다음에 E8 이나 I8 에 두면 <b>열린 넷</b>이 돼서 막을 수 없게 돼요. 상대의 열린 셋은 보이는 대로 한쪽 끝을 막는 게 좋아요.' },
+  o4: { b: 'E8 F8 G8 H8', w: 'F9 G9', dots: 'D8 I8', cap: '<b>열린 넷</b> — 넷의 양쪽 끝(D8·I8) 어디에 두어도 다섯이라, 한 곳만 막아서는 못 막아요. 한쪽이 막힌 <b>닫힌 넷</b>은 남은 한 곳만 막으면 돼요. 넷을 두면 상대가 꼭 막아야 해서 「공짜 수」처럼 쓸 수 있어요.' },
+  f43: { b: 'F8 G8 H5 H6 H7', w: 'H4', rings: 'H8', cap: '<b>4·3</b> — H8 에 두면 세로 넷(H5~H8, 아래는 백이 막음)과 가로 열린 셋(F8~H8)이 한꺼번에 생겨요. 백이 넷의 남은 끝 H9 를 막으면 셋이 열린 넷이 돼서 흑이 이겨요. <b>모든 규칙에서 둘 수 있는</b>, 흑이 이기는 대표적인 수예요.' },
+  f33: { b: 'F8 G8 H7 H6', xs: 'H8', cap: '<b>3·3 금수</b> — H8 에 두면 가로(F8~H8)와 세로(H6~H8)에 열린 셋이 동시에 두 개 생겨요. 렌주룰에서는 흑만, 일반룰에서는 흑백 모두 둘 수 없어요. 셋 가운데 하나라도 한쪽이 막혀 있으면 3·3이 아니에요.' },
+  f44: { b: 'E8 F8 G8 H5 H6 H7', xs: 'H8', cap: '<b>4·4 금수</b> — H8 에 두면 가로(E8~H8)와 세로(H5~H8)에 넷이 두 개 생겨요. 렌주룰에서는 흑이 둘 수 없어요(일반룰·자유룰에서는 됨). 한 줄 안에서 넷이 둘 생기는 모양(●●●·●·●●●)도 4·4 예요.' },
+  over: { b: 'D8 E8 F8 H8 I8', xs: 'G8', cap: '<b>장목 금수</b> — G8 에 두면 D8 부터 I8 까지 여섯이 이어져요. 렌주룰에서 흑은 여섯 이상(장목)을 둘 수 없고, 다섯을 <b>딱</b> 맞게 만들어야 이겨요. 백은 여섯 이상이어도 이겨요.' },
+  trap: { x0: 2, y0: 4, b: 'F8 G8 H7 H6 I9 C3', w: 'E5 F6 G7 D4', last: 'D4', xs: 'H8', cap: '<b>금수로 이기기(렌주룰 백)</b> — 백이 D4 에 두어 대각선 넷(D4~G7)을 만들었어요. 아래쪽 끝 C3 은 흑이 막아 두었지만, 위쪽 끝 H8 은 흑의 <b>3·3 금수</b> 자리라 흑은 막을 수 없고, 다음에 백이 H8 에 두면 이겨요.' }
+};
+function drawLearn(k) {
+  const L = LEARN[k]; if (!L) return;
+  const n = 15, P = s => (n - +s.slice(1)) * n + LETTERS.indexOf(s[0]);
+  const list = s => (s || '').split(' ').filter(Boolean).map(P);
+  const stones = list(L.b).map(p => ({ p, c: 1 })).concat(list(L.w).map(p => ({ p, c: 2 })));
+  drawBoard($('lcv'), { n, x0: L.x0 == null ? 3 : L.x0, y0: L.y0 == null ? 3 : L.y0, w: 9, stones, xs: list(L.xs), dots: list(L.dots), rings: list(L.rings), last: L.last ? P(L.last) : -1 });
+  $('lcap').innerHTML = L.cap;
+  document.querySelectorAll('#lseg button').forEach(b => b.classList.toggle('on', b.dataset.v === k));
+  drawLearn.cur = k;
+}
+
+/* ════════ 시작 ════════ */
+function init() {
+  loadSet();
+  $('logoIco').innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 4v32M20 4v32M32 4v32M4 8h32M4 20h32M4 32h32" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/><circle cx="20" cy="20" r="7.5" fill="#141414"/><circle cx="32" cy="8" r="6.5" fill="#fafafa" stroke="#333" stroke-width="1"/><circle cx="8" cy="32" r="6.5" fill="#141414"/></svg>';
+  bindBoard(); bindUI();
+  /* 휴대폰에서는 결과 카드를 판 바로 아래로 — 판이 끝난 자리에서 바로 보이게 */
+  if (!window.matchMedia('(min-width:980px)').matches) $('game').after($('doneCard'));
+  syncSetUI();
+  $('lseg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) drawLearn(b.dataset.v); });
+  drawLearn('f33');
+  if (window.ResizeObserver) new ResizeObserver(() => drawLearn(drawLearn.cur)).observe($('lcv'));
+  if (fromHash()) { render(); toast('받은 기보를 열었어요. 이어서 두거나 ⏮ 로 처음부터 볼 수 있어요.', 3600); if (G.over) setTimeout(showDone, 600); }
+  else if (restore()) {
+    render();
+    if (G.moves.length && !G.over) toast('두던 판을 이어서 보여 드려요. 새로 두려면 「새 게임 시작」을 누르세요.', 3600);
+    maybeAI();
+  } else newGame();
+  AD.init();
+  AD.sync();
+}
+init();
+</script>
+</body>
+</html>

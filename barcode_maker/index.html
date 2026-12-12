@@ -1,0 +1,3405 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#087f5b">
+<title>바코드 생성기 · 바코드 만들기 — EAN-13 · Code 128, 확인 숫자 자동, 880·881 번호 풀이, 엑셀로 여러 개 (무료·설치 없이)</title>
+<link rel="canonical" href="https://ktoolzip.com/barcode_maker/">
+<meta name="description" content="관리 번호·상품 번호를 막대 바코드로 바로 만드는 무료 도구입니다. Code 128·EAN-13·EAN-8·UPC-A·Code 39·ITF-14 6종, EAN-13은 12자리만 넣으면 13번째 확인 숫자를 자동으로 계산합니다. 만든 바코드를 다시 읽어 확인하고 PNG·SVG·PDF로 저장하며, 엑셀 명단으로 여러 개를 한 번에 만듭니다. 상품 바코드 번호를 넣으면 880·881 같은 앞자리 뜻과 확인 숫자를 풀어 줍니다. 입력한 번호는 서버로 전송되지 않습니다.">
+<meta property="og:title" content="바코드 생성기 — EAN-13 확인 숫자 자동 · 880·881 번호 풀이">
+<meta property="og:description" content="Code 128·EAN-13 등 6종 바코드를 로그인 없이 만들고 PNG·SVG·PDF로 저장합니다. 엑셀로 여러 개, 상품 번호 앞자리 풀이까지 — 입력한 번호는 서버로 전송되지 않습니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ktoolzip.com/barcode_maker/">
+<!-- 링크 미리보기 그림: 스크래퍼는 절대 주소만 읽으므로 배포 주소로 적는다. 그림은 make_og.py 가 만든 og-image.png(1200×630) -->
+<meta property="og:image" content="https://ktoolzip.com/barcode_maker/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="바코드 생성기 — EAN-13·Code 128 바코드를 만들어 PNG·SVG·PDF로 저장하는 무료 도구">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23087f5b'/%3E%3Cpath fill='%23fff' d='M6 8h2.5v16H6zm4 0h1.2v16H10zm2.6 0h3v16h-3zm4.6 0h1.2v16h-1.2zm2.6 0h2.4v16h-2.4zm3.8 0h1.2v16h-1.2zm2.4 0h1.6v16H26z'/%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  color-scheme:light dark;
+  --bg:#eef0f8; --card:#fff; --card2:#f5f6fb; --fg:#161b33; --muted:#586079; --line:#dde1ef;
+  --accent:#087f5b; --accent2:#0b7285; --afg:#fff;
+  --ok:#0f766e; --okbg:#e6f3f2; --warn:#b45309; --warnbg:#fef4e6; --danger:#c81e1e; --dangerbg:#fdecec;
+  --info:#3f4868; --infobg:#ebeef8;
+  --shadow:0 1px 2px rgba(22,27,51,.05),0 8px 24px -14px rgba(22,27,51,.34);
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){
+ :root{
+  --bg:#0d1020; --card:#151a2e; --card2:#11152a; --fg:#e8eaf6; --muted:#a0a7c4; --line:#262d48;
+  --accent:#63e6be; --accent2:#66d9e8; --afg:#04211a;
+  --ok:#34d399; --okbg:#0f2a26; --warn:#fbbf24; --warnbg:#2a2110; --danger:#f87171; --dangerbg:#2c1414;
+  --info:#c6cce6; --infobg:#1b2140;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -16px rgba(0,0,0,.8);
+ }
+}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1240px;margin:0 auto;padding:0 14px calc(70px + env(safe-area-inset-bottom))}
+.hide{display:none !important}
+.nw{white-space:nowrap}
+
+
+
+
+
+
+
+/* PC 옆 칸 — 미리보기 카드 바로 위 320×50 (좁은 화면에서는 숨긴다) */
+
+
+
+
+
+/* ── 인앱 브라우저 안내 띠 ── 앱 안 WebView 는 파일을 내려받지 못한다 */
+.iabar{display:none;align-items:center;gap:10px;margin:10px 0 0;padding:11px 12px;border-radius:12px;
+  background:var(--warnbg);border:1px solid color-mix(in srgb,var(--warn) 34%,transparent);line-height:1.5}
+body.inapp .iabar{display:flex}
+.iabar .ia-t{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--fg)}
+.iabar .ia-t small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.iabar .ia-go{flex:0 0 auto;font:inherit;font-size:12.5px;font-weight:800;color:#fff;border:0;border-radius:999px;
+  padding:9px 14px;min-height:38px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+@media (prefers-color-scheme:dark){.iabar .ia-go{color:var(--afg)}}
+.iabar .ia-x{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;
+  color:var(--muted);font:inherit;font-size:12px;line-height:1;cursor:pointer}
+/* ── 앱 안에서 열었을 때 막는 창 ── 토스트(z-index 99)보다는 아래에 둔다 */
+.iamodal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;
+  background:rgba(8,12,30,.72);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+body.ia-lock{overflow:hidden}
+body.ia-lock .iamodal{display:flex}
+body.ia-lock .wrap{pointer-events:none}
+.iasheet{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  width:100%;max-width:420px;max-height:92vh;overflow:auto;padding:22px 18px 16px;text-align:center}
+.iasheet .iaic{font-size:34px;line-height:1;margin-bottom:10px}
+.iasheet h2{font-size:17.5px;font-weight:800;letter-spacing:-.02em;margin:0 0 10px;line-height:1.45;text-wrap:balance}
+.iap{font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.7;margin:0 0 14px}
+.iap b{color:var(--fg);font-weight:800}
+.iasteps{text-align:left;margin:0 0 16px;padding:12px 14px 12px 32px;border-radius:12px;background:var(--card2);
+  font-size:13px;font-weight:600;color:var(--muted);line-height:1.7}
+.iasteps li+li{margin-top:5px}
+.iasteps b{color:var(--fg);font-weight:800}
+.iabtn{display:block;width:100%;font:inherit;font-size:15px;font-weight:800;color:#fff;border:0;border-radius:12px;
+  padding:14px;min-height:52px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.iabtn{color:var(--afg)}}
+.iafine{margin:12px 0 0;font-size:12px;font-weight:600;color:var(--muted);line-height:1.6}
+.iafine button{font:inherit;font-size:12px;font-weight:700;color:var(--muted);background:none;border:0;padding:6px 8px;
+  text-decoration:underline;cursor:pointer;min-height:36px}
+.dwarn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);font-size:12.5px;font-weight:700;line-height:1.6}
+.dwarn button{font:inherit;font-size:12.5px;font-weight:800;color:var(--accent);background:none;border:0;padding:9px 2px;margin:-9px 0;
+  text-decoration:underline;cursor:pointer}
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ── 휴대폰 하단 막대 ── 꾸미는 동안 미리보기가 화면 위로 밀려나면 작은 미리보기와 저장 단추를 띄운다 */
+#mbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;gap:10px;
+  background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 22px -14px rgba(0,0,0,.55);
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));transform:translateY(115%);transition:transform .2s;
+  visibility:hidden}
+#mbar.on{transform:none;visibility:visible}
+#mbar canvas{flex:0 0 auto;width:52px;height:52px;border-radius:8px;border:1px solid var(--line);background:#fff}
+#mbar .mt{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;line-height:1.45}
+#mbar .mt small{display:block;font-size:11.5px;font-weight:600;color:var(--muted)}
+#mbar .mt.bad{color:var(--danger)}
+#mbar button{flex:0 0 auto;font:inherit;font-size:13px;font-weight:800;border-radius:12px;min-height:44px;padding:8px 12px;cursor:pointer}
+#mbar .mb1{border:1px solid var(--line);background:var(--card2);color:var(--fg)}
+#mbar .mb2{border:0;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+@media (prefers-color-scheme:dark){#mbar .mb2{color:var(--afg)}}
+body.mbar .wrap{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+body.mbar #toast{bottom:calc(86px + env(safe-area-inset-bottom))}
+@media (min-width:980px){#mbar{display:none}}
+
+/* ── 저장 완료 카드 ── 화면을 덮지 않고 본문 흐름 안에 펼친다 */
+#doneCard{border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+
+.dmsg{margin:0 0 10px;font-size:14px;font-weight:700;line-height:1.6}
+.dsteps{margin:0;padding:0 0 0 20px;font-size:13px;font-weight:600;line-height:1.75;color:var(--muted)}
+.dsteps b{color:var(--fg);font-weight:800}
+.dsteps a{color:var(--accent);font-weight:800}
+
+header{text-align:center;padding:14px 0 2px}
+.logo{display:inline-flex;align-items:center;gap:9px;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.logo .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+.logo .ico svg{width:22px;height:22px;display:block}
+.tag{font-size:14.5px;font-weight:600;color:var(--muted);margin:8px 0 0;text-wrap:balance}
+.tag b{color:var(--fg)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.badge{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--okbg);color:var(--ok);border:1px solid transparent}
+.badge.gray{background:var(--card2);color:var(--muted);border-color:var(--line)}
+
+/* ── 배치 ── 휴대폰: 내용 → 미리보기 → 꾸미기 → 저장 한 줄 / PC: 왼쪽 내용·꾸미기, 오른쪽 미리보기·저장 */
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}
+@media (max-width:979px){
+  .layout>main,.layout>aside{display:contents}
+  #inCard{order:1} #pvCard{order:2} #styleCard{order:3} #saveCard{order:4} #doneCard{order:5}
+}
+@media (min-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr) 410px;align-items:start}
+  #pvCard .pvbox{min-height:200px;padding:10px}
+  #pvCard .check{margin-top:10px;padding:8px 11px}
+  #pvCard .facts{margin-top:8px;gap:5px}
+  #pvCard .facts div{padding:4px 9px}
+  #pvCard .facts b{font-size:13px}
+  /* 옆 칸은 화면 높이 안에서 따로 스크롤한다 — sticky 만 두면 저장 완료 카드가 화면 밖으로 빠진다 */
+  .side{position:sticky;top:8px;max-height:100vh;overflow:auto;padding-bottom:10px;scrollbar-width:thin}
+}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-top:14px;min-width:0}
+.card h2{font-size:12px;font-weight:800;color:var(--muted);margin:0 0 12px;letter-spacing:.07em;
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;margin-right:6px;
+  background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);letter-spacing:0;font-size:11.5px}
+.card h2 .opt{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.02em;text-align:right}
+.sub{font-size:12.5px;font-weight:800;color:var(--muted);margin:18px 0 8px;padding-top:14px;border-top:1px dashed var(--line);letter-spacing:.02em}
+.sub:first-child{margin-top:0;padding-top:0;border-top:0}
+
+.row{margin-top:14px}
+.row:first-child{margin-top:0}
+.lab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:800;margin-bottom:7px}
+.lab .hint{font-weight:500;color:var(--muted);font-size:12px;text-align:right}
+.seg{display:flex;gap:5px;flex-wrap:wrap}
+.seg button{flex:1 1 0;border:1px solid var(--line);background:var(--card2);color:var(--muted);font:inherit;
+  font-size:13.5px;font-weight:800;padding:9px 8px;border-radius:10px;cursor:pointer;min-height:44px;transition:.15s;min-width:56px}
+.seg button:hover{border-color:var(--accent)}
+.seg button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.seg button .s{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:1px;line-height:1.4}
+.seg button.on .s{color:var(--accent)}
+.seg.sm button{min-height:42px;font-size:12.5px;padding:7px 6px;min-width:46px}
+.seg.big button{min-height:52px;font-size:14.5px}
+.seg.big button .s{font-size:11.5px}
+/* 담을 내용 종류 */
+
+
+
+
+
+
+
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chip{border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-size:12.5px;font-weight:800;
+  padding:7px 4px;border-radius:10px;cursor:pointer;min-height:44px;line-height:1.3;text-align:center;transition:.15s}
+.chip small{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:1px}
+.chip:hover{border-color:var(--accent)}
+.chip.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.chip.on small{color:var(--accent)}
+/* 입력칸 */
+.fld{display:block;margin-top:10px}
+.fld:first-child{margin-top:0}
+.fld .cap{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;margin:0 0 5px 2px}
+.fld .cap small{font-weight:600;color:var(--muted);font-size:11.5px;text-align:right}
+.inp{width:100%;font:inherit;font-size:16px;font-weight:600;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);color:var(--fg);min-height:46px}
+textarea.inp{min-height:96px;resize:vertical;line-height:1.55}
+.inp:focus{outline:2px solid color-mix(in srgb,var(--accent) 50%,transparent);border-color:var(--accent)}
+.inp.bad{border-color:var(--danger)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
+.pair .fld{margin-top:10px}
+@media (max-width:430px){.pair{grid-template-columns:minmax(0,1fr)}}
+
+
+
+.chk{display:flex;align-items:flex-start;gap:9px;font-size:13px;font-weight:700;line-height:1.5;cursor:pointer;padding:7px 0;min-height:40px}
+.chk input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--accent);flex:0 0 auto}
+.chk small{display:block;font-size:11.5px;font-weight:600;color:var(--muted)}
+.fine{font-size:12px;font-weight:600;color:var(--muted);line-height:1.65;margin:9px 0 0}
+.fine b{color:var(--fg)}
+.fine a{color:var(--accent);font-weight:800}
+.note{font-size:12px;font-weight:600;line-height:1.65;margin:10px 0 0;padding:9px 11px;border-radius:10px;background:var(--infobg);color:var(--info)}
+.note.warn{background:var(--warnbg);color:var(--warn)}
+.note.bad{background:var(--dangerbg);color:var(--danger)}
+.note.ok{background:var(--okbg);color:var(--ok)}
+.note b{font-weight:800}
+.note a{color:inherit;font-weight:800}
+.note:empty{display:none}
+
+
+
+
+
+
+.mini{border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:13px;font-weight:700;
+  padding:9px 13px;border-radius:999px;cursor:pointer;min-height:42px;transition:.15s;white-space:nowrap}
+.mini:hover:not(:disabled){border-color:var(--accent)}
+.mini:disabled{opacity:.45;cursor:default}
+.mini.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.pbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.btn{flex:1 1 130px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-size:14px;font-weight:800;
+  padding:10px 12px;border-radius:12px;cursor:pointer;min-height:50px;transition:.15s;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;line-height:1.3}
+.btn i{font-style:normal;font-size:11.5px;font-weight:600;opacity:.85}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.btn.pri{color:var(--afg)}}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.actions .btn.pri{flex-basis:100%}
+.actions.first{margin-top:0}
+.actions.first .btn{min-height:48px}
+.actions.first .btn:not(.pri){flex-direction:row;gap:6px}
+
+/* ── 색 고르기 ── */
+.swatches{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sw{width:42px;height:42px;border-radius:12px;border:2px solid var(--line);cursor:pointer;position:relative;padding:0;font:inherit;
+  font-size:10.5px;font-weight:800;color:var(--muted);background:var(--card2);line-height:1.15}
+.sw.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}
+.sw i{position:absolute;inset:5px;border-radius:7px;display:block}
+.sw input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.sw.txt{width:auto;padding:0 9px;min-width:42px}
+.sw .chkb{background-color:#fff;background-image:linear-gradient(45deg,#d4d8e4 25%,transparent 25%,transparent 75%,#d4d8e4 75%),linear-gradient(45deg,#d4d8e4 25%,transparent 25%,transparent 75%,#d4d8e4 75%);
+  background-size:10px 10px;background-position:0 0,5px 5px}
+/* 빠른 모양 */
+
+
+
+
+
+/* 로고 아이콘 */
+
+
+
+
+
+
+
+
+
+
+
+/* ── 미리보기 ── */
+.pvbox{position:relative;display:flex;justify-content:center;align-items:center;border-radius:12px;border:1px solid var(--line);
+  min-height:230px;padding:12px;overflow:hidden;
+  background-color:color-mix(in srgb,var(--muted) 10%,var(--card2));
+  background-image:linear-gradient(45deg,color-mix(in srgb,var(--muted) 14%,transparent) 25%,transparent 25%,transparent 75%,color-mix(in srgb,var(--muted) 14%,transparent) 75%),
+    linear-gradient(45deg,color-mix(in srgb,var(--muted) 14%,transparent) 25%,transparent 25%,transparent 75%,color-mix(in srgb,var(--muted) 14%,transparent) 75%);
+  background-size:16px 16px;background-position:0 0,8px 8px}
+.pvbox canvas{display:block;max-width:100%;height:auto;box-shadow:0 2px 12px -4px rgba(0,0,0,.35)}
+.pvempty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;
+  font-size:13px;font-weight:700;color:var(--muted);padding:20px;background:var(--card2)}
+.pvempty svg{width:46px;height:46px;opacity:.55}
+.check{display:flex;gap:9px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:700;line-height:1.55;
+  background:var(--card2);color:var(--muted);border:1px solid var(--line)}
+.check .ci{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;background:var(--muted);margin-top:1px}
+.check.ok{background:var(--okbg);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}
+.check.ok .ci{background:var(--ok)}
+.check.warn{background:var(--warnbg);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 30%,transparent)}
+.check.warn .ci{background:var(--warn)}
+.check.bad{background:var(--dangerbg);color:var(--danger);border-color:color-mix(in srgb,var(--danger) 30%,transparent)}
+.check.bad .ci{background:var(--danger)}
+@media (prefers-color-scheme:dark){.check .ci{color:#111}}
+.check small{display:block;font-size:11.5px;font-weight:600;opacity:.9;margin-top:2px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
+.facts div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:5px 9px;min-width:0}
+.facts span{display:block;font-size:11px;font-weight:700;color:var(--muted)}
+.facts b{display:block;font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 여러 개 미리보기 */
+.bulkprev{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.bulkprev:empty{display:none}
+.bp{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:5px;text-align:center;min-width:0}
+.bp canvas{width:100%;height:auto;display:block;border-radius:4px;background:#fff}
+.bp b{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bp.bad{border-color:var(--danger)}
+.bp.bad b{color:var(--danger)}
+.dropsm{display:flex;align-items:center;justify-content:center;gap:8px;border:2px dashed color-mix(in srgb,var(--accent) 45%,var(--line));
+  border-radius:12px;background:color-mix(in srgb,var(--accent) 5%,var(--card2));padding:10px 12px;cursor:pointer;min-height:54px;text-align:center;
+  font-size:13.5px;font-weight:800;transition:.15s}
+.dropsm:hover,.dropsm.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,var(--card2))}
+.dropsm span{font-size:12px;font-weight:600;color:var(--muted)}
+.dropsm input{display:none}
+.sel{width:100%;font:inherit;font-size:15px;font-weight:700;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);min-height:44px}
+.sumline{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;font-weight:700;color:var(--muted);margin-top:11px}
+.sumline b{color:var(--fg);font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
+.unit{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.unit input{width:96px;font:inherit;font-size:16px;font-weight:800;padding:8px 10px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);color:var(--fg);min-height:44px;text-align:center;font-variant-numeric:tabular-nums}
+.unit span{font-size:12.5px;font-weight:700;color:var(--muted)}
+
+/* ── 안내 ── */
+.use{margin:0;padding:0 0 0 18px;font-size:14px;font-weight:600;line-height:1.75}
+.use li+li{margin-top:6px}
+.use b{font-weight:800}
+.use .d{display:block;font-size:12.5px;color:var(--muted)}
+.tbw{overflow-x:auto;margin:0 -2px;-webkit-overflow-scrolling:touch}
+table.kt{width:100%;min-width:560px;border-collapse:collapse;font-size:13px;line-height:1.6}
+table.kt th,table.kt td{border:1px solid var(--line);padding:9px 10px;vertical-align:top;text-align:left}
+table.kt th{background:var(--card2);font-weight:800;white-space:nowrap}
+table.kt td b{font-weight:800}
+table.kt td:first-child{white-space:nowrap}
+table.kt td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+table.kt code{font-family:Consolas,"D2Coding",monospace;font-size:12px;background:var(--card2);padding:1px 4px;border-radius:4px;word-break:break-all}
+.tnote{font-size:12px;font-weight:600;color:var(--muted);line-height:1.7;margin:10px 0 0}
+.tnote b{color:var(--fg)}
+.steps{list-style:none;margin:0;padding:0;counter-reset:st}
+.steps li{position:relative;padding-left:32px;margin-bottom:12px;font-size:14px;font-weight:600;line-height:1.7;counter-increment:st}
+.steps li:last-child{margin-bottom:0}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;
+  font-size:12px;font-weight:800;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.steps li b{font-weight:800}
+.steps li .d{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.vs{grid-template-columns:minmax(0,1fr)}}
+.vs div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card2)}
+.vs h3{margin:0 0 6px;font-size:14px;font-weight:800}
+.vs p{margin:0;font-size:13px;font-weight:600;color:var(--muted);line-height:1.7}
+.vs p b{color:var(--fg)}
+.vs .me{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 6%,var(--card2))}
+details.faq{border-top:1px solid var(--line);padding:12px 0}
+details.faq:first-of-type{border-top:0}
+details.faq summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;padding:10px 0;margin:-10px 0}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::before{content:"＋ ";color:var(--accent);font-weight:800}
+details.faq[open] summary::before{content:"－ "}
+details.faq p{margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.8}
+details.faq p b{color:var(--fg)}
+details.faq p a{color:var(--accent);font-weight:800}
+
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-height:1.8}
+footer b{color:var(--fg)}
+
+/* ══ 주의 문구 ══ */
+.nbx{border:1px solid var(--warn);border-radius:14px;background:var(--warnbg);padding:14px 15px;margin-top:14px}
+.nbx-h{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;color:var(--warn);margin:0 0 10px}
+.nbx-h .ic2{flex:0 0 auto;width:19px;height:19px;border-radius:6px;background:var(--warn);color:var(--warnbg);
+  font-size:12px;font-weight:800;display:grid;place-items:center;line-height:1}
+.nbx ul{list-style:none;margin:0;padding:0}
+.nbx li{position:relative;padding-left:12px;margin-bottom:7px;font-size:12px;font-weight:600;line-height:1.68;color:var(--warn)}
+.nbx li:last-child{margin-bottom:0}
+.nbx li::before{content:"·";position:absolute;left:1px;top:-1px;font-weight:800}
+.nbx li b{font-weight:800}
+.nbx .nbx-f{margin:11px 0 0;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--warn) 32%,transparent);
+  font-size:12px;font-weight:700;line-height:1.72;color:var(--warn)}
+.nbx .nbx-f b{font-weight:800}
+
+#toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#161b33;color:#fff;font-size:13.5px;font-weight:700;line-height:1.5;
+  padding:10px 16px;border-radius:14px;width:max-content;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){#toast{background:#e8eaf6;color:#0b1340}}
+
+@media (max-width:430px){
+  .lab{flex-direction:column;align-items:stretch;gap:2px}
+  .lab .hint{text-align:left}
+  .card{padding:14px}
+  .seg button{font-size:13px;min-width:0}
+  .tag{font-size:14px}
+  .chip{font-size:12px}
+  
+  
+  
+}
+@media print{body{display:none}}
+
+/* ══ 바코드 생성기에서 더한 것 ══ */
+a.badge{text-decoration:none}
+a.badge:hover{border-color:var(--accent);color:var(--accent)}
+.inp.mono{font-family:Consolas,"D2Coding","Menlo",monospace;letter-spacing:.03em}
+.inp.big{font-size:19px;font-weight:700}
+code{font-family:Consolas,"D2Coding",monospace;font-size:.92em;background:var(--card2);padding:1px 4px;border-radius:4px}
+/* 번호 풀이 */
+#lookup{scroll-margin-top:10px}
+#lookup .pbtns .mini{font-size:12.5px;min-height:38px;padding:7px 11px}
+.lkres{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--card2);padding:4px 14px 12px}
+.dg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 10px}
+.dg span{display:flex;flex-direction:column;align-items:center;padding:6px 10px 5px;border-radius:10px;border:1px solid var(--line);background:var(--card);min-width:0}
+.dg b{font-family:Consolas,"D2Coding","Menlo",monospace;font-size:21px;font-weight:800;letter-spacing:.06em;line-height:1.3;word-break:break-all}
+.dg small{font-size:11px;font-weight:700;color:var(--muted);text-align:center}
+.dg .g0{border-style:dashed}
+.dg .g1{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card))}
+.dg .g1 b{color:var(--accent)}
+.dg .g3{border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:var(--okbg)}
+.dg .g3 b{color:var(--ok)}
+.dg .g3.bad{border-color:color-mix(in srgb,var(--danger) 45%,transparent);background:var(--dangerbg)}
+.dg .g3.bad b{color:var(--danger)}
+.card > .dg{margin-top:0}
+.lkr{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px dashed var(--line);font-size:13.5px;font-weight:600;line-height:1.7}
+.lkr>span{font-size:12px;font-weight:800;color:var(--muted);padding-top:2px}
+.lkr b{font-weight:800}
+.lkr .ok{color:var(--ok);font-weight:800}
+.lkr .bad{color:var(--danger);font-weight:800}
+.lkr small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:2px}
+.lkres .actions{margin-top:10px}
+@media (max-width:430px){.lkr{grid-template-columns:minmax(0,1fr);gap:2px}.dg b{font-size:18px}}
+</style>
+<style id="kz-home-style">.kz-home{max-width:1100px;margin:0 auto;padding:10px 16px 0;display:flex;gap:10px;align-items:baseline;font-size:13px;line-height:1.4;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif}.kz-home a{color:inherit;opacity:.72;text-decoration:none;font-weight:700}.kz-home a:hover,.kz-home a:focus-visible{opacity:1;text-decoration:underline}.kz-home span{color:inherit;opacity:.42}</style>
+</head>
+<body>
+<div class="kz-home"><a href="/">🏠 ktoolzip 홈</a><span>무료 웹 도구 모음</span></div>
+<div class="wrap">
+
+<!-- 네이버·카카오 앱 안에서 열렸을 때만 보이는 띠 (body.inapp) -->
+<div class="iabar" id="iabar">
+  <div class="ia-t"><span id="iaMsg">앱 안에서 열려서 바코드 저장이 안 될 수 있어요.</span>
+    <small id="iaSub">만들기 전에 옮기면 다시 적지 않아도 됩니다.</small></div>
+  <button class="ia-go" id="iaGo" type="button">크롬에서 열기</button>
+  <button class="ia-x" id="iaX" type="button" aria-label="안내 닫기">✕</button>
+</div>
+
+<header>
+  <div class="logo"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M3 5h2v14H3zm3 0h1v14H6zm2 0h3v14H8zm4 0h1v14h-1zm2 0h2v14h-2zm3 0h1v14h-1zm2 0h2v14h-2z"/></svg></span><span>바코드 생성기</span></div>
+  <p class="tag">관리 번호·상품 번호를 <b>막대 바코드</b>로 — EAN-13 <b>확인 숫자는 자동</b>, 앞자리 <b>880·881</b> 번호 풀이까지</p>
+  <div class="badges">
+    <span class="badge">🔒 입력한 번호가 서버로 전송되지 않음</span>
+    <span class="badge gray">Code 128 · EAN-13 등 6종</span>
+    <span class="badge gray">PNG · SVG · PDF</span>
+    <span class="badge gray">엑셀로 여러 개</span>
+    <a class="badge gray" href="#lookup">번호 풀이 ↓</a>
+  </div>
+</header>
+
+<div class="layout">
+<main id="form">
+
+<!-- 1. 담을 번호 -->
+<section class="card" id="inCard">
+  <h2><span><span class="n">1</span>무엇을 만들까요</span><button class="mini" id="exBtn" type="button">예시로 채우기</button></h2>
+  <div class="seg big" id="segKind" role="group" aria-label="만들 개수">
+    <button type="button" data-v="one">바코드 한 개<span class="s">번호를 바로 입력</span></button>
+    <button type="button" data-v="bulk">여러 개 한 번에<span class="s">엑셀·명단</span></button>
+  </div>
+
+  <!-- 바코드 한 개 -->
+  <div id="barBox">
+    <div class="lab" style="margin-top:14px"><span>바코드 종류</span><span class="hint">모르면 Code 128</span></div>
+    <div class="grid3" id="barKinds"></div>
+    <label class="fld" style="margin-top:12px"><span class="cap">담을 번호·글자<small id="barHint"></small></span>
+      <input class="inp mono" id="f_bar" autocomplete="off" spellcheck="false" placeholder="예: BOX-2026-0001"></label>
+    <label class="fld"><span class="cap">바코드 위에 적을 글자<small>선택 · 상품명·자리 이름</small></span>
+      <input class="inp" id="f_cap" maxlength="30" autocomplete="off" placeholder="예: 3층 비품 창고"></label>
+  </div>
+
+  <!-- 여러 개 한 번에 -->
+  <div id="bulkBox" class="hide">
+    <div class="lab" style="margin-top:14px"><span>바코드 종류</span></div>
+    <select class="sel" id="bulkBk" aria-label="바코드 종류"></select>
+    <div class="row">
+      <label class="dropsm" id="bulkDrop"><input type="file" id="bulkFile" accept=".xlsx,.xls,.xlsm,.csv,.txt,.tsv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">📄 엑셀·CSV 파일 넣기<span>xlsx · xls · csv</span></label>
+    </div>
+    <label class="fld"><span class="cap">또는 붙여 넣기<small>한 줄에 하나 · 엑셀에서 두 열(번호·이름)을 복사해도 됩니다</small></span>
+      <textarea class="inp" id="bulkText" rows="6" spellcheck="false" placeholder="A-0001	볼펜(검정)&#10;A-0002	볼펜(빨강)&#10;A-0003	형광펜"></textarea></label>
+    <div class="row hide" id="bulkColRow">
+      <div class="pair">
+        <label class="fld"><span class="cap">바코드에 담을 열</span><select class="sel" id="bulkCol"></select></label>
+        <label class="fld"><span class="cap">이름 열<small>파일 이름·바코드 위 글자</small></span><select class="sel" id="bulkNameCol"></select></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="bulkHead"><span>첫 줄은 제목 줄(만들지 않음)</span></label>
+    </div>
+    <p class="note" id="bulkNote"></p>
+    <div class="bulkprev" id="bulkPrev" aria-label="앞쪽 몇 개 미리보기"></div>
+  </div>
+
+  <label class="chk hide" id="c39row"><input type="checkbox" id="f_c39"><span>확인 문자 붙이기 (Mod 43)<small>리더기가 요구할 때만 켭니다</small></span></label>
+  <p class="note" id="barNote"></p>
+</section>
+
+<!-- 3. 모양 (휴대폰에서는 미리보기 다음에 온다) -->
+<section class="card" id="styleCard">
+  <h2><span><span class="n">3</span>모양 바꾸기</span><span class="opt">안 해도 됩니다</span></h2>
+  <div class="sub">색</div>
+  <div class="lab"><span>막대 색</span><span class="hint">검정이 가장 잘 읽힙니다</span></div>
+  <div class="swatches" id="bfgSw"></div>
+  <div class="lab" style="margin-top:12px"><span>바탕 색</span><span class="hint">투명은 PNG·SVG만</span></div>
+  <div class="swatches" id="bbgSw"></div>
+  <div class="sub">크기·글자</div>
+  <div class="lab"><span>막대 높이</span><span class="hint">상품 바코드는 「표준」</span></div>
+  <div class="seg sm" id="segBarH">
+    <button type="button" data-v="low">낮게</button>
+    <button type="button" data-v="std">표준</button>
+    <button type="button" data-v="high">높게</button>
+  </div>
+  <label class="chk"><input type="checkbox" id="barText" checked><span>아래에 숫자·글자 넣기<small>리더기가 못 읽을 때 사람이 보고 칠 수 있게</small></span></label>
+  <label class="chk hide" id="bearerRow"><input type="checkbox" id="bearer" checked><span>위아래 굵은 테두리(베어러 바)<small>골판지 상자에 찍을 때 막대가 번져 보이는 것을 막습니다</small></span></label>
+</section>
+
+</main>
+
+<aside class="side" id="side">
+  <!-- 2. 미리보기 -->
+  <section class="card" id="pvCard">
+    <h2><span><span class="n">2</span>미리보기</span><span class="opt" id="pvOpt"></span></h2>
+    <div class="pvbox" id="pvBox">
+      <canvas id="pv" width="10" height="10" aria-label="만든 바코드 미리보기"></canvas>
+      <div class="pvempty" id="pvEmpty"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5h2v14H3zm3 0h1v14H6zm2 0h3v14H8zm4 0h1v14h-1zm2 0h2v14h-2zm3 0h1v14h-1zm2 0h2v14h-2z"/></svg><span id="pvEmptyTxt">번호를 넣으면 바코드가 바로 나타납니다</span></div>
+    </div>
+    <div class="check" id="chk"><span class="ci">?</span><span id="chkTxt">만든 바코드를 다시 읽어 확인합니다</span></div>
+    <div class="facts" id="facts"></div>
+    <p class="note" id="pvNote"></p>
+  </section>
+
+  <!-- 4. 저장 -->
+  <section class="card" id="saveCard">
+    <h2><span><span class="n">4</span>저장하기</span><span class="opt" id="saveOpt"></span></h2>
+    <div id="oneSave">
+      <div class="actions first">
+        <button class="btn pri" id="saveBtn" type="button" disabled>저장하기</button>
+        <button class="btn" id="copyBtn" type="button" disabled>그림 복사<i>한글·PPT·카톡에 붙여넣기</i></button>
+        <button class="btn hide" id="shareBtn" type="button" disabled>사진첩에 저장<i>공유 창 열기</i></button>
+      </div>
+      <p class="sumline" id="oneSum"></p>
+      <div class="lab" style="margin-top:14px"><span>파일 형식</span></div>
+      <div class="seg sm" id="segFmt">
+        <button type="button" data-v="png">PNG<span class="s">그림</span></button>
+        <button type="button" data-v="svg">SVG<span class="s">벡터</span></button>
+        <button type="button" data-v="pdf">PDF<span class="s">인쇄</span></button>
+        <button type="button" data-v="jpg">JPG</button>
+      </div>
+      <div class="row" id="pxRow">
+        <div class="lab"><span>크기</span><span class="hint" id="pxHint"></span></div>
+        <div class="seg sm" id="segPx">
+          <button type="button" data-v="500">작게<span class="s">500px</span></button>
+          <button type="button" data-v="1000">보통<span class="s">1000px</span></button>
+          <button type="button" data-v="2000">크게<span class="s">2000px</span></button>
+          <button type="button" data-v="cm">인쇄용<span class="s">막대 굵기대로</span></button>
+        </div>
+      </div>
+      <div class="row" id="xRow">
+        <div class="lab"><span>막대 굵기</span><span class="hint">가장 가는 막대 하나</span></div>
+        <div class="seg sm" id="segX">
+          <button type="button" data-v="0.264">0.264mm<span class="s">작게</span></button>
+          <button type="button" data-v="0.33">0.33mm<span class="s">표준</span></button>
+          <button type="button" data-v="0.5">0.5mm<span class="s">크게</span></button>
+          <button type="button" data-v="0.66">0.66mm<span class="s">아주 크게</span></button>
+        </div>
+        <p class="fine" id="xInfo"></p>
+      </div>
+      <div class="row hide" id="pdfRow">
+        <div class="lab"><span>PDF 종이</span></div>
+        <div class="seg sm" id="segPdf">
+          <button type="button" data-v="one">딱 맞게 한 장<span class="s">디자인·인쇄소용</span></button>
+          <button type="button" data-v="a4">A4에 여러 장<span class="s">잘라서 붙이기</span></button>
+        </div>
+        <div class="grid3 hide" id="a4Grid" style="margin-top:8px"></div>
+      </div>
+      <label class="fld" style="margin-top:12px"><span class="cap">파일 이름</span><input class="inp" id="fname" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <div id="bulkSave" class="hide">
+      <div class="actions first">
+        <button class="btn pri" id="bulkSaveBtn" type="button" disabled>모두 저장하기</button>
+      </div>
+      <div class="lab" style="margin-top:14px"><span>받는 방법</span></div>
+      <div class="seg sm" id="segBulkOut">
+        <button type="button" data-v="zip">그림 파일 묶음<span class="s">ZIP</span></button>
+        <button type="button" data-v="pdf">A4 인쇄용<span class="s">PDF</span></button>
+      </div>
+      <div class="row" id="bulkZipRow">
+        <div class="seg sm" id="segBulkFmt">
+          <button type="button" data-v="png">PNG</button>
+          <button type="button" data-v="svg">SVG</button>
+          <button type="button" data-v="jpg">JPG</button>
+        </div>
+        <div class="seg sm" id="segBulkPx" style="margin-top:6px">
+          <button type="button" data-v="500">500px</button>
+          <button type="button" data-v="1000">1000px</button>
+          <button type="button" data-v="2000">2000px</button>
+        </div>
+      </div>
+      <div class="row hide" id="bulkPdfRow">
+        <div class="lab"><span>한 장에 몇 개</span><span class="hint" id="bulkGridHint"></span></div>
+        <div class="grid3" id="bulkGrid"></div>
+        <label class="chk"><input type="checkbox" id="cutLines" checked><span>자르는 선 넣기</span></label>
+      </div>
+    </div>
+    <div class="bar hide" id="saveBar"><i></i></div>
+    <p class="fine" id="saveFine">인쇄소·디자인 프로그램에 넘길 때는 <b>SVG나 PDF</b>(벡터)가 크기를 키워도 깨지지 않습니다.</p>
+  </section>
+
+  <!-- 저장 완료 카드 — 저장한 다음에 펼쳐지고, 화면을 덮지 않습니다 -->
+  <section class="card hide" id="doneCard">
+    <h2><span id="doneTitle">저장했습니다</span><button class="mini" id="doneHide" type="button">닫기</button></h2>
+    <p class="dmsg" id="doneMsg"></p>
+    <ol class="dsteps" id="doneSteps"></ol>
+    <p class="dwarn hide" id="doneInapp">파일이 안 보이나요? 앱 안 브라우저는 내려받기가 막혀 있습니다.
+      <button type="button" id="doneGo">다른 브라우저로 열기</button></p>
+  </section>
+</aside>
+</div>
+
+<!-- 번호 풀이 -->
+<section class="card" id="lookup">
+  <h2><span>🔎 바코드 번호 풀이 · 확인 숫자 계산</span></h2>
+  <p class="fine" style="margin-top:0">상품 바코드 아래 숫자(8·12·13·14자리)를 넣으면 앞자리가 <b>어느 나라 GS1 기관에서 받은 번호인지</b>, 마지막 <b>확인 숫자가 맞는지</b> 풀어 줍니다. 12자리만 넣으면 13번째 숫자를 계산합니다.</p>
+  <label class="fld" style="margin-top:12px"><span class="cap">바코드 아래 숫자<small>띄어쓰기·- 는 빼고 읽습니다</small></span>
+    <input class="inp mono big" id="lkIn" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="예: 8801234560016"></label>
+  <div class="pbtns" id="lkEx">
+    <span class="fine" style="margin:0">예시</span>
+    <button class="mini" type="button" data-ex="8801234560016">880으로 시작</button>
+    <button class="mini" type="button" data-ex="8811234560015">881로 시작</button>
+    <button class="mini" type="button" data-ex="9788900000009">책 (978)</button>
+    <button class="mini" type="button" data-ex="880123456001">12자리 → 13번째</button>
+  </div>
+  <div id="lkOut"></div>
+  <p class="tnote">앞자리 풀이는 GS1 본부가 공개한 접두어 표(GS1 Company Prefix, 2026년 12월 11일 확인)를 따릅니다. <b>상품 이름·만든 회사는 알려 주지 않습니다</b> — 이 페이지는 번호를 어디에도 보내지 않고, 규칙으로만 풉니다. 예시 번호는 GS1 Korea 안내의 예시(880 123456 001 6)를 바탕으로 만든 것입니다.</p>
+</section>
+
+<section class="card">
+  <h2><span>이럴 때 씁니다</span></h2>
+  <ul class="use">
+    <li><b>재고·비품·택배 상자 관리</b> — Code 128로 <code>BOX-2026-001</code> 같은 관리 번호를 막대로 만들고, 바코드 위에 「3층 비품 창고」처럼 자리 이름을 넣어 라벨로 뽑습니다.</li>
+    <li><b>발급받은 상품 번호를 포장 디자인에</b> — GS1 Korea에서 받은 880·881 번호를 EAN-13으로 그려 <b>SVG·PDF</b>로 디자이너·인쇄소에 넘깁니다. 막대 굵기를 0.33mm(표준)로 두면 크기가 표준대로 맞습니다.</li>
+    <li><b>엑셀 명단으로 라벨 수백 장</b> — 「여러 개 한 번에」에 품번·이름 두 열을 넣으면 A4에 잘라 붙일 PDF나 그림 파일 묶음(ZIP)으로 한 번에 받습니다.</li>
+    <li><b>물류 상자 겉면</b> — ITF-14로 상자 단위 번호를 만들고 위아래 굵은 테두리(베어러 바)를 넣습니다.</li>
+    <li><b>이 바코드는 어디 번호일까</b> — 위 「번호 풀이」에 숫자를 넣으면 앞자리 뜻과 확인 숫자를 바로 봅니다.</li>
+  </ul>
+</section>
+
+<section class="card" id="k880">
+  <h2><span>880 · 881 뜻 — 원산지가 아닙니다</span></h2>
+  <div class="vs">
+    <div class="me"><h3>880</h3><p>한국 GS1 기관(<b>GS1 Korea</b> · 대한상공회의소 유통물류진흥원)이 회원 업체에 내주는 번호의 앞자리입니다. 1988년부터 써 왔고(보도), <b>앞으로도 계속 씁니다.</b></p></div>
+    <div class="me"><h3>881</h3><p>880에 이어 한국이 쓰는 <b>두 번째 앞자리</b>입니다. 2026년 12월 첫 발급 소식이 보도됐고, GS1 본부의 접두어 표에도 <b>880~881이 한국</b>으로 올라 있습니다.</p></div>
+  </div>
+  <p class="tnote">앞자리 3개는 <b>번호를 내준 GS1 기관이 어느 나라인지</b>를 나타낼 뿐, 상품을 만든 나라가 아닙니다. GS1 Korea와 GS1 본부 모두 같은 설명을 합니다. 번호는 생산지와 상관없이 <b>브랜드 주인(제조·수입·유통 업체)</b>이 받아 붙이므로, 해외 공장에서 만든 상품도 한국 업체가 번호를 받았으면 880으로 시작합니다. 원산지는 포장의 <b>원산지 표시</b>로 확인하세요.</p>
+</section>
+
+<section class="card">
+  <h2><span>바코드 종류 고르기</span></h2>
+  <div class="tbw"><table class="kt">
+    <thead><tr><th>종류</th><th>담을 수 있는 것</th><th>주로 쓰는 곳</th></tr></thead>
+    <tbody>
+      <tr><td><b>Code 128</b></td><td>영문 대·소문자, 숫자, 기호</td><td>재고·비품 번호, 택배·물류 관리, 사내 관리 번호 — 따로 정해진 게 없다면 이것</td></tr>
+      <tr><td><b>EAN-13</b></td><td>숫자 13자리 (마지막 1자리는 확인 숫자)</td><td>마트·편의점 상품. 한국 GS1 기관에서 받은 번호는 880·881로 시작</td></tr>
+      <tr><td><b>EAN-8</b></td><td>숫자 8자리</td><td>껌·작은 화장품처럼 자리가 좁은 상품</td></tr>
+      <tr><td><b>UPC-A</b></td><td>숫자 12자리</td><td>미국·캐나다에서 쓰는 상품 번호</td></tr>
+      <tr><td><b>Code 39</b></td><td>영문 대문자, 숫자, - . 띄어쓰기 $ / + %</td><td>오래된 리더기, 공공기관·공장 설비</td></tr>
+      <tr><td><b>ITF-14</b></td><td>숫자 14자리</td><td>여러 상품을 담은 물류 상자 겉면</td></tr>
+    </tbody>
+  </table></div>
+  <p class="tnote"><b>매장에서 팔 상품의 바코드(EAN-13·EAN-8·UPC-A·ITF-14)는 번호를 마음대로 지으면 안 됩니다.</b> 국내에서는 GS1 Korea(대한상공회의소 유통물류진흥원)에 회원으로 가입해 업체코드를 받고, 상품마다 번호를 정해 씁니다. 가게·회사 안에서만 쓰는 관리 번호라면 발급 없이 <b>Code 128</b>로 만들면 됩니다.</p>
+</section>
+
+<section class="card">
+  <h2><span>EAN-13 번호 읽는 법</span></h2>
+  <div class="dg" aria-hidden="true">
+    <span class="g1"><b>880</b><small>국가코드</small></span>
+    <span><b>123456</b><small>업체코드</small></span>
+    <span><b>001</b><small>상품코드</small></span>
+    <span class="g3"><b>6</b><small>확인 숫자</small></span>
+  </div>
+  <div class="tbw"><table class="kt">
+    <thead><tr><th>자리</th><th>예</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td><b>앞 3자리</b></td><td class="num">880</td><td>번호를 내준 GS1 기관 — 한국은 880·881</td></tr>
+      <tr><td><b>업체코드</b></td><td class="num">123456</td><td>GS1 Korea가 회원 업체에 주는 번호</td></tr>
+      <tr><td><b>상품코드</b></td><td class="num">001</td><td>업체코드를 받은 업체가 상품마다 정하는 번호</td></tr>
+      <tr><td><b>13번째</b></td><td class="num">6</td><td>앞 12자리로 계산하는 확인 숫자 — 잘못 찍히거나 옮겨 적다 틀린 것을 잡아냅니다</td></tr>
+    </tbody>
+  </table></div>
+  <p class="tnote">예시는 GS1 Korea 안내 페이지의 예시 번호입니다. 업체코드·상품코드의 자리 수는 받은 업체코드 길이에 따라 다릅니다. 확인 숫자는 <b>오른쪽 끝 자리부터 ×3, ×1을 번갈아 곱해 더한 뒤</b>(880123456001 → 74), 10에서 끝자리를 뺀 값입니다(10 − 4 = 6). 이 도구는 12자리만 넣으면 13번째를 자동으로 붙입니다.</p>
+</section>
+
+<section class="card">
+  <h2><span>인쇄 크기 기준 (EAN-13)</span></h2>
+  <div class="tbw"><table class="kt">
+    <thead><tr><th>배율</th><th>막대 하나 굵기</th><th>가로 × 세로 (여백 포함)</th><th>이 도구에서</th></tr></thead>
+    <tbody>
+      <tr><td><b>80% (최소)</b></td><td class="num">0.264mm</td><td class="num">29.83 × 18.28mm</td><td>막대 굵기 「작게」</td></tr>
+      <tr><td><b>100% (표준)</b></td><td class="num">0.33mm</td><td class="num">37.29 × 22.85mm</td><td>막대 굵기 「표준」 · 높이 「표준」</td></tr>
+      <tr><td><b>200% (최대)</b></td><td class="num">0.66mm</td><td class="num">74.58 × 45.70mm</td><td>막대 굵기 「아주 크게」</td></tr>
+    </tbody>
+  </table></div>
+  <p class="tnote">GS1 Korea 안내 기준입니다. <b>빨강·주황 계열 막대는 스캐너가 흰색으로 봐서 읽지 못합니다</b> — 밝은 바탕에 어두운 막대가 기본입니다. 좌우의 빈 여백도 바코드의 일부라 잘라 내면 안 되고, 높이를 줄이는 것은 자리가 정말 좁을 때만 합니다. 상품에는 보통 뒷면 오른쪽 아래, 가장자리에서 8mm 이상 떨어진 곳에 붙입니다.</p>
+</section>
+
+<section class="card">
+  <h2><span>쓰는 순서</span></h2>
+  <ol class="steps">
+    <li><b>종류를 고르고 번호를 넣습니다</b> — 관리용이면 Code 128, 발급받은 상품 번호면 EAN-13. 미리보기에 바코드가 바로 나타납니다.</li>
+    <li><b>읽기 확인을 봅니다</b> — 이 도구가 그린 막대를 처음부터 다시 읽어, 넣은 번호와 똑같이 나오는지 확인합니다.
+      <span class="d">색을 바꿀 때마다 다시 확인하고, 리더기가 못 읽을 만한 색이면 경고합니다.</span></li>
+    <li><b>필요하면 모양을 바꿉니다</b> — 막대 색·바탕·높이, 위에 적을 글자. 안 해도 됩니다.</li>
+    <li><b>저장합니다</b> — 화면·문서용은 PNG, 포장 디자인·인쇄소용은 SVG나 PDF. 인쇄한 뒤에는 실제 리더기나 바코드 앱으로 꼭 한 번 찍어 보세요.</li>
+  </ol>
+</section>
+
+<section class="card">
+  <h2><span>자주 묻는 것</span></h2>
+  <details class="faq"><summary>880으로 시작하면 국산인가요?</summary>
+    <p>아닙니다. 880은 <b>한국 GS1 기관이 내준 번호</b>라는 뜻일 뿐입니다. 번호는 생산지와 상관없이 브랜드 주인이 받아 붙이므로, 해외에서 만든 상품도 880으로 시작할 수 있고 한국에서 만든 상품이 다른 나라 번호를 달 수도 있습니다. 원산지는 포장의 원산지 표시를 보세요.</p></details>
+  <details class="faq"><summary>881로 시작하는 바코드는 무엇인가요?</summary>
+    <p>880에 이어 한국이 쓰는 <b>두 번째 앞자리</b>입니다. 2026년 12월 첫 발급 소식이 보도됐고, 880 번호도 그대로 씁니다. GS1 본부의 접두어 표에는 880~881이 한국(GS1 South Korea)으로 올라 있습니다. 위 「번호 풀이」에 넣으면 똑같이 「한국」으로 나옵니다.</p></details>
+  <details class="faq"><summary>상품 바코드 번호를 아무 숫자로 만들어도 되나요?</summary>
+    <p>매장에서 팔 상품이라면 안 됩니다. 마음대로 지은 번호는 다른 회사 상품 번호와 겹칠 수 있고, 유통 매장이 받아 주지 않습니다. 상품 번호는 GS1 Korea에서 업체코드를 받아 정하고, 가게 안에서만 쓰는 관리 번호는 <b>Code 128</b>로 만드세요.</p></details>
+  <details class="faq"><summary>13번째 숫자는 어떻게 정해지나요?</summary>
+    <p>앞 12자리로 계산하는 <b>확인 숫자</b>입니다. 오른쪽 끝 자리부터 ×3, ×1을 번갈아 곱해 더하고, 10에서 그 합의 끝자리를 뺍니다(끝자리가 0이면 0). 이 도구는 12자리만 넣으면 자동으로 붙이고, 13자리를 넣었는데 확인 숫자가 틀리면 맞는 숫자를 알려 줍니다.</p></details>
+  <details class="faq"><summary>바코드에 한글을 넣을 수 있나요?</summary>
+    <p>막대 바코드에는 영문·숫자·기호만 들어갑니다. 바코드 <b>위에 적는 글자</b>(상품명 등)는 한글도 됩니다. 한글 내용 자체를 담아야 하면 <a href="https://ktoolzip.com/qr_code/">QR코드 만들기</a>의 「글자」를 쓰세요.</p></details>
+  <details class="faq"><summary>엑셀 명단으로 바코드 여러 개를 만들 수 있나요?</summary>
+    <p>「여러 개 한 번에」에 엑셀·CSV 파일을 넣거나, 엑셀에서 칸을 복사해 붙여 넣으세요. 담을 열과 이름 열을 고르면 <b>이름이 파일 이름과 바코드 위 글자</b>가 됩니다. ZIP으로 그림 파일을 받거나 A4에 여러 개 배치한 PDF로 받습니다. 한 번에 1,000개까지 만듭니다.</p></details>
+  <details class="faq"><summary>엑셀에서 넣었더니 맨 앞 0이 사라졌어요</summary>
+    <p>엑셀이 번호를 숫자로 바꾸면서 앞의 0을 지운 것입니다. 그 열의 셀 서식을 <b>「텍스트」</b>로 바꾸고 번호를 다시 적거나, CSV로 저장해 넣어 보세요.</p></details>
+  <details class="faq"><summary>휴대폰으로 읽히는지 확인하려면?</summary>
+    <p>기종에 따라 기본 카메라가 막대 바코드를 읽지 못할 수 있어, <b>바코드 읽기 앱이나 실제 리더기</b>로 확인하는 것이 좋습니다. 화면에 띄운 바코드보다 <b>실제로 인쇄한 종이</b>로 확인해야 정확합니다.</p></details>
+  <details class="faq"><summary>인쇄했더니 리더기가 잘 못 읽어요</summary>
+    <p>대부분 ① 막대가 너무 가늘게 뽑혔거나 ② 좌우 빈 여백이 잘렸거나 ③ 빨강·주황 같은 막대 색이거나 ④ 잉크가 번진 경우입니다. 막대 굵기를 「표준」 이상으로, 여백을 그대로 두고, 검정 막대로 다시 뽑아 보세요. 골판지에 찍는 ITF-14는 베어러 바를 켜면 도움이 됩니다.</p></details>
+  <details class="faq"><summary>넣은 번호가 어디에 저장되나요?</summary>
+    <p>어디에도 보내지 않습니다. 바코드를 그리고, 다시 읽어 확인하고, 번호를 푸는 것까지 모두 <b>이 브라우저 안에서</b> 이루어집니다. 번호는 이 기기에도 남기지 않고, 색·저장 설정만 기억합니다.</p></details>
+</section>
+
+<div class="nbx">
+  <div class="nbx-h"><span class="ic2">!</span>꼭 확인하세요</div>
+  <ul>
+    <li>인쇄하거나 납품하기 전에 <b>실제 리더기나 바코드 앱으로 여러 번 찍어</b> 확인하세요. 「읽기 확인」은 그림 속 막대를 다시 읽는 것이라, 종이·잉크·조명 상태까지 대신 확인하지 못합니다.</li>
+    <li>매장에서 팔 상품의 바코드는 <b>발급받은 번호</b>로만 만드세요. 마음대로 지은 번호는 다른 상품과 겹칠 수 있습니다.</li>
+    <li>「번호 풀이」는 앞자리 규칙과 확인 숫자만 계산합니다. 상품 이름·제조사·원산지는 알려 주지 않으니 포장 표시와 판매처 정보로 확인하세요.</li>
+    <li>번호 풀이의 접두어 표는 2026년 12월 11일 GS1 본부 공개 자료 기준이며, 나중에 새 번호가 배정될 수 있습니다.</li>
+  </ul>
+  <p class="nbx-f">이 도구는 <b>있는 그대로 제공되며</b>, 인쇄물 재작업·판독 오류 등 이를 사용해 발생한
+    어떠한 손해에 대해서도 <b>제작자와 운영자는 법적 책임을 지지 않습니다.</b></p>
+</div>
+
+<footer>
+  <b>바코드 생성기</b> · 업로드 없이 브라우저에서 처리<br>
+  Code 128 · EAN-13 · EAN-8 · UPC-A · Code 39 · ITF-14 · 번호 풀이 · 엑셀 일괄 생성 · 외부 라이브러리 없음<br>
+  입력한 번호는 어디에도 전송·저장되지 않으며, 페이지를 연 뒤에는 인터넷 없이도 동작합니다.<br>
+  QR코드가 필요하면 <a href="https://ktoolzip.com/qr_code/">QR코드 만들기</a>
+</footer>
+</div>
+
+<!-- 앱 안(네이버·카카오톡 등)에서 열렸을 때 사용을 막는 창.
+     WebView 는 파일 내려받기를 못 해서, 다 만들어도 저장이 안 된다 -->
+<div class="iamodal" id="iaModal" role="dialog" aria-modal="true" aria-labelledby="iaTitle">
+  <div class="iasheet">
+    <div class="iaic">📱</div>
+    <h2 id="iaTitle">앱 안에서는 만든 바코드를 저장할 수 없습니다</h2>
+    <p class="iap" id="iaDesc"></p>
+    <ol class="iasteps" id="iaSteps"></ol>
+    <button class="iabtn" id="iaGo2" type="button">크롬에서 열기</button>
+    <p class="iafine"><button type="button" id="iaStay">저장은 안 해도 돼요 · 그냥 볼게요</button></p>
+  </div>
+</div>
+
+<!-- 휴대폰 하단 막대 — 모양을 바꾸는 동안 미리보기가 화면 밖이면 작은 미리보기와 저장 단추 -->
+<div id="mbar" aria-hidden="true"><canvas id="mbarCv" width="104" height="104"></canvas>
+  <div class="mt" id="mbarTxt"></div>
+  <button class="mb1" id="mbarPv" type="button">미리보기</button>
+  <button class="mb2" id="mbarSave" type="button">저장</button></div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* ════════════════════════════════════════════════════════════
+   1차원 바코드 — Code 128 · EAN-13 · EAN-8 · UPC-A · Code 39 · ITF-14
+   결과: { mods(1=막대, 좁은 막대 하나가 1칸), quiet:[왼쪽, 오른쪽] 칸, guards:[[시작,끝)...] 길게 내리는 막대,
+           text:[{s, x(칸), side}] 아래 글자, full(사람이 읽는 전체 글자), bearer(ITF 테두리) } 또는 { error }
+   ════════════════════════════════════════════════════════════ */
+const BAR = (() => {
+  const C128 = ['212222', '222122', '222221', '121223', '121322', '131222', '122213', '122312', '132212', '221213',
+    '221312', '231212', '112232', '122132', '122231', '113222', '123122', '123221', '223211', '221132',
+    '221231', '213212', '223112', '312131', '311222', '321122', '321221', '312212', '322112', '322211',
+    '212123', '212321', '232121', '111323', '131123', '131321', '112313', '132113', '132311', '211313',
+    '231113', '231311', '112133', '112331', '132131', '113123', '113321', '133121', '313121', '211331',
+    '231131', '213113', '213311', '213131', '311123', '311321', '331121', '312113', '312311', '332111',
+    '314111', '221411', '431111', '111224', '111422', '121124', '121421', '141122', '141221', '112214',
+    '112412', '122114', '122411', '142112', '142211', '241211', '221114', '413111', '241112', '134111',
+    '111242', '121142', '121241', '114212', '124112', '124211', '411212', '421112', '421211', '212141',
+    '214121', '412121', '111143', '111341', '131141', '114113', '114311', '411113', '411311', '113141',
+    '114131', '311141', '411131', '211412', '211214', '211232', '2331112'];
+  const widthsToMods = (w, out) => { let bar = true; for (const ch of w) { const k = +ch; for (let i = 0; i < k; i++) out.push(bar ? 1 : 0); bar = !bar; } };
+  const isDigit = c => c >= 48 && c <= 57;
+  function code128(s) {
+    const cs = Array.from(s).map(ch => ch.charCodeAt(0));
+    if (!cs.length) return { error: 'empty' };
+    for (const c of cs) if (c < 32 || c > 126) return { error: 'chars', msg: '영문·숫자·기호(키보드 자판의 글자)만 넣을 수 있습니다. 한글은 바코드에 담을 수 없습니다.' };
+    const runDigits = i => { let j = i; while (j < cs.length && isDigit(cs[j])) j++; return j - i; };
+    const vals = [];
+    let set;
+    const d0 = runDigits(0);
+    if ((d0 >= 4 || d0 === cs.length) && d0 >= 2) { set = 'C'; vals.push(105); } else { set = 'B'; vals.push(104); }
+    let i = 0;
+    while (i < cs.length) {
+      if (set === 'C') {
+        if (runDigits(i) >= 2) { vals.push((cs[i] - 48) * 10 + (cs[i + 1] - 48)); i += 2; continue; }
+        vals.push(100); set = 'B';
+      }
+      const d = runDigits(i);
+      if (d >= 6 || (d >= 4 && i + d === cs.length)) {
+        if (d % 2) { vals.push(cs[i] - 32); i++; }
+        vals.push(99); set = 'C'; continue;
+      }
+      vals.push(cs[i] - 32); i++;
+    }
+    let sum = vals[0];
+    for (let k = 1; k < vals.length; k++) sum += vals[k] * k;
+    vals.push(sum % 103);
+    vals.push(106);
+    const mods = [];
+    for (const v of vals) widthsToMods(C128[v], mods);
+    return { mods, quiet: [10, 10], guards: [], text: [{ s, x: mods.length / 2, side: 'c' }], full: s, symbols: vals.length };
+  }
+  /* EAN / UPC */
+  const L = ['0001101', '0011001', '0010011', '0111101', '0100011', '0110001', '0101111', '0111011', '0110111', '0001011'];
+  const R = L.map(p => p.replace(/./g, b => b === '1' ? '0' : '1'));
+  const G = R.map(p => p.split('').reverse().join(''));
+  const PAR = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL'];
+  function mod10(ds) { let s = 0; for (let i = ds.length - 1, w = 3; i >= 0; i--, w = 4 - w) s += ds[i] * w; return (10 - s % 10) % 10; }
+  function digitsOf(s, need, name) {
+    const t = String(s).replace(/[\s-]/g, '');
+    if (!/^\d+$/.test(t)) return { error: 'chars', msg: name + (/A$|14$/.test(name) ? '는' : '은') + ' 숫자만 넣을 수 있습니다.' };
+    if (t.length !== need - 1 && t.length !== need) return { error: 'len', msg: name + (/A$|14$/.test(name) ? '는' : '은') + ' 숫자 ' + (need - 1) + '자리(마지막 확인 숫자는 자동) 또는 ' + need + '자리를 넣어 주세요. 지금 ' + t.length + '자리입니다.' };
+    const ds = t.split('').map(Number);
+    const ck = mod10(ds.slice(0, need - 1));
+    if (ds.length === need && ds[need - 1] !== ck) return { error: 'check', msg: '마지막 확인 숫자가 맞지 않습니다. 앞 ' + (need - 1) + '자리로 계산하면 ' + ck + '입니다(지금 ' + ds[need - 1] + ').' };
+    if (ds.length === need - 1) ds.push(ck);
+    return { ds, added: t.length === need - 1 };
+  }
+  const bits = (str, out) => { for (const b of str) out.push(b === '1' ? 1 : 0); };
+  function ean13(s) {
+    const r = digitsOf(s, 13, 'EAN-13'); if (r.error) return r;
+    const ds = r.ds, mods = [], guards = [];
+    const g = (str) => { const a = mods.length; bits(str, mods); guards.push([a, mods.length]); };
+    g('101');
+    for (let i = 1; i <= 6; i++) bits((PAR[ds[0]][i - 1] === 'L' ? L : G)[ds[i]], mods);
+    g('01010');
+    for (let i = 7; i <= 12; i++) bits(R[ds[i]], mods);
+    g('101');
+    const text = [{ s: String(ds[0]), x: -4, side: 'l' }, { s: ds.slice(1, 7).join(''), x: 3 + 21, side: 'c' }, { s: ds.slice(7).join(''), x: 50 + 21, side: 'c' }];
+    return { mods, quiet: [11, 7], guards, text, full: ds.join(''), added: r.added, ean: true };
+  }
+  function upca(s) {
+    const r = digitsOf(s, 12, 'UPC-A'); if (r.error) return r;
+    const ds = r.ds, mods = [], guards = [];
+    const g = (str) => { const a = mods.length; bits(str, mods); guards.push([a, mods.length]); };
+    g('101');
+    for (let i = 0; i < 6; i++) { const a = mods.length; bits(L[ds[i]], mods); if (i === 0) guards.push([a, mods.length]); }
+    g('01010');
+    for (let i = 6; i < 12; i++) { const a = mods.length; bits(R[ds[i]], mods); if (i === 11) guards.push([a, mods.length]); }
+    g('101');
+    const text = [{ s: String(ds[0]), x: -4, side: 'l', small: true }, { s: ds.slice(1, 6).join(''), x: 10 + 17.5, side: 'c' },
+      { s: ds.slice(6, 11).join(''), x: 50 + 17.5, side: 'c' }, { s: String(ds[11]), x: 99, side: 'r', small: true }];
+    return { mods, quiet: [9, 9], guards, text, full: ds.join(''), added: r.added, ean: true };
+  }
+  function ean8(s) {
+    const r = digitsOf(s, 8, 'EAN-8'); if (r.error) return r;
+    const ds = r.ds, mods = [], guards = [];
+    const g = (str) => { const a = mods.length; bits(str, mods); guards.push([a, mods.length]); };
+    g('101');
+    for (let i = 0; i < 4; i++) bits(L[ds[i]], mods);
+    g('01010');
+    for (let i = 4; i < 8; i++) bits(R[ds[i]], mods);
+    g('101');
+    const text = [{ s: ds.slice(0, 4).join(''), x: 3 + 14, side: 'c' }, { s: ds.slice(4).join(''), x: 36 + 14, side: 'c' }];
+    return { mods, quiet: [7, 7], guards, text, full: ds.join(''), added: r.added, ean: true };
+  }
+  /* Code 39 — 넓은 막대는 좁은 막대의 3배 */
+  const C39C = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%*';
+  const C39P = ['000110100', '100100001', '001100001', '101100000', '000110001', '100110000', '001110000', '000100101', '100100100', '001100100',
+    '100001001', '001001001', '101001000', '000011001', '100011000', '001011000', '000001101', '100001100', '001001100', '000011100',
+    '100000011', '001000011', '101000010', '000010011', '100010010', '001010010', '000000111', '100000110', '001000110', '000010110',
+    '110000001', '011000001', '111000000', '010010001', '110010000', '011010000', '010000101', '110000100', '011000100', '010101000',
+    '010100010', '010001010', '000101010', '010010100'];
+  function code39(s, opt) {
+    const t = String(s).toUpperCase();
+    if (!t.length) return { error: 'empty' };
+    for (const ch of t) if (C39C.indexOf(ch) < 0 || ch === '*') return { error: 'chars', msg: 'Code 39는 영문 대문자·숫자와 - . 띄어쓰기 $ / + % 만 넣을 수 있습니다.' };
+    let body = t;
+    if (opt && opt.check) { let sum = 0; for (const ch of t) sum += C39C.indexOf(ch); body += C39C[sum % 43]; }
+    const mods = [];
+    const full = '*' + body + '*';
+    for (let k = 0; k < full.length; k++) {
+      const p = C39P[C39C.indexOf(full[k])];
+      for (let i = 0; i < 9; i++) { const w = p[i] === '1' ? 3 : 1; for (let j = 0; j < w; j++) mods.push(i % 2 === 0 ? 1 : 0); }
+      if (k < full.length - 1) mods.push(0);
+    }
+    return { mods, quiet: [10, 10], guards: [], text: [{ s: body, x: mods.length / 2, side: 'c' }], full: body };
+  }
+  /* ITF-14 — 2개씩 짝지은 숫자를 막대·빈칸에 나눠 담는다. 넓은:좁은 = 3:1 */
+  const ITFP = ['00110', '10001', '01001', '11000', '00101', '10100', '01100', '00011', '10010', '01010'];
+  function itf14(s) {
+    const r = digitsOf(s, 14, 'ITF-14'); if (r.error) return r;
+    const ds = r.ds, mods = [];
+    const run = (bar, w) => { for (let i = 0; i < w; i++) mods.push(bar ? 1 : 0); };
+    run(1, 1); run(0, 1); run(1, 1); run(0, 1);
+    for (let i = 0; i < ds.length; i += 2) {
+      const a = ITFP[ds[i]], b = ITFP[ds[i + 1]];
+      for (let k = 0; k < 5; k++) { run(1, a[k] === '1' ? 3 : 1); run(0, b[k] === '1' ? 3 : 1); }
+    }
+    run(1, 3); run(0, 1); run(1, 1);
+    return { mods, quiet: [10, 10], guards: [], text: [{ s: ds.join(''), x: mods.length / 2, side: 'c' }], full: ds.join(''), added: r.added, bearer: true };
+  }
+  /* ── 다시 읽기 ── 막대(1)·빈칸(0) 배열을 처음부터 해독한다. 못 읽으면 null
+       EAN·UPC 는 칸 패턴, Code 128·39·ITF 는 막대 너비(1·2·3·4칸)로 읽고, 확인 숫자·체크섬까지 맞춰 본다 */
+  function runs(bits) {
+    const o = [];
+    for (let i = 0; i < bits.length;) { let j = i; while (j < bits.length && bits[j] === bits[i]) j++; o.push(j - i); i = j; }
+    return o;
+  }
+  const seg7 = (b, a, n) => b.slice(a, a + n).join('');
+  function readEan(b, kind) {
+    const half = kind === 'ean8' ? 4 : 6, need = 3 + half * 14 + 5 + 3;
+    if (b.length !== need || seg7(b, 0, 3) !== '101' || seg7(b, need - 3, 3) !== '101') return null;
+    const mid = 3 + half * 7;
+    if (seg7(b, mid, 5) !== '01010') return null;
+    const ds = [], par = [];
+    for (let i = 0; i < half; i++) {
+      const p = seg7(b, 3 + i * 7, 7);
+      let d = L.indexOf(p);
+      if (d >= 0) { ds.push(d); par.push('L'); continue; }
+      d = G.indexOf(p);
+      if (d >= 0 && kind === 'ean13') { ds.push(d); par.push('G'); continue; }
+      return null;
+    }
+    for (let i = 0; i < half; i++) { const d = R.indexOf(seg7(b, mid + 5 + i * 7, 7)); if (d < 0) return null; ds.push(d); }
+    if (kind === 'ean13') { const f = PAR.indexOf(par.join('')); if (f < 0) return null; ds.unshift(f); }
+    if (mod10(ds.slice(0, -1)) !== ds[ds.length - 1]) return null;
+    return ds.join('');
+  }
+  function read128(b) {
+    const w = runs(b);
+    if (b[0] !== 1) return null;
+    const vals = [];
+    let i = 0;
+    while (i < w.length) {
+      if (i + 7 === w.length) { if (w.slice(i).join('') !== C128[106]) return null; vals.push(106); i += 7; break; }
+      const v = C128.indexOf(w.slice(i, i + 6).join(''));
+      if (v < 0 || v > 105) return null;
+      vals.push(v); i += 6;
+    }
+    if (vals[vals.length - 1] !== 106 || vals.length < 3) return null;
+    const body = vals.slice(0, -2), ck = vals[vals.length - 2];
+    let sum = body[0];
+    for (let k = 1; k < body.length; k++) sum += body[k] * k;
+    if (sum % 103 !== ck) return null;
+    let set = { 103: 'A', 104: 'B', 105: 'C' }[body[0]], s = '';
+    if (!set) return null;
+    for (let k = 1; k < body.length; k++) {
+      const v = body[k];
+      if (set === 'C') { if (v < 100) s += String(v).padStart(2, '0'); else if (v === 100) set = 'B'; else if (v === 101) set = 'A'; else return null; }
+      else if (set === 'B') { if (v < 96) s += String.fromCharCode(v + 32); else if (v === 99) set = 'C'; else if (v === 101) set = 'A'; else return null; }
+      else { if (v < 64) s += String.fromCharCode(v + 32); else if (v < 96) s += String.fromCharCode(v - 64); else if (v === 99) set = 'C'; else if (v === 100) set = 'B'; else return null; }
+    }
+    return s;
+  }
+  function read39(b) {
+    const w = runs(b);
+    if (b[0] !== 1) return null;
+    let s = '';
+    for (let i = 0; i < w.length; i += 10) {
+      const g = w.slice(i, i + 9);
+      if (g.length < 9) return null;
+      const k = C39P.indexOf(g.map(x => x === 3 ? '1' : x === 1 ? '0' : 'x').join(''));
+      if (k < 0) return null;
+      s += C39C[k];
+      if (i + 9 < w.length && w[i + 9] !== 1) return null;
+    }
+    if (s.length < 2 || s[0] !== '*' || s[s.length - 1] !== '*') return null;
+    return s.slice(1, -1);
+  }
+  function readItf(b) {
+    const w = runs(b);
+    if (b[0] !== 1 || w.slice(0, 4).join('') !== '1111' || w.slice(-3).join('') !== '311') return null;
+    const body = w.slice(4, -3);
+    if (!body.length || body.length % 10) return null;
+    let s = '';
+    for (let i = 0; i < body.length; i += 10) {
+      let a = '', c = '';
+      for (let k = 0; k < 5; k++) { a += body[i + 2 * k] === 3 ? '1' : body[i + 2 * k] === 1 ? '0' : 'x'; c += body[i + 2 * k + 1] === 3 ? '1' : body[i + 2 * k + 1] === 1 ? '0' : 'x'; }
+      const da = ITFP.indexOf(a), dc = ITFP.indexOf(c);
+      if (da < 0 || dc < 0) return null;
+      s += da + '' + dc;
+    }
+    if (mod10(s.split('').map(Number).slice(0, -1)) !== +s[s.length - 1]) return null;
+    return s;
+  }
+  function decode(kind, bits) {
+    const b = Array.from(bits, v => v ? 1 : 0);
+    if (kind === 'ean13' || kind === 'ean8' || kind === 'upca') return readEan(b, kind);
+    if (kind === 'code128') return read128(b);
+    if (kind === 'code39') return read39(b);
+    if (kind === 'itf14') return readItf(b);
+    return null;
+  }
+  const KINDS = {
+    code128: { name: 'Code 128', f: code128, hint: '영문·숫자·기호 — 택배·재고·사내 관리' },
+    ean13: { name: 'EAN-13', f: ean13, hint: '상품 바코드 13자리 (한국 GS1 기관 발급은 880·881로 시작)' },
+    ean8: { name: 'EAN-8', f: ean8, hint: '작은 상품용 8자리' },
+    upca: { name: 'UPC-A', f: upca, hint: '북미 상품 12자리' },
+    code39: { name: 'Code 39', f: code39, hint: '영문 대문자·숫자 — 오래된 리더기·공공기관' },
+    itf14: { name: 'ITF-14', f: itf14, hint: '물류 상자 14자리' }
+  };
+  function make(kind, s, opt) {
+    const k = KINDS[kind];
+    if (!k) return { error: 'kind' };
+    if (!String(s).trim()) return { error: 'empty' };
+    const r = k.f(String(s).trim(), opt);
+    if (!r.error) r.kind = kind;
+    return r;
+  }
+  return { make, KINDS, mod10, decode };
+})();
+
+/* ════ 표 읽기 엔진 — excel_dedupe(엑셀 중복값 찾기)에서 그대로 가져옴 · xlsx·xls·csv·웹 표 ════ */
+/* ── 날짜 값 래퍼 ────────────────────────────────────────────────
+   엑셀의 날짜는 「숫자 + 날짜 서식」이라 값만 봐서는 날짜인지 알 수 없다.
+   읽을 때 서식을 함께 보고 날짜로 판정한 칸만 이 래퍼에 담아, 결과를 쓸 때
+   다시 날짜 서식이 붙은 숫자로 되돌린다. (글자로 바뀌면 정렬·필터가 깨진다) */
+function XD(d, kind){ return {__xd: 1, d: d, k: kind || 'd'}; }
+const isXD = v => v != null && typeof v === 'object' && v.__xd === 1;
+const p2 = n => (n < 10 ? '0' : '') + n;
+function xdText(x){
+  const d = x.d;
+  const ymd = d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1) + '-' + p2(d.getUTCDate());
+  const hms = p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()) + ':' + p2(d.getUTCSeconds());
+  if(x.k === 't') return hms;
+  if(x.k === 'dt') return ymd + ' ' + hms;
+  return ymd;
+}
+/* 엑셀 일련번호 → Date (UTC 기준으로 담아 시간대 영향을 없앤다) */
+function serialToXD(n, date1904, kind){
+  let v = n;
+  if(!date1904 && v < 60) v += 1;                       // 1900년을 윤년으로 치는 엑셀 버그 보정
+  const base = date1904 ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, 30);
+  return XD(new Date(base + Math.round(v * 86400000)), kind);
+}
+function xdToSerial(x, date1904){
+  const base = date1904 ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, 30);
+  let v = (x.d.getTime() - base) / 86400000;
+  if(!date1904 && v < 61) v -= 1;
+  return v;
+}
+/* 값을 글자로 (미리보기·CSV·머리글 비교용) */
+function cellText(v){
+  if(v == null) return '';
+  if(isXD(v)) return xdText(v);
+  if(typeof v === 'boolean') return v ? 'TRUE' : 'FALSE';
+  return String(v);
+}
+
+/* ══ XML 엔티티 ══ */
+function unesc(s){
+  if(s.indexOf('&') < 0 && s.indexOf('_x') < 0) return s;
+  let out = s.replace(/&(?:#(\d+)|#[xX]([0-9a-fA-F]+)|(amp|lt|gt|quot|apos));/g,
+    (m, dec, hex, nm) => {
+      if(dec) return String.fromCodePoint(+dec);
+      if(hex) return String.fromCodePoint(parseInt(hex, 16));
+      return {amp:'&', lt:'<', gt:'>', quot:'"', apos:"'"}[nm];
+    });
+  // 엑셀은 제어문자를 _x000D_ 처럼 적는다 (_x 자체는 _x005F_ 로 적으므로 되돌려도 안전)
+  if(out.indexOf('_x') >= 0) out = out.replace(/_x([0-9A-Fa-f]{4})_/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+  return out;
+}
+function xesc(s){
+  let out = '';
+  for(let i = 0; i < s.length; i++){
+    const c = s.charCodeAt(i);
+    // XML 1.0 이 허용하지 않는 제어문자는 버린다 (엑셀이 "복구 불가" 라고 뱉는 원인)
+    if(c < 0x20 && c !== 9 && c !== 10 && c !== 13) continue;
+    if(c === 38) out += '&amp;';
+    else if(c === 60) out += '&lt;';
+    else if(c === 62) out += '&gt;';
+    else if(c === 34) out += '&quot;';
+    else if(c === 39) out += '&apos;';
+    else out += s[i];
+  }
+  return out;
+}
+function attr(tag, name){
+  const re = new RegExp('\\s' + name + '\\s*=\\s*("([^"]*)"|\'([^\']*)\')');
+  const m = re.exec(tag);
+  return m ? unesc(m[2] !== undefined ? m[2] : m[3]) : null;
+}
+
+/* ══ CRC32 ══ */
+const CRC_T = (() => {
+  const t = new Uint32Array(256);
+  for(let i = 0; i < 256; i++){
+    let c = i;
+    for(let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(buf, prev){
+  let c = (prev === undefined ? 0 : prev) ^ 0xFFFFFFFF;
+  for(let i = 0; i < buf.length; i++) c = CRC_T[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+/* ══ 압축 해제 ══════════════════════════════════════════════════
+   브라우저 내장 DecompressionStream 을 쓰고, 없는 구형 브라우저(iOS 16.3 이하)
+   에서는 아래 직접 구현으로 넘어간다. */
+const HAS_DS = (typeof DecompressionStream === 'function');
+const HAS_CS = (typeof CompressionStream === 'function');
+let FORCE_JS_INFLATE = false;                            // 테스트용 스위치
+
+async function inflateRaw(bytes){
+  if(HAS_DS && !FORCE_JS_INFLATE){
+    try{
+      const st = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return new Uint8Array(await new Response(st).arrayBuffer());
+    }catch(e){ /* 손상 데이터면 직접 구현으로 한 번 더 */ }
+  }
+  return inflateRawJS(bytes);
+}
+
+/* puff 방식의 간단한 DEFLATE 해제 (되돌림 전용) */
+const L_BASE = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+const L_EXT  = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+const D_BASE = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+const D_EXT  = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+const CL_ORD = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+
+function inflateRawJS(data){
+  let pos = 0, bitBuf = 0, bitCnt = 0;
+  let out = new Uint8Array(Math.max(4096, data.length * 5)), olen = 0;
+  const grow = n => {
+    if(olen + n <= out.length) return;
+    let s = out.length * 2;
+    while(s < olen + n) s *= 2;
+    const nb = new Uint8Array(s); nb.set(out.subarray(0, olen)); out = nb;
+  };
+  const bits = n => {
+    while(bitCnt < n){
+      if(pos >= data.length) throw new Error('압축 데이터가 중간에 끊겼습니다');
+      bitBuf = (bitBuf | (data[pos++] << bitCnt)) >>> 0; bitCnt += 8;
+    }
+    const v = bitBuf & ((1 << n) - 1);
+    bitBuf = bitBuf >>> n; bitCnt -= n;
+    return v;
+  };
+  const build = lens => {
+    const count = new Uint16Array(16);
+    for(let i = 0; i < lens.length; i++) count[lens[i]]++;
+    count[0] = 0;
+    const offs = new Uint16Array(16);
+    for(let i = 1; i < 16; i++) offs[i] = offs[i - 1] + count[i - 1];
+    const sym = new Uint16Array(lens.length);
+    for(let s = 0; s < lens.length; s++) if(lens[s]) sym[offs[lens[s]]++] = s;
+    return {count, sym};
+  };
+  const decode = h => {
+    let code = 0, first = 0, index = 0;
+    for(let len = 1; len < 16; len++){
+      code |= bits(1);
+      const cnt = h.count[len];
+      if(code - first < cnt) return h.sym[index + (code - first)];
+      index += cnt; first = (first + cnt) << 1; code <<= 1;
+    }
+    throw new Error('압축 데이터가 손상되었습니다');
+  };
+  let fixedL = null, fixedD = null;
+  for(;;){
+    const last = bits(1), type = bits(2);
+    if(type === 0){
+      bitBuf = 0; bitCnt = 0;                            // 바이트 경계로 정렬
+      if(pos + 4 > data.length) throw new Error('압축 데이터가 중간에 끊겼습니다');
+      const n = data[pos] | (data[pos + 1] << 8); pos += 4;
+      grow(n); out.set(data.subarray(pos, pos + n), olen); olen += n; pos += n;
+    } else {
+      let hl, hd;
+      if(type === 1){
+        if(!fixedL){
+          const l = new Uint8Array(288);
+          for(let i = 0; i < 144; i++) l[i] = 8;
+          for(let i = 144; i < 256; i++) l[i] = 9;
+          for(let i = 256; i < 280; i++) l[i] = 7;
+          for(let i = 280; i < 288; i++) l[i] = 8;
+          fixedL = build(l); fixedD = build(new Uint8Array(30).fill(5));
+        }
+        hl = fixedL; hd = fixedD;
+      } else if(type === 2){
+        const nlen = bits(5) + 257, ndist = bits(5) + 1, ncode = bits(4) + 4;
+        const clen = new Uint8Array(19);
+        for(let i = 0; i < ncode; i++) clen[CL_ORD[i]] = bits(3);
+        const hc = build(clen);
+        const lens = new Uint8Array(nlen + ndist);
+        for(let i = 0; i < lens.length;){
+          const s = decode(hc);
+          if(s < 16) lens[i++] = s;
+          else if(s === 16){ const prev = lens[i - 1]; let r = 3 + bits(2); while(r--) lens[i++] = prev; }
+          else if(s === 17){ let r = 3 + bits(3); while(r--) lens[i++] = 0; }
+          else { let r = 11 + bits(7); while(r--) lens[i++] = 0; }
+        }
+        hl = build(lens.subarray(0, nlen)); hd = build(lens.subarray(nlen));
+      } else throw new Error('압축 형식을 알 수 없습니다');
+      for(;;){
+        const s = decode(hl);
+        if(s < 256){ grow(1); out[olen++] = s; }
+        else if(s === 256) break;
+        else {
+          const i = s - 257;
+          if(i >= 29) throw new Error('압축 데이터가 손상되었습니다');
+          const len = L_BASE[i] + bits(L_EXT[i]);
+          const di = decode(hd);
+          const dist = D_BASE[di] + bits(D_EXT[di]);
+          grow(len);
+          let from = olen - dist;
+          if(from < 0) throw new Error('압축 데이터가 손상되었습니다');
+          for(let k = 0; k < len; k++) out[olen++] = out[from++];
+        }
+      }
+    }
+    if(last) break;
+  }
+  return out.subarray(0, olen);
+}
+
+/* ══ ZIP 읽기 ══════════════════════════════════════════════════ */
+function readZipIndex(u8){
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  let eocd = -1;
+  for(let i = u8.length - 22; i >= Math.max(0, u8.length - 66000); i--){
+    if(dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if(eocd < 0) throw new Error('엑셀(zip) 구조를 찾지 못했습니다');
+  let count = dv.getUint16(eocd + 10, true);
+  let cdOff = dv.getUint32(eocd + 16, true);
+  let cdSize = dv.getUint32(eocd + 12, true);
+  if(cdOff === 0xFFFFFFFF || count === 0xFFFF){        // ZIP64
+    for(let i = eocd - 20; i >= 0; i--){
+      if(dv.getUint32(i, true) === 0x07064b50){
+        const z64 = Number(dv.getBigUint64(i + 8, true));
+        if(dv.getUint32(z64, true) === 0x06064b50){
+          count = Number(dv.getBigUint64(z64 + 32, true));
+          cdSize = Number(dv.getBigUint64(z64 + 40, true));
+          cdOff = Number(dv.getBigUint64(z64 + 48, true));
+        }
+        break;
+      }
+    }
+  }
+  const map = new Map();
+  let p = cdOff;
+  for(let i = 0; i < count && p + 46 <= u8.length; i++){
+    if(dv.getUint32(p, true) !== 0x02014b50) break;
+    const flags = dv.getUint16(p + 8, true);
+    const method = dv.getUint16(p + 10, true);
+    let csize = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true);
+    const nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
+    let lho = dv.getUint32(p + 42, true);
+    const nameBytes = u8.subarray(p + 46, p + 46 + nlen);
+    const name = new TextDecoder(flags & 0x800 ? 'utf-8' : 'utf-8').decode(nameBytes);
+    if(csize === 0xFFFFFFFF || usize === 0xFFFFFFFF || lho === 0xFFFFFFFF){
+      let e = p + 46 + nlen;
+      const end = e + elen;
+      while(e + 4 <= end){
+        const hid = dv.getUint16(e, true), hsz = dv.getUint16(e + 2, true);
+        if(hid === 1){
+          let q = e + 4;
+          if(usize === 0xFFFFFFFF){ usize = Number(dv.getBigUint64(q, true)); q += 8; }
+          if(csize === 0xFFFFFFFF){ csize = Number(dv.getBigUint64(q, true)); q += 8; }
+          if(lho === 0xFFFFFFFF){ lho = Number(dv.getBigUint64(q, true)); q += 8; }
+          break;
+        }
+        e += 4 + hsz;
+      }
+    }
+    map.set(name, {method, csize, usize, lho, enc: !!(flags & 1)});
+    p += 46 + nlen + elen + clen;
+  }
+  return {u8, dv, map};
+}
+async function zipRead(zip, name){
+  const e = zip.map.get(name);
+  if(!e) return null;
+  if(e.enc) throw new Error('암호가 걸린 파일입니다');
+  const dv = zip.dv, base = e.lho;
+  if(dv.getUint32(base, true) !== 0x04034b50) throw new Error('엑셀 내부 구조가 손상되었습니다');
+  const nlen = dv.getUint16(base + 26, true), elen = dv.getUint16(base + 28, true);
+  const start = base + 30 + nlen + elen;
+  const raw = zip.u8.subarray(start, start + e.csize);
+  if(e.method === 0) return raw;
+  if(e.method === 8) return await inflateRaw(raw);
+  throw new Error('알 수 없는 압축 방식(' + e.method + ')입니다');
+}
+/* 대소문자·경로 표기가 제각각인 생성기가 있어 느슨하게 찾는다 */
+function zipFind(zip, path){
+  if(zip.map.has(path)) return path;
+  const want = path.toLowerCase().replace(/^\//, '');
+  for(const k of zip.map.keys()) if(k.toLowerCase().replace(/^\//, '') === want) return k;
+  return null;
+}
+async function zipText(zip, path){
+  const k = zipFind(zip, path);
+  if(!k) return null;
+  const b = await zipRead(zip, k);
+  if(!b) return null;
+  const t = new TextDecoder('utf-8').decode(b);
+  return /<x:(workbook|worksheet|sst)\b/.test(t.slice(0, 600)) ? t.replace(/<(\/?)x:/g, '<$1') : t;
+}
+
+/* ══ ZIP 쓰기 ══════════════════════════════════════════════════ */
+async function deflateBytes(bytes){
+  if(!HAS_CS) return null;
+  try{
+    const st = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(st).arrayBuffer());
+  }catch(e){ return null; }
+}
+async function makeZip(entries, onProg, mime){
+  const enc = new TextEncoder();
+  const parts = [], central = [];
+  let offset = 0;
+  for(let i = 0; i < entries.length; i++){
+    const e = entries[i];
+    const nameB = enc.encode(e.name);
+    const data = e.data;
+    const crc = crc32(data);
+    let comp = data.length > 120 ? await deflateBytes(data) : null;
+    let method = 8;
+    if(!comp || comp.length >= data.length){ comp = data; method = 0; }
+    const lh = new Uint8Array(30 + nameB.length);
+    const ldv = new DataView(lh.buffer);
+    ldv.setUint32(0, 0x04034b50, true);
+    ldv.setUint16(4, 20, true); ldv.setUint16(6, 0x800, true); ldv.setUint16(8, method, true);
+    ldv.setUint16(10, 0, true); ldv.setUint16(12, 0x2821, true);   // 시각 고정(결과가 매번 같도록)
+    ldv.setUint32(14, crc, true); ldv.setUint32(18, comp.length, true); ldv.setUint32(22, data.length, true);
+    ldv.setUint16(26, nameB.length, true); ldv.setUint16(28, 0, true);
+    lh.set(nameB, 30);
+    parts.push(lh, comp);
+    const ch = new Uint8Array(46 + nameB.length);
+    const cdv = new DataView(ch.buffer);
+    cdv.setUint32(0, 0x02014b50, true);
+    cdv.setUint16(4, 20, true); cdv.setUint16(6, 20, true); cdv.setUint16(8, 0x800, true);
+    cdv.setUint16(10, method, true); cdv.setUint16(12, 0, true); cdv.setUint16(14, 0x2821, true);
+    cdv.setUint32(16, crc, true); cdv.setUint32(20, comp.length, true); cdv.setUint32(24, data.length, true);
+    cdv.setUint16(28, nameB.length, true);
+    cdv.setUint32(42, offset, true);
+    ch.set(nameB, 46);
+    central.push(ch);
+    offset += lh.length + comp.length;
+    if(onProg) await onProg(i + 1, entries.length);
+  }
+  let csize = 0;
+  for(const c of central) csize += c.length;
+  const end = new Uint8Array(22);
+  const edv = new DataView(end.buffer);
+  edv.setUint32(0, 0x06054b50, true);
+  edv.setUint16(8, entries.length, true); edv.setUint16(10, entries.length, true);
+  edv.setUint32(12, csize, true); edv.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, end], {type: mime || 'application/zip'});
+}
+
+/* ══ 숫자 서식 → 날짜 판정 ══════════════════════════════════════
+   엑셀의 날짜는 「일련번호 + 날짜 서식」이다. 서식을 보지 않으면 45000 같은
+   숫자만 남아 결과가 못 쓰게 된다. */
+const BUILTIN_FMT = {
+  14:'m/d/yy', 15:'d-mmm-yy', 16:'d-mmm', 17:'mmm-yy', 18:'h:mm AM/PM', 19:'h:mm:ss AM/PM',
+  20:'h:mm', 21:'h:mm:ss', 22:'m/d/yy h:mm', 45:'mm:ss', 46:'[h]:mm:ss', 47:'mmss.0',
+  27:'yyyy"년" m"월"', 28:'m"월" d"일"', 29:'m"월" d"일"', 30:'m/d/yy', 31:'yyyy"년" m"월" d"일"',
+  32:'h"시" mm"분"', 33:'h"시" mm"분" ss"초"', 34:'yyyy"년" m"월"', 35:'m"월" d"일"', 36:'yyyy"년" m"월"',
+  50:'yyyy"년" m"월"', 51:'m"월" d"일"', 52:'yyyy"년" m"월"', 53:'m"월" d"일"', 54:'m"월" d"일"',
+  55:'yyyy"년" m"월"', 56:'h"시" mm"분"', 57:'yyyy"년" m"월"', 58:'m"월" d"일"'
+};
+function fmtDateKind(code){
+  if(code == null) return null;
+  let s = String(code);
+  if(/^(general|@|)$/i.test(s.trim())) return null;
+  s = s.split(';')[0];                                    // 양수 서식만 본다
+  s = s.replace(/\\./g, '').replace(/"[^"]*"/g, '');      // 이스케이프·따옴표 글자 제거
+  s = s.replace(/\[(?!h+\]|m+\]|s+\])[^\]]*\]/gi, '');    // [빨강] [$-412] 등 제거 ([h] 는 시간이라 남긴다)
+  const hasH = /[hs]/i.test(s) || /am\/pm/i.test(s);
+  const hasYD = /[yd]/i.test(s);
+  const hasM = /m/i.test(s);
+  if(!hasH && !hasYD && !hasM) return null;
+  if(hasYD || (hasM && !hasH)) return hasH ? 'dt' : 'd';
+  return hasH ? 't' : null;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   1) xlsx / xlsm  —  ZIP + XML
+   ══════════════════════════════════════════════════════════════ */
+function stripRPh(s){ return s.indexOf('<rPh') < 0 ? s : s.replace(/<rPh[\s\S]*?<\/rPh>/g, ''); }
+function collectT(inner){
+  if(inner.indexOf('<t') < 0) return '';
+  let s = '', re = /<t\b[^>]*?(\/)?>/g, m;
+  while((m = re.exec(inner))){
+    if(m[1]) continue;
+    const c = inner.indexOf('</t>', re.lastIndex);
+    if(c < 0) break;
+    s += unesc(inner.slice(re.lastIndex, c));
+    re.lastIndex = c + 4;
+  }
+  return s;
+}
+function parseSST(xml){
+  const out = [];
+  const re = /<si\b[^>]*?(\/)?>/g;
+  let m;
+  while((m = re.exec(xml))){
+    if(m[1]){ out.push(''); continue; }
+    let c = xml.indexOf('</si>', re.lastIndex);
+    if(c < 0) c = xml.length;
+    out.push(collectT(stripRPh(xml.slice(re.lastIndex, c))));
+    re.lastIndex = c + 5;
+  }
+  return out;
+}
+function parseStyles(xml){
+  const fmts = {};
+  let m, re = /<numFmt\b([^>]*?)\/?>/g;
+  while((m = re.exec(xml))){
+    const id = attr(m[1], 'numFmtId');
+    if(id != null) fmts[+id] = attr(m[1], 'formatCode') || '';
+  }
+  const xfs = [];
+  const cx = xml.indexOf('<cellXfs');
+  if(cx >= 0){
+    let ce = xml.indexOf('</cellXfs>', cx);
+    if(ce < 0) ce = xml.length;
+    const block = xml.slice(cx, ce);
+    let r2 = /<xf\b([^>]*?)\/?>/g, m2;
+    while((m2 = r2.exec(block))) xfs.push(+(attr(m2[1], 'numFmtId') || 0));
+  }
+  const kinds = xfs.map(id => fmtDateKind(id in fmts ? fmts[id] : BUILTIN_FMT[id]));
+  return kinds;
+}
+function colFromRef(ref){
+  let c = 0;
+  for(let i = 0; i < ref.length; i++){
+    const ch = ref.charCodeAt(i);
+    if(ch >= 65 && ch <= 90) c = c * 26 + (ch - 64);
+    else if(ch >= 97 && ch <= 122) c = c * 26 + (ch - 96);
+    else break;
+  }
+  return c - 1;
+}
+function parseSheetXml(xml, sst, kinds, date1904){
+  const rows = [];
+  let sd = xml.indexOf('<sheetData');
+  if(sd < 0) return rows;
+  if(xml.substr(sd + 10, 2) === '/>') return rows;
+  let end = xml.indexOf('</sheetData>');
+  if(end < 0) end = xml.length;
+  const re = /<(row|c)\b([^>]*?)(\/?)>/g;
+  re.lastIndex = sd;
+  let curRow = -1, autoRow = -1, autoCol = 0, m;
+  while((m = re.exec(xml))){
+    if(m.index >= end) break;
+    if(m[1] === 'row'){
+      const r = attr(m[2], 'r');
+      curRow = r ? (+r - 1) : (++autoRow);
+      if(curRow > autoRow) autoRow = curRow;
+      autoCol = 0;
+      continue;
+    }
+    // <c>
+    const ref = attr(m[2], 'r');
+    const col = ref ? colFromRef(ref) : autoCol;
+    autoCol = col + 1;
+    if(ref){
+      const rn = /\d+/.exec(ref);
+      if(rn) curRow = +rn[0] - 1;
+    }
+    const t = attr(m[2], 't') || 'n';
+    const sIdx = attr(m[2], 's');
+    let inner = '';
+    if(m[3] !== '/'){
+      let c = xml.indexOf('</c>', re.lastIndex);
+      if(c < 0) c = end;
+      inner = xml.slice(re.lastIndex, c);
+      re.lastIndex = c + 4;
+    }
+    let val = null;
+    if(t === 'inlineStr'){
+      val = collectT(stripRPh(inner));
+      if(val === '') val = null;
+    } else if(inner.indexOf('<v') >= 0){
+      const vi = /<v\b[^>]*?(\/)?>/.exec(inner);
+      let raw = '';
+      if(vi && !vi[1]){
+        const vs = vi.index + vi[0].length;
+        const ve = inner.indexOf('</v>', vs);
+        raw = inner.slice(vs, ve < 0 ? inner.length : ve);
+      }
+      if(t === 's'){
+        const i = +raw;
+        val = (sst && i >= 0 && i < sst.length) ? sst[i] : '';
+        if(val === '') val = null;
+      } else if(t === 'str' || t === 'e'){
+        val = unesc(raw);
+      } else if(t === 'b'){
+        val = raw === '1' || raw === 'true';
+      } else if(t === 'd'){
+        const d = new Date(unesc(raw));
+        val = isNaN(d) ? unesc(raw) : XD(d, /[T ]\d/.test(raw) ? 'dt' : 'd');
+      } else {
+        if(raw === '') val = null;
+        else {
+          const n = +raw;
+          if(isNaN(n)) val = unesc(raw);
+          else {
+            const k = sIdx != null ? kinds[+sIdx] : null;
+            val = k ? serialToXD(n, date1904, (k === 'd' && n % 1 !== 0) ? 'dt' : k) : n;
+          }
+        }
+      }
+    }
+    if(val == null || val === '') continue;
+    if(curRow < 0) curRow = 0;
+    if(!rows[curRow]) rows[curRow] = [];
+    rows[curRow][col] = val;
+  }
+  return rows;
+}
+async function parseXlsx(u8, fileName){
+  const zip = readZipIndex(u8);
+  const wbPath = zipFind(zip, 'xl/workbook.xml') || zipFind(zip, 'xl/workbook.bin');
+  if(!wbPath) throw new Error('엑셀 문서가 아닙니다 (workbook.xml 없음)');
+  if(wbPath.endsWith('.bin')) throw new Error('xlsb 형식은 아직 지원하지 않습니다. 엑셀에서 xlsx 로 다시 저장해 주세요');
+  const wbXml = await zipText(zip, wbPath);
+  const date1904 = /date1904\s*=\s*"(1|true)"/i.test(wbXml || '');
+
+  const relsXml = await zipText(zip, 'xl/_rels/workbook.xml.rels');
+  const rels = {};
+  if(relsXml){
+    let m, re = /<Relationship\b([^>]*?)\/?>/g;
+    while((m = re.exec(relsXml))){
+      const id = attr(m[1], 'Id'), tgt = attr(m[1], 'Target');
+      if(id && tgt) rels[id] = tgt;
+    }
+  }
+  let sst = null, kinds = [];
+  const ssPath = zipFind(zip, 'xl/sharedStrings.xml');
+  if(ssPath) sst = parseSST(await zipText(zip, ssPath));
+  const stPath = zipFind(zip, 'xl/styles.xml');
+  if(stPath) kinds = parseStyles(await zipText(zip, stPath));
+
+  const defs = [];
+  let m2, re2 = /<sheet\b([^>]*?)\/?>/g;
+  while((m2 = re2.exec(wbXml))){
+    const nm = attr(m2[1], 'name');
+    if(nm == null) continue;
+    const rid = attr(m2[1], 'r:id') || attr(m2[1], 'id');
+    let tgt = rid ? rels[rid] : null;
+    let path = null;
+    if(tgt){
+      path = tgt.charAt(0) === '/' ? tgt.slice(1) : (/^xl\//i.test(tgt) ? tgt : 'xl/' + tgt.replace(/^\.\//, ''));
+    }
+    const st = (attr(m2[1], 'state') || '').toLowerCase();     // 'visible' 도 들어온다
+    defs.push({name: nm, path: path, hidden: st === 'hidden' || st === 'veryhidden'});
+  }
+  if(!defs.length || defs.every(d => !d.path)){
+    const found = [];
+    for(const k of zip.map.keys()) if(/^xl\/worksheets\/sheet\d+\.xml$/i.test(k)) found.push(k);
+    found.sort((a, b) => (+/(\d+)/.exec(a)[1]) - (+/(\d+)/.exec(b)[1]));
+    found.forEach((p, i) => { if(defs[i]) defs[i].path = p; else defs.push({name: 'Sheet' + (i + 1), path: p, hidden: false}); });
+  }
+  const sheets = [];
+  for(const d of defs){
+    if(!d.path) continue;
+    const key = zipFind(zip, d.path);
+    if(!key) continue;
+    const xml = await zipText(zip, key);
+    if(xml == null) continue;
+    sheets.push({name: d.name, hidden: d.hidden, rows: normRows(parseSheetXml(xml, sst, kinds, date1904))});
+  }
+  if(!sheets.length) throw new Error('읽을 수 있는 시트가 없습니다');
+  return {kind: 'xlsx', sheets};
+}
+
+/* ══════════════════════════════════════════════════════════════
+   2) xls (엑셀 97-2003)  —  CFB 컨테이너 + BIFF8 레코드
+   ══════════════════════════════════════════════════════════════ */
+function readCFB(u8){
+  if(u8.length < 512) throw new Error('파일이 너무 작습니다');
+  const SIG = [0xD0,0xCF,0x11,0xE0,0xA1,0xB1,0x1A,0xE1];
+  for(let i = 0; i < 8; i++) if(u8[i] !== SIG[i]) throw new Error('엑셀 97-2003 파일이 아닙니다');
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const ssz = 1 << dv.getUint16(0x1E, true);
+  const mssz = 1 << dv.getUint16(0x20, true);
+  const nFat = dv.getUint32(0x2C, true);
+  const dirStart = dv.getUint32(0x30, true);
+  const miniCut = dv.getUint32(0x38, true);
+  const miniFatStart = dv.getUint32(0x3C, true);
+  const difStart = dv.getUint32(0x44, true);
+  const secOff = s => (s + 1) * ssz;
+  const FREE = 0xFFFFFFFF, ENDC = 0xFFFFFFFE;
+
+  const fatSects = [];
+  for(let i = 0; i < 109 && fatSects.length < nFat; i++){
+    const v = dv.getUint32(0x4C + i * 4, true);
+    if(v === FREE || v === ENDC) break;
+    fatSects.push(v);
+  }
+  let ds = difStart, guard = 0;
+  while(ds !== ENDC && ds !== FREE && fatSects.length < nFat && guard++ < 100000){
+    const b = secOff(ds), per = ssz / 4 - 1;
+    for(let i = 0; i < per && fatSects.length < nFat; i++){
+      const v = dv.getUint32(b + i * 4, true);
+      if(v !== FREE && v !== ENDC) fatSects.push(v);
+    }
+    ds = dv.getUint32(b + ssz - 4, true);
+  }
+  const fat = new Uint32Array(fatSects.length * (ssz / 4));
+  let k = 0;
+  for(const fs of fatSects){
+    const b = secOff(fs);
+    if(b + ssz > u8.length) break;
+    for(let i = 0; i < ssz / 4; i++) fat[k++] = dv.getUint32(b + i * 4, true);
+  }
+  const readChain = (start, size) => {
+    const secs = [];
+    let s = start, g = 0;
+    while(s !== ENDC && s !== FREE && s < fat.length && g++ < 2000000){ secs.push(s); s = fat[s]; }
+    const buf = new Uint8Array(secs.length * ssz);
+    secs.forEach((sec, i) => {
+      const o = secOff(sec);
+      if(o + ssz <= u8.length) buf.set(u8.subarray(o, o + ssz), i * ssz);
+    });
+    return size ? buf.subarray(0, size) : buf;
+  };
+  const dirBuf = readChain(dirStart, 0);
+  const ddv = new DataView(dirBuf.buffer, dirBuf.byteOffset, dirBuf.byteLength);
+  const entries = [];
+  for(let p = 0; p + 128 <= dirBuf.length; p += 128){
+    const nlen = dirBuf[p + 0x40] | (dirBuf[p + 0x41] << 8);
+    if(nlen < 2 || nlen > 64) continue;
+    let nm = '';
+    for(let i = 0; i < nlen - 2; i += 2) nm += String.fromCharCode(dirBuf[p + i] | (dirBuf[p + i + 1] << 8));
+    entries.push({name: nm, type: dirBuf[p + 0x42], start: ddv.getUint32(p + 0x74, true), size: ddv.getUint32(p + 0x78, true)});
+  }
+  const root = entries.find(e => e.type === 5);
+  let miniFat = new Uint32Array(0), miniStream = new Uint8Array(0);
+  if(root && root.size){
+    const mb = readChain(miniFatStart, 0);
+    const mdv = new DataView(mb.buffer, mb.byteOffset, mb.byteLength);
+    miniFat = new Uint32Array(Math.floor(mb.length / 4));
+    for(let i = 0; i < miniFat.length; i++) miniFat[i] = mdv.getUint32(i * 4, true);
+    miniStream = readChain(root.start, root.size);
+  }
+  const readMini = (start, size) => {
+    const out = new Uint8Array(size);
+    let s = start, off = 0, g = 0;
+    while(s !== ENDC && s !== FREE && off < size && s < miniFat.length + 1 && g++ < 2000000){
+      const n = Math.min(mssz, size - off);
+      out.set(miniStream.subarray(s * mssz, s * mssz + n), off);
+      off += n;
+      s = miniFat[s];
+    }
+    return out;
+  };
+  return {
+    names: entries.filter(e => e.type === 2).map(e => e.name),
+    get(name){
+      const e = entries.find(x => x.type === 2 && x.name.toLowerCase() === name.toLowerCase());
+      if(!e || !e.size) return null;
+      return e.size < miniCut ? readMini(e.start, e.size) : readChain(e.start, e.size);
+    }
+  };
+}
+/* SST 는 CONTINUE 레코드로 쪼개지고, 문자열 하나가 그 경계를 넘으면
+   이어지는 레코드 맨 앞에 「인코딩 플래그 1바이트」가 다시 붙는다.
+   이 커서가 그 규칙을 처리한다 (BIFF8 파서에서 가장 흔한 버그 지점). */
+function segCursor(segs){
+  let si = 0, off = 0;
+  const rem = () => (si < segs.length ? segs[si].length - off : 0);
+  const adv = () => { si++; off = 0; };
+  const ensure = n => { while(si < segs.length && rem() < n) adv(); };
+  return {
+    eof: () => si >= segs.length,
+    byte(){ ensure(1); if(si >= segs.length) return 0; return segs[si][off++]; },
+    u16(){ ensure(2); if(si >= segs.length) return 0; const s = segs[si]; const v = s[off] | (s[off + 1] << 8); off += 2; return v; },
+    u32(){ ensure(4); if(si >= segs.length) return 0; const s = segs[si];
+      const v = (s[off] | (s[off + 1] << 8) | (s[off + 2] << 16) | (s[off + 3] << 24)) >>> 0; off += 4; return v; },
+    skip(n){ let left = n; while(left > 0 && si < segs.length){ const t = Math.min(left, rem()); off += t; left -= t; if(left > 0) adv(); } },
+    chars(cch, high){
+      let out = '', left = cch, hi = high;
+      while(left > 0 && si < segs.length){
+        if(rem() < (hi ? 2 : 1)){
+          adv();
+          if(si >= segs.length) break;
+          hi = (segs[si][off] & 1) === 1; off += 1;        // 이어지는 레코드의 새 인코딩 플래그
+          continue;
+        }
+        const s = segs[si];
+        const can = Math.min(left, Math.floor(rem() / (hi ? 2 : 1)));
+        if(hi){ for(let i = 0; i < can; i++){ out += String.fromCharCode(s[off] | (s[off + 1] << 8)); off += 2; } }
+        else { for(let i = 0; i < can; i++) out += String.fromCharCode(s[off++]); }
+        left -= can;
+      }
+      return out;
+    }
+  };
+}
+function rkNum(rk){
+  let v;
+  if(rk & 2) v = (rk | 0) >> 2;
+  else {
+    const b = new ArrayBuffer(8), d = new DataView(b);
+    d.setUint32(4, rk & 0xFFFFFFFC, true);
+    v = d.getFloat64(0, true);
+  }
+  return (rk & 1) ? v / 100 : v;
+}
+function biffStr(body, pos, wide){                        // XLUnicodeString (레코드 안에서 끝나는 짧은 문자열)
+  const cch = wide ? (body[pos] | (body[pos + 1] << 8)) : body[pos];
+  let p = pos + (wide ? 2 : 1);
+  const flags = body[p++];
+  let rt = 0, sz = 0;
+  if(flags & 8){ rt = body[p] | (body[p + 1] << 8); p += 2; }
+  if(flags & 4){ sz = (body[p] | (body[p + 1] << 8) | (body[p + 2] << 16) | (body[p + 3] << 24)) >>> 0; p += 4; }
+  let s = '';
+  if(flags & 1){ for(let i = 0; i < cch && p + 1 < body.length; i++){ s += String.fromCharCode(body[p] | (body[p + 1] << 8)); p += 2; } }
+  else { for(let i = 0; i < cch && p < body.length; i++) s += String.fromCharCode(body[p++]); }
+  return {str: s, next: p + rt * 4 + sz};
+}
+function parseXls(u8){
+  const cfb = readCFB(u8);
+  const wb = cfb.get('Workbook') || cfb.get('Book');
+  if(!wb) throw new Error('엑셀 문서가 아닙니다');
+  const dv = new DataView(wb.buffer, wb.byteOffset, wb.byteLength);
+  const rd = p => ({type: dv.getUint16(p, true), len: dv.getUint16(p + 2, true)});
+
+  if(wb.length < 4) throw new Error('파일이 손상되었습니다');
+  const first = rd(0);
+  if(first.type !== 0x0809) throw new Error('엑셀 문서가 아닙니다');
+  const ver = dv.getUint16(4, true);
+  if(ver !== 0x0600 && ver !== 0x0500) throw new Error('너무 오래된 엑셀 형식입니다. 엑셀에서 xlsx 로 다시 저장해 주세요');
+
+  const boundsheets = [], xfFmt = [], fmts = {};
+  let sst = [], date1904 = false, enc = false;
+  let p = 0;
+  while(p + 4 <= wb.length){
+    const {type, len} = rd(p);
+    const body = wb.subarray(p + 4, p + 4 + len);
+    if(type === 0x000A){ p += 4 + len; break; }
+    if(type === 0x002F){ enc = true; break; }              // FILEPASS = 암호 걸림
+    if(type === 0x0085){
+      const bdv = new DataView(body.buffer, body.byteOffset, body.byteLength);
+      if(body.length >= 8 && body[5] === 0)
+        boundsheets.push({name: biffStr(body, 6, false).str, pos: bdv.getUint32(0, true), hidden: (body[4] & 3) !== 0});
+    } else if(type === 0x0022){
+      date1904 = (body[0] | (body[1] << 8)) === 1;
+    } else if(type === 0x00E0){
+      xfFmt.push(body[2] | (body[3] << 8));
+    } else if(type === 0x041E){
+      const id = body[0] | (body[1] << 8);
+      fmts[id] = biffStr(body, 2, true).str;
+    } else if(type === 0x00FC){
+      const segs = [body];
+      let q = p + 4 + len;
+      while(q + 4 <= wb.length){
+        const nx = rd(q);
+        if(nx.type !== 0x003C) break;
+        segs.push(wb.subarray(q + 4, q + 4 + nx.len));
+        q += 4 + nx.len;
+      }
+      const cur = segCursor(segs);
+      cur.u32();                                           // cstTotal
+      const uniq = cur.u32();
+      for(let i = 0; i < uniq && !cur.eof(); i++){
+        const cch = cur.u16(), fl = cur.byte();
+        let rt = 0, sz = 0;
+        if(fl & 8) rt = cur.u16();
+        if(fl & 4) sz = cur.u32();
+        sst.push(cur.chars(cch, (fl & 1) === 1));
+        if(rt) cur.skip(rt * 4);
+        if(sz) cur.skip(sz);
+      }
+      p = q; continue;
+    }
+    p += 4 + len;
+  }
+  if(enc) throw new Error('암호가 걸린 파일입니다. 엑셀에서 암호를 풀고 다시 저장해 주세요');
+  if(!boundsheets.length) throw new Error('읽을 수 있는 시트가 없습니다');
+
+  const kindOf = ixfe => {
+    const id = xfFmt[ixfe];
+    if(id == null) return null;
+    return fmtDateKind(id in fmts ? fmts[id] : BUILTIN_FMT[id]);
+  };
+  const num = (rows, r, c, n, ixfe) => {
+    const k = kindOf(ixfe);
+    put(rows, r, c, k ? serialToXD(n, date1904, (k === 'd' && n % 1 !== 0) ? 'dt' : k) : n);
+  };
+  const put = (rows, r, c, v) => {
+    if(v == null || v === '') return;
+    if(!rows[r]) rows[r] = [];
+    rows[r][c] = v;
+  };
+
+  const sheets = [];
+  for(const bs of boundsheets){
+    const rows = [];
+    let q = bs.pos;
+    if(q + 4 > wb.length) continue;
+    if(dv.getUint16(q, true) !== 0x0809) continue;
+    q += 4 + dv.getUint16(q + 2, true);
+    let pendingFormula = null;
+    while(q + 4 <= wb.length){
+      const {type, len} = rd(q);
+      const b = wb.subarray(q + 4, q + 4 + len);
+      if(type === 0x000A) break;
+      const bdv = b.length >= 4 ? new DataView(b.buffer, b.byteOffset, b.byteLength) : null;
+      if(type === 0x0203 && b.length >= 14){                                  // NUMBER
+        num(rows, bdv.getUint16(0, true), bdv.getUint16(2, true), bdv.getFloat64(6, true), bdv.getUint16(4, true));
+      } else if(type === 0x027E && b.length >= 10){                           // RK
+        num(rows, bdv.getUint16(0, true), bdv.getUint16(2, true), rkNum(bdv.getUint32(6, true)), bdv.getUint16(4, true));
+      } else if(type === 0x00BD && b.length >= 6){                            // MULRK
+        const r = bdv.getUint16(0, true), c0 = bdv.getUint16(2, true);
+        const n = Math.floor((b.length - 6) / 6);
+        for(let i = 0; i < n; i++)
+          num(rows, r, c0 + i, rkNum(bdv.getUint32(4 + i * 6 + 2, true)), bdv.getUint16(4 + i * 6, true));
+      } else if(type === 0x00FD && b.length >= 10){                           // LABELSST
+        const i = bdv.getUint32(6, true);
+        put(rows, bdv.getUint16(0, true), bdv.getUint16(2, true), i < sst.length ? sst[i] : '');
+      } else if((type === 0x0204 || type === 0x00D6) && b.length >= 9){        // LABEL / RSTRING
+        put(rows, bdv.getUint16(0, true), bdv.getUint16(2, true), biffStr(b, 6, true).str);
+      } else if(type === 0x0205 && b.length >= 8){                            // BOOLERR
+        put(rows, bdv.getUint16(0, true), bdv.getUint16(2, true),
+            b[7] ? '#오류' : (b[6] ? true : false));
+      } else if(type === 0x0006 && b.length >= 14){                           // FORMULA
+        const r = bdv.getUint16(0, true), c = bdv.getUint16(2, true), ixfe = bdv.getUint16(4, true);
+        if(b[12] === 0xFF && b[13] === 0xFF){
+          if(b[6] === 0) pendingFormula = {r, c};
+          else if(b[6] === 1) put(rows, r, c, b[8] !== 0);
+          else if(b[6] === 2) put(rows, r, c, '#오류');
+        } else num(rows, r, c, bdv.getFloat64(6, true), ixfe);
+      } else if(type === 0x0207 && pendingFormula){                            // STRING (수식 결과 글자)
+        put(rows, pendingFormula.r, pendingFormula.c, biffStr(b, 0, true).str);
+        pendingFormula = null;
+      }
+      q += 4 + len;
+    }
+    sheets.push({name: bs.name, hidden: bs.hidden, rows: normRows(rows)});
+  }
+  if(!sheets.length) throw new Error('읽을 수 있는 시트가 없습니다');
+  return {kind: 'xls', sheets};
+}
+
+/* ══════════════════════════════════════════════════════════════
+   3) HTML 표  —  은행·관공서에서 받은 「이름만 .xls」 인 파일
+   ══════════════════════════════════════════════════════════════ */
+function parseHtmlTables(text, typed){
+  const doc = new DOMParser().parseFromString(text, 'text/html');
+  const tables = doc.querySelectorAll('table');
+  const sheets = [];
+  tables.forEach((tb, ti) => {
+    const rows = [];
+    const pending = {};                                   // rowspan 으로 아래까지 이어지는 칸
+    const trs = tb.querySelectorAll('tr');
+    let ri = 0;
+    trs.forEach(tr => {
+      if(tr.closest('table') !== tb) return;              // 중첩 표는 건너뛴다
+      const row = [];
+      let ci = 0;
+      tr.querySelectorAll(':scope>td,:scope>th').forEach(td => {
+        while(pending[ri + '_' + ci]){ row[ci] = pending[ri + '_' + ci]; ci++; }
+        const txt = coerce((td.textContent || '').replace(/ /g, ' ').trim(), typed);
+        const cs = Math.max(1, +(td.getAttribute('colspan') || 1));
+        const rs = Math.max(1, +(td.getAttribute('rowspan') || 1));
+        for(let x = 0; x < cs; x++){
+          row[ci] = x === 0 ? txt : '';
+          for(let y = 1; y < rs; y++) pending[(ri + y) + '_' + ci] = '';   // 병합이 풀리면 아래는 빈칸
+          ci++;
+        }
+      });
+      while(pending[ri + '_' + ci]){ row[ci] = pending[ri + '_' + ci]; ci++; }
+      rows[ri] = row;
+      ri++;
+    });
+    const clean = normRows(rows.map(r => r ? r.map(v => (v === '' ? null : v)) : r));
+    if(clean.length) sheets.push({name: tables.length > 1 ? ('표' + (ti + 1)) : '표', hidden: false, rows: clean});
+  });
+  if(!sheets.length) throw new Error('표를 찾지 못했습니다');
+  return {kind: 'html', sheets};
+}
+
+/* ══════════════════════════════════════════════════════════════
+   4) CSV / TSV  —  인코딩·구분자 자동 판별
+   ══════════════════════════════════════════════════════════════ */
+function decodeBytes(u8){
+  if(u8[0] === 0xEF && u8[1] === 0xBB && u8[2] === 0xBF)
+    return {text: new TextDecoder('utf-8').decode(u8.subarray(3)), enc: 'UTF-8'};
+  if(u8[0] === 0xFF && u8[1] === 0xFE) return {text: new TextDecoder('utf-16le').decode(u8.subarray(2)), enc: 'UTF-16'};
+  if(u8[0] === 0xFE && u8[1] === 0xFF) return {text: new TextDecoder('utf-16be').decode(u8.subarray(2)), enc: 'UTF-16'};
+  try{
+    return {text: new TextDecoder('utf-8', {fatal: true}).decode(u8), enc: 'UTF-8'};
+  }catch(e){
+    // UTF-8 이 아니면 한국어 윈도우에서 쓰던 CP949 로 읽는다 (TextDecoder 이름은 euc-kr)
+    return {text: new TextDecoder('euc-kr').decode(u8), enc: 'CP949'};
+  }
+}
+function sniffDelim(text){
+  const head = text.slice(0, 20000);
+  const cands = [',', '\t', ';', '|'];
+  let best = ',', bestN = -1;
+  for(const d of cands){
+    let n = 0, q = false;
+    for(let i = 0; i < head.length; i++){
+      const c = head[i];
+      if(c === '"') q = !q;
+      else if(!q && c === d) n++;
+    }
+    if(n > bestN){ bestN = n; best = d; }
+  }
+  return bestN > 0 ? best : ',';
+}
+function coerce(s, on){
+  if(!on || s === '') return s;
+  const t = s.trim();
+  if(t === '') return s;
+  if(/^[-+]?0\d/.test(t)) return s;                        // 010-…, 0123 같은 번호는 글자 그대로
+  if(/^[-+]?\d{1,15}$/.test(t)) return +t;
+  if(/^[-+]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) return +t.replace(/,/g, '');
+  if(/^[-+]?(\d+\.\d+|\.\d+)$/.test(t) && t.replace(/\D/g, '').length <= 15) return +t;
+  let m = /^(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})$/.exec(t);
+  if(m) return XD(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])), 'd');
+  m = /^(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(t);
+  if(m) return XD(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0))), 'dt');
+  return s;
+}
+function parseCSV(text, typed){
+  const d = sniffDelim(text);
+  const rows = [];
+  let row = [], cur = '', q = false, i = 0;
+  const n = text.length;
+  const endCell = () => { row.push(coerce(cur, typed)); cur = ''; };
+  const endRow = () => { endCell(); rows.push(row); row = []; };
+  while(i < n){
+    const c = text[i];
+    if(q){
+      if(c === '"'){
+        if(text[i + 1] === '"'){ cur += '"'; i += 2; continue; }
+        q = false; i++; continue;
+      }
+      cur += c; i++; continue;
+    }
+    if(c === '"' && cur === ''){ q = true; i++; continue; }
+    if(c === d){ endCell(); i++; continue; }
+    if(c === '\r'){ if(text[i + 1] === '\n') i++; endRow(); i++; continue; }
+    if(c === '\n'){ endRow(); i++; continue; }
+    cur += c; i++;
+  }
+  if(cur !== '' || row.length) endRow();
+  return {delim: d, rows: normRows(rows.map(r => r.map(v => (v === '' ? null : v))))};
+}
+
+/* 뒤쪽 빈 줄·빈 열을 잘라 내고 구멍을 null 로 메운다 */
+function normRows(rows){
+  let last = -1;
+  for(let i = 0; i < rows.length; i++){
+    const r = rows[i];
+    if(r && r.some(v => v != null && v !== '')) last = i;
+  }
+  if(last < 0) return [];
+  let w = 0;
+  for(let i = 0; i <= last; i++){
+    const r = rows[i];
+    if(!r) continue;
+    for(let c = r.length - 1; c >= 0; c--) if(r[c] != null && r[c] !== ''){ if(c + 1 > w) w = c + 1; break; }
+  }
+  const out = new Array(last + 1);
+  for(let i = 0; i <= last; i++){
+    const r = rows[i] || [];
+    const nr = new Array(w);
+    for(let c = 0; c < w; c++) nr[c] = (r[c] === undefined || r[c] === '') ? null : r[c];
+    out[i] = nr;
+  }
+  return out;
+}
+
+/* ══ 파일 한 개 읽기 ══ */
+async function readWorkbook(file){
+  const buf = new Uint8Array(await file.arrayBuffer());
+  const name = file.name || '';
+  const ext = (name.split('.').pop() || '').toLowerCase();
+  const isZip = buf[0] === 0x50 && buf[1] === 0x4B && (buf[2] === 3 || buf[2] === 5 || buf[2] === 7);
+  const isCfb = buf[0] === 0xD0 && buf[1] === 0xCF && buf[2] === 0x11 && buf[3] === 0xE0;
+  if(isZip) return await parseXlsx(buf, name);
+  if(isCfb) return parseXls(buf);
+  const {text, enc} = decodeBytes(buf);
+  // 사진·실행파일처럼 표가 아닌 파일을 CSV 로 잘못 읽지 않도록 먼저 걸러 낸다
+  const probe = text.slice(0, 4000);
+  let junk = 0;
+  for(let i = 0; i < probe.length; i++){
+    const c = probe.charCodeAt(i);
+    if(c === 0 || c === 0xFFFD || (c < 32 && c !== 9 && c !== 10 && c !== 13)) junk++;
+  }
+  if(probe.length === 0 || junk > probe.length * 0.02)
+    throw new Error('표로 읽을 수 있는 파일이 아닙니다 (엑셀·CSV 파일을 넣어 주세요)');
+  const head = text.slice(0, 4000).toLowerCase();
+  if(/<table[\s>]/.test(head) || (/<html[\s>]/.test(head) && /<table/.test(text.slice(0, 200000).toLowerCase()))){
+    const r = parseHtmlTables(text, true); r.enc = enc; r.raw = text; return r;
+  }
+  if(/^\s*<\?xml/.test(text.slice(0, 200)) && /<Workbook[\s>]/i.test(text.slice(0, 2000)))
+    throw new Error('엑셀 2003 XML 형식은 지원하지 않습니다. 엑셀에서 xlsx 로 다시 저장해 주세요');
+  if(ext === 'xls' || ext === 'xlsx' || ext === 'xlsm')
+    throw new Error('엑셀 파일로 읽을 수 없습니다. 손상되었거나 암호가 걸려 있을 수 있습니다');
+  const r = parseCSV(text, true);
+  return {kind: 'csv', enc, delim: r.delim, raw: text, sheets: [{name: '표', hidden: false, rows: r.rows}]};
+}
+
+/* ════════════════════════════════════════════════════════════
+   그리기 — 장면(scene) 하나를 캔버스·SVG·PDF 가 똑같이 그린다
+     좌표 단위는 「칸」: QR 은 모듈 하나, 바코드는 가장 좁은 막대 하나
+     경로는 M·L·C·Z 만 쓴다(원·둥근 모서리는 3차 베지어) — 세 출력이 같은 모양이 되게
+   ════════════════════════════════════════════════════════════ */
+const KAPPA = 0.5522847498307936;
+const FONT = '"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif';
+const MONO = '"Consolas","Menlo","Roboto Mono","Courier New",monospace';
+class Path {
+  constructor() { this.c = []; }
+  M(x, y) { this.c.push(['M', x, y]); return this; }
+  L(x, y) { this.c.push(['L', x, y]); return this; }
+  C(a, b, c, d, e, f) { this.c.push(['C', a, b, c, d, e, f]); return this; }
+  Z() { this.c.push(['Z']); return this; }
+  add(p) { for (const c of p.c) this.c.push(c); return this; }
+  rect(x, y, w, h, rev) {
+    return rev ? this.M(x, y).L(x, y + h).L(x + w, y + h).L(x + w, y).Z() : this.M(x, y).L(x + w, y).L(x + w, y + h).L(x, y + h).Z();
+  }
+  /* r: 숫자 하나 또는 [왼위, 오른위, 오른아래, 왼아래] · rev 면 반대 방향(구멍) */
+  rrect(x, y, w, h, r, rev) {
+    const m = Math.min(w, h) / 2;
+    let [a, b, c, d] = Array.isArray(r) ? r : [r, r, r, r];
+    a = Math.min(a, m); b = Math.min(b, m); c = Math.min(c, m); d = Math.min(d, m);
+    const k = KAPPA;
+    if (!rev) {
+      this.M(x + a, y);
+      this.L(x + w - b, y); if (b) this.C(x + w - b + b * k, y, x + w, y + b - b * k, x + w, y + b);
+      this.L(x + w, y + h - c); if (c) this.C(x + w, y + h - c + c * k, x + w - c + c * k, y + h, x + w - c, y + h);
+      this.L(x + d, y + h); if (d) this.C(x + d - d * k, y + h, x, y + h - d + d * k, x, y + h - d);
+      this.L(x, y + a); if (a) this.C(x, y + a - a * k, x + a - a * k, y, x + a, y);
+      return this.Z();
+    }
+    this.M(x + a, y);
+    if (a) this.C(x + a - a * k, y, x, y + a - a * k, x, y + a);
+    this.L(x, y + h - d); if (d) this.C(x, y + h - d + d * k, x + d - d * k, y + h, x + d, y + h);
+    this.L(x + w - c, y + h); if (c) this.C(x + w - c + c * k, y + h, x + w, y + h - c + c * k, x + w, y + h - c);
+    this.L(x + w, y + b); if (b) this.C(x + w, y + b - b * k, x + w - b + b * k, y, x + w - b, y);
+    return this.Z();
+  }
+  circle(cx, cy, r, rev) { return this.rrect(cx - r, cy - r, 2 * r, 2 * r, r, rev); }
+  /* 다각형 — 방향을 바깥(양수)으로 맞춘다. rev 면 구멍 */
+  poly(pts, rev) {
+    let s = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; s += p[0] * q[1] - q[0] * p[1]; }
+    let P = pts.slice(); if ((s < 0) !== !!rev) P.reverse();
+    this.M(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) this.L(P[i][0], P[i][1]); return this.Z();
+  }
+  /* 호 띠(부채꼴 고리) — a0→a1 (라디안, y 아래 방향 좌표) */
+  arcBand(cx, cy, r1, r2, a0, a1) {
+    const seg = (r, a, b, first) => {
+      const n = Math.ceil(Math.abs(b - a) / (Math.PI / 2)), st = (b - a) / n;
+      for (let i = 0; i < n; i++) {
+        const u = a + st * i, v = u + st, k = 4 / 3 * Math.tan(st / 4) * r;
+        const x0 = cx + r * Math.cos(u), y0 = cy + r * Math.sin(u), x3 = cx + r * Math.cos(v), y3 = cy + r * Math.sin(v);
+        if (i === 0) { if (first) this.M(x0, y0); else this.L(x0, y0); }
+        this.C(x0 - k * Math.sin(u), y0 + k * Math.cos(u), x3 + k * Math.sin(v), y3 - k * Math.cos(v), x3, y3);
+      }
+    };
+    seg(r2, a0, a1, true); seg(r1, a1, a0, false);
+    return this.Z();
+  }
+  map(f) {
+    const p = new Path();
+    for (const c of this.c) {
+      if (c[0] === 'Z') { p.c.push(['Z']); continue; }
+      const o = [c[0]];
+      for (let i = 1; i < c.length; i += 2) { const q = f(c[i], c[i + 1]); o.push(q[0], q[1]); }
+      p.c.push(o);
+    }
+    return p;
+  }
+  fit(x, y, w, h) { return this.map((a, b) => [x + a * w, y + b * h]); }
+}
+const fnum = v => { const r = Math.round(v * 1000) / 1000; return (Object.is(r, -0) ? 0 : r).toString(); };
+function pathCanvas(ctx, p, s, ox, oy) {
+  ctx.beginPath();
+  for (const c of p.c) {
+    if (c[0] === 'M') ctx.moveTo(ox + c[1] * s, oy + c[2] * s);
+    else if (c[0] === 'L') ctx.lineTo(ox + c[1] * s, oy + c[2] * s);
+    else if (c[0] === 'C') ctx.bezierCurveTo(ox + c[1] * s, oy + c[2] * s, ox + c[3] * s, oy + c[4] * s, ox + c[5] * s, oy + c[6] * s);
+    else ctx.closePath();
+  }
+}
+function pathSvg(p) {
+  let d = '';
+  for (const c of p.c) {
+    if (c[0] === 'Z') { d += 'Z'; continue; }
+    d += c[0];
+    for (let i = 1; i < c.length; i++) d += (i > 1 ? ' ' : '') + fnum(c[i]);
+  }
+  return d;
+}
+/* PDF 는 아래에서 위로 — 장면 높이 H 를 기준으로 뒤집는다 */
+function pathPdf(p, H) {
+  const o = [];
+  for (const c of p.c) {
+    if (c[0] === 'M') o.push(fnum(c[1]) + ' ' + fnum(H - c[2]) + ' m');
+    else if (c[0] === 'L') o.push(fnum(c[1]) + ' ' + fnum(H - c[2]) + ' l');
+    else if (c[0] === 'C') o.push(fnum(c[1]) + ' ' + fnum(H - c[2]) + ' ' + fnum(c[3]) + ' ' + fnum(H - c[4]) + ' ' + fnum(c[5]) + ' ' + fnum(H - c[6]) + ' c');
+    else o.push('h');
+  }
+  return o.join('\n');
+}
+
+/* ── 색 ── */
+function hexRgb(h) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(h || '').trim());
+  if (!m) return [0, 0, 0];
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function relLum(h) {
+  const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const [r, g, b] = hexRgb(h);
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+const contrast = (a, b) => { const x = relLum(a), y = relLum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const isClear = c => c === 'transparent';
+
+const MEAS = (() => { let c; return (txt, weight, font) => { c = c || document.createElement('canvas').getContext('2d'); c.font = (weight || 700) + ' 100px ' + (font || FONT); return c.measureText(txt).width / 100; }; })();
+function textLayer(text, x, y, size, maxW, fill, weight, font) {
+  const w = MEAS(text, weight, font) * size;
+  if (w > maxW && w > 0) size = size * maxW / w;
+  return { t: 'text', text, x, y, size, fill, weight: weight || 700, font: font || FONT, w: Math.min(w, maxW) };
+}
+
+/* ════ 바코드 장면 ════ D: { fg, bg, h:'low|std|high', text, bearer, caption } */
+function composeBar(r, D) {
+  const ean = !!r.ean, mods = r.mods, ql = r.quiet[0], qr = r.quiet[1];
+  const hh = ean ? { low: 50, std: 69, high: 90 } : { low: 30, std: 50, high: 80 };
+  const h = hh[D.h] || hh.std;
+  const fs = ean ? 9 : 8.6;
+  const capFs = 8.6;
+  const L = [];
+  const W = ql + mods.length + qr;
+  const bearer = r.bearer && D.bearer !== false;
+  const bt = bearer ? 4 : 0;
+  const cap = (D.caption || '').trim();
+  const top = 3 + (cap ? capFs * 1.35 : 0) + bt;
+  const gExt = ean && D.text ? fs * 0.55 : 0;
+  const textH = D.text ? (ean ? fs * 0.95 : fs * 1.25 + 1.4) : 0;
+  const H = top + h + bt + Math.max(textH, gExt) + 3;
+  if (!isClear(D.bg)) L.push({ t: 'path', p: new Path().rect(0, 0, W, H), fill: D.bg });
+  const isGuard = i => r.guards.some(g => i >= g[0] && i < g[1]);
+  const bp = new Path();
+  for (let i = 0; i < mods.length;) {
+    if (!mods[i]) { i++; continue; }
+    let e = i; const g = D.text && ean && isGuard(i);
+    while (e < mods.length && mods[e] && (D.text && ean ? isGuard(e) === g : true)) e++;
+    bp.rect(ql + i, top, e - i, h + (g ? gExt : 0));
+    i = e;
+  }
+  if (bearer) bp.rect(0, top - bt, W, bt).rect(0, top + h, W, bt);
+  L.push({ t: 'path', p: bp, fill: D.fg, role: 'bars' });
+  const tc = D.fg;
+  if (cap) L.push(textLayer(cap, W / 2, 3 + capFs * 0.95, capFs, W - 4, tc, 700));
+  if (D.text) {
+    const ty = top + h + bt + (ean ? fs * 0.86 : fs * 0.95 + 1.2);
+    if (ean) {
+      const ds = r.full, put = (ch, x, small) => L.push(textLayer(ch, ql + x, small ? ty - fs * 0.12 : ty, small ? fs * 0.72 : fs, 7, tc, 500, MONO));
+      if (r.kind === 'ean13') { put(ds[0], -5); for (let k = 0; k < 6; k++) put(ds[1 + k], 3 + 7 * k + 3.5); for (let k = 0; k < 6; k++) put(ds[7 + k], 50 + 7 * k + 3.5); }
+      else if (r.kind === 'upca') { put(ds[0], -5, true); for (let k = 0; k < 5; k++) put(ds[1 + k], 10 + 7 * k + 3.5); for (let k = 0; k < 5; k++) put(ds[6 + k], 50 + 7 * k + 3.5); put(ds[11], 95 + 5, true); }
+      else { for (let k = 0; k < 4; k++) put(ds[k], 3 + 7 * k + 3.5); for (let k = 0; k < 4; k++) put(ds[4 + k], 36 + 7 * k + 3.5); }
+    } else {
+      L.push(textLayer(r.full, W / 2, ty, fs, W - 4, tc, 500, MONO));
+    }
+  }
+  return { W, H, layers: L, kind: 'bar', code: { x0: ql, y0: top, mods, h } };
+}
+
+/* ════ 캔버스로 ════ */
+function paintScene(ctx, sc, s, ox, oy) {
+  for (const L of sc.layers) {
+    if (L.t === 'path') { pathCanvas(ctx, L.p, s, ox, oy); ctx.fillStyle = L.fill; ctx.fill('nonzero'); }
+    else if (L.t === 'img') {
+      ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(L.src, ox + L.x * s, oy + L.y * s, L.w * s, L.h * s); ctx.restore();
+    } else if (L.t === 'text') {
+      ctx.save();
+      ctx.font = L.weight + ' ' + (L.size * s) + 'px ' + L.font;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = L.fill;
+      ctx.fillText(L.text, ox + L.x * s, oy + L.y * s);
+      ctx.restore();
+    }
+  }
+}
+/* 한 칸 = k 픽셀로 그린 캔버스 (paper: 투명 바탕 대신 흰 종이를 깐다) */
+function sceneCanvas(sc, k, paper) {
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(sc.W * k)); c.height = Math.max(1, Math.round(sc.H * k));
+  const ctx = c.getContext('2d');
+  if (paper) { ctx.fillStyle = paper; ctx.fillRect(0, 0, c.width, c.height); }
+  paintScene(ctx, sc, k, 0, 0);
+  return c;
+}
+
+/* ════ SVG 로 ════ wMM 이 있으면 mm 단위 크기, 없으면 px */
+const xesc2 = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function sceneSvg(sc, size) {
+  const W = sc.W, H = sc.H;
+  const dim = size.mm ? 'width="' + fnum(W * size.mm) + 'mm" height="' + fnum(H * size.mm) + 'mm"' : 'width="' + Math.round(W * size.px) + '" height="' + Math.round(H * size.px) + '"';
+  const o = ['<?xml version="1.0" encoding="UTF-8"?>',
+    '<svg xmlns="http://www.w3.org/2000/svg" ' + dim + ' viewBox="0 0 ' + fnum(W) + ' ' + fnum(H) + '" shape-rendering="' + (sc.kind === 'bar' ? 'crispEdges' : 'geometricPrecision') + '">'];
+  for (const L of sc.layers) {
+    if (L.t === 'path') o.push('<path fill="' + L.fill + '" d="' + pathSvg(L.p) + '"/>');
+    else if (L.t === 'img') {
+      const c = document.createElement('canvas'), s = Math.min(1, 512 / Math.max(L.src.width, L.src.height));
+      c.width = Math.max(1, Math.round(L.src.width * s)); c.height = Math.max(1, Math.round(L.src.height * s));
+      const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(L.src, 0, 0, c.width, c.height);
+      o.push('<image x="' + fnum(L.x) + '" y="' + fnum(L.y) + '" width="' + fnum(L.w) + '" height="' + fnum(L.h) + '" preserveAspectRatio="none" href="' + c.toDataURL('image/png') + '"/>');
+    } else if (L.t === 'text') {
+      o.push('<text x="' + fnum(L.x) + '" y="' + fnum(L.y) + '" font-family=\'' + L.font.replace(/'/g, '') + '\' font-size="' + fnum(L.size) + '" font-weight="' + L.weight + '" fill="' + L.fill + '" text-anchor="middle">' + xesc2(L.text) + '</text>');
+    }
+  }
+  o.push('</svg>');
+  return o.join('\n');
+}
+
+/* ════ 다시 읽어 확인 ════ 그린 그림을 칸 가운데마다 표본을 떠서 처음부터 해독한다 */
+function otsu(vals) {
+  const hist = new Array(256).fill(0);
+  for (const v of vals) hist[Math.max(0, Math.min(255, Math.round(v)))]++;
+  const tot = vals.length; let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+  let sB = 0, wB = 0, best = 0, th = 128;
+  for (let t = 0; t < 256; t++) {
+    wB += hist[t]; if (!wB) continue;
+    const wF = tot - wB; if (!wF) break;
+    sB += t * hist[t];
+    const mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF);
+    if (v > best) { best = v; th = t; }
+  }
+  return th + 0.5;
+}
+function lumAt(d, w, x, y) {
+  let s = 0, c = 0;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+    const i = ((y + dy) * w + (x + dx)) * 4;
+    if (i < 0 || i >= d.length) continue;
+    s += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; c++;
+  }
+  return s / c;
+}
+/* 다시 읽기 — 그린 그림을 칸 가운데마다 표본을 떠서 막대·빈칸을 고르고, 처음부터 해독해 넣은 번호와 비교한다 */
+function verifyBar(sc, r) {
+  const k = 4, cv = sceneCanvas(sc, k, '#ffffff');
+  const ctx = cv.getContext('2d'), d = ctx.getImageData(0, 0, cv.width, cv.height).data, w = cv.width;
+  const mods = sc.code.mods, y = Math.floor((sc.code.y0 + sc.code.h / 2) * k);
+  const vals = mods.map((_, i) => lumAt(d, w, Math.floor((sc.code.x0 + i + 0.5) * k), y));
+  const th = otsu(vals);
+  const bits = vals.map(v => v < th ? 1 : 0);
+  const ql = lumAt(d, w, Math.floor(sc.code.x0 * k / 2), y);
+  cv.width = 0;
+  const text = BAR.decode(r.kind, bits);
+  return { ok: text !== null && text === r.full && ql > th, text, quietLum: ql };
+}
+
+/* ════ PDF 쓰기 ════ 장면마다 폼 XObject 하나 — 같은 그림을 여러 번 찍어도 한 번만 담는다 */
+const te8 = new TextEncoder();
+async function zlibBytes(u8) {
+  if (typeof CompressionStream !== 'function') return null;
+  try {
+    const st = new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate'));
+    return new Uint8Array(await new Response(st).arrayBuffer());
+  } catch (e) { return null; }
+}
+class PdfW {
+  constructor() { this.objs = []; this.pages = []; this.n = 0; }
+  reserve() { this.objs.push(null); return this.objs.length; }
+  put(id, parts) { this.objs[id - 1] = parts; return id; }
+  add(parts) { this.objs.push(parts); return this.objs.length; }
+  async stream(dict, bytes, raw) {
+    let body = typeof bytes === 'string' ? te8.encode(bytes) : bytes, filt = '';
+    if (!raw && body.length > 64) { const z = await zlibBytes(body); if (z && z.length < body.length) { body = z; filt = '/Filter/FlateDecode'; } }
+    return this.add(['<<' + dict + filt + '/Length ' + body.length + '>>\nstream\n', body, '\nendstream']);
+  }
+  /* 글자를 이미지 마스크로 — 한글 글꼴을 PDF 에 넣지 않으려고(어느 PC 에서 열어도 같은 모양) */
+  async textImage(L, pxPerUnit) {
+    const pad = L.size * 0.35, w = L.w + pad * 2, h = L.size * 1.45;
+    const s = Math.max(4, Math.min(48, pxPerUnit));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.ceil(w * s)); c.height = Math.max(1, Math.ceil(h * s));
+    const x = c.getContext('2d');
+    x.font = L.weight + ' ' + (L.size * s) + 'px ' + L.font; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = '#000';
+    x.fillText(L.text, c.width / 2, L.size * 1.08 * s);
+    const d = x.getImageData(0, 0, c.width, c.height).data, a = new Uint8Array(c.width * c.height);
+    for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3];
+    const sm = await this.stream('/Type/XObject/Subtype/Image/Width ' + c.width + '/Height ' + c.height + '/ColorSpace/DeviceGray/BitsPerComponent 8', a);
+    const [r, g, b] = hexRgb(L.fill);
+    const im = await this.stream('/Type/XObject/Subtype/Image/Width 1/Height 1/ColorSpace/DeviceRGB/BitsPerComponent 8/SMask ' + sm + ' 0 R', new Uint8Array([r, g, b]), true);
+    const box = { x: L.x - w / 2, y: L.y - L.size * 1.08, w, h };
+    c.width = 0;
+    return { id: im, box };
+  }
+  async rasterImage(src, maxSide) {
+    const s = Math.min(1, maxSide / Math.max(src.width, src.height));
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(src.width * s)); c.height = Math.max(1, Math.round(src.height * s));
+    const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height);
+    const d = x.getImageData(0, 0, c.width, c.height).data, N = c.width * c.height, rgb = new Uint8Array(N * 3), a = new Uint8Array(N);
+    let alpha = false;
+    for (let i = 0; i < N; i++) { rgb[i * 3] = d[i * 4]; rgb[i * 3 + 1] = d[i * 4 + 1]; rgb[i * 3 + 2] = d[i * 4 + 2]; a[i] = d[i * 4 + 3]; if (a[i] < 255) alpha = true; }
+    let sm = '';
+    if (alpha) sm = '/SMask ' + (await this.stream('/Type/XObject/Subtype/Image/Width ' + c.width + '/Height ' + c.height + '/ColorSpace/DeviceGray/BitsPerComponent 8', a)) + ' 0 R';
+    const id = await this.stream('/Type/XObject/Subtype/Image/Width ' + c.width + '/Height ' + c.height + '/ColorSpace/DeviceRGB/BitsPerComponent 8' + sm, rgb);
+    c.width = 0;
+    return id;
+  }
+  /* 장면 → 폼 XObject (좌표 = 칸) · pxPerUnit 는 글자·로고를 이미지로 구울 해상도 */
+  async form(sc, pxPerUnit) {
+    const H = sc.H, ops = [], xo = {};
+    let k = 0;
+    for (const L of sc.layers) {
+      if (L.t === 'path') {
+        const [r, g, b] = hexRgb(L.fill);
+        ops.push(fnum(r / 255) + ' ' + fnum(g / 255) + ' ' + fnum(b / 255) + ' rg', pathPdf(L.p, H), 'f');
+      } else if (L.t === 'img') {
+        const id = await this.rasterImage(L.src, Math.max(256, Math.min(1400, Math.round(L.w * pxPerUnit * 1.5))));
+        const nm = 'I' + (k++); xo[nm] = id;
+        ops.push('q ' + fnum(L.w) + ' 0 0 ' + fnum(L.h) + ' ' + fnum(L.x) + ' ' + fnum(H - L.y - L.h) + ' cm /' + nm + ' Do Q');
+      } else if (L.t === 'text') {
+        const ti = await this.textImage(L, pxPerUnit);
+        const nm = 'I' + (k++); xo[nm] = ti.id;
+        ops.push('q ' + fnum(ti.box.w) + ' 0 0 ' + fnum(ti.box.h) + ' ' + fnum(ti.box.x) + ' ' + fnum(H - ti.box.y - ti.box.h) + ' cm /' + nm + ' Do Q');
+      }
+    }
+    const res = Object.keys(xo).length ? '/Resources<</XObject<<' + Object.keys(xo).map(nm => '/' + nm + ' ' + xo[nm] + ' 0 R').join('') + '>>>>' : '/Resources<<>>';
+    return this.stream('/Type/XObject/Subtype/Form/BBox[0 0 ' + fnum(sc.W) + ' ' + fnum(H) + ']' + res, ops.join('\n'));
+  }
+  /* 쪽 하나 — items: [{ form, x, y, w, h }] mm 단위(왼쪽 위 기준), lines: [[x1,y1,x2,y2]] mm */
+  async page(wMM, hMM, items, lines) {
+    const pt = 72 / 25.4, Hp = hMM * pt, ops = [], xo = {};
+    items.forEach((it, i) => {
+      const nm = 'F' + i; xo[nm] = it.form;
+      ops.push('q ' + fnum(it.sx * pt) + ' 0 0 ' + fnum(it.sy * pt) + ' ' + fnum(it.x * pt) + ' ' + fnum(Hp - (it.y + it.h) * pt) + ' cm /' + nm + ' Do Q');
+    });
+    if (lines && lines.length) {
+      ops.push('q 0.62 0.65 0.72 RG 0.4 w [2 2] 0 d');
+      for (const l of lines) ops.push(fnum(l[0] * pt) + ' ' + fnum(Hp - l[1] * pt) + ' m ' + fnum(l[2] * pt) + ' ' + fnum(Hp - l[3] * pt) + ' l S');
+      ops.push('Q');
+    }
+    const cs = await this.stream('', ops.join('\n'));
+    const res = '/Resources<</XObject<<' + Object.keys(xo).map(nm => '/' + nm + ' ' + xo[nm] + ' 0 R').join('') + '>>>>';
+    this.pages.push({ cs, res, w: wMM * pt, h: Hp });
+  }
+  blob(title) {
+    const pagesId = this.reserve();
+    const kids = this.pages.map(p => this.add('<</Type/Page/Parent ' + pagesId + ' 0 R/MediaBox[0 0 ' + fnum(p.w) + ' ' + fnum(p.h) + ']' + p.res + '/Contents ' + p.cs + ' 0 R>>'));
+    this.put(pagesId, '<</Type/Pages/Kids[' + kids.map(k => k + ' 0 R').join(' ') + ']/Count ' + kids.length + '>>');
+    const cat = this.add('<</Type/Catalog/Pages ' + pagesId + ' 0 R>>');
+    const hexT = s => { let h = 'FEFF'; for (const ch of String(s)) { const c = ch.codePointAt(0); if (c > 0xFFFF) { const v = c - 0x10000; h += (0xD800 + (v >> 10)).toString(16).padStart(4, '0') + (0xDC00 + (v & 1023)).toString(16).padStart(4, '0'); } else h += c.toString(16).padStart(4, '0'); } return '<' + h.toUpperCase() + '>'; };
+    const info = this.add('<</Title ' + hexT(title || 'barcode') + '/Producer ' + hexT('바코드 생성기 (ktoolzip.com/barcode_maker)') + '>>');
+    const parts = [te8.encode('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n')];
+    const offs = [];
+    let pos = parts[0].length;
+    this.objs.forEach((o, i) => {
+      offs.push(pos);
+      const seq = [te8.encode((i + 1) + ' 0 obj\n')].concat((Array.isArray(o) ? o : [o]).map(x => typeof x === 'string' ? te8.encode(x) : x), [te8.encode('\nendobj\n')]);
+      for (const b of seq) { parts.push(b); pos += b.length; }
+    });
+    let xref = 'xref\n0 ' + (this.objs.length + 1) + '\n0000000000 65535 f \n';
+    for (const o of offs) xref += String(o).padStart(10, '0') + ' 00000 n \n';
+    xref += 'trailer\n<</Size ' + (this.objs.length + 1) + '/Root ' + cat + ' 0 R/Info ' + info + ' 0 R>>\nstartxref\n' + pos + '\n%%EOF\n';
+    parts.push(te8.encode(xref));
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   번호 풀이 — GS1 접두어 표 (gs1.org 「GS1 Company Prefix」, 2026-12-11 확인)
+   [시작, 끝, 이름, 구분]  구분 0=회원 기관(나라) 1=나라와 무관한 한정·쿠폰 번호 2=GS1 본부 3=출판물
+   이름이 null 이면 「아직 회원 기관이 없는 번호(GS1 본부 관리)」
+   ════════════════════════════════════════════════════════════ */
+const PFX = [
+  [0, 19, '미국 (GS1 US)'], [20, 29, '지역 안에서만 쓰는 번호', 1], [30, 39, '미국 (GS1 US)'], [40, 49, '회사 안에서만 쓰는 번호', 1],
+  [50, 59, '미국 (GS1 US · 앞으로 쓸 번호로 남겨 둠)'], [60, 139, '미국 (GS1 US)'], [200, 299, '지역 안에서만 쓰는 번호', 1],
+  [300, 379, '프랑스'], [380, 380, '불가리아'], [381, 381, '코소보'], [383, 383, '슬로베니아'], [385, 385, '크로아티아'], [387, 387, '보스니아 헤르체고비나'], [389, 389, '몬테네그로'],
+  [400, 440, '독일'], [450, 459, '일본'], [460, 469, '러시아'], [470, 470, '키르기스스탄'], [471, 471, '대만 (GS1 Chinese Taipei)'], [474, 474, '에스토니아'], [475, 475, '라트비아'],
+  [476, 476, '아제르바이잔'], [477, 477, '리투아니아'], [478, 478, '우즈베키스탄'], [479, 479, '스리랑카'], [480, 480, '필리핀'], [481, 481, '벨라루스'], [482, 482, '우크라이나'],
+  [483, 483, '투르크메니스탄'], [484, 484, '몰도바'], [485, 485, '아르메니아'], [486, 486, '조지아'], [487, 487, '카자흐스탄'], [488, 488, '타지키스탄'], [489, 489, '홍콩'], [490, 499, '일본'],
+  [500, 509, '영국'], [520, 521, '그리스'], [528, 528, '레바논'], [529, 529, '키프로스'], [530, 530, '알바니아'], [531, 531, '북마케도니아'], [535, 535, '몰타'], [539, 539, '아일랜드'],
+  [540, 549, '벨기에·룩셈부르크'], [560, 560, '포르투갈'], [569, 569, '아이슬란드'], [570, 579, '덴마크'], [590, 590, '폴란드'], [594, 594, '루마니아'], [599, 599, '헝가리'],
+  [600, 601, '남아프리카공화국'], [603, 603, '가나'], [604, 604, '세네갈'], [605, 605, '우간다'], [606, 606, '앙골라'], [607, 607, '오만'], [608, 608, '바레인'], [609, 609, '모리셔스'],
+  [610, 610, null], [611, 611, '모로코'], [613, 613, '알제리'], [614, 614, null], [615, 615, '나이지리아'], [616, 616, '케냐'], [617, 617, '카메룬'], [618, 618, '코트디부아르'],
+  [619, 619, '튀니지'], [620, 620, '탄자니아'], [621, 621, '시리아'], [622, 622, '이집트'], [623, 623, null], [624, 624, '리비아'], [625, 625, '요르단'], [626, 626, '이란'],
+  [627, 627, '쿠웨이트'], [628, 628, '사우디아라비아'], [629, 629, '아랍에미리트'], [630, 630, '카타르'], [631, 631, '나미비아'], [632, 632, '르완다'], [640, 649, '핀란드'],
+  [680, 681, '중국'], [690, 699, '중국'], [700, 709, '노르웨이'], [729, 729, '이스라엘'], [730, 739, '스웨덴'], [740, 740, '과테말라'], [741, 741, '엘살바도르'], [742, 742, '온두라스'],
+  [743, 743, '니카라과'], [744, 744, '코스타리카'], [745, 745, '파나마'], [746, 746, '도미니카공화국'], [750, 750, '멕시코'], [754, 755, '캐나다'], [758, 758, null], [759, 759, '베네수엘라'],
+  [760, 769, '스위스'], [770, 771, '콜롬비아'], [773, 773, '우루과이'], [775, 775, '페루'], [777, 777, '볼리비아'], [778, 779, '아르헨티나'], [780, 780, '칠레'], [784, 784, '파라과이'],
+  [786, 786, '에콰도르'], [789, 790, '브라질'], [800, 839, '이탈리아'], [840, 849, '스페인'], [850, 850, '쿠바'], [858, 858, '슬로바키아'], [859, 859, '체코'], [860, 860, '세르비아'],
+  [865, 865, '몽골'], [867, 867, '북한'], [868, 869, '튀르키예'], [870, 879, '네덜란드'], [880, 881, '한국 (GS1 Korea)'], [883, 883, '미얀마'], [884, 884, '캄보디아'], [885, 885, '태국'],
+  [887, 887, '라오스'], [888, 888, '싱가포르'], [890, 890, '인도'], [893, 893, '베트남'], [894, 894, null], [896, 896, '파키스탄'], [899, 899, '인도네시아'],
+  [900, 919, '오스트리아'], [930, 939, '오스트레일리아'], [940, 949, '뉴질랜드'], [950, 950, 'GS1 본부', 2], [951, 951, 'GS1 본부 — 특수 용도 번호', 2],
+  [952, 952, 'GS1 시스템 시연·예시용 번호', 2], [955, 955, '말레이시아'], [958, 958, '마카오'], [960, 969, 'GS1 본부 — 8자리(GTIN-8)용', 2],
+  [977, 977, '정기 간행물 (ISSN)', 3], [978, 979, '책 (ISBN)', 3], [980, 980, '환불 영수증', 1], [981, 983, '쿠폰 (공통 통화권)', 1], [990, 999, '쿠폰', 1]
+];
+/* d: 13자리(GTIN-13) 숫자 문자열 */
+function pfxOf(d) {
+  if (/^0000000/.test(d)) return { code: '0000000', name: '회사 안에서만 쓰는 번호', t: 1 };
+  const n7 = +d.slice(0, 7);
+  if (/^00000/.test(d) && n7 >= 1 && n7 <= 99) return { code: d.slice(0, 7), name: '쓰지 않는 번호 (8자리 번호와 겹치지 않게 비워 둠)', t: 1 };
+  const p = +d.slice(0, 3);
+  for (const [a, b, nm, t] of PFX) if (p >= a && p <= b) return nm ? { code: d.slice(0, 3), name: nm, t: t || 0 } : { code: d.slice(0, 3), name: '아직 회원 기관이 없는 번호 (GS1 본부 관리)', t: 2 };
+  return { code: d.slice(0, 3), name: 'GS1 표에 없는 번호', t: 9 };
+}
+const pfxShort = p => p.name.split(' (')[0].split(' — ')[0];
+function pfxText(p) {
+  const c = '<b>' + escH(p.code) + '</b>';
+  if (p.t === 0) {
+    let s = '앞자리 ' + c + ' → <b>' + escH(pfxShort(p)) + '</b>의 GS1 기관이 내준 번호입니다. 상품을 만든 나라(원산지)는 아닙니다.';
+    if (p.code === '880') s += '<small>한국 GS1 기관(대한상공회의소 유통물류진흥원)에서 회원 업체가 받은 번호입니다. 해외 공장에서 만든 상품도 한국 업체가 번호를 받았으면 880으로 시작합니다.</small>';
+    if (p.code === '881') s += '<small>880에 이어 한국이 쓰는 두 번째 앞자리입니다. 2026년 12월 첫 발급 소식이 보도됐고, 880 번호도 그대로 씁니다.</small>';
+    return s;
+  }
+  if (p.t === 1) return '앞자리 ' + c + ' → <b>' + escH(p.name) + '</b>입니다. 나라를 뜻하지 않습니다.' + (/^2/.test(p.code) ? '<small>나라마다 GS1 기관이 정한 규칙으로, 가게·지역 안에서 직접 붙이는 번호(예: 매장에서 뽑는 저울 라벨)에 쓰입니다.</small>' : '');
+  if (p.t === 2) return '앞자리 ' + c + ' → <b>' + escH(p.name) + '</b>입니다. 나라를 뜻하지 않습니다.';
+  if (p.t === 3) return '앞자리 ' + c + ' → <b>' + escH(p.name) + '</b> 번호입니다. 나라와 상관없이 이 앞자리를 씁니다.' +
+    (p.code === '977' ? '<small>잡지·신문 같은 정기 간행물 번호입니다.</small>' : '<small>한국에서 낸 책은 보통 978-89 또는 979-11로 이어집니다.</small>');
+  return '앞자리 ' + c + ' → GS1 공식 표에 <b>없는 번호</b>입니다. 숫자를 잘못 읽었거나 옮겨 적다 틀렸을 수 있어요.';
+}
+/* 확인 숫자 — ds: 확인 숫자를 뺀 숫자 배열 */
+function ckWhy(ds) {
+  let s = 0;
+  for (let i = ds.length - 1, w = 3; i >= 0; i--, w = 4 - w) s += ds[i] * w;
+  const c = (10 - s % 10) % 10;
+  return { c, txt: '오른쪽 끝 자리부터 ×3, ×1을 번갈아 곱해 더하면 <b>' + s + '</b> → ' + (s % 10 ? '10 − ' + (s % 10) + ' = <b>' + c + '</b>' : '끝자리가 0이라 <b>0</b>') };
+}
+/* 바코드에 담긴 번호 → 13자리 기준 앞자리 (상품 번호 종류만) */
+function pfxForKind(kind, full) {
+  if (kind === 'ean13') return pfxOf(full);
+  if (kind === 'upca') return pfxOf('0' + full);
+  if (kind === 'itf14') return pfxOf(full.slice(1));
+  if (kind === 'ean8') return /^[02]/.test(full) ? { code: full[0], name: '회사·매장 안에서만 쓰는 8자리 번호', t: 1 } : pfxOf(full.slice(0, 3) + '0000000000');
+  return null;
+}
+let LK = null;
+function lookup() {
+  const t = $('#lkIn').value.replace(/[\s-]/g, ''), out = $('#lkOut');
+  LK = null;
+  if (!t) { out.innerHTML = ''; return; }
+  if (!/^\d+$/.test(t)) { out.innerHTML = '<p class="note bad">숫자만 넣어 주세요. 영문이 섞인 번호(예: BOX-001)는 Code 128 같은 관리용 바코드라 나라를 뜻하는 앞자리가 없습니다.</p>'; return; }
+  const n = t.length, ds = t.split('').map(Number);
+  const row = (k, v) => '<div class="lkr"><span>' + k + '</span><div>' + v + '</div></div>';
+  const grp = parts => '<div class="dg">' + parts.map(p => '<span class="' + (p[2] || '') + '"><b>' + p[0] + '</b><small>' + p[1] + '</small></span>').join('') + '</div>';
+  const ckRow = (data, given) => {
+    const w = ckWhy(data);
+    if (given == null) return row('확인 숫자', '<span class="ok">계산하면 <b>' + w.c + '</b></span><small>' + w.txt + '</small>');
+    if (w.c === given) return row('확인 숫자', '<span class="ok">✓ 맞습니다</span><small>' + w.txt + '</small>');
+    return row('확인 숫자', '<span class="bad">✕ 맞지 않습니다 — 계산하면 <b>' + w.c + '</b>인데 적힌 숫자는 <b>' + given + '</b></span><small>숫자를 잘못 읽었거나 옮겨 적다 틀렸을 수 있어요. ' + w.txt + '</small>');
+  };
+  let html = '', make = null;
+  if (n === 13 || n === 12 && ckWhy(ds.slice(0, 11)).c !== ds[11]) {
+    const full = n === 13 ? t : t + ckWhy(ds).c, p = pfxOf(full), valid = n === 12 || ckWhy(ds.slice(0, 12)).c === ds[12];
+    const zero = /^0/.test(full) && p.t !== 1;
+    html += grp([[full.slice(0, 3), p.t === 3 ? '출판물' : pfxShort(p), 'g1'], [full.slice(3, 12), p.t === 3 ? '나머지 번호' : '업체·상품 번호'], [full[12], n === 12 ? '계산한 확인 숫자' : '확인 숫자', 'g3' + (valid ? '' : ' bad')]]);
+    html += row('종류', n === 13 ? '<b>EAN-13</b> · 상품 바코드 13자리(GTIN-13)' : '<b>EAN-13</b>의 앞 12자리로 보고 13번째를 계산했습니다');
+    html += row('앞자리', pfxText(p) + (zero ? '<small>0으로 시작하는 13자리는 12자리 UPC-A(미국·캐나다) 번호 앞에 0을 붙인 것과 같습니다.</small>' : ''));
+    html += n === 13 ? ckRow(ds.slice(0, 12), ds[12]) : ckRow(ds);
+    if (valid) make = { bk: 'ean13', v: full };
+  } else if (n === 12) {
+    const p = pfxOf('0' + t), alt = ckWhy(ds).c;
+    html += grp([[t.slice(0, 11), 'UPC-A 번호', 'g1'], [t[11], '확인 숫자', 'g3']]);
+    html += row('종류', '<b>UPC-A</b> · 미국·캐나다에서 쓰는 상품 번호 12자리로 보입니다<small>EAN-13의 앞 12자리를 넣은 거라면 13번째 숫자는 <b>' + alt + '</b>입니다.</small>');
+    html += row('앞자리', pfxText(p));
+    html += ckRow(ds.slice(0, 11), ds[11]);
+    make = { bk: 'upca', v: t };
+  } else if (n === 8 || n === 7) {
+    const full = n === 8 ? t : t + ckWhy(ds).c, valid = n === 7 || ckWhy(ds.slice(0, 7)).c === ds[7];
+    const p = pfxForKind('ean8', full);
+    const rcn = /^[02]/.test(full);
+    html += grp(rcn ? [[full[0], '회사·매장 안 번호', 'g1'], [full.slice(1, 7), '번호'], [full[7], n === 7 ? '계산한 확인 숫자' : '확인 숫자', 'g3' + (valid ? '' : ' bad')]]
+      : [[full.slice(0, 3), pfxShort(p), 'g1'], [full.slice(3, 7), '상품 번호'], [full[7], n === 7 ? '계산한 확인 숫자' : '확인 숫자', 'g3' + (valid ? '' : ' bad')]]);
+    html += row('종류', '<b>EAN-8</b> · 작은 상품용 8자리' + (n === 7 ? '의 앞 7자리로 보고 8번째를 계산했습니다' : '(GTIN-8)'));
+    html += row('앞자리', rcn ? '<b>' + full[0] + '</b>' + (full[0] === '2' ? '로' : '으로') + ' 시작 → <b>회사·매장 안에서만 쓰는 8자리 번호</b>입니다. 나라를 뜻하지 않습니다.' : pfxText(p));
+    html += n === 8 ? ckRow(ds.slice(0, 7), ds[7]) : ckRow(ds);
+    if (valid) make = { bk: 'ean8', v: full };
+  } else if (n === 14) {
+    const p = pfxOf(t.slice(1)), valid = ckWhy(ds.slice(0, 13)).c === ds[13], ind = t[0];
+    html += grp([[ind, '포장 구분', 'g0'], [t.slice(1, 4), pfxShort(p), 'g1'], [t.slice(4, 13), '업체·상품 번호'], [t[13], '확인 숫자', 'g3' + (valid ? '' : ' bad')]]);
+    html += row('종류', '<b>ITF-14</b> · 물류 상자 번호 14자리(GTIN-14)<small>맨 앞 <b>' + ind + '</b>: ' +
+      (ind === '0' ? '낱개 상품 번호(13자리) 앞에 0을 붙인 것' : ind === '9' ? '무게·개수가 그때그때 다른 상품' : '같은 상품을 묶은 포장 단위마다 1~8 중 하나를 붙인 것') + '</small>');
+    html += row('앞자리', pfxText(p));
+    html += ckRow(ds.slice(0, 13), ds[13]);
+    if (valid) make = { bk: 'itf14', v: t };
+  } else {
+    out.innerHTML = '<p class="note">상품 바코드 번호는 <b>8 · 12 · 13 · 14자리</b>입니다. 지금 ' + n + '자리예요. 12자리만 넣으면 13번째 확인 숫자를 계산합니다.</p>';
+    return;
+  }
+  LK = make;
+  if (make) html += '<div class="actions"><button class="btn pri" id="lkMake" type="button">이 번호로 ' + BAR.KINDS[make.bk].name + ' 바코드 만들기</button></div>';
+  out.innerHTML = '<div class="lkres">' + html + '</div>';
+}
+
+/* ════════════════════════════════════════════════════════════
+   화면
+   ════════════════════════════════════════════════════════════ */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const escH = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sleep0 = () => new Promise(r => setTimeout(r, 0));
+function fmtSize(b) { return b < 1024 ? b + 'B' : b < 1048576 ? Math.round(b / 1024) + 'KB' : (b / 1048576).toFixed(1) + 'MB'; }
+const fmtN = n => Number(n).toLocaleString('ko-KR');
+const r1 = v => Math.round(v * 10) / 10;
+const cleanName = s => String(s || '').replace(/[\\/:*?"<>|\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+let toastT = 0;
+function toast(msg, ms) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2600);
+}
+function onScreen(el) {
+  if (!el || el.classList.contains('hide')) return false;
+  const r = el.getBoundingClientRect();
+  return r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
+}
+
+const BFG_SW = ['#000000', '#1d2a5a', '#0f5132', '#4a2c17'];
+const BBG_SW = ['#ffffff', 'transparent', '#fffbe6'];
+const DEF = {
+  kind: 'one', bk: 'code128', c39: false,
+  bfg: '#000000', bbg: '#ffffff', barH: 'std', barText: true, bearer: true,
+  fmt: 'png', px: '1000', x: '0.33', pdf: 'one', a4: '',
+  bulkBk: 'code128', bulkOut: 'zip', bulkFmt: 'png', bulkPx: '1000', bulkGrid: '', cut: true
+};
+const OPT_KEY = 'barcode_maker.opt';
+let S = Object.assign({}, DEF);
+/* 넣은 번호는 기기에도 남기지 않는다 — 모양·저장 설정만 기억 */
+function loadOpt() { try { const o = JSON.parse(localStorage.getItem(OPT_KEY) || 'null'); if (o && typeof o === 'object') for (const k in DEF) if (k in o && typeof o[k] === typeof DEF[k]) S[k] = o[k]; } catch (e) { /* 무시 */ } if (!['0.264', '0.33', '0.5', '0.66'].includes(S.x)) S.x = '0.33'; }
+function saveOpt() { try { const o = {}; for (const k in DEF) o[k] = S[k]; localStorage.setItem(OPT_KEY, JSON.stringify(o)); } catch (e) { /* 무시 */ } }
+let CUR = null;          /* 지금 미리보기 중인 결과 { r, sc, text, check, name } */
+let SAVING = false;
+let FNAME_DIRTY = false;
+const V = id => { const e = document.getElementById(id); return e ? e.value : ''; };
+const isGoods = k => ['ean13', 'ean8', 'upca', 'itf14'].includes(k);
+/* 숫자 뒤 조사 — 끝자리 읽는 소리 기준(2 이 · 4 사 · 5 오 · 9 구만 받침 없음) */
+const eunN = n => '2459'.includes(String(n).slice(-1)) ? '는' : '은';
+
+function design(caption) { return { fg: S.bfg, bg: S.bbg, h: S.barH, text: S.barText, bearer: S.bearer, caption: caption || '' }; }
+function computeOne() {
+  const val = V('f_bar');
+  if (!val.trim()) return { empty: true };
+  const r = BAR.make(S.bk, val, { check: S.c39 });
+  if (r.error) return { error: r.msg || '이 값으로는 바코드를 만들 수 없습니다.' };
+  const cap = V('f_cap').trim();
+  const sc = composeBar(r, design(cap));
+  return { r, sc, text: r.full, name: cleanName((cap ? cap + '_' : '') + BAR.KINDS[S.bk].name.replace(/\s/g, '') + '_' + r.full), check: verifyBar(sc, r) };
+}
+
+/* ── 미리보기 ── */
+function dpr() { return Math.min(3, window.devicePixelRatio || 1); }
+function drawPreview(sc) {
+  const cv = $('#pv'), box = $('#pvBox');
+  const avail = Math.max(160, box.clientWidth - 30);
+  const maxH = window.matchMedia('(min-width:980px)').matches ? 330 : 380;
+  let cw = Math.min(avail, 520), ch = cw * sc.H / sc.W;
+  if (ch > maxH) { ch = maxH; cw = ch * sc.W / sc.H; }
+  const k = dpr();
+  cv.width = Math.round(cw * k); cv.height = Math.round(ch * k);
+  cv.style.width = Math.round(cw) + 'px'; cv.style.height = Math.round(ch) + 'px';
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  paintScene(ctx, sc, cv.width / sc.W, 0, 0);
+}
+function drawMini(sc) {
+  const cv = $('#mbarCv'), ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (!sc) return;
+  const s = Math.min(cv.width / sc.W, cv.height / sc.H);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  paintScene(ctx, sc, s, (cv.width - sc.W * s) / 2, (cv.height - sc.H * s) / 2);
+}
+function setCheck(cls, main, small) {
+  const el = $('#chk');
+  el.className = 'check' + (cls ? ' ' + cls : '');
+  el.querySelector('.ci').textContent = cls === 'ok' ? '✓' : cls === 'bad' ? '!' : cls === 'warn' ? '!' : '?';
+  $('#chkTxt').innerHTML = main + (small ? '<small>' + small + '</small>' : '');
+}
+function facts(list) { $('#facts').innerHTML = list.map(f => '<div><span>' + f[0] + '</span><b' + (f[2] ? ' title="' + escH(f[2]) + '"' : '') + '>' + f[1] + '</b></div>').join(''); }
+function judge(kind) {
+  /* 미리보기 아래 경고 — 색·높이 */
+  const notes = [];
+  let level = 'ok';
+  const worse = l => { if (l === 'bad' || (l === 'warn' && level === 'ok')) level = l; };
+  const bgc = isClear(S.bbg) ? '#ffffff' : S.bbg, cr = contrast(S.bfg, bgc);
+  const [r, g, b] = hexRgb(S.bfg);
+  if (relLum(S.bfg) > relLum(bgc)) { notes.push('<b>막대가 바탕보다 밝습니다.</b> 바코드 리더기는 진한 막대·밝은 바탕만 읽습니다.'); worse('bad'); }
+  else if (r - Math.max(g, b) > 60) { notes.push('<b>빨강·주황 계열 막대는 스캐너가 흰색으로 봐서 읽지 못합니다.</b> 검정·남색·진한 초록 같은 색을 쓰세요.'); worse('bad'); }
+  else if (cr < 4.5) { notes.push('막대와 바탕의 밝기 차이가 작습니다(대비 ' + cr.toFixed(1) + ':1). 검정 막대가 가장 안전합니다.'); worse(cr < 3 ? 'bad' : 'warn'); }
+  if (isClear(S.bbg)) notes.push('투명 바탕은 <b>밝은 곳에 놓아야</b> 읽힙니다. 어두운 포장 위에는 흰 바탕을 쓰세요.');
+  if (isGoods(kind) && S.barH === 'low') notes.push('상품 바코드의 높이를 줄이는 것은 <b>자리가 정말 좁을 때만</b> 하세요. 낮을수록 비스듬히 찍을 때 잘 안 읽힙니다.');
+  return { notes, level };
+}
+function render() {
+  if (S.kind === 'bulk') { buildBulk(); return; }
+  const cur = computeOne();
+  CUR = cur;
+  const ok = !!cur.sc;
+  $('#pvEmpty').classList.toggle('hide', ok);
+  $('#pv').classList.toggle('hide', !ok);
+  $('#f_bar').classList.toggle('bad', !!cur.error);
+  if (!ok) {
+    $('#pvEmptyTxt').innerHTML = cur.error ? '<b style="color:var(--danger)">' + escH(cur.error) + '</b>' : '번호를 넣으면 바코드가 바로 나타납니다';
+    setCheck(cur.error ? 'bad' : '', cur.error ? '만들 수 없습니다' : '만든 바코드를 다시 읽어 확인합니다', cur.error ? '' : '번호를 넣으면 바로 확인합니다');
+    facts([]); $('#pvNote').innerHTML = ''; $('#pvOpt').textContent = '';
+    $('#barNote').innerHTML = cur.error ? escH(cur.error) : barKindNote(null);
+    $('#barNote').className = 'note' + (cur.error ? ' bad' : '');
+    paintSaveUi(); drawMini(null); syncBars();
+    return;
+  }
+  drawPreview(cur.sc);
+  drawMini(cur.sc);
+  const j = judge(S.bk), r = cur.r, c = cur.check, kind = BAR.KINDS[S.bk];
+  $('#pvOpt').textContent = kind.name;
+  if (!c.ok) setCheck('bad', '다시 읽어 보니 넣은 번호와 다르게 읽힙니다', '막대와 바탕의 색 차이를 크게 해 보세요');
+  else if (j.level === 'bad') setCheck('bad', '막대는 맞게 그려졌지만 리더기가 못 읽을 수 있습니다', '아래 빨간 안내를 먼저 고쳐 주세요');
+  else setCheck(j.level === 'warn' ? 'warn' : 'ok', '다시 읽어 보니 넣은 번호와 똑같이 나옵니다', '읽은 값 ' + escH(c.text) + ' · ' + kind.name + ' · 막대 ' + fmtN(r.mods.length) + '칸');
+  const xmm = +S.x || 0.33;
+  const f = [['종류', kind.name], ['담은 것', escH(r.full), r.full], ['가로 (막대 ' + xmm + 'mm)', '약 ' + r1(cur.sc.W * xmm / 10) + 'cm']];
+  const p = pfxForKind(S.bk, r.full);
+  if (p) f.push(['앞자리', escH(p.code + ' · ' + pfxShort(p)), p.name]);
+  else f.push(['확인 숫자', S.bk === 'code128' ? '안에 들어 있음' : (S.c39 ? '붙임' : '없음')]);
+  facts(f);
+  $('#barNote').innerHTML = barKindNote(cur);
+  $('#barNote').className = 'note';
+  $('#pvNote').innerHTML = j.notes.join('<br>');
+  $('#pvNote').className = 'note' + (j.level === 'bad' ? ' bad' : j.level === 'warn' ? ' warn' : '');
+  if (!FNAME_DIRTY) $('#fname').value = cur.name || 'barcode';
+  paintSaveUi();
+  syncBars();
+}
+function barKindNote(cur) {
+  const k = S.kind === 'bulk' ? S.bulkBk : S.bk;
+  const out = [];
+  if (cur && cur.r && cur.r.added) out.push('마지막 <b>확인 숫자 ' + cur.r.full.slice(-1) + '</b>' + eunN(cur.r.full.slice(-1)) + ' 앞자리로 계산해 자동으로 붙였습니다.');
+  if (cur && cur.r && isGoods(k)) {
+    const p = pfxForKind(k, cur.r.full);
+    if (p && p.t === 0) out.push('앞자리 <b>' + escH(p.code) + '</b>' + eunN(p.code) + ' ' + escH(pfxShort(p)) + ' GS1 기관이 내준 번호라는 뜻입니다(원산지 아님).');
+  }
+  if (isGoods(k)) out.push('<b>판매할 상품이라면 발급받은 번호를 넣으세요.</b> 마음대로 지은 번호는 다른 상품과 겹칠 수 있습니다. 가게 안 관리용이라면 Code 128이 편합니다.');
+  if (k === 'code39') out.push('Code 39는 소문자를 대문자로 바꿔 담습니다. 글자가 많으면 바코드가 길어지니 Code 128을 권합니다.');
+  return out.join(' ');
+}
+
+/* ── 저장 ── */
+function unitMM() { return +S.x || 0.33; }
+function pngK(cur, target) {
+  if (target === 'cm') {
+    const mm = unitMM();
+    const k = Math.max(1, Math.round(mm / 25.4 * 300));
+    return { k, dpi: k * 25.4 / mm };
+  }
+  const t = +target || 1000;
+  return { k: Math.max(1, Math.round(t / cur.sc.W)), dpi: 0 };
+}
+function canvasBlob(cv, type, q) { return new Promise(res => cv.toBlob(b => res(b), type, q)); }
+async function rasterFile(cur, fmt, target) {
+  const { k, dpi } = pngK(cur, target);
+  const W = Math.round(cur.sc.W * k), H = Math.round(cur.sc.H * k);
+  if (W * H > 16.7e6 || W > 16384 || H > 16384) throw new Error('size');
+  const jpg = fmt === 'jpg';
+  const cv = sceneCanvas(cur.sc, k, jpg ? '#ffffff' : null);
+  let blob = await canvasBlob(cv, jpg ? 'image/jpeg' : 'image/png', 0.95);
+  cv.width = 0;
+  if (!blob) throw new Error('blob');
+  if (dpi) {
+    const u = new Uint8Array(await blob.arrayBuffer());
+    blob = new Blob([jpg ? setJpegDpi(u, Math.round(dpi)) : setPngDpi(u, dpi)], { type: blob.type });
+  }
+  return { blob, w: W, h: H, dpi };
+}
+function setJpegDpi(u, dpi) {
+  if (u[0] !== 0xFF || u[1] !== 0xD8) return u;
+  const isJfif = u[2] === 0xFF && u[3] === 0xE0 && u[6] === 0x4A && u[7] === 0x46 && u[8] === 0x49 && u[9] === 0x46 && u[10] === 0;
+  if (isJfif) { const o = u.slice(); o[13] = 1; o[14] = dpi >> 8; o[15] = dpi & 255; o[16] = dpi >> 8; o[17] = dpi & 255; return o; }
+  const app0 = new Uint8Array([0xFF, 0xE0, 0, 16, 0x4A, 0x46, 0x49, 0x46, 0, 1, 1, 1, dpi >> 8, dpi & 255, dpi >> 8, dpi & 255, 0, 0]);
+  const o = new Uint8Array(u.length + app0.length);
+  o.set(u.subarray(0, 2), 0); o.set(app0, 2); o.set(u.subarray(2), 2 + app0.length);
+  return o;
+}
+function setPngDpi(u, dpi) {
+  if (u[0] !== 0x89 || u[1] !== 0x50) return u;
+  const ppm = Math.round(dpi / 0.0254);
+  const parts = [u.subarray(0, 8)];
+  let p = 8, ins = false;
+  const dv = new DataView(u.buffer, u.byteOffset, u.byteLength);
+  while (p + 12 <= u.length) {
+    const len = dv.getUint32(p), type = String.fromCharCode(u[p + 4], u[p + 5], u[p + 6], u[p + 7]);
+    const end = p + 12 + len;
+    if (type !== 'pHYs') parts.push(u.subarray(p, end));
+    if (type === 'IHDR' && !ins) {
+      const c = new Uint8Array(21), cd = new DataView(c.buffer);
+      cd.setUint32(0, 9); c.set([0x70, 0x48, 0x59, 0x73], 4);
+      cd.setUint32(8, ppm); cd.setUint32(12, ppm); c[16] = 1;
+      cd.setUint32(17, crc32(c.subarray(4, 17)));
+      parts.push(c); ins = true;
+    }
+    p = end;
+  }
+  const total = parts.reduce((a, b) => a + b.length, 0), o = new Uint8Array(total);
+  let q = 0; for (const b of parts) { o.set(b, q); q += b.length; }
+  return o;
+}
+function svgFile(cur) { return { blob: new Blob([sceneSvg(cur.sc, { mm: unitMM() })], { type: 'image/svg+xml' }) }; }
+/* A4 칸 나누기 — 바코드 모양에 맞춰 몇 가지 배치를 미리 계산한다 */
+const A4 = { w: 210, h: 297, m: 10 };
+function gridOptions(sc) {
+  const wide = sc.W / sc.H > 1.6;
+  const list = wide ? [[1, 6], [2, 6], [2, 8], [3, 10], [3, 13], [4, 16]] : [[2, 3], [3, 4], [4, 5], [4, 6], [5, 7], [6, 9]];
+  return list.map(([c, r]) => {
+    const cw = (A4.w - 2 * A4.m) / c, ch = (A4.h - 2 * A4.m) / r, pad = Math.min(cw, ch) * 0.08 + 1.2;
+    const s = Math.min((cw - 2 * pad) / sc.W, (ch - 2 * pad) / sc.H);
+    return { k: c + 'x' + r, c, r, cw, ch, s, side: s * sc.W };
+  });
+}
+async function pdfA4(pdf, scenes, opt) {
+  /* scenes: [{sc, form}] 한 칸에 하나씩, 칸 수만큼 채우면 다음 쪽 */
+  const g = opt.grid, per = g.c * g.r;
+  for (let p = 0; p * per < scenes.length; p++) {
+    const items = [], lines = [];
+    for (let i = 0; i < per && p * per + i < scenes.length; i++) {
+      const it = scenes[p * per + i], col = i % g.c, row = Math.floor(i / g.c);
+      const s = Math.min((g.cw - 2 * opt.pad) / it.sc.W, (g.ch - 2 * opt.pad) / it.sc.H);
+      const w = it.sc.W * s, h = it.sc.H * s;
+      items.push({ form: it.form, sx: s, sy: s, x: A4.m + col * g.cw + (g.cw - w) / 2, y: A4.m + row * g.ch + (g.ch - h) / 2, w, h });
+    }
+    if (opt.cut) {
+      const rows = Math.ceil(Math.min(per, scenes.length - p * per) / g.c);
+      for (let c = 0; c <= g.c; c++) lines.push([A4.m + c * g.cw, A4.m, A4.m + c * g.cw, A4.m + rows * g.ch]);
+      for (let r = 0; r <= rows; r++) lines.push([A4.m, A4.m + r * g.ch, A4.m + g.c * g.cw, A4.m + r * g.ch]);
+    }
+    await pdf.page(A4.w, A4.h, items, lines);
+    if (opt.prog) opt.prog((p + 1) * per / scenes.length);
+  }
+}
+async function pdfFile(cur) {
+  const pdf = new PdfW();
+  if (S.pdf === 'a4') {
+    const opts = gridOptions(cur.sc), g = opts.find(o => o.k === S.a4) || opts[1];
+    const form = await pdf.form(cur.sc, Math.min(48, g.s / 25.4 * 600));
+    const n = g.c * g.r;
+    await pdfA4(pdf, new Array(n).fill({ sc: cur.sc, form }), { grid: g, pad: Math.min(g.cw, g.ch) * 0.08 + 1.2, cut: S.cut });
+    return { blob: pdf.blob($('#fname').value || 'barcode'), grid: g };
+  }
+  const mm = unitMM();
+  const form = await pdf.form(cur.sc, Math.min(48, mm / 25.4 * 600));
+  await pdf.page(cur.sc.W * mm, cur.sc.H * mm, [{ form, sx: mm, sy: mm, x: 0, y: 0, w: cur.sc.W * mm, h: cur.sc.H * mm }]);
+  return { blob: pdf.blob($('#fname').value || 'barcode'), mm };
+}
+function outName(ext) { return cleanName($('#fname').value || (CUR && CUR.name) || 'barcode') + '.' + ext; }
+function setSaving(on, pct) {
+  SAVING = on;
+  $('#saveBar').classList.toggle('hide', !on);
+  $('#saveBar i').style.width = (pct || 0) + '%';
+  paintSaveUi();
+}
+const DONE = {
+  show(msg, title, steps) {
+    $('#doneMsg').innerHTML = msg;
+    $('#doneTitle').textContent = title || '저장했습니다';
+    $('#doneSteps').innerHTML = (steps || []).map(s => '<li>' + s + '</li>').join('');
+    $('#doneCard').classList.remove('hide');
+    clearTimeout(this.t);
+    this.t = setTimeout(() => $('#doneCard').scrollIntoView({ behavior: 'smooth', block: 'center' }), 250);
+  },
+  hide() { $('#doneCard').classList.add('hide'); }
+};
+const SCAN_STEP = '인쇄·납품하기 전에 <b>실제 리더기나 바코드 앱으로</b> 찍어 읽히는지 확인하세요.';
+async function saveOne() {
+  const cur = CUR; if (!cur || !cur.sc || SAVING) return;
+  setSaving(true, 30);
+  try {
+    let f, msg; const steps = [];
+    const sizeTxt = '가로 ' + r1(cur.sc.W * unitMM() / 10) + 'cm';
+    if (S.fmt === 'png' || S.fmt === 'jpg') {
+      f = await rasterFile(cur, S.fmt, S.px);
+      f.name = outName(S.fmt);
+      msg = '<b>' + escH(f.name) + '</b> (' + f.w + '×' + f.h + ' · ' + fmtSize(f.blob.size) + ')를 저장했습니다.';
+      if (f.dpi) steps.push('파일에 <b>' + Math.round(f.dpi) + 'dpi</b>를 적어 두었습니다. 한글·워드에 넣으면 정한 크기(' + sizeTxt + ')로 들어갑니다.');
+    } else if (S.fmt === 'svg') {
+      f = svgFile(cur); f.name = outName('svg');
+      msg = '<b>' + escH(f.name) + '</b> (벡터 · ' + sizeTxt + ' · ' + fmtSize(f.blob.size) + ')를 저장했습니다.';
+      steps.push('SVG는 크기를 키워도 깨지지 않습니다. 디자인 프로그램·인쇄소에 그대로 넘기세요. 크기를 바꿀 때는 <b>가로·세로 비율을 그대로</b> 두세요.');
+      if (cur.sc.layers.some(l => l.t === 'text')) steps.push('아래 숫자·위 글자는 글꼴 이름으로 들어 있어, 그 글꼴이 없는 컴퓨터에서는 비슷한 글꼴로 보입니다. 모양까지 고정하려면 PDF로 저장하세요.');
+    } else {
+      f = await pdfFile(cur); f.name = outName('pdf');
+      msg = '<b>' + escH(f.name) + '</b> (' + fmtSize(f.blob.size) + ')를 저장했습니다.';
+      if (f.grid) steps.push('A4 한 장에 <b>' + (f.grid.c * f.grid.r) + '개</b>(한 개 가로 약 ' + r1(f.grid.side / 10) + 'cm)를 배치했습니다. 인쇄할 때 <b>「실제 크기(100%)」</b>를 고르세요.');
+      else steps.push('종이 크기를 바코드에 딱 맞췄습니다(' + sizeTxt + '). 인쇄할 때 <b>「실제 크기(100%)」</b>로 뽑으면 정한 굵기로 나옵니다.');
+    }
+    setSaving(true, 100);
+    if (download(f.blob, f.name) === false) return;
+    steps.push(SCAN_STEP);
+    DONE.show(msg, '바코드를 저장했습니다', steps);
+  } catch (e) { toast(e && e.message === 'size' ? '그림이 너무 큽니다 — 크기를 한 단계 줄여 주세요' : '저장하지 못했습니다 — 다시 한 번 눌러 주세요', 4200); }
+  finally { setSaving(false); }
+}
+async function copyImg() {
+  const cur = CUR; if (!cur || !cur.sc) return;
+  const target = S.px === 'cm' ? '1000' : S.px;
+  try {
+    if (!navigator.clipboard || !window.ClipboardItem) throw new Error('no');
+    const p = rasterFile(cur, 'png', target).then(f => f.blob);
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': p })]);
+    toast('그림을 복사했습니다 — 한글·PPT·카톡 창에서 붙여 넣으세요(Ctrl+V)', 3600);
+  } catch (e) { toast('이 브라우저는 그림 복사를 지원하지 않습니다 — 「저장하기」를 눌러 주세요', 3800); }
+}
+async function shareImg() {
+  const cur = CUR; if (!cur || !cur.sc || SAVING) return;
+  try {
+    const f = await rasterFile(cur, 'png', S.px === 'cm' ? '1000' : S.px);
+    const file = new File([f.blob], outName('png'), { type: 'image/png' });
+    if (!navigator.canShare || !navigator.canShare({ files: [file] })) { toast('이 브라우저는 공유 창을 열 수 없습니다 — 「저장하기」를 눌러 주세요', 3800); return; }
+    await navigator.share({ files: [file] });
+    DONE.show('공유 창으로 <b>' + escH(file.name) + '</b>를 넘겼습니다. 「이미지 저장」을 고르면 사진첩에 들어갑니다.', '공유 창을 열었습니다', [SCAN_STEP]);
+  } catch (e) { if (e && e.name !== 'AbortError') toast('공유하지 못했습니다 — 「저장하기」를 눌러 주세요', 3600); }
+}
+
+/* ════ 여러 개 한 번에 ════ */
+const BULK = { rows: [], fileName: '', items: [], bad: [], max: 1000 };
+function parseBulkText(t) {
+  const lines = String(t || '').replace(/\r\n?/g, '\n').split('\n');
+  while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+  return lines.map(l => l.split('\t'));
+}
+function looksContent(v) { v = String(v || '').trim(); return /^\d{6,}$|^[A-Z0-9][A-Z0-9-]{3,}$/i.test(v) && /\d/.test(v); }
+function guessCols(rows) {
+  const w = rows.reduce((a, r) => Math.max(a, r.length), 0);
+  let head = false;
+  if (rows.length > 1 && w > 0) {
+    const r0 = rows[0].map(v => String(v || '').trim());
+    const hasHeadWord = r0.some(v => /^(번호|코드|바코드|품번|품명|상품|상품명|이름|제목|관리번호|자산번호|code|barcode|name|no\.?|sku|id)$/i.test(v));
+    const contentBelow = rows.slice(1, 6).some(r => r.some(looksContent));
+    head = hasHeadWord || (contentBelow && !r0.some(looksContent) && r0.every(v => v.length > 0 && v.length < 16));
+  }
+  const body = head ? rows.slice(1) : rows;
+  let best = 0, bestScore = -1;
+  for (let c = 0; c < w; c++) {
+    let sc = 0;
+    for (const r of body.slice(0, 50)) { const v = String(r[c] == null ? '' : r[c]).trim(); if (v) sc += looksContent(v) ? 3 : 1; }
+    if (sc > bestScore) { bestScore = sc; best = c; }
+  }
+  let nameCol = -1;
+  for (let c = 0; c < w; c++) if (c !== best) { const filled = body.slice(0, 30).filter(r => String(r[c] == null ? '' : r[c]).trim()).length; if (filled >= Math.min(3, body.length) * 0.6) { nameCol = c; break; } }
+  return { head, col: best, nameCol, w };
+}
+function colLabel(i) { let s = ''; i++; while (i > 0) { const r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = (i - 1 - r) / 26; } return s; }
+function setBulkRows(rows) {
+  BULK.rows = rows;
+  const g = guessCols(rows);
+  $('#bulkHead').checked = g.head;
+  const opts = [];
+  const r0 = rows[0] || [];
+  for (let c = 0; c < g.w; c++) opts.push('<option value="' + c + '">' + colLabel(c) + '열' + (g.head && r0[c] ? ' · ' + escH(String(r0[c]).slice(0, 14)) : '') + '</option>');
+  $('#bulkCol').innerHTML = opts.join('');
+  $('#bulkNameCol').innerHTML = '<option value="-1">없음</option>' + opts.join('');
+  $('#bulkCol').value = String(g.col); $('#bulkNameCol').value = String(g.nameCol);
+  $('#bulkColRow').classList.toggle('hide', g.w < 2 && !g.head);
+  buildBulk();
+}
+function bulkScene(it) {
+  const r = BAR.make(S.bulkBk, it.value, { check: S.c39 });
+  if (r.error) return { error: r.msg || '만들 수 없는 값' };
+  return { sc: composeBar(r, design(it.name)), r, text: r.full };
+}
+function buildBulk() {
+  const rows = BULK.rows, head = $('#bulkHead').checked;
+  const col = +$('#bulkCol').value || 0, nc = +$('#bulkNameCol').value;
+  const items = [], bad = [];
+  const body = head ? rows.slice(1) : rows;
+  body.forEach((r, i) => {
+    const v = cellText(r[col]).trim();
+    if (!v) return;
+    const nm = nc >= 0 ? cellText(r[nc]).trim() : '';
+    items.push({ value: v, name: nm.slice(0, 30), row: i + (head ? 2 : 1) });
+  });
+  const over = items.length > BULK.max;
+  BULK.items = items.slice(0, BULK.max);
+  for (const it of BULK.items) { const r = BAR.make(S.bulkBk, it.value, { check: S.c39 }); if (r.error) { it.err = r.msg || '만들 수 없는 값'; bad.push(it); } }
+  BULK.bad = bad;
+  const n = BULK.items.length, okN = n - bad.length;
+  const msg = [];
+  if (!rows.length) msg.push('엑셀·CSV 파일을 넣거나, 한 줄에 하나씩 붙여 넣으세요.');
+  else {
+    msg.push('<b>' + fmtN(okN) + '개</b>를 만듭니다' + (BULK.fileName ? ' · ' + escH(BULK.fileName) : '') + '.');
+    if (over) msg.push('한 번에 ' + fmtN(BULK.max) + '개까지 만듭니다 — 나머지 ' + fmtN(items.length - BULK.max) + '개는 나눠서 넣어 주세요.');
+    if (bad.length) {
+      msg.push('<b style="color:var(--danger)">' + bad.length + '개는 건너뜁니다</b> — ' + bad.slice(0, 3).map(b => b.row + '번째 줄(' + escH(b.value.slice(0, 16)) + '): ' + escH(b.err)).join(' / ') + (bad.length > 3 ? ' …' : ''));
+      if (bad.some(b => /^\d+$/.test(b.value))) msg.push('엑셀에서 맨 앞 0이 사라졌다면 그 열의 셀 서식을 「텍스트」로 바꾼 뒤 다시 넣어 주세요.');
+    }
+  }
+  $('#bulkNote').innerHTML = msg.join('<br>');
+  paintBulkPrev();
+  renderBulkPreview();
+  paintSaveUi();
+  syncBars();
+}
+function paintBulkPrev() {
+  const box = $('#bulkPrev');
+  box.innerHTML = '';
+  for (const it of BULK.items.slice(0, 8)) {
+    const d = document.createElement('div'); d.className = 'bp' + (it.err ? ' bad' : '');
+    const res = it.err ? null : bulkScene(it);
+    if (res && res.sc) d.appendChild(sceneCanvas(res.sc, Math.min(240 / res.sc.W, 240 / res.sc.H), '#ffffff'));
+    const b = document.createElement('b'); b.textContent = it.err ? '✕ ' + it.value : (it.name || it.value); d.appendChild(b);
+    box.appendChild(d);
+  }
+}
+/* 여러 개일 때 미리보기 칸은 첫 번째 것을 보여 준다 */
+function renderBulkPreview() {
+  CUR = null;
+  const it = BULK.items.find(x => !x.err);
+  $('#barNote').innerHTML = barKindNote(null); $('#barNote').className = 'note';
+  if (!it) {
+    $('#pvEmpty').classList.remove('hide'); $('#pv').classList.add('hide');
+    $('#pvEmptyTxt').textContent = '명단을 넣으면 첫 번째 것을 여기서 보여 줍니다';
+    setCheck('', '하나씩 다시 읽어 확인합니다', '저장할 때 전부 확인합니다'); facts([]); $('#pvNote').innerHTML = ''; $('#pvOpt').textContent = '';
+    drawMini(null);
+    return;
+  }
+  const res = bulkScene(it);
+  $('#pvEmpty').classList.add('hide'); $('#pv').classList.remove('hide');
+  drawPreview(res.sc); drawMini(res.sc);
+  const ok = verifyBar(res.sc, res.r).ok, j = judge(S.bulkBk);
+  setCheck(ok ? (j.level === 'ok' ? 'ok' : j.level) : 'bad', ok ? '첫 번째 것을 다시 읽어 보니 넣은 번호와 같습니다' : '첫 번째 것이 다시 읽히지 않습니다', '저장할 때 ' + fmtN(BULK.items.filter(x => !x.err).length) + '개 모두 확인합니다');
+  $('#pvOpt').textContent = '1번째 · ' + (it.name || it.value).slice(0, 20);
+  facts([['종류', BAR.KINDS[S.bulkBk].name], ['개수', fmtN(BULK.items.length) + '개']]);
+  $('#pvNote').innerHTML = j.notes.join('<br>');
+  $('#pvNote').className = 'note' + (j.level === 'bad' ? ' bad' : j.level === 'warn' ? ' warn' : '');
+}
+async function saveBulk() {
+  const list = BULK.items.filter(it => !it.err);
+  if (!list.length || SAVING) return;
+  setSaving(true, 1);
+  try {
+    const failed = [];
+    if (S.bulkOut === 'zip') {
+      const files = [], used = new Set();
+      for (let i = 0; i < list.length; i++) {
+        const it = list[i], res = bulkScene(it);
+        if (!res.sc) { failed.push(it); continue; }
+        if (!verifyBar(res.sc, res.r).ok) failed.push(it);
+        let data; const ext = S.bulkFmt;
+        if (ext === 'svg') data = te8.encode(sceneSvg(res.sc, { mm: unitMM() }));
+        else { const f = await rasterFile({ sc: res.sc }, ext, S.bulkPx); data = new Uint8Array(await f.blob.arrayBuffer()); }
+        let base = cleanName(it.name ? it.name + '_' + it.value : it.value) || ('바코드_' + (i + 1));
+        base = String(i + 1).padStart(String(list.length).length, '0') + '_' + base;
+        let nm = base + '.' + ext, k = 2;
+        while (used.has(nm)) nm = base + '(' + (k++) + ').' + ext;
+        used.add(nm);
+        files.push({ name: nm, data });
+        if (i % 4 === 3) { setSaving(true, Math.round((i + 1) / list.length * 95)); await sleep0(); }
+      }
+      const zip = zipStore(files);
+      const name = '바코드_' + files.length + '개.zip';
+      setSaving(true, 100);
+      if (download(zip, name) === false) return;
+      DONE.show('바코드 <b>' + files.length + '개</b>를 <b>' + escH(name) + '</b> (' + fmtSize(zip.size) + ') 하나로 저장했습니다.', '모두 저장했습니다', bulkSteps(failed));
+    } else {
+      const pdf = new PdfW(), scenes = [];
+      const first = bulkScene(list[0]);
+      const opts = gridOptions(first.sc), g = opts.find(o => o.k === S.bulkGrid) || opts[1];
+      const ppu = Math.min(48, g.s / 25.4 * 600);
+      for (let i = 0; i < list.length; i++) {
+        const res = bulkScene(list[i]);
+        if (!res.sc) { failed.push(list[i]); continue; }
+        if (!verifyBar(res.sc, res.r).ok) failed.push(list[i]);
+        scenes.push({ sc: res.sc, form: await pdf.form(res.sc, ppu) });
+        if (i % 4 === 3) { setSaving(true, Math.round((i + 1) / list.length * 80)); await sleep0(); }
+      }
+      await pdfA4(pdf, scenes, { grid: g, pad: Math.min(g.cw, g.ch) * 0.08 + 1.2, cut: S.cut });
+      const blob = pdf.blob('바코드 모음');
+      const name = '바코드_' + scenes.length + '개_A4.pdf';
+      setSaving(true, 100);
+      if (download(blob, name) === false) return;
+      const pages = Math.ceil(scenes.length / (g.c * g.r));
+      DONE.show('바코드 <b>' + scenes.length + '개</b>를 A4 <b>' + pages + '쪽</b>에 배치해 <b>' + escH(name) + '</b> (' + fmtSize(blob.size) + ')로 저장했습니다.', '모두 저장했습니다',
+        ['한 장에 ' + (g.c * g.r) + '개 · 한 개 가로 약 ' + r1(g.side / 10) + 'cm입니다. 인쇄할 때 <b>「실제 크기(100%)」</b>를 고르세요.'].concat(bulkSteps(failed)));
+    }
+  } catch (e) { toast('저장하지 못했습니다 — 개수를 줄여 다시 해 보세요', 4200); }
+  finally { setSaving(false); }
+}
+function bulkSteps(failed) {
+  const s = [];
+  if (BULK.bad.length) s.push('만들 수 없는 값 <b>' + BULK.bad.length + '개</b>는 건너뛰었습니다(위 안내 참고).');
+  if (failed.length) s.push('<b style="color:var(--danger)">다시 읽기에 실패한 ' + failed.length + '개</b>가 있습니다 — 색을 바꾸고 다시 만들어 주세요: ' + failed.slice(0, 3).map(f => escH(f.name || f.value)).join(', '));
+  else s.push('만든 것을 하나씩 다시 읽어 보니 모두 넣은 번호와 같았습니다.');
+  s.push('뽑은 뒤 앞·중간·끝에서 하나씩 <b>리더기나 바코드 앱으로</b> 찍어 보세요.');
+  return s;
+}
+/* ZIP(무압축 저장) — PNG·JPG 는 이미 압축돼 있다. 이름은 UTF-8 표시(0x0800) */
+function zipStore(files) {
+  const te = new TextEncoder(), parts = [], cen = [];
+  let off = 0;
+  const d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+  for (const f of files) {
+    const nm = te.encode(f.name), crc = crc32(f.data), sz = f.data.length;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, crc, true); h.setUint32(18, sz, true); h.setUint32(22, sz, true);
+    h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+    parts.push(h.buffer, nm, f.data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, dt, true); c.setUint16(14, dd, true); c.setUint32(16, crc, true); c.setUint32(20, sz, true); c.setUint32(24, sz, true);
+    c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    cen.push(c.buffer, nm);
+    off += 30 + nm.length + sz;
+  }
+  const cenSize = cen.reduce((a, b) => a + (b.byteLength || b.length), 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, cenSize, true); e.setUint32(16, off, true);
+  return new Blob(parts.concat(cen, [e.buffer]), { type: 'application/zip' });
+}
+async function loadBulkFile(file) {
+  try {
+    const wb = await readWorkbook(file);
+    const sh = (wb.sheets || []).find(s => !s.hidden && s.rows && s.rows.length) || (wb.sheets || [])[0];
+    if (!sh || !sh.rows.length) { toast('표에서 내용을 찾지 못했습니다', 3200); return; }
+    BULK.fileName = file.name + (wb.sheets.length > 1 ? ' · 「' + sh.name + '」 시트' : '');
+    $('#bulkText').value = '';
+    setBulkRows(sh.rows.map(r => r.map(v => v == null ? '' : v)));
+  } catch (e) { toast((e && e.message) || '파일을 읽지 못했습니다', 4200); }
+}
+
+/* ════ 화면 칠하기 ════ */
+function segOn(sel, v) { $$(sel + ' button').forEach(b => b.classList.toggle('on', b.dataset.v === String(v))); }
+function swatches(sel, list, key, label) {
+  $(sel).innerHTML = list.map(c => {
+    if (c === 'transparent') return '<button class="sw" type="button" data-v="transparent" aria-label="투명"><i class="chkb"></i></button>';
+    return '<button class="sw" type="button" data-v="' + c + '" aria-label="' + c + '"><i style="background:' + c + (c === '#ffffff' ? ';border:1px solid #ccd' : '') + '"></i></button>';
+  }).join('') + '<label class="sw" aria-label="' + label + ' 직접 고르기"><i style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"></i><input type="color" data-k="' + key + '"></label>';
+}
+function paintSw(sel, v) {
+  let hit = false;
+  $$(sel + ' button.sw').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); if (on) hit = true; });
+  const lab = $(sel + ' label.sw'); lab.classList.toggle('on', !hit);
+  const inp = lab.querySelector('input'); if (/^#[0-9a-f]{6}$/i.test(v)) inp.value = v;
+  if (!hit && /^#[0-9a-f]{6}$/i.test(v)) lab.querySelector('i').style.background = v;
+}
+const PH = { code128: '예: BOX-2026-0001', ean13: '숫자 12자리 (13번째는 자동)', ean8: '숫자 7자리 (8번째는 자동)', upca: '숫자 11자리 (12번째는 자동)', code39: '예: ABC-123', itf14: '숫자 13자리 (14번째는 자동)' };
+function paintUi() {
+  segOn('#segKind', S.kind);
+  const bulk = S.kind === 'bulk', k = bulk ? S.bulkBk : S.bk;
+  $('#barBox').classList.toggle('hide', bulk);
+  $('#bulkBox').classList.toggle('hide', !bulk);
+  $$('#barKinds .chip').forEach(b => b.classList.toggle('on', b.dataset.v === S.bk));
+  $('#barHint').textContent = BAR.KINDS[S.bk].hint;
+  $('#c39row').classList.toggle('hide', k !== 'code39');
+  $('#f_c39').checked = S.c39;
+  $('#f_bar').inputMode = ['code128', 'code39'].includes(S.bk) ? 'text' : 'numeric';
+  $('#f_bar').placeholder = PH[S.bk];
+  $('#bulkBk').value = S.bulkBk;
+  paintSw('#bfgSw', S.bfg); paintSw('#bbgSw', S.bbg);
+  segOn('#segBarH', S.barH); $('#barText').checked = S.barText;
+  $('#bearerRow').classList.toggle('hide', k !== 'itf14');
+  $('#bearer').checked = S.bearer;
+  paintSaveUi();
+}
+function oneSummary(cur) {
+  const nm = escH(cleanName($('#fname').value || cur.name || 'barcode'));
+  let size;
+  if (S.fmt === 'png' || S.fmt === 'jpg') { const t = pngK(cur, S.px); size = Math.round(cur.sc.W * t.k) + '×' + Math.round(cur.sc.H * t.k) + 'px'; }
+  else if (S.fmt === 'pdf' && S.pdf === 'a4') { const g = gridOptions(cur.sc).find(o => o.k === S.a4); size = 'A4 · ' + (g ? g.c * g.r : '') + '개'; }
+  else size = '가로 ' + r1(cur.sc.W * unitMM() / 10) + 'cm';
+  return '<span><b>' + S.fmt.toUpperCase() + '</b></span><span><b>' + size + '</b></span><span>' + nm + '.' + S.fmt + '</span>';
+}
+function paintSaveUi() {
+  const bulk = S.kind === 'bulk';
+  $('#oneSave').classList.toggle('hide', bulk);
+  $('#bulkSave').classList.toggle('hide', !bulk);
+  segOn('#segFmt', S.fmt); segOn('#segPx', S.px); segOn('#segPdf', S.pdf); segOn('#segX', S.x);
+  $('#pxRow').classList.toggle('hide', !(S.fmt === 'png' || S.fmt === 'jpg'));
+  const needX = S.fmt === 'svg' || (S.fmt === 'pdf' && S.pdf === 'one') || ((S.fmt === 'png' || S.fmt === 'jpg') && S.px === 'cm');
+  $('#xRow').classList.toggle('hide', !needX);
+  $('#pdfRow').classList.toggle('hide', S.fmt !== 'pdf');
+  const cur = CUR && CUR.sc ? CUR : null;
+  const okOne = !!cur && !bulk;
+  $('#saveBtn').disabled = !okOne || SAVING; $('#copyBtn').disabled = !okOne || SAVING; $('#shareBtn').disabled = !okOne || SAVING;
+  $('#saveBtn').textContent = SAVING ? '만드는 중…' : (S.fmt.toUpperCase() + '로 저장하기');
+  $('#copyBtn').classList.toggle('hide', S.fmt === 'svg' || S.fmt === 'pdf');
+  $('#oneSum').innerHTML = cur ? oneSummary(cur) : '';
+  if (cur) {
+    if (S.fmt === 'png' || S.fmt === 'jpg') {
+      const t = pngK(cur, S.px);
+      $('#pxHint').textContent = Math.round(cur.sc.W * t.k) + '×' + Math.round(cur.sc.H * t.k) + 'px' + (t.dpi ? ' · ' + Math.round(t.dpi) + 'dpi' : '');
+    }
+    const xmm = unitMM();
+    $('#xInfo').innerHTML = '가로 약 <b>' + r1(cur.sc.W * xmm / 10) + 'cm</b> × 세로 약 <b>' + r1(cur.sc.H * xmm / 10) + 'cm</b>' + (cur.r && cur.r.ean ? ' · 상품 바코드 표준은 0.33mm(100%), 허용 0.264~0.66mm' : '');
+    if (S.fmt === 'pdf') {
+      const opts = gridOptions(cur.sc);
+      if (!opts.some(o => o.k === S.a4)) S.a4 = opts[1].k;
+      $('#a4Grid').innerHTML = opts.map(o => '<button class="chip' + (o.k === S.a4 ? ' on' : '') + '" type="button" data-v="' + o.k + '">' + (o.c * o.r) + '개<small>' + o.c + '×' + o.r + ' · ' + r1(o.side / 10) + 'cm</small></button>').join('');
+      $('#a4Grid').classList.toggle('hide', S.pdf !== 'a4');
+    }
+  } else { $('#pxHint').textContent = ''; $('#xInfo').textContent = ''; }
+  /* 여러 개 */
+  segOn('#segBulkOut', S.bulkOut); segOn('#segBulkFmt', S.bulkFmt); segOn('#segBulkPx', S.bulkPx);
+  $('#bulkZipRow').classList.toggle('hide', S.bulkOut !== 'zip');
+  $('#segBulkPx').classList.toggle('hide', S.bulkFmt === 'svg');
+  $('#bulkPdfRow').classList.toggle('hide', S.bulkOut !== 'pdf');
+  $('#cutLines').checked = S.cut;
+  const okList = BULK.items.filter(it => !it.err);
+  if (bulk && okList.length) {
+    const res = bulkScene(okList[0]);
+    if (res.sc) {
+      const opts = gridOptions(res.sc);
+      if (!opts.some(o => o.k === S.bulkGrid)) S.bulkGrid = opts[1].k;
+      $('#bulkGrid').innerHTML = opts.map(o => '<button class="chip' + (o.k === S.bulkGrid ? ' on' : '') + '" type="button" data-v="' + o.k + '">' + (o.c * o.r) + '개<small>' + o.c + '×' + o.r + ' · ' + r1(o.side / 10) + 'cm</small></button>').join('');
+      const g = opts.find(o => o.k === S.bulkGrid);
+      $('#bulkGridHint').textContent = 'A4 ' + Math.ceil(okList.length / (g.c * g.r)) + '쪽';
+    }
+  }
+  $('#bulkSaveBtn').disabled = !(bulk && okList.length) || SAVING;
+  $('#bulkSaveBtn').textContent = SAVING ? '만드는 중…' : (okList.length ? fmtN(okList.length) + '개 모두 저장하기' : '모두 저장하기');
+  $('#saveOpt').textContent = bulk ? (okList.length ? fmtN(okList.length) + '개' : '') : (cur ? (S.fmt === 'svg' || S.fmt === 'pdf' ? '벡터' : '') : '');
+}
+let chT = 0;
+function changed(now) {
+  clearTimeout(chT);
+  const go = () => { render(); saveOpt(); };
+  if (now) go(); else chT = setTimeout(go, 90);
+}
+
+/* 휴대폰 하단 막대 */
+function syncBars() {
+  const pc = window.matchMedia('(min-width:980px)').matches;
+  const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox' && document.activeElement.type !== 'color';
+  const valid = S.kind !== 'bulk' && CUR && CUR.sc;
+  const show = !pc && valid && !typing && !document.body.classList.contains('ia-lock') &&
+    !onScreen($('#pvCard')) && !onScreen($('#saveCard')) && onScreen($('#styleCard'));
+  if (valid) {
+    const good = CUR.check && CUR.check.ok;
+    $('#mbarTxt').className = 'mt' + (good ? '' : ' bad');
+    $('#mbarTxt').innerHTML = (good ? '✓ 읽기 확인' : '! 확인 필요') + '<small>' + BAR.KINDS[S.bk].name + '</small>';
+  }
+  $('#mbar').classList.toggle('on', !!show);
+  document.body.classList.toggle('mbar', !!show);
+}
+
+function fillExample() {
+  if (S.kind === 'bulk') {
+    $('#bulkText').value = S.bulkBk === 'code128' || S.bulkBk === 'code39'
+      ? '품번\t품명\nA-0001\t볼펜(검정)\nA-0002\t볼펜(빨강)\nA-0003\t형광펜\nB-0101\tA4 복사용지\nB-0102\t클립 소형\nC-0201\t테이프'
+      : '번호\t이름\n' + { ean13: ['880123456001', '880123456002', '880123456003'], ean8: ['9520001', '9520002', '9520003'], upca: ['00000000001', '00000000002', '00000000003'], itf14: ['1880123456001', '2880123456001', '3880123456001'] }[S.bulkBk].map((v, i) => v + '\t예시 ' + (i + 1)).join('\n');
+    BULK.fileName = '';
+    setBulkRows(parseBulkText($('#bulkText').value));
+    return;
+  }
+  $('#f_bar').value = { code128: 'BOX-2026-0001', ean13: '880123456001', ean8: '9520001', upca: '00000000001', code39: 'ABC-123', itf14: '1880123456001' }[S.bk];
+  FNAME_DIRTY = false;
+  changed(true);
+}
+
+/* ══ 인앱 브라우저 ══
+     ① 앱 안에서 열리면 사용을 막는 창을 띄워 브라우저를 옮기게 한다
+     ② 그래도 저장을 누르면 blob: 대신 data: 주소로 시도한다(10MB 까지)
+     ③ 아이폰은 사파리를 강제로 열 수 없어 주소 복사 + 메뉴 안내로 간다 */
+const UA = navigator.userAgent || '';
+const IA = {
+  naver: /NAVER\(inapp/i.test(UA),
+  kakao: /KAKAOTALK/i.test(UA),
+  line: /\bLine\//i.test(UA),
+  ios: /iPhone|iPad|iPod/i.test(UA),
+  android: /Android/i.test(UA)
+};
+IA.on = IA.naver || IA.kakao || IA.line ||
+  /Instagram|FBAN|FBAV|FB_IAB|DaumApps|everytimeApp|band\/|KAKAOSTORY/i.test(UA) ||
+  (IA.android && /;\s*wv\)/i.test(UA));
+const IA_MAX = 10 * 1048576;
+function externalUrl() {
+  const url = location.href;
+  if (IA.kakao) return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+  if (IA.line) return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'openExternalBrowser=1';
+  if (IA.android) return 'intent://' + url.replace(/^https?:\/\//i, '') +
+    '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+  return '';
+}
+function copyAddr(guide) {
+  const url = location.href;
+  const done = () => toast(guide ? '주소를 복사했습니다. 사파리를 열고 붙여 넣거나, 메뉴에서 「다른 브라우저로 열기」를 누르세요.' : '주소를 복사했습니다.', 5200);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, () => fallbackCopy(url, done)); return; }
+  } catch (e) { /* 아래로 */ }
+  fallbackCopy(url, done);
+}
+function fallbackCopy(text, done) {
+  const t = document.createElement('textarea');
+  t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+  try { document.execCommand('copy'); done(); } catch (e) { toast('주소를 길게 눌러 복사해 주세요.', 4200); }
+  t.remove();
+}
+/* 저장은 전부 이 한 곳을 거친다. 막혔으면 false */
+function download(blob, name) {
+  if (IA.on) return downloadInApp(blob, name);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return true;
+}
+function downloadInApp(blob, name) {
+  if (blob.size > IA_MAX) {
+    toast('앱 안에서는 10MB가 넘는 파일을 저장할 수 없습니다. 위쪽 「' + $('#iaGo').textContent + '」를 눌러 주세요.', 5600);
+    return false;
+  }
+  const go = href => {
+    const a = document.createElement('a');
+    a.href = href; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  const fr = new FileReader();
+  fr.onload = () => { try { go(fr.result); } catch (e) { /* 안내로 넘어간다 */ } };
+  fr.onerror = () => toast('앱 안에서는 저장이 막혀 있습니다. 위쪽 「' + $('#iaGo').textContent + '」를 눌러 주세요.', 5200);
+  fr.readAsDataURL(blob);
+  return true;
+}
+function initInApp() {
+  if (!IA.on) return;
+  const app = IA.naver ? (/NAVER\(inapp;\s*blog/i.test(UA) ? '네이버 블로그 앱' : '네이버 앱') : IA.kakao ? '카카오톡' : IA.line ? '라인' : '앱';
+  const copyOnly = IA.ios && !IA.kakao && !IA.line;
+  const chromeIntent = IA.android && !IA.kakao && !IA.line;
+  document.body.classList.add('inapp');
+  $('#iaMsg').textContent = app + ' 안에서는 만든 바코드를 저장할 수 없습니다.';
+  $('#doneInapp').classList.remove('hide');
+  $('#iaDesc').innerHTML = '<b>' + app + '</b> 안에서 열렸습니다. 이 화면에서는 ' +
+    '<b>그림·PDF를 내려받을 수 없습니다.</b> 다 만들어도 저장할 수 없으니 ' +
+    '<b>만들기 전에</b> 브라우저를 옮겨 주세요. 「번호 풀이」만 볼 거라면 그냥 봐도 됩니다.';
+  const steps = copyOnly
+    ? ['아래 <b>주소 복사</b>를 누르세요.',
+       '오른쪽 아래 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르거나, <b>사파리</b> 주소창에 붙여 넣으세요.']
+    : chromeIntent
+      ? ['아래 <b>크롬에서 열기</b>를 누르세요.',
+         '크롬이 없으면 오른쪽 위 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.']
+      : ['아래 <b>다른 브라우저로 열기</b>를 누르세요.',
+         '열리지 않으면 ' + (IA.ios ? '화면의' : '오른쪽 위') + ' <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.'];
+  $('#iaSteps').innerHTML = steps.map(t => '<li>' + t + '</li>').join('');
+  const label = copyOnly ? '주소 복사' : chromeIntent ? '크롬에서 열기' : '다른 브라우저로 열기';
+  $('#iaGo').textContent = label; $('#iaGo2').textContent = label; $('#doneGo').textContent = label;
+  $('#iaSub').textContent = copyOnly
+    ? '사파리에 붙여 넣거나, 오른쪽 아래 메뉴에서 「다른 브라우저로 열기」를 누르세요.'
+    : '만들기 전에 옮기면 다시 적지 않아도 됩니다.';
+  let hidden = false;
+  try { hidden = sessionStorage.getItem('barcode_maker.iahide') === '1'; } catch (e) { /* 무시 */ }
+  if (hidden) document.body.classList.remove('inapp');
+  lockInApp(true);
+}
+function lockInApp(on) {
+  document.body.classList.toggle('ia-lock', on);
+  const w = document.querySelector('.wrap');
+  if (on) w.setAttribute('inert', ''); else w.removeAttribute('inert');
+  if (!on) $('#iaModal').blur();
+}
+function iaCopied() {
+  $('#iaDesc').innerHTML = '주소를 <b>복사했습니다.</b> 이제 <b>사파리</b>를 열고 주소창에 붙여 넣으세요.';
+  $('#iaSteps').innerHTML = '<li>홈 화면에서 <b>사파리</b>를 엽니다.</li>' +
+    '<li>주소창을 길게 눌러 <b>붙여넣기</b> 하세요.</li>' +
+    '<li>또는 이 화면의 <b>메뉴</b> → 「다른 브라우저로 열기」.</li>';
+}
+
+/* ════ 시작 ════ */
+function segClick(sel, fn) { $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; fn(b.dataset.v, b); }); }
+function init() {
+  loadOpt();
+  swatches('#bfgSw', BFG_SW, 'bfg', '막대 색');
+  swatches('#bbgSw', BBG_SW, 'bbg', '바탕 색');
+  $('#barKinds').innerHTML = Object.keys(BAR.KINDS).map(k => '<button class="chip" type="button" data-v="' + k + '">' + BAR.KINDS[k].name + '<small>' + BAR.KINDS[k].hint.split(' — ')[0].split(' (')[0] + '</small></button>').join('');
+  $('#bulkBk').innerHTML = Object.keys(BAR.KINDS).map(k => '<option value="' + k + '">' + BAR.KINDS[k].name + ' — ' + BAR.KINDS[k].hint + '</option>').join('');
+  const locked = () => document.body.classList.contains('ia-lock');
+
+  /* 무엇을 만들까 */
+  segClick('#segKind', v => { S.kind = v; paintUi(); changed(true); });
+  $('#barKinds').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; S.bk = b.dataset.v; FNAME_DIRTY = false; paintUi(); changed(true); });
+  $('#f_bar').addEventListener('input', () => { FNAME_DIRTY = false; changed(); });
+  $('#f_cap').addEventListener('input', () => { FNAME_DIRTY = false; changed(); });
+  $('#f_c39').addEventListener('change', e => { S.c39 = e.target.checked; changed(true); });
+  /* 여러 개 */
+  $('#bulkBk').addEventListener('change', e => { S.bulkBk = e.target.value; paintUi(); changed(true); });
+  $('#bulkFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadBulkFile(f); });
+  const bd = $('#bulkDrop');
+  ['dragenter', 'dragover'].forEach(ev => bd.addEventListener(ev, e => { e.preventDefault(); bd.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => bd.addEventListener(ev, () => bd.classList.remove('over')));
+  bd.addEventListener('drop', e => { e.preventDefault(); if (locked()) return; const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) loadBulkFile(f); });
+  let btT = 0;
+  $('#bulkText').addEventListener('input', () => { clearTimeout(btT); btT = setTimeout(() => { BULK.fileName = ''; setBulkRows(parseBulkText($('#bulkText').value)); }, 250); });
+  ['#bulkCol', '#bulkNameCol', '#bulkHead'].forEach(s => $(s).addEventListener('change', () => buildBulk()));
+
+  /* 모양 */
+  const swBind = (sel, key) => {
+    $(sel).addEventListener('click', e => { const b = e.target.closest('button.sw'); if (!b) return; S[key] = b.dataset.v; paintUi(); changed(true); });
+    $(sel + ' input[type=color]').addEventListener('input', e => { S[key] = e.target.value; paintSw(sel, S[key]); changed(); });
+  };
+  swBind('#bfgSw', 'bfg'); swBind('#bbgSw', 'bbg');
+  segClick('#segBarH', v => { S.barH = v; paintUi(); changed(true); });
+  $('#barText').addEventListener('change', e => { S.barText = e.target.checked; changed(true); });
+  $('#bearer').addEventListener('change', e => { S.bearer = e.target.checked; changed(true); });
+
+  /* 저장 */
+  segClick('#segFmt', v => { S.fmt = v; saveOpt(); paintSaveUi(); });
+  segClick('#segPx', v => { S.px = v; saveOpt(); paintSaveUi(); });
+  segClick('#segX', v => { S.x = v; saveOpt(); render(); });
+  segClick('#segPdf', v => { S.pdf = v; saveOpt(); paintSaveUi(); });
+  $('#a4Grid').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; S.a4 = b.dataset.v; saveOpt(); paintSaveUi(); });
+  $('#fname').addEventListener('input', () => { FNAME_DIRTY = true; paintSaveUi(); });
+  $('#saveBtn').addEventListener('click', saveOne);
+  $('#copyBtn').addEventListener('click', copyImg);
+  $('#shareBtn').addEventListener('click', shareImg);
+  try {
+    const probe = new File([new Uint8Array(4)], 'a.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [probe] }) && window.matchMedia('(pointer:coarse)').matches) $('#shareBtn').classList.remove('hide');
+  } catch (e) { /* 공유 없음 */ }
+  segClick('#segBulkOut', v => { S.bulkOut = v; saveOpt(); paintSaveUi(); });
+  segClick('#segBulkFmt', v => { S.bulkFmt = v; saveOpt(); paintSaveUi(); });
+  segClick('#segBulkPx', v => { S.bulkPx = v; saveOpt(); paintSaveUi(); });
+  $('#bulkGrid').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; S.bulkGrid = b.dataset.v; saveOpt(); paintSaveUi(); });
+  $('#cutLines').addEventListener('change', e => { S.cut = e.target.checked; saveOpt(); });
+  $('#bulkSaveBtn').addEventListener('click', saveBulk);
+  $('#exBtn').addEventListener('click', fillExample);
+
+  /* 번호 풀이 */
+  let lkT = 0;
+  $('#lkIn').addEventListener('input', () => { clearTimeout(lkT); lkT = setTimeout(lookup, 120); });
+  $('#lkEx').addEventListener('click', e => { const b = e.target.closest('button[data-ex]'); if (!b) return; $('#lkIn').value = b.dataset.ex; lookup(); });
+  $('#lkOut').addEventListener('click', e => {
+    if (!e.target.closest('#lkMake') || !LK) return;
+    S.kind = 'one'; S.bk = LK.bk; $('#f_bar').value = LK.v; FNAME_DIRTY = false;
+    paintUi(); changed(true);
+    $('#inCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast(BAR.KINDS[LK.bk].name + ' 바코드를 만들었습니다 — 미리보기와 저장 칸을 보세요', 3200);
+  });
+
+  $('#doneHide').addEventListener('click', () => DONE.hide());
+  $('#mbarPv').addEventListener('click', () => $('#pvCard').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  $('#mbarSave').addEventListener('click', () => $('#saveCard').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  const goOut = () => { const u = externalUrl(); if (u) { location.href = u; return; } copyAddr(true); iaCopied(); };
+  $('#iaGo').addEventListener('click', goOut);
+  $('#iaGo2').addEventListener('click', goOut);
+  $('#doneGo').addEventListener('click', goOut);
+  $('#iaStay').addEventListener('click', () => {
+    lockInApp(false);
+    syncBars();
+    toast('저장은 안 됩니다. 저장하려면 위쪽 「' + $('#iaGo').textContent + '」를 눌러 주세요.', 5200);
+  });
+  $('#iaX').addEventListener('click', () => {
+    document.body.classList.remove('inapp');
+    try { sessionStorage.setItem('barcode_maker.iahide', '1'); } catch (e) { /* 무시 */ }
+  });
+  document.addEventListener('focusin', () => syncBars());
+  document.addEventListener('focusout', () => setTimeout(() => syncBars(), 0));
+
+  let rT = 0, lastW = window.innerWidth;
+  window.addEventListener('resize', () => {
+    clearTimeout(rT);
+    /* 높이만 바뀌는 것(휴대폰 주소창이 숨었다 나타남)은 무시한다 */
+    rT = setTimeout(() => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; changed(true); } syncBars(); }, 150);
+  });
+  window.addEventListener('scroll', () => syncBars(), { passive: true });
+
+  paintUi();
+  changed(true);
+  initInApp();
+  syncBars();
+}
+init();
+</script>
+</body>
+</html>

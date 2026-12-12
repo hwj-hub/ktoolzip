@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="쭉이어! 1번에서 출발해 번호 순서대로, 벽을 피해 모든 칸을 한 붓에 지나가는 길 찾기 퍼즐. 120초 안에 몇 스테이지까지 갈 수 있을까?">
+<meta name="theme-color" content="#0b0f1a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="쭉이어! - 한 붓 그리기 퍼즐">
+<meta property="og:description" content="번호 순서대로 모든 칸을 한 붓에! 120초 한 판 퍼즐">
+<title>쭉이어! - 한 붓 그리기 퍼즐</title>
+<link rel="canonical" href="https://ktoolzip.com/onestroke/">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; }
+  body {
+    background:#0b0f1a;
+    color:#e9eef7;
+    font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
+    user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent;
+    overscroll-behavior:none;
+    overflow:hidden;
+  }
+
+  #app {
+    height:100vh; height:100dvh;
+    display:flex; flex-direction:column; align-items:center;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  @supports not (height: 100dvh) { #app { height:100%; } }
+
+  
+  #adTop {
+    flex:0 0 50px; width:320px; max-width:100%; height:50px;
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
+  }
+  #adTop.ph::after {
+    content:"광고 영역 (320×50)";
+    width:320px; height:50px; line-height:48px; text-align:center;
+    font-size:11px; color:#3d4759;
+    border:1px dashed #242d3f; border-radius:6px;
+  }
+  #adTop.gone { display:none; }
+
+  /* 헤더(HUD) */
+  #hud {
+    flex:0 0 44px; height:44px; width:100%; max-width:430px;
+    padding:0 12px; display:flex; align-items:center; gap:8px;
+  }
+  #hTime { display:flex; align-items:center; gap:6px; flex:1 1 auto; min-width:70px; }
+  #tbar { flex:1 1 auto; height:8px; min-width:34px; background:#19212f; border-radius:99px; overflow:hidden; }
+  #tbar i {
+    display:block; height:100%; width:100%; border-radius:99px;
+    background:linear-gradient(90deg,#4fd6ff,#3ddc97);
+    transition:width .2s linear;
+  }
+  #tbar.low i { background:linear-gradient(90deg,#ff8f6b,#ff4d6d); }
+  #tnum {
+    flex:0 0 auto; width:26px; text-align:right;
+    font-size:15px; font-weight:800; color:#4fd6ff; font-variant-numeric:tabular-nums;
+  }
+  #tnum.low { color:#ff6b81; }
+  .chip {
+    flex:0 0 auto; height:26px; padding:0 8px; border-radius:8px;
+    background:#141c2c; border:1px solid #212b41;
+    display:flex; align-items:center; gap:4px;
+    font-size:11px; font-weight:800; color:#8fa0ba;
+  }
+  .chip b { color:#fff; font-size:13px; font-variant-numeric:tabular-nums; }
+  #btnSnd {
+    flex:0 0 auto; width:30px; height:30px; border:0; border-radius:9px;
+    background:#141c2c; color:#9fb0c9; font-size:14px; cursor:pointer; font-family:inherit;
+  }
+  #btnSnd.off { color:#48546c; }
+
+  /* 보드 */
+  #stage {
+    flex:1 1 auto; min-height:0; width:100%; max-width:430px;
+    display:flex; align-items:center; justify-content:center; padding:4px 10px;
+  }
+  canvas { touch-action:none; display:block; }
+
+  /* 도구 줄 */
+  #tools {
+    flex:0 0 46px; height:46px; width:100%; max-width:430px;
+    padding:0 12px; display:flex; align-items:center; gap:8px;
+  }
+  .tbtn {
+    flex:0 0 auto; height:34px; padding:0 11px;
+    border:1px solid #28324a; border-radius:11px; background:#151d2e;
+    color:#c6d3e6; font-size:12.5px; font-weight:800; font-family:inherit; cursor:pointer;
+  }
+  .tbtn:active { transform:translateY(1px); }
+  .tbtn[disabled] { opacity:.35; }
+  #prog { flex:1 1 auto; text-align:center; font-size:12.5px; font-weight:700; color:#7e8ea8; }
+  #prog b { color:#e9eef7; font-variant-numeric:tabular-nums; }
+  #prog.full b.cur { color:#3ddc97; }
+
+  #foot {
+    flex:0 0 22px; height:22px; font-size:11px; color:#55627b;
+    display:flex; align-items:center; justify-content:center; text-align:center; padding:0 12px;
+  }
+
+  /* 오버레이(시작/결과 카드) */
+  #overlay {
+    position:fixed; inset:0; z-index:50;
+    background:rgba(7,10,17,.88);
+    display:none; align-items:center; justify-content:center;
+    padding:14px; overflow:auto;
+  }
+  #overlay.show { display:flex; }
+  .card {
+    width:100%; max-width:340px; margin:auto;
+    background:linear-gradient(180deg,#151d2e,#111827);
+    border:1px solid #232d44; border-radius:20px;
+    padding:20px 18px 18px; text-align:center;
+    box-shadow:0 22px 60px rgba(0,0,0,.55);
+  }
+  .ttl { font-size:34px; font-weight:900; letter-spacing:-1px; line-height:1.1; }
+  .ttl span { color:#4fd6ff; text-shadow:0 0 22px rgba(79,214,255,.45); }
+  .sub { margin-top:6px; font-size:13.5px; color:#93a3bd; }
+
+  /* 시작 카드의 작은 예시 그림 */
+  .demo { margin:14px auto 2px; width:214px; height:76px; }
+  .demo svg { display:block; width:100%; height:100%; overflow:visible; }
+  .dpath {
+    fill:none; stroke:url(#dg); stroke-width:11; stroke-linecap:round; stroke-linejoin:round;
+    stroke-dasharray:280; stroke-dashoffset:280;
+    animation:dr 3.4s cubic-bezier(.5,.05,.4,1) infinite;
+  }
+  @keyframes dr {
+    0%   { stroke-dashoffset:280; }
+    55%  { stroke-dashoffset:0; }
+    88%  { stroke-dashoffset:0; }
+    100% { stroke-dashoffset:280; }
+  }
+
+  .rules {
+    margin-top:13px; text-align:left; font-size:12.5px; line-height:1.85; color:#9fafc7;
+    background:#101725; border:1px solid #1d2740; border-radius:12px; padding:11px 12px;
+  }
+  .rules b { color:#fff; }
+  .rules .y { color:#ffc93c; font-weight:800; }
+  .rules .c { color:#4fd6ff; font-weight:800; }
+  .rules .w { color:#dbe4f2; font-weight:800; }
+  .hr { height:1px; background:#232d44; margin:15px 0; }
+  .lbl { font-size:12px; color:#8496b1; }
+  .big { font-size:44px; font-weight:900; color:#4fd6ff; line-height:1.15; font-variant-numeric:tabular-nums; }
+  .newbest { margin-top:8px; font-size:13px; font-weight:800; color:#3ddc97; }
+  .stats { margin-top:13px; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .stats div {
+    background:#101725; border:1px solid #1d2740; border-radius:11px; padding:8px 6px;
+    font-size:11px; color:#8496b1;
+  }
+  .stats div b { display:block; margin-top:2px; font-size:16px; font-weight:900; color:#e9eef7; }
+
+  .btn {
+    display:block; width:100%; height:52px; border:0; border-radius:14px;
+    font-size:17px; font-weight:900; cursor:pointer; font-family:inherit;
+    background:linear-gradient(180deg,#66e0ff,#22b8e6); color:#00222e;
+    box-shadow:0 6px 18px rgba(34,184,230,.22);
+  }
+  .btn:active { transform:translateY(1px); }
+  .btn.ghost {
+    margin-top:9px; height:44px; font-size:14px; font-weight:700;
+    background:#1a2233; color:#b8c6da; border:1px solid #28324a; box-shadow:none;
+  }
+
+  @media (max-height:600px) {
+    .rules { line-height:1.6; font-size:12px; }
+    .ttl { font-size:29px; }
+    .demo { margin-top:10px; height:66px; }
+  }
+  /* 가로로 눕힌 폰 — 높이가 부족하니 군더더기를 줄여 판을 키운다 */
+  @media (max-height:430px) {
+    #hud { flex-basis:38px; height:38px; }
+    #tools { flex-basis:40px; height:40px; }
+    #foot { display:none; }
+    #stage { padding:2px 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition:none !important; animation:none !important; }
+    .dpath { stroke-dashoffset:0; }
+  }
+</style>
+<style id="kz-home-style">.kz-home{max-width:1100px;margin:0 auto;padding:10px 16px 0;display:flex;gap:10px;align-items:baseline;font-size:13px;line-height:1.4;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif}.kz-home a{color:inherit;opacity:.72;text-decoration:none;font-weight:700}.kz-home a:hover,.kz-home a:focus-visible{opacity:1;text-decoration:underline}.kz-home span{color:inherit;opacity:.42}</style>
+</head>
+<body>
+<div class="kz-home"><a href="/">🏠 ktoolzip 홈</a><span>무료 웹 도구 모음</span></div>
+<div id="app">
+
+  
+  
+
+  <header id="hud">
+    <div id="hTime"><div id="tbar"><i></i></div><span id="tnum">120</span></div>
+    <div class="chip">스테이지 <b id="hStage">1</b></div>
+    <div class="chip">점수 <b id="hScore">0</b></div>
+    <button id="btnSnd" type="button" aria-label="소리 켜기/끄기">♪</button>
+  </header>
+
+  <main id="stage"><canvas id="cv"></canvas></main>
+
+  <div id="tools">
+    <button class="tbtn" id="btnClear" type="button">↺ 지우기</button>
+    <div id="prog">지나간 칸 <b class="cur">0</b> / <b id="pAll">16</b></div>
+    <button class="tbtn" id="btnHint" type="button">💡 힌트 −5초</button>
+  </div>
+
+  <footer id="foot">1번에서 출발 — 번호 순서대로 모든 칸을 한 붓에!</footer>
+</div>
+
+<div id="overlay" class="show">
+  <!-- 시작 화면 -->
+  <div class="card" id="cardStart">
+    <div class="ttl">쭉<span>이어</span>!</div>
+    <div class="sub">번호 순서대로 모든 칸을 한 붓에</div>
+
+    <div class="demo">
+      <svg viewBox="0 0 214 76" aria-hidden="true">
+        <defs>
+          <linearGradient id="dg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#4fd6ff"/><stop offset="1" stop-color="#3ddc97"/>
+          </linearGradient>
+        </defs>
+        <g>
+          <rect x="2"   y="2"  width="42" height="34" rx="9" fill="#18223a" stroke="#26314c"/>
+          <rect x="50"  y="2"  width="42" height="34" rx="9" fill="#18223a" stroke="#26314c"/>
+          <rect x="98"  y="2"  width="42" height="34" rx="9" fill="#18223a" stroke="#26314c"/>
+          <rect x="146" y="2"  width="42" height="34" rx="9" fill="#18223a" stroke="#26314c"/>
+          <rect x="2"   y="42" width="42" height="34" rx="9" fill="#18223a" stroke="#26314c"/>
+          <rect x="50"  y="42" width="42" height="34" rx="9" fill="#18223a" stroke="#26314c"/>
+          <rect x="98"  y="42" width="42" height="34" rx="9" fill="#0a101c" stroke="#1b2740"/>
+          <line x1="104" y1="48" x2="134" y2="70" stroke="#22304d" stroke-width="4" stroke-linecap="round"/>
+          <line x1="104" y1="63" x2="119" y2="70" stroke="#22304d" stroke-width="4" stroke-linecap="round"/>
+          <rect x="146" y="42" width="42" height="34" rx="9" fill="#18223a" stroke="#26314c"/>
+        </g>
+        <path class="dpath" d="M23 19 L23 59 L71 59 L71 19 L119 19 L167 19 L167 59"/>
+        <g>
+          <circle cx="23" cy="19" r="13" fill="#f7b731"/>
+          <text x="23" y="24" text-anchor="middle" font-size="15" font-weight="900" fill="#3a2a00">1</text>
+          <circle cx="119" cy="19" r="13" fill="#f7b731"/>
+          <text x="119" y="24" text-anchor="middle" font-size="15" font-weight="900" fill="#3a2a00">2</text>
+          <circle cx="167" cy="59" r="13" fill="#f7b731"/>
+          <text x="167" y="64" text-anchor="middle" font-size="15" font-weight="900" fill="#3a2a00">3</text>
+        </g>
+        <rect x="44" y="6" width="6" height="26" rx="3" fill="#dbe4f2"/>
+      </svg>
+    </div>
+
+    <div class="rules">
+      • <span class="y">1번</span>에서 출발해 손가락으로 <b>쭉 끌어</b> 길을 그려요.<br>
+      • <b>모든 칸</b>을 빠짐없이 지나고 <span class="y">번호는 순서대로</span> 밟아야 해요.<br>
+      • <span class="w">흰 벽</span>과 <b>막힌 칸</b>은 지나갈 수 없어요.<br>
+      • 왔던 길을 <b>되짚으면</b> 지워져요. 마지막 번호에서 <span class="c">끝</span>!<br>
+      • <b id="rTime">120</b>초 동안 몇 스테이지까지 갈 수 있을까?
+    </div>
+    <div class="hr"></div>
+    <div class="lbl" style="margin-bottom:10px">최고 기록 <b id="startBest" style="color:#4fd6ff">0</b></div>
+    <button class="btn" id="btnStart" type="button">시작하기</button>
+  </div>
+
+  <!-- 결과 화면 -->
+  <div class="card" id="cardOver" style="display:none">
+    <div class="lbl" id="overWhy">시간 종료!</div>
+    <div class="big" id="overScore">0</div>
+    <div class="lbl">점수</div>
+    <div id="overBest" class="lbl" style="margin-top:8px">최고 기록 0</div>
+    <div id="overNew" class="newbest" style="display:none">🎉 신기록!</div>
+    <div class="stats" id="overStats"></div>
+    <div class="hr"></div>
+
+    
+    
+
+    <button class="btn" id="btnAgain" type="button">다시 하기</button>
+    <button class="btn ghost" id="btnRules" type="button">규칙 다시 보기</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =========================================================
+   쭉이어! — 한 붓 그리기 퍼즐 (단일 파일)
+   =========================================================
+   0. 설정
+   ========================================================= */
+var CFG = {
+  AD_TOP: '',   /* 상단 배너 320×50 */
+  AD_END: '',   /* 종료 화면 300×250 */
+
+  TIME: 120,          /* 한 판 제한시간(초) — 고정. 클리어해도 시간은 늘지 않는다.
+                         (클리어마다 시간을 주면 잘하는 사람은 판이 끝나지 않는다.
+                          lightup 에서 봇으로 확인한 뒤 고정으로 굳힌 규격) */
+  HINT_COST: 5,       /* 힌트 1회당 차감 시간(초) */
+  PT_BASE: 60,        /* 클리어 기본 점수 */
+  PT_PER_CELL: 5,     /* 칸 1개당 추가 점수(판이 클수록 높음) */
+  PT_PERFECT: 70,     /* 퍼펙트(힌트 없이 클리어) 보너스 */
+  PT_STREAK: 20,      /* 연속 퍼펙트 1단계당 추가 */
+  GEN_MS: 90          /* 스테이지 생성에 쓸 수 있는 시간(ms) — 넘으면 그때까지 최선을 채택 */
+};
+var KEY_BEST = 'onestroke_best_v1', KEY_SND = 'onestroke_snd_v1';
+
+var $ = function (id) { return document.getElementById(id); };
+var DEV = location.search.indexOf('dev=1') >= 0;
+var now = function () {
+  return (window.performance && performance.now) ? performance.now() : +new Date();
+};
+
+/* =========================================================
+   1. 퍼즐 생성
+   -----------------------------------------------------------
+   (1) 스네이크 경로에서 시작해 backbite 로 무작위 해밀턴 경로를 만든다.
+       backbite = 경로 끝점 e 와 인접한 칸 v(=path[j])를 이어 붙이고
+       원래 있던 v 쪽 간선을 끊는 수. 앞/뒤 조각을 뒤집기만 하면 되고
+       "모든 칸을 한 번씩" 이라는 성질이 깨지지 않는다.
+   (2) 경로의 끝 칸을 잘라내며 막힌 칸(구멍)을 만든다.
+       잘라낸 뒤에도 남은 경로가 그대로 정답이라 항상 풀린다.
+   (3) 번호(체크포인트)와 벽을 추가해 정답이 하나만 남게 조인다.
+       "정답 말고 다른 해"를 하나 찾아, 그 해만 쓰는 간선을 벽으로 막는
+       방식이라 몇 번만에 유일해로 수렴한다.
+   ========================================================= */
+var NB_CACHE = {};
+function gridNbs(n) {
+  if (NB_CACHE[n]) return NB_CACHE[n];
+  var a = new Array(n * n), i;
+  for (i = 0; i < n * n; i++) {
+    var x = i % n, y = (i / n) | 0, r = [];
+    if (y > 0) r.push(i - n);
+    if (x < n - 1) r.push(i + 1);
+    if (y < n - 1) r.push(i + n);
+    if (x > 0) r.push(i - 1);
+    a[i] = r;
+  }
+  NB_CACHE[n] = a;
+  return a;
+}
+/* 간선 번호: 작은 칸 기준으로 (오른쪽=0, 아래=1) */
+function eidOf(a, b, n) {
+  if (a > b) { var t = a; a = b; b = t; }
+  return a * 2 + (b === a + 1 ? 0 : 1);
+}
+
+function snakePath(n) {
+  var p = [], y, x;
+  for (y = 0; y < n; y++) {
+    if (y % 2 === 0) { for (x = 0; x < n; x++) p.push(y * n + x); }
+    else { for (x = n - 1; x >= 0; x--) p.push(y * n + x); }
+  }
+  return p;
+}
+
+function bite(n, alive, path, pos, iters) {
+  var NB = gridNbs(n), L = path.length, t, k, j, e, a, b, tmp;
+  if (L < 4) return;
+  var opts = [];
+  for (t = 0; t < iters; t++) {
+    var head = Math.random() < 0.5;
+    e = head ? path[0] : path[L - 1];
+    var cand = NB[e];
+    opts.length = 0;
+    for (k = 0; k < cand.length; k++) if (alive[cand[k]]) opts.push(cand[k]);
+    if (!opts.length) continue;
+    j = pos[opts[(Math.random() * opts.length) | 0]];
+    if (head) {
+      if (j <= 1) continue;
+      a = 0; b = j - 1;                     /* path[0..j-1] 뒤집기 */
+    } else {
+      if (j >= L - 2) continue;
+      a = j + 1; b = L - 1;                 /* path[j+1..L-1] 뒤집기 */
+    }
+    while (a < b) {
+      tmp = path[a]; path[a] = path[b]; path[b] = tmp;
+      pos[path[a]] = a; pos[path[b]] = b;
+      a++; b--;
+    }
+  }
+}
+
+function genRegionPath(n, holes) {
+  var cells = n * n, i;
+  var alive = new Uint8Array(cells);
+  for (i = 0; i < cells; i++) alive[i] = 1;
+  var path = snakePath(n);
+  var pos = new Int32Array(cells);
+  for (i = 0; i < path.length; i++) pos[path[i]] = i;
+
+  bite(n, alive, path, pos, 300);
+  for (var h = 0; h < holes; h++) {
+    if (path.length <= 6) break;
+    bite(n, alive, path, pos, 120);
+    var c = (Math.random() < 0.5) ? path.shift() : path.pop();
+    alive[c] = 0;
+    for (i = 0; i < path.length; i++) pos[path[i]] = i;
+  }
+  bite(n, alive, path, pos, 400);
+  return { alive: alive, path: path };
+}
+
+/* ---------------------------------------------------------
+   풀이기 — 한 붓 경로를 찾거나 개수를 센다.
+   가지치기 3종:
+     ① 남은 칸이 통째로 이어져 있지 않으면 버린다(연결성)
+     ② 남은 칸 중 갈 곳이 없거나(0) 외길 끝(1)인 칸이
+        도착 칸이 아니면 버린다(막다른 길)
+     ③ 번호 칸은 기다리는 번호일 때만 밟을 수 있다(순서)
+   --------------------------------------------------------- */
+function buildAdj(n, alive, wall) {
+  var cells = n * n, NB = gridNbs(n), adj = new Array(cells), i, k;
+  for (i = 0; i < cells; i++) {
+    if (!alive[i]) { adj[i] = []; continue; }
+    var r = [], L = NB[i];
+    for (k = 0; k < L.length; k++) {
+      var j = L[k];
+      if (alive[j] && !wall[eidOf(i, j, n)]) r.push(j);
+    }
+    adj[i] = r;
+  }
+  return adj;
+}
+
+var SOL_NODES = 0;
+/* prefix: 이미 지나온 칸들(최소 1칸). limit 개까지 정답을 모아 돌려준다. */
+function solvePaths(n, alive, wall, nums, prefix, endCell, limit, nodeCap) {
+  var cells = n * n, i;
+  var adj = buildAdj(n, alive, wall);
+  var total = 0;
+  for (i = 0; i < cells; i++) if (alive[i]) total++;
+  var vis = new Uint8Array(cells);
+  var seen = new Int32Array(cells), stamp = 0;
+  var stk = new Int32Array(cells);
+  var cur = new Int32Array(total);
+  var cand = new Int32Array((total + 2) * 4);
+  var sols = [], nodes = 0, expect0 = 1, depth0 = 0;
+  nodeCap = nodeCap || 400000;
+
+  for (i = 0; i < prefix.length; i++) {
+    var c = prefix[i];
+    vis[c] = 1; cur[i] = c;
+    if (nums[c]) expect0++;
+  }
+  depth0 = prefix.length;
+
+  function dfs(h, depth, expect) {
+    nodes++;
+    if (sols.length >= limit || nodes > nodeCap) return;
+    var rem = total - depth, k, j;
+    if (rem === 0) {
+      if (h === endCell) {
+        var out = new Array(depth);
+        for (k = 0; k < depth; k++) out[k] = cur[k];
+        sols.push(out);
+      }
+      return;
+    }
+    if (h === endCell) return;              /* 마지막 번호에 왔는데 칸이 남음 */
+
+    var A = adj[h], off = depth * 4, nc = 0;
+    for (k = 0; k < A.length; k++) { j = A[k]; if (!vis[j]) cand[off + nc++] = j; }
+    if (nc === 0) return;
+
+    /* ① 연결성 */
+    stamp++;
+    var sp = 0, cnt = 1;
+    stk[sp++] = cand[off]; seen[cand[off]] = stamp;
+    while (sp > 0) {
+      var c2 = stk[--sp], B = adj[c2];
+      for (k = 0; k < B.length; k++) {
+        j = B[k];
+        if (!vis[j] && seen[j] !== stamp) { seen[j] = stamp; stk[sp++] = j; cnt++; }
+      }
+    }
+    if (cnt !== rem) return;
+
+    /* ② 막다른 길 */
+    for (c2 = 0; c2 < cells; c2++) {
+      if (!alive[c2] || vis[c2]) continue;
+      var d = 0, C = adj[c2];
+      for (k = 0; k < C.length; k++) { j = C[k]; if (!vis[j] || j === h) d++; }
+      if (d === 0) return;
+      if (d === 1 && c2 !== endCell) return;
+    }
+
+    for (k = 0; k < nc; k++) {
+      j = cand[off + k];
+      var nj = nums[j];
+      if (nj && nj !== expect) continue;     /* ③ 번호 순서 */
+      vis[j] = 1; cur[depth] = j;
+      dfs(j, depth + 1, nj ? expect + 1 : expect);
+      vis[j] = 0;
+      if (sols.length >= limit || nodes > nodeCap) return;
+    }
+  }
+  dfs(prefix[prefix.length - 1], depth0, expect0);
+  SOL_NODES = nodes;
+  return sols;
+}
+
+/* 사람 체감 난이도 프록시 —
+   "선택지가 하나뿐인 수"는 공짜로 보고, 갈림길에서 고른 횟수만 센다.
+   ②(막다른 길) 가지치기는 빼서, 사람이 실제로 헤매는 양에 가깝게 만든다. */
+function effortOf(n, alive, wall, nums, start, endCell) {
+  var cells = n * n, i;
+  var adj = buildAdj(n, alive, wall);
+  var total = 0;
+  for (i = 0; i < cells; i++) if (alive[i]) total++;
+  var vis = new Uint8Array(cells);
+  var seen = new Int32Array(cells), stamp = 0;
+  var stk = new Int32Array(cells);
+  var cand = new Int32Array((total + 2) * 4);
+  var branch = 0, nodes = 0, CAP = 120000;
+
+  function dfs(h, depth, expect) {
+    nodes++;
+    if (nodes > CAP) return true;
+    var rem = total - depth, k, j;
+    if (rem === 0) return h === endCell;
+    if (h === endCell) return false;
+    var A = adj[h], off = depth * 4, nc = 0;
+    for (k = 0; k < A.length; k++) {
+      j = A[k];
+      if (vis[j]) continue;
+      var nj = nums[j];
+      if (nj && nj !== expect) continue;
+      cand[off + nc++] = j;
+    }
+    if (nc === 0) return false;
+    stamp++;
+    var sp = 0, cnt = 0;
+    for (k = 0; k < A.length; k++) { j = A[k]; if (!vis[j] && seen[j] !== stamp) { seen[j] = stamp; stk[sp++] = j; cnt++; } }
+    while (sp > 0) {
+      var c2 = stk[--sp], B = adj[c2];
+      for (k = 0; k < B.length; k++) {
+        j = B[k];
+        if (!vis[j] && seen[j] !== stamp) { seen[j] = stamp; stk[sp++] = j; cnt++; }
+      }
+    }
+    if (cnt !== rem) return false;
+    if (nc > 1) branch += nc - 1;
+    for (k = 0; k < nc; k++) {
+      j = cand[off + k];
+      var nj2 = nums[j];
+      vis[j] = 1;
+      if (dfs(j, depth + 1, nj2 ? expect + 1 : expect)) { vis[j] = 0; return true; }
+      vis[j] = 0;
+    }
+    return false;
+  }
+  vis[start] = 1;
+  dfs(start, 1, nums[start] === 1 ? 2 : 1);
+  return branch;
+}
+
+function sameArr(a, b) {
+  if (a.length !== b.length) return false;
+  for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+/* 번호 자리(경로 위 인덱스)를 가장 넓은 구간의 한가운데에 하나 더 꽂는다 */
+function addNumIdx(idxs, L) {
+  var s = idxs.slice().sort(function (a, b) { return a - b; });
+  var bg = 0, bi = -1, i;
+  for (i = 0; i < s.length - 1; i++) {
+    var g = s[i + 1] - s[i];
+    if (g > bg) { bg = g; bi = i; }
+  }
+  if (bg <= 1) return false;
+  idxs.push(s[bi] + (bg >> 1));
+  return true;
+}
+
+function genPuzzle(n, holes, baseNums, wallBudget) {
+  var cells = n * n, i;
+  var g = genRegionPath(n, holes);
+  var alive = g.alive, P = g.path, L = P.length;
+  if (L < 6) return null;
+
+  var pathEdge = new Uint8Array(cells * 2);
+  for (i = 0; i < L - 1; i++) pathEdge[eidOf(P[i], P[i + 1], n)] = 1;
+
+  var wall = new Uint8Array(cells * 2), nWalls = 0;
+  var idxs = [0, L - 1];
+  while (idxs.length < baseNums) if (!addNumIdx(idxs, L)) break;
+
+  var nums = new Int8Array(cells), sols = [], guard = 0, unique = false;
+  while (guard++ < 220) {
+    for (i = 0; i < cells; i++) nums[i] = 0;
+    var s = idxs.slice().sort(function (a, b) { return a - b; });
+    for (i = 0; i < s.length; i++) nums[P[s[i]]] = i + 1;
+
+    sols = solvePaths(n, alive, wall, nums, [P[0]], P[L - 1], 2, 300000);
+    if (sols.length < 2) { unique = sols.length === 1; break; }
+
+    var s2 = sameArr(sols[0], P) ? sols[1] : sols[0];
+    var diff = [];
+    for (i = 0; i < s2.length - 1; i++) {
+      var e = eidOf(s2[i], s2[i + 1], n);
+      if (!pathEdge[e] && !wall[e]) diff.push(e);
+    }
+    if (diff.length && nWalls < wallBudget) {
+      wall[diff[(Math.random() * diff.length) | 0]] = 1; nWalls++;
+    } else if (!addNumIdx(idxs, L)) break;
+  }
+  var sorted = idxs.slice().sort(function (a, b) { return a - b; });
+  return {
+    n: n, alive: alive, wall: wall, nums: nums, sol: P, cells: L,
+    start: P[0], end: P[L - 1], nWalls: nWalls, nNums: sorted.length,
+    unique: unique, effort: 0
+  };
+}
+
+/* 스테이지 계획 — 판 크기·막힌 칸·번호 개수와 목표 난이도 구간 */
+var PLAN = [
+  { n: 4, h: 0, nm: 3, lo: 4, hi: 22 },    /* 1 */
+  { n: 4, h: 0, nm: 3, lo: 14, hi: 44 },   /* 2 */
+  { n: 5, h: 2, nm: 3, lo: 18, hi: 58 },   /* 3 */
+  { n: 5, h: 1, nm: 4, lo: 30, hi: 90 },   /* 4 */
+  { n: 5, h: 0, nm: 4, lo: 45, hi: 125 },  /* 5 */
+  { n: 6, h: 4, nm: 4, lo: 50, hi: 150 },  /* 6 */
+  { n: 6, h: 3, nm: 5, lo: 70, hi: 185 },  /* 7 */
+  { n: 6, h: 2, nm: 5, lo: 90, hi: 225 }   /* 8 */
+];
+function stageSpec(st) {
+  if (st <= PLAN.length) return PLAN[st - 1];
+  var e = (st - PLAN.length - 1) % 4;                 /* 9스테이지부터는 6×6에서 모양만 바꿔가며 */
+  return { n: 6, h: [4, 2, 3, 1][e], nm: 5, lo: 90, hi: 240 };
+}
+
+function genStage(st) {
+  var sp = stageSpec(st), mid = (sp.lo + sp.hi) / 2;
+  var best = null, bd = 1e9, t0 = now(), a;
+  for (a = 0; a < 22; a++) {
+    var p = genPuzzle(sp.n, sp.h, sp.nm, 12);
+    if (!p) continue;
+    p.effort = effortOf(sp.n, p.alive, p.wall, p.nums, p.start, p.end);
+    p.tries = a + 1;
+    if (p.effort >= sp.lo && p.effort <= sp.hi) return p;
+    var d = Math.abs(p.effort - mid);
+    if (d < bd) { bd = d; best = p; }
+    if (now() - t0 > CFG.GEN_MS) break;
+  }
+  return best || genPuzzle(4, 0, 3, 12);
+}
+
+/* =========================================================
+   2. 소리 (WebAudio, 파일 없음)
+   ========================================================= */
+var Snd = (function () {
+  var ctx = null, on = true;
+  try { on = localStorage.getItem(KEY_SND) !== '0'; } catch (e) {}
+  function ac() {
+    if (!ctx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(f1, f2, dur, type, vol) {
+    if (!on) return;
+    var c = ac(); if (!c) return;
+    var o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(f1, t);
+    if (f2 && f2 !== f1) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.16, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  var stepN = 0, stepT = 0;
+  return {
+    unlock: function () { ac(); },
+    isOn: function () { return on; },
+    toggle: function () {
+      on = !on;
+      try { localStorage.setItem(KEY_SND, on ? '1' : '0'); } catch (e) {}
+      if (on) tone(660, 880, 0.09, 'triangle', 0.12);
+      return on;
+    },
+    /* 칸을 지날 때 — 길어질수록 음이 올라가 "쭉 이어지는" 느낌을 준다 */
+    step: function (k) {
+      var t = now();
+      if (t - stepT < 28) return;
+      stepT = t;
+      var f = 300 + ((k % 14) * 26);
+      tone(f, f * 1.06, 0.05, 'triangle', 0.07);
+    },
+    back: function () { tone(300, 220, 0.05, 'sine', 0.06); },
+    num: function (k) { tone(620 + k * 80, 880 + k * 80, 0.1, 'triangle', 0.11); },
+    bad: function () { tone(190, 130, 0.11, 'square', 0.07); },
+    hint: function () { tone(880, 520, 0.16, 'sine', 0.12); },
+    clear: function (perfect) {
+      if (!on) return;
+      var seq = perfect ? [523, 659, 784, 1046] : [523, 659, 784];
+      for (var i = 0; i < seq.length; i++) {
+        (function (f, k) { setTimeout(function () { tone(f, f, 0.16, 'triangle', 0.13); }, k * 72); })(seq[i], i);
+      }
+    },
+    over: function () {
+      if (!on) return;
+      var seq = [523, 415, 330, 262];
+      for (var i = 0; i < seq.length; i++) {
+        (function (f, k) { setTimeout(function () { tone(f, f, 0.24, 'sine', 0.13); }, k * 130); })(seq[i], i);
+      }
+    }
+  };
+})();
+
+/* =========================================================
+   3. 상태
+   ========================================================= */
+var cv = $('cv'), ctx2 = cv.getContext('2d');
+var boardPx = 300, DPR = 1;
+
+var N = 4, CELLS = 16;
+var ALIVE = null, WALL = null, NUMS = null, SOL = [], NEED = 16, START = 0, END = 0, MAXNUM = 3;
+var path = [], inPath = null;               /* inPath[cell] = 경로 인덱스+1 (0이면 안 지남) */
+var drawing = false, ptrId = -1;
+var hintGhost = [], hintBad = -1, hintsUsed = 0;
+
+var stage = 1, score = 0, timeLeft = CFG.TIME, running = false, locked = true;
+var perfects = 0, streak = 0, bestStreak = 0, hintTotal = 0, maxStage = 1, cleared = 0;
+var pending = null;                          /* 클리어 연출 동안 미리 만들어 둔 다음 판 */
+var parts = [], clearT = 0, flash = 0, pulse = 0, shake = 0, badT = 0, badCell = -1;
+var lastGain = 0, lastPerfect = false;
+var best = 0;
+try { best = parseInt(localStorage.getItem(KEY_BEST) || '0', 10) || 0; } catch (e) {}
+
+/* =========================================================
+   4. 레이아웃
+   ========================================================= */
+function layout() {
+  /* getBoundingClientRect 는 패딩까지 포함한 크기라 그대로 쓰면 캔버스가 좌우로 삐져나간다.
+     실제로 쓸 수 있는 안쪽 크기(content box)를 재서 정사각형 판을 잡는다. */
+  var el = $('stage'), cs = getComputedStyle(el);
+  var bw = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  var bh = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  var s = Math.floor(Math.min(bw, bh));
+  if (s < 100) s = 100;
+  if (s > 420) s = 420;
+  boardPx = s;
+  DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  cv.style.width = s + 'px'; cv.style.height = s + 'px';
+  cv.width = Math.round(s * DPR); cv.height = Math.round(s * DPR);
+  ctx2.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+var GAP_RATIO = 0.16;
+function geo() {
+  var pad = boardPx * 0.042;
+  var inner = boardPx - pad * 2;
+  var cell = inner / (N + GAP_RATIO * (N - 1));
+  return { pad: pad, cell: cell, gap: cell * GAP_RATIO, step: cell * (1 + GAP_RATIO) };
+}
+function cellCx(i) { var g = geo(); return g.pad + (i % N) * g.step + g.cell / 2; }
+function cellCy(i) { var g = geo(); return g.pad + ((i / N) | 0) * g.step + g.cell / 2; }
+window.addEventListener('resize', function () { layout(); });
+window.addEventListener('orientationchange', function () { setTimeout(layout, 250); });
+
+/* =========================================================
+   5. 판 세팅
+   ========================================================= */
+function applyPuzzle(p) {
+  N = p.n; CELLS = N * N;
+  ALIVE = p.alive; WALL = p.wall; NUMS = p.nums; SOL = p.sol;
+  NEED = p.cells; START = p.start; END = p.end;
+  MAXNUM = 0;
+  for (var i = 0; i < CELLS; i++) if (NUMS[i] > MAXNUM) MAXNUM = NUMS[i];
+  inPath = new Int32Array(CELLS);
+  path.length = 0;
+  hintGhost.length = 0; hintBad = -1; hintsUsed = 0;
+  drawing = false; ptrId = -1;
+  updateProg();
+}
+function loadStage(st) {
+  var p = (pending && pending.st === st) ? pending.p : genStage(st);
+  pending = null;
+  applyPuzzle(p);
+}
+
+/* =========================================================
+   6. 입력
+   -----------------------------------------------------------
+   손가락은 칸을 건너뛰며 움직인다. 매 이벤트마다 목표 칸 쪽으로
+   한 칸씩 걸어가며 규칙을 검사한다(대각선으로 새는 것 방지).
+   ========================================================= */
+function cellAt(clientX, clientY) {
+  var r = cv.getBoundingClientRect();
+  var sc = r.width ? boardPx / r.width : 1;               /* 핀치 줌 상태 보정 */
+  var x = (clientX - r.left) * sc, y = (clientY - r.top) * sc;
+  var g = geo();
+  var cx = Math.round((x - g.pad - g.cell / 2) / g.step);
+  var cy = Math.round((y - g.pad - g.cell / 2) / g.step);
+  if (cx < 0) cx = 0; if (cx >= N) cx = N - 1;
+  if (cy < 0) cy = 0; if (cy >= N) cy = N - 1;
+  return cy * N + cx;
+}
+function canEnter(h, c) {
+  if (c < 0 || c >= CELLS) return false;
+  if (!ALIVE[c] || inPath[c]) return false;
+  if (WALL[eidOf(h, c, N)]) return false;
+  if (NUMS[h] === MAXNUM) return false;                   /* 마지막 번호에서는 더 못 간다 */
+  var nj = NUMS[c];
+  if (nj && nj !== expectNum()) return false;             /* 번호는 순서대로만 */
+  return true;
+}
+function expectNum() {
+  var e = 1;
+  for (var i = 0; i < path.length; i++) if (NUMS[path[i]]) e++;
+  return e;
+}
+function pushCell(c) {
+  path.push(c); inPath[c] = path.length;
+  if (NUMS[c]) Snd.num(NUMS[c]); else Snd.step(path.length);
+  clearHint();
+}
+function popCell() {
+  var c = path.pop(); inPath[c] = 0;
+  Snd.back(); clearHint();
+}
+/* 한 칸 이동 시도. 되짚기면 지우고, 아니면 규칙 검사 후 늘린다. */
+function stepTo(c) {
+  var L = path.length;
+  if (!L) return false;
+  if (L >= 2 && c === path[L - 2]) { popCell(); return true; }
+  var h = path[L - 1];
+  if (c === h) return false;
+  if (canEnter(h, c)) { pushCell(c); return true; }
+  return false;
+}
+function nudge(c) {
+  badCell = c; badT = 1; shake = 1; Snd.bad();
+}
+function beginAt(c) {
+  if (!path.length) {
+    if (c === START) { pushCell(c); return true; }
+    nudge(c); return false;
+  }
+  if (inPath[c]) {                                        /* 지나온 칸을 잡으면 거기까지 되돌린다 */
+    var k = inPath[c];
+    while (path.length > k) { var d = path.pop(); inPath[d] = 0; }
+    clearHint();
+    return true;
+  }
+  if (stepTo(c)) return true;
+  nudge(c); return false;
+}
+function walkTo(tc) {
+  var guard = 0;
+  while (guard++ < 10) {
+    var L = path.length;
+    if (!L) return;
+    var h = path[L - 1];
+    if (h === tc) return;
+    var hx = h % N, hy = (h / N) | 0, tx = tc % N, ty = (tc / N) | 0;
+    var dx = tx - hx, dy = ty - hy;
+    var sx = dx > 0 ? 1 : (dx < 0 ? -1 : 0);
+    var sy = dy > 0 ? 1 : (dy < 0 ? -1 : 0);
+    var ord = (Math.abs(dx) >= Math.abs(dy)) ? [[sx, 0], [0, sy]] : [[0, sy], [sx, 0]];
+    var moved = false;
+    for (var k = 0; k < 2; k++) {
+      var ax = ord[k][0], ay = ord[k][1];
+      if (!ax && !ay) continue;
+      var nx = hx + ax, ny = hy + ay;
+      if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue;
+      if (stepTo(ny * N + nx)) { moved = true; break; }
+    }
+    if (!moved) return;
+    if (checkClear()) return;
+  }
+}
+cv.addEventListener('pointerdown', function (e) {
+  if (!running || locked) return;
+  e.preventDefault();
+  if (ptrId !== -1) return;                               /* 두 번째 손가락 무시 */
+  ptrId = e.pointerId;
+  try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  drawing = beginAt(cellAt(e.clientX, e.clientY));
+  updateProg(); checkClear();
+});
+cv.addEventListener('pointermove', function (e) {
+  if (!drawing || e.pointerId !== ptrId || !running || locked) return;
+  e.preventDefault();
+  walkTo(cellAt(e.clientX, e.clientY));
+  updateProg();
+});
+function endPointer(e) {
+  if (e.pointerId !== ptrId) return;
+  drawing = false; ptrId = -1;
+  try { cv.releasePointerCapture(e.pointerId); } catch (err) {}
+}
+cv.addEventListener('pointerup', endPointer);
+cv.addEventListener('pointercancel', endPointer);
+cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+/* =========================================================
+   7. 힌트
+   -----------------------------------------------------------
+   지금 그린 길에서 정답까지 갈 수 있는지 직접 풀어 본다.
+   "길이 k 앞부분이 살아 있으면 그보다 짧은 앞부분도 살아 있다"가
+   성립하므로(더 긴 것을 늘린 해는 짧은 것도 늘린 해다) 이분 탐색으로
+   아직 살아 있는 가장 긴 앞부분을 찾는다.
+   ========================================================= */
+function solvableFrom(len) {
+  if (len < 1) len = 1;
+  var pre = path.slice(0, len);
+  if (!pre.length) pre = [START];
+  return solvePaths(N, ALIVE, WALL, NUMS, pre, END, 1, 120000);
+}
+function useHint() {
+  if (!running || locked) return;
+  var full = solvableFrom(path.length || 1);
+  var sol, bad = -1;
+  if (full.length) {
+    sol = full[0];
+  } else {
+    var lo = 1, hi = path.length;                          /* lo는 항상 풀림, hi는 안 풀림 */
+    var got = solvableFrom(1);
+    if (!got.length) { sol = SOL; lo = -1; }               /* 이론상 없음 — 정답 경로로 대체 */
+    else {
+      var bestSol = got[0];
+      while (lo + 1 < hi) {
+        var mid = (lo + hi) >> 1;
+        var r = solvableFrom(mid);
+        if (r.length) { lo = mid; bestSol = r[0]; } else hi = mid;
+      }
+      sol = bestSol;
+    }
+    bad = lo;                                              /* path[lo] 부터가 잘못 */
+  }
+  hintGhost.length = 0;
+  if (bad >= 0 && bad < path.length) {
+    hintBad = path[bad];
+    if (sol[bad] !== undefined) hintGhost.push(sol[bad]);
+  } else {
+    hintBad = -1;
+    var k = path.length;
+    for (var i = k; i < Math.min(k + 3, sol.length); i++) hintGhost.push(sol[i]);
+  }
+  hintsUsed++; hintTotal++;
+  timeLeft -= CFG.HINT_COST; if (timeLeft < 0) timeLeft = 0;
+  Snd.hint(); updateHud();
+}
+function clearHint() { hintGhost.length = 0; hintBad = -1; }
+
+/* =========================================================
+   8. 그리기
+   ========================================================= */
+function rr(c, x, y, w, h, r) {
+  if (r > w / 2) r = w / 2;
+  if (r > h / 2) r = h / 2;
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+  c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+  c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y);
+  c.closePath();
+}
+function mix(a, b, t) {
+  return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * t) + ',' +
+                  Math.round(a[1] + (b[1] - a[1]) * t) + ',' +
+                  Math.round(a[2] + (b[2] - a[2]) * t) + ')';
+}
+var C_A = [79, 214, 255], C_B = [61, 220, 151];
+
+function draw() {
+  var c = ctx2, g = geo(), i;
+  c.save();
+  if (shake > 0) {
+    var s = shake * boardPx * 0.012;
+    c.translate(Math.sin(pulse * 62) * s, Math.cos(pulse * 51) * s * 0.6);
+  }
+  c.clearRect(-20, -20, boardPx + 40, boardPx + 40);
+
+  /* 판 바탕 */
+  var bg = c.createLinearGradient(0, 0, 0, boardPx);
+  bg.addColorStop(0, '#131c2e'); bg.addColorStop(1, '#0d1523');
+  c.fillStyle = bg;
+  rr(c, 0, 0, boardPx, boardPx, boardPx * 0.055); c.fill();
+  c.strokeStyle = '#1f2a42'; c.lineWidth = 1.2; c.stroke();
+
+  /* 칸 */
+  var rad = g.cell * 0.24;
+  for (i = 0; i < CELLS; i++) {
+    var x = g.pad + (i % N) * g.step, y = g.pad + ((i / N) | 0) * g.step;
+    if (!ALIVE[i]) {
+      c.fillStyle = '#090e18';
+      rr(c, x, y, g.cell, g.cell, rad); c.fill();
+      c.strokeStyle = '#1a2436'; c.lineWidth = 1; c.stroke();
+      c.save(); c.clip();
+      c.strokeStyle = '#22304d'; c.lineWidth = Math.max(2, g.cell * 0.075);
+      c.lineCap = 'round';
+      for (var d = -1; d < 3; d++) {
+        c.beginPath();
+        c.moveTo(x + g.cell * (d * 0.42), y + g.cell * 0.12);
+        c.lineTo(x + g.cell * (d * 0.42 + 0.76), y + g.cell * 0.88);
+        c.stroke();
+      }
+      c.restore();
+      continue;
+    }
+    c.fillStyle = inPath[i] ? '#1d2a45' : '#18223a';
+    rr(c, x, y, g.cell, g.cell, rad); c.fill();
+    c.strokeStyle = inPath[i] ? '#2e3d5e' : '#26314c'; c.lineWidth = 1; c.stroke();
+  }
+
+  if (hintBad >= 0) {
+    c.strokeStyle = 'rgba(255,77,109,' + (0.5 + 0.4 * Math.sin(pulse * 7)).toFixed(3) + ')';
+    c.lineWidth = Math.max(2, g.cell * 0.07);
+    var bx = g.pad + (hintBad % N) * g.step, by = g.pad + ((hintBad / N) | 0) * g.step;
+    rr(c, bx, by, g.cell, g.cell, rad); c.stroke();
+  }
+
+  /* 잘못 누른 칸 */
+  if (badT > 0 && badCell >= 0) {
+    c.strokeStyle = 'rgba(255,77,109,' + badT.toFixed(3) + ')';
+    c.lineWidth = Math.max(2, g.cell * 0.08);
+    var ex = g.pad + (badCell % N) * g.step, ey = g.pad + ((badCell / N) | 0) * g.step;
+    rr(c, ex, ey, g.cell, g.cell, rad); c.stroke();
+  }
+
+  /* 길(리본) — 진행도에 따라 하늘색 → 초록으로 */
+  if (path.length) {
+    var lw = g.cell * 0.42;
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    /* 바깥 글로우 */
+    c.strokeStyle = 'rgba(79,214,255,' + (0.14 + flash * 0.4).toFixed(3) + ')';
+    c.lineWidth = lw * 1.85;
+    c.beginPath();
+    c.moveTo(cellCx(path[0]), cellCy(path[0]));
+    for (i = 1; i < path.length; i++) c.lineTo(cellCx(path[i]), cellCy(path[i]));
+    c.stroke();
+    /* 본체 — 구간마다 색을 조금씩 바꿔 그린다 */
+    c.lineWidth = lw;
+    for (i = 1; i < path.length; i++) {
+      var t = (i - 1) / Math.max(1, NEED - 1);
+      c.strokeStyle = mix(C_A, C_B, t);
+      c.beginPath();
+      c.moveTo(cellCx(path[i - 1]), cellCy(path[i - 1]));
+      c.lineTo(cellCx(path[i]), cellCy(path[i]));
+      c.stroke();
+    }
+    /* 출발점 뭉툭하게 */
+    c.fillStyle = mix(C_A, C_B, 0);
+    c.beginPath(); c.arc(cellCx(path[0]), cellCy(path[0]), lw / 2, 0, 6.2832); c.fill();
+    if (flash > 0) {
+      c.strokeStyle = 'rgba(255,255,255,' + (flash * 0.85).toFixed(3) + ')';
+      c.lineWidth = lw * 0.55;
+      c.beginPath();
+      c.moveTo(cellCx(path[0]), cellCy(path[0]));
+      for (i = 1; i < path.length; i++) c.lineTo(cellCx(path[i]), cellCy(path[i]));
+      c.stroke();
+    }
+  }
+
+  /* 번호 */
+  var expect = expectNum();
+  for (i = 0; i < CELLS; i++) {
+    if (!NUMS[i]) continue;
+    var nx = cellCx(i), ny = cellCy(i), rr2 = g.cell * 0.33;
+    var done = !!inPath[i];
+    var isNext = (!done && NUMS[i] === expect);
+    var sc2 = isNext ? 1 + 0.055 * Math.sin(pulse * 4.4) : 1;
+    if (NUMS[i] === MAXNUM) {                                 /* 도착 칸은 두 겹 링 */
+      c.strokeStyle = done ? 'rgba(61,220,151,.9)' : 'rgba(255,201,60,.55)';
+      c.lineWidth = Math.max(1.5, g.cell * 0.045);
+      c.beginPath(); c.arc(nx, ny, rr2 * 1.34 * sc2, 0, 6.2832); c.stroke();
+    }
+    var gg = c.createLinearGradient(nx, ny - rr2, nx, ny + rr2);
+    if (done) { gg.addColorStop(0, '#8df3cb'); gg.addColorStop(1, '#2fc98a'); }
+    else { gg.addColorStop(0, '#ffd777'); gg.addColorStop(1, '#f2a52c'); }
+    c.fillStyle = gg;
+    c.beginPath(); c.arc(nx, ny, rr2 * sc2, 0, 6.2832); c.fill();
+    /* 어두운 테두리 — 지나간 번호(초록)가 초록 길 위에서 묻히지 않게 */
+    c.strokeStyle = 'rgba(8,13,23,.72)';
+    c.lineWidth = Math.max(1.2, g.cell * 0.035);
+    c.stroke();
+    c.fillStyle = done ? '#04301f' : '#3a2a00';
+    c.font = '900 ' + (g.cell * 0.42).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(String(NUMS[i]), nx, ny + g.cell * 0.015);
+  }
+
+  /* 힌트 유령 칸 — 길 위에 얹어야 묻히지 않는다 */
+  if (hintGhost.length) {
+    var hp = 0.72 + 0.28 * Math.sin(pulse * 5.2);
+    for (i = 0; i < hintGhost.length; i++) {
+      var hi = hintGhost[i], hx2 = cellCx(hi), hy2 = cellCy(hi);
+      var ha = (hp * (1 - i * 0.2));
+      c.fillStyle = 'rgba(255,201,60,' + (ha * 0.9).toFixed(3) + ')';
+      c.beginPath(); c.arc(hx2, hy2, g.cell * 0.15, 0, 6.2832); c.fill();
+      c.strokeStyle = 'rgba(255,201,60,' + (ha * 0.55).toFixed(3) + ')';
+      c.lineWidth = Math.max(1.5, g.cell * 0.045);
+      c.beginPath(); c.arc(hx2, hy2, g.cell * 0.28, 0, 6.2832); c.stroke();
+    }
+  }
+
+  /* 벽 — 두 칸 사이를 가로막는 흰 막대 */
+  var wt = Math.max(3.6, g.gap * 1.3);
+  for (i = 0; i < CELLS; i++) {
+    if (!ALIVE[i]) continue;
+    var ix = i % N, iy = (i / N) | 0;
+    if (ix < N - 1 && ALIVE[i + 1] && WALL[eidOf(i, i + 1, N)]) {
+      drawWall(c, g.pad + ix * g.step + g.cell + g.gap / 2, g.pad + iy * g.step + g.cell / 2, wt, g.cell * 1.02, true);
+    }
+    if (iy < N - 1 && ALIVE[i + N] && WALL[eidOf(i, i + N, N)]) {
+      drawWall(c, g.pad + ix * g.step + g.cell / 2, g.pad + iy * g.step + g.cell + g.gap / 2, wt, g.cell * 1.02, false);
+    }
+  }
+
+  /* 현재 머리 */
+  if (path.length) {
+    var hcx = cellCx(path[path.length - 1]), hcy = cellCy(path[path.length - 1]);
+    var pr = g.cell * (0.20 + 0.035 * Math.sin(pulse * 6.2));
+    c.fillStyle = 'rgba(255,255,255,.92)';
+    c.beginPath(); c.arc(hcx, hcy, pr * 0.44, 0, 6.2832); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = Math.max(1.4, g.cell * 0.035);
+    c.beginPath(); c.arc(hcx, hcy, pr, 0, 6.2832); c.stroke();
+  } else if (running && !locked) {
+    /* 아직 시작 안 함 — 1번을 크게 깜빡여 어디서 시작할지 알려준다.
+       도착 칸의 금색 링과 헷갈리지 않도록 길 색(하늘색)으로 칠한다. */
+    var sr = g.cell * (0.42 + 0.09 * Math.sin(pulse * 4));
+    c.strokeStyle = 'rgba(79,214,255,' + (0.55 + 0.3 * Math.sin(pulse * 4)).toFixed(3) + ')';
+    c.lineWidth = Math.max(2, g.cell * 0.06);
+    c.beginPath(); c.arc(cellCx(START), cellCy(START), sr, 0, 6.2832); c.stroke();
+  }
+
+  /* 폭죽 */
+  for (i = 0; i < parts.length; i++) {
+    var p = parts[i];
+    c.globalAlpha = Math.max(0, Math.min(1, p.life));
+    c.fillStyle = p.col;
+    c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.2832); c.fill();
+  }
+  c.globalAlpha = 1;
+  c.restore();
+}
+function drawWall(c, cx, cy, thick, len, vertical) {
+  c.save();
+  c.lineCap = 'round';
+  c.strokeStyle = 'rgba(6,10,18,.85)';
+  c.lineWidth = thick + 3;
+  c.beginPath();
+  if (vertical) { c.moveTo(cx, cy - len / 2); c.lineTo(cx, cy + len / 2); }
+  else { c.moveTo(cx - len / 2, cy); c.lineTo(cx + len / 2, cy); }
+  c.stroke();
+  c.strokeStyle = '#dbe4f2';
+  c.lineWidth = thick;
+  c.beginPath();
+  if (vertical) { c.moveTo(cx, cy - len / 2); c.lineTo(cx, cy + len / 2); }
+  else { c.moveTo(cx - len / 2, cy); c.lineTo(cx + len / 2, cy); }
+  c.stroke();
+  c.restore();
+}
+function burst() {
+  var g = geo(), k, i;
+  for (i = 0; i < path.length; i += Math.max(1, (path.length / 16) | 0)) {
+    var cx = cellCx(path[i]), cy = cellCy(path[i]);
+    for (k = 0; k < 3; k++) {
+      var a = Math.random() * 6.2832, sp = boardPx * (0.12 + Math.random() * 0.35);
+      parts.push({
+        x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - boardPx * 0.15,
+        r: g.cell * (0.05 + Math.random() * 0.07), life: 1,
+        col: mix(C_A, C_B, i / Math.max(1, path.length - 1))
+      });
+    }
+  }
+}
+
+/* =========================================================
+   9. 게임 흐름
+   ========================================================= */
+function checkClear() {
+  if (locked || !running) return false;
+  if (path.length !== NEED) return false;
+  if (path[path.length - 1] !== END) return false;
+  onClear();
+  return true;
+}
+function onClear() {
+  locked = true; clearT = 1; flash = 1;
+  drawing = false; ptrId = -1;
+  lastPerfect = (hintsUsed === 0);
+  var gain = CFG.PT_BASE + CFG.PT_PER_CELL * NEED;
+  if (lastPerfect) {
+    perfects++; streak++;
+    if (streak > bestStreak) bestStreak = streak;
+    gain += CFG.PT_PERFECT + CFG.PT_STREAK * (streak - 1);
+  } else streak = 0;
+  lastGain = gain; score += gain; cleared++;
+  clearHint(); burst(); Snd.clear(lastPerfect);
+  updateHud();
+  /* 연출이 도는 동안 다음 판을 미리 만들어 둔다(생성 끊김 방지) */
+  var nx = stage + 1;
+  setTimeout(function () {
+    if (running && !pending) { try { pending = { st: nx, p: genStage(nx) }; } catch (e) {} }
+  }, 30);
+}
+function nextStage() {
+  stage++; if (stage > maxStage) maxStage = stage;
+  loadStage(stage);
+  locked = false;
+  updateHud();
+}
+function clearPath() {
+  if (!running || locked) return;
+  while (path.length) { var c = path.pop(); inPath[c] = 0; }
+  clearHint(); updateProg(); Snd.back();
+}
+
+function endRound() {
+  running = false; locked = true;
+  drawing = false; ptrId = -1;
+  var isNew = score > best;
+  if (isNew) {
+    best = score;
+    try { localStorage.setItem(KEY_BEST, String(best)); } catch (e) {}
+  }
+  $('overScore').textContent = String(score);
+  $('overBest').textContent = '최고 기록 ' + best;
+  $('overNew').style.display = isNew ? 'block' : 'none';
+  $('overWhy').textContent = '시간 종료!';
+  $('overStats').innerHTML =
+    '<div>깬 스테이지<b>' + cleared + '</b></div>' +
+    '<div>퍼펙트<b>' + perfects + '</b></div>' +
+    '<div>최다 연속 퍼펙트<b>' + bestStreak + '</b></div>' +
+    '<div>쓴 힌트<b>' + hintTotal + '</b></div>';
+  $('cardStart').style.display = 'none';
+  $('cardOver').style.display = 'block';
+  $('overlay').classList.add('show');
+  loadEndAd();
+  Snd.over();
+}
+
+function newRound() {
+  score = 0; stage = 1; maxStage = 1; cleared = 0; timeLeft = CFG.TIME;
+  perfects = 0; streak = 0; bestStreak = 0; hintTotal = 0;
+  parts.length = 0; clearT = 0; flash = 0; shake = 0; badT = 0;
+  pending = null;
+  loadStage(1);
+  $('overlay').classList.remove('show');
+  layout();
+  running = true; locked = false;
+  updateHud();
+}
+function showStartCard() {
+  $('startBest').textContent = String(best);
+  $('cardOver').style.display = 'none';
+  $('cardStart').style.display = 'block';
+  $('overlay').classList.add('show');
+}
+
+/* =========================================================
+   10. HUD
+   ========================================================= */
+var hudT = 0, lastSec = -1;
+function updateHud() {
+  var sec = Math.ceil(timeLeft);
+  if (sec !== lastSec) {
+    lastSec = sec;
+    $('tnum').textContent = String(sec);
+    $('tnum').classList.toggle('low', timeLeft <= 15);
+  }
+  var pct = Math.max(0, Math.min(100, timeLeft / CFG.TIME * 100));
+  $('tbar').firstChild.style.width = pct.toFixed(1) + '%';
+  $('tbar').classList.toggle('low', timeLeft <= 15);
+  $('hStage').textContent = String(stage);
+  $('hScore').textContent = String(score);
+}
+function updateProg() {
+  var el = $('prog');
+  el.innerHTML = '지나간 칸 <b class="cur">' + path.length + '</b> / <b>' + NEED + '</b>';
+  el.classList.toggle('full', path.length === NEED);
+}
+
+/* =========================================================
+   11. 루프
+   ========================================================= */
+var last = 0;
+function tick(ts) {
+  requestAnimationFrame(tick);
+  if (!last) last = ts;
+  var dt = (ts - last) / 1000; last = ts;
+  if (dt > 0.06) dt = 0.06;
+  update(dt);
+  draw();
+}
+/* 시간·연출만 진행시키는 부분. 그리기와 떼어 놓아야 프레임이 멈춘 환경에서도
+   (그리고 봇 시뮬레이션에서도) 판 진행을 그대로 돌려볼 수 있다. */
+function update(dt) {
+  pulse += dt;
+
+  if (running && clearT <= 0) {
+    timeLeft -= dt;
+    if (timeLeft <= 0) { timeLeft = 0; updateHud(); endRound(); }
+  }
+  hudT += dt;
+  if (hudT > 0.1) { hudT = 0; if (running) updateHud(); }
+
+  if (flash > 0) { flash -= dt * 2.2; if (flash < 0) flash = 0; }
+  if (shake > 0) { shake -= dt * 4.5; if (shake < 0) shake = 0; }
+  if (badT > 0) { badT -= dt * 2.2; if (badT < 0) { badT = 0; badCell = -1; } }
+  for (var i = parts.length - 1; i >= 0; i--) {
+    var p = parts[i];
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += boardPx * 2.4 * dt;
+    p.life -= dt * 1.25;
+    if (p.life <= 0) parts.splice(i, 1);
+  }
+  if (clearT > 0) {
+    clearT -= dt * 1.05;
+    if (clearT <= 0) { clearT = 0; if (running) { nextStage(); updateProg(); } }
+  }
+}
+
+/* =========================================================
+   12. 버튼
+   ========================================================= */
+$('btnStart').addEventListener('click', function () { Snd.unlock(); resetEndAd(); newRound(); });
+$('btnAgain').addEventListener('click', function () { Snd.unlock(); resetEndAd(); newRound(); });
+$('btnRules').addEventListener('click', function () { showStartCard(); });
+$('btnClear').addEventListener('click', function () { clearPath(); });
+$('btnHint').addEventListener('click', function () { useHint(); });
+$('btnSnd').addEventListener('click', function () {
+  var on = Snd.toggle();
+  this.classList.toggle('off', !on);
+  this.textContent = on ? '♪' : '🔇';
+});
+
+
+function isPlaceholder(id) { return !id || id.indexOf('DAN-XXXX') === 0; }
+
+var adScriptEl = null;
+function adScript() { return; }
+function makeIns(unit, w, h) { return; }
+/* 실패 콜백 — 상단 배너는 자리(50px)를 그대로 두어 보드가 위로 튀지 않게 한다.
+   판 도중에 보드가 움직이면 터치 좌표가 통째로 밀린다. */
+
+function initTopAd() { return; }
+var endAdInjected = false;
+function loadEndAd() { return; }
+function resetEndAd() { return; }
+
+/* =========================================================
+   14. 시작
+   ========================================================= */
+function boot() {
+  $('rTime').textContent = String(CFG.TIME);
+  $('startBest').textContent = String(best);
+  var bs = $('btnSnd');
+  bs.classList.toggle('off', !Snd.isOn());
+  bs.textContent = Snd.isOn() ? '♪' : '🔇';
+  layout();
+  applyPuzzle(genStage(3));      /* 시작 화면 뒤에 보여줄 판 */
+  updateHud();
+  setTimeout(layout, 120);       /* 폰트/주소창 반영 후 한 번 더 */
+  initTopAd();
+  requestAnimationFrame(tick);
+}
+
+/* 개발용 자가진단 — ?dev=1 일 때만 노출 (프로덕션에서는 만들지 않는다) */
+if (DEV) {
+  window.__DEV = {
+    /* 스테이지별로 판을 대량 생성해 난이도 분포·생성 시간·유일해 비율을 잰다.
+       만들어진 판이 실제로 풀리는지(정답 경로가 규칙을 지키는지)도 매번 검증한다. */
+    stats: function (stages, per) {
+      stages = stages || 10; per = per || 20;
+      var out = [], t0 = now(), bad = 0;
+      for (var st = 1; st <= stages; st++) {
+        var es = [], ms = [], uq = 0, wl = 0, nu = 0, tr = 0;
+        for (var k = 0; k < per; k++) {
+          var t1 = now(), p = genStage(st), t2 = now();
+          if (!p) { bad++; continue; }
+          ms.push(t2 - t1); es.push(p.effort);
+          uq += p.unique ? 1 : 0; wl += p.nWalls; nu += p.nNums; tr += (p.tries || 1);
+          /* 정답 경로 검증: 모든 칸 1번씩 · 벽 안 넘음 · 번호 오름차순 · 끝이 마지막 번호 */
+          var seen = {}, okp = true, exp = 1, mx = 0, i;
+          for (i = 0; i < p.cells; i++) if (p.nums[p.sol[i]] > mx) mx = p.nums[p.sol[i]];
+          for (i = 0; i < p.sol.length; i++) {
+            var c = p.sol[i];
+            if (seen[c] || !p.alive[c]) { okp = false; break; }
+            seen[c] = 1;
+            if (i > 0 && p.wall[eidOf(p.sol[i - 1], c, p.n)]) { okp = false; break; }
+            if (p.nums[c]) { if (p.nums[c] !== exp) { okp = false; break; } exp++; }
+          }
+          var alv = 0;
+          for (i = 0; i < p.n * p.n; i++) if (p.alive[i]) alv++;
+          if (p.sol.length !== alv) okp = false;
+          if (p.sol[p.sol.length - 1] !== p.end || p.nums[p.end] !== mx) okp = false;
+          if (!okp) bad++;
+        }
+        es.sort(function (a, b) { return a - b; });
+        ms.sort(function (a, b) { return a - b; });
+        out.push({
+          stage: st, n: stageSpec(st).n,
+          effMed: es[es.length >> 1], effMax: es[es.length - 1],
+          msMed: +ms[ms.length >> 1].toFixed(1), msMax: +ms[ms.length - 1].toFixed(1),
+          uniq: uq + '/' + per, walls: +(wl / per).toFixed(1), nums: +(nu / per).toFixed(1),
+          tries: +(tr / per).toFixed(1)
+        });
+      }
+      return { totalMs: Math.round(now() - t0), bad: bad, rows: out };
+    },
+    state: function () {
+      return {
+        stage: stage, n: N, need: NEED, len: path.length, head: path[path.length - 1],
+        time: +timeLeft.toFixed(1), score: score, running: running, locked: locked,
+        hints: hintsUsed, expect: expectNum()
+      };
+    },
+    /* 정답대로 실제 입력 경로(stepTo)를 태워 스테이지를 자동으로 깬다 */
+    autoClear: function () {
+      clearPath();
+      beginAt(SOL[0]);
+      for (var i = 1; i < SOL.length; i++) {
+        if (!stepTo(SOL[i])) return { ok: false, at: i };
+        if (checkClear()) { updateProg(); return { ok: true, at: i }; }
+      }
+      updateProg();
+      return { ok: path.length === NEED, at: SOL.length };
+    },
+    /* 사람처럼 되짚기까지 시켜 본다 — 잘못된 칸 몇 번 밟고 되돌리기 */
+    fuzz: function (steps) {
+      steps = steps || 300;
+      var ok = true;
+      for (var s = 0; s < steps; s++) {
+        var c = (Math.random() * CELLS) | 0;
+        if (!path.length) beginAt(START); else beginAt(c);
+        if (path.length > NEED) { ok = false; break; }
+        for (var i = 0; i < path.length; i++) if (inPath[path[i]] !== i + 1) { ok = false; break; }
+        if (!ok) break;
+      }
+      return { ok: ok, len: path.length };
+    },
+    /* 프레임이 멈춘 환경에서도 시간을 진행시킨다 */
+    step: function (sec, fps) {
+      fps = fps || 60;
+      var dt = 1 / fps, n = Math.round(sec * fps);
+      for (var i = 0; i < n; i++) update(dt);
+      return { time: +timeLeft.toFixed(2), stage: stage, locked: locked, running: running };
+    },
+    /* 봇 한 판 — 스테이지마다 solveSec 초 걸려 정답을 그린다고 보고 끝까지 돌린다.
+       한 판이 실제로 몇 분인지, 몇 스테이지까지 가는지 재는 용도. */
+    sim: function (solveSec, jitter) {
+      solveSec = solveSec || 20; jitter = jitter === undefined ? 0.5 : jitter;
+      newRound();
+      var t0 = timeLeft, guard = 0, done = 0;
+      while (running && guard++ < 400) {
+        var need = solveSec * (1 + (Math.random() * 2 - 1) * jitter);
+        var wait = Math.min(need, timeLeft + 1);
+        window.__DEV.step(wait);
+        if (!running) break;
+        var r = window.__DEV.autoClear();
+        if (!r.ok) return { error: 'autoClear failed', stage: stage };
+        done++;
+        window.__DEV.step(1.2);           /* 클리어 연출 */
+      }
+      return { stages: done, score: score, elapsed: +(t0 - timeLeft).toFixed(1),
+               ended: !running, maxStage: maxStage };
+    },
+    hint: function () { useHint(); return { ghost: hintGhost.slice(), bad: hintBad }; },
+    clearPath: function () { clearPath(); },
+    tap: function (i) { beginAt(i); updateProg(); checkClear(); },
+    setTime: function (t) { timeLeft = t; updateHud(); },
+    puzzle: function () {
+      return { n: N, need: NEED, start: START, end: END, maxnum: MAXNUM,
+               sol: SOL.slice(), nums: Array.prototype.slice.call(NUMS),
+               alive: Array.prototype.slice.call(ALIVE),
+               wall: Array.prototype.slice.call(WALL), path: path.slice() };
+    },
+    render: function () { draw(); return true; },
+    eid: function (a, b) { return eidOf(a, b, N); },
+    geo: function () { var g = geo(); return { pad: g.pad, cell: g.cell, step: g.step, board: boardPx }; }
+  };
+}
+
+boot();
+</script>
+</body>
+</html>

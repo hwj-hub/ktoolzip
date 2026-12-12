@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3730a3">
+<title>취득세 계산기 — 부동산 취득세·지방교육세·농어촌특별세 한 번에 (무료)</title>
+<link rel="canonical" href="https://ktoolzip.com/acquisition_tax/">
+<meta name="description" content="집값과 전용면적만 넣으면 취득세·지방교육세·농어촌특별세를 나눠서 계산해 드려요. 6~9억 누진세율, 조정대상지역 다주택 중과 8·12%, 전용 85㎡ 농특세 경계, 생애최초 200만원·출산 양육 500만원 감면, 신고·납부 기한까지. 매매·증여·상속·신축과 주택·상가·오피스텔·토지·농지 모두 지원. 계산 내역은 그림·PDF로 저장. 설치·가입 없이 무료.">
+<meta property="og:title" content="취득세 계산기 — 집값과 전용면적만 넣으면 등기 때 낼 돈이 나와요">
+<meta property="og:description" content="취득세만이 아니라 지방교육세·농어촌특별세까지 합친 진짜 납부액. 전용 85㎡ 경계, 다주택 중과, 생애최초·출산 양육 감면, 신고 기한까지 한 번에.">
+<meta property="og:type" content="website">
+<!-- 링크 미리보기 그림: 스크래퍼는 절대 주소만 읽으므로 배포 주소로 적는다. 그림은 make_thumbnail.py 가 만든 og-image.png(1200×630) -->
+<meta property="og:image" content="https://ktoolzip.com/acquisition_tax/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="취득세 계산기 — 집값과 전용면적을 넣으면 취득세·지방교육세·농어촌특별세가 나뉘어 나오는 모습">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%8F%A1%3C/text%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  color-scheme:light dark;
+  --bg:#f2f4f8; --card:#fff; --card2:#f7f8fb; --fg:#151a26; --muted:#556072; --line:#e0e4ec;
+  --accent:#3730a3; --accent2:#2563eb; --afg:#fff;
+  --ok:#0f766e; --okbg:#e6f3f1; --warn:#b45309; --warnbg:#fef4e6; --danger:#c81e1e; --dangerbg:#fdecec;
+  --info:#475569; --infobg:#eef1f6;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px -14px rgba(16,24,40,.32);
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){
+ :root{
+  --bg:#0c0f16; --card:#161b26; --card2:#121620; --fg:#eef1f8; --muted:#a8b1c4; --line:#2a3244;
+  --accent:#a5b4fc; --accent2:#93c5fd; --afg:#141033;
+  --ok:#34d399; --okbg:#0f2a22; --warn:#fbbf24; --warnbg:#2a2110; --danger:#f87171; --dangerbg:#2c1414;
+  --info:#c3ccd8; --infobg:#1f242e;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -16px rgba(0,0,0,.8);
+ }
+}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px calc(70px + env(safe-area-inset-bottom))}
+.hide{display:none !important}
+.nw{white-space:nowrap}
+
+/* ── 인앱 브라우저 안내 띠 ── 앱 안 WebView 는 파일을 내려받지 못한다 */
+.iabar{display:none;align-items:center;gap:10px;margin:10px 0 0;padding:11px 12px;border-radius:12px;
+  background:var(--warnbg);border:1px solid color-mix(in srgb,var(--warn) 34%,transparent);line-height:1.5}
+body.inapp .iabar{display:flex}
+.iabar .ia-t{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--fg)}
+.iabar .ia-t small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.iabar .ia-go{flex:0 0 auto;font:inherit;font-size:12.5px;font-weight:800;color:#fff;border:0;border-radius:999px;
+  padding:9px 14px;min-height:38px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+@media (prefers-color-scheme:dark){.iabar .ia-go{color:var(--afg)}}
+/* 닫기는 휴대폰에서 누르기 쉽게 36px(터치 대상 최소) */
+.iabar .ia-x{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;
+  color:var(--muted);font:inherit;font-size:12px;line-height:1;cursor:pointer}
+/* ── 앱 안에서 열었을 때 막는 창 ── 토스트(z-index 99)보다는 아래에 둔다 */
+.iamodal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;
+  background:rgba(8,14,20,.72);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+body.ia-lock{overflow:hidden}
+body.ia-lock .iamodal{display:flex}
+body.ia-lock .wrap{pointer-events:none}
+.iasheet{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  width:100%;max-width:420px;max-height:92vh;overflow:auto;padding:22px 18px 16px;text-align:center}
+.iasheet .iaic{font-size:34px;line-height:1;margin-bottom:10px}
+.iasheet h2{font-size:17.5px;font-weight:800;letter-spacing:-.02em;margin:0 0 10px;line-height:1.45}
+.iap{font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.7;margin:0 0 14px}
+.iap b{color:var(--fg);font-weight:800}
+.iasteps{text-align:left;margin:0 0 16px;padding:12px 14px 12px 32px;border-radius:12px;background:var(--card2);
+  font-size:13px;font-weight:600;color:var(--muted);line-height:1.7}
+.iasteps li+li{margin-top:5px}
+.iasteps b{color:var(--fg);font-weight:800}
+.iabtn{display:block;width:100%;font:inherit;font-size:15px;font-weight:800;color:#fff;border:0;border-radius:12px;
+  padding:14px;min-height:52px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.iabtn{color:var(--afg)}}
+.iafine{margin:12px 0 0;font-size:12px;font-weight:600;color:var(--muted);line-height:1.6}
+.iafine button{font:inherit;font-size:12px;font-weight:700;color:var(--muted);background:none;border:0;padding:6px 8px;
+  text-decoration:underline;cursor:pointer;min-height:36px}
+.dwarn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);font-size:12.5px;font-weight:700;line-height:1.6}
+/* 문장 속 단추라 줄 높이는 그대로 두고(음수 여백) 누르는 면만 넓힌다 */
+.dwarn button{font:inherit;font-size:12.5px;font-weight:800;color:var(--accent);background:none;border:0;padding:9px 2px;margin:-9px 0;
+  text-decoration:underline;cursor:pointer}
+/* PC 옆 칸 — 세율 요약 카드 바로 위 320×50 (좁은 화면에서는 숨긴다) */
+@media (max-width:979px){}
+@media (min-width:980px){
+body.anch .wrap{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+body.anch #toast{bottom:calc(118px + env(safe-area-inset-bottom))}
+
+
+#doneCard{border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+.dmsg{margin:0 0 10px;font-size:14px;font-weight:700;line-height:1.6}
+.dsteps{margin:0;padding:0 0 0 20px;font-size:13px;font-weight:600;line-height:1.75;color:var(--muted)}
+.dsteps b{color:var(--fg);font-weight:800}
+
+header{text-align:center;padding:14px 0 2px}
+.logo{display:inline-flex;align-items:center;gap:9px;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.logo .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+.tag{font-size:14.5px;font-weight:600;color:var(--muted);margin:8px 0 0;text-wrap:balance}
+.tag b{color:var(--fg)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.badge{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--okbg);color:var(--ok);border:1px solid transparent}
+.badge.gray{background:var(--card2);color:var(--muted);border-color:var(--line)}
+
+.toolbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+
+/* ── 두 칸 배치 · 넓은 화면에서 미리보기를 옆에 붙인다 ── */
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}
+@media (min-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr) 430px;align-items:start}
+  /* 미리보기 높이를 화면에 맞춰 줄여 「PDF로 저장」이 화면 안에 남게 한다.
+     옆 칸은 화면 높이 안에서 따로 스크롤한다 — sticky 만 두면 옆 칸이 화면보다 길 때
+     맨 위에서 저장했을 때 펼쳐지는 완료 카드가 화면 아래로 빠진다 */
+  .side{position:sticky;top:8px;max-height:100vh;overflow:auto;padding-bottom:10px;scrollbar-width:thin}
+  .side .pv-pages{max-height:calc(100vh - 480px);min-height:320px;overflow:auto}
+}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-top:14px}
+.card h2{font-size:12px;font-weight:800;color:var(--muted);margin:0 0 12px;letter-spacing:.07em;
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;margin-right:6px;
+  background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);letter-spacing:0;font-size:11.5px}
+.card h2 .opt{font-size:10.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;letter-spacing:.02em}
+
+/* ── 폼 ── */
+.row{margin-top:14px}
+.lab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:800;margin-bottom:7px}
+.lab .hint{font-weight:500;color:var(--muted);font-size:12px;text-align:right}
+.lab>span:first-child{flex:0 0 auto}
+input[type=text],input[type=tel],input[type=date],input[type=time],select,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--card2);
+  border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;width:100%;min-width:0}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block}
+input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--muted) 70%,transparent)}
+textarea{resize:vertical;line-height:1.6}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.grid2{display:flex;gap:10px;flex-wrap:wrap}
+.grid2>div{flex:1 1 180px;min-width:0}
+.grid2>div.wide{flex:2 1 240px}
+.seg{display:flex;gap:5px;flex-wrap:wrap}
+.seg button,.rgrid button,.tgrid button{flex:1 1 0;border:1px solid var(--line);background:var(--card2);color:var(--muted);font:inherit;
+  font-size:13.5px;font-weight:800;padding:9px 8px;border-radius:10px;cursor:pointer;min-height:46px;transition:.15s;min-width:72px}
+.seg button:hover,.rgrid button:hover,.tgrid button:hover{border-color:var(--accent)}
+.seg button.on,.rgrid button.on,.tgrid button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.seg button .s,.rgrid button .s,.tgrid button .s{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:1px;line-height:1.4}
+.seg button.on .s,.rgrid button.on .s,.tgrid button.on .s{color:var(--accent)}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.rgrid button{min-width:0;padding:8px 6px}
+@media (min-width:600px){.rgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* 문서 종류 — 휴대폰 2칸, 넓으면 4칸 */
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.tgrid button{min-width:0;padding:11px 10px;text-align:left;min-height:64px}
+.tgrid button b{display:block;font-size:14.5px;font-weight:800;color:var(--fg)}
+.tgrid button.on b{color:var(--accent)}
+@media (min-width:600px){.tgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.rinfo{margin-top:10px;border-radius:11px;padding:9px 11px 9px 12px;font-size:12.5px;font-weight:700;line-height:1.65;border-left:3px solid}
+.rinfo:empty{display:none}
+.rinfo.ok{background:var(--okbg);color:var(--ok)}
+.rinfo.warn{background:var(--warnbg);color:var(--warn)}
+.rinfo.info{background:var(--infobg);color:var(--info)}
+.chk{display:flex;align-items:flex-start;gap:9px;font-size:14px;font-weight:700;cursor:pointer;padding:8px 0;margin-top:4px}
+.chk input{width:20px;height:20px;accent-color:var(--accent);flex:0 0 auto;margin:2px 0 0}
+.chk .d{display:block;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.6;margin-top:1px}
+.unit{display:flex;gap:8px;align-items:center}
+.unit input{flex:1 1 auto}
+.unit span{flex:0 0 auto;font-size:14px;font-weight:800;color:var(--muted)}
+.unit.short input{flex:0 1 90px;text-align:center}
+.sub{border-left:3px solid color-mix(in srgb,var(--accent) 30%,transparent);padding-left:12px;margin-left:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chips:empty{display:none}
+.chips button{border:1px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;
+  padding:6px 11px;border-radius:999px;cursor:pointer;min-height:38px;text-align:left}
+.chips button:hover{border-color:var(--accent);color:var(--accent)}
+.chips button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.party{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;background:var(--card2)}
+.party.first{margin-top:0}
+.party .grid2{margin-top:8px}
+.party .grid2:first-of-type{margin-top:0}
+.party input,.party textarea{background:var(--card)}
+.ph{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;margin-bottom:9px}
+.ph em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;background:var(--card)}
+.fine{font-size:12px;font-weight:600;color:var(--muted);line-height:1.65;margin:9px 0 0}
+.fine b{color:var(--fg)}
+.cnote{font-size:12px;font-weight:700;color:var(--accent);margin:7px 0 0;line-height:1.6}
+.cnote:empty{display:none}
+
+.mini{border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:13px;font-weight:700;
+  padding:9px 14px;border-radius:999px;cursor:pointer;min-height:42px;transition:.15s}
+.mini:hover{border-color:var(--accent)}
+.btn{flex:1 1 130px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-size:14px;font-weight:800;
+  padding:11px 12px;border-radius:12px;cursor:pointer;min-height:48px;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:progress}
+.btn.pri{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.btn.pri{color:var(--afg)}}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions .btn.pri{flex-basis:100%}
+
+/* ── 결과 카드 ── */
+.pv h2 .pvinfo{letter-spacing:.02em;font-weight:700}
+.pv-pages{display:flex;flex-direction:column;gap:12px;background:color-mix(in srgb,var(--muted) 14%,var(--card2));border-radius:12px;padding:12px;
+  border:1px solid var(--line)}
+.pv-pages canvas{display:block;width:100%;height:auto;background:#fff;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.18),0 6px 18px -10px rgba(0,0,0,.35);cursor:zoom-in}
+
+/* ── 점검 ── */
+.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.checks li{position:relative;border-radius:11px;padding:9px 11px 9px 34px;font-size:12.5px;font-weight:600;line-height:1.65}
+.checks li b{font-weight:800}
+.checks li::before{position:absolute;left:10px;top:9px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;
+  font-size:10.5px;font-weight:900;line-height:1}
+.checks li.ok{background:var(--okbg);color:var(--ok)}
+.checks li.ok::before{content:"✓";background:var(--ok);color:var(--okbg)}
+.checks li.info{background:var(--infobg);color:var(--info)}
+.checks li.info::before{content:"i";background:var(--info);color:var(--infobg)}
+.checks li.warn{background:var(--warnbg);color:var(--warn)}
+.checks li.warn::before{content:"!";background:var(--warn);color:var(--warnbg)}
+.checks li.bad{background:var(--dangerbg);color:var(--danger)}
+.checks li.bad::before{content:"✕";background:var(--danger);color:var(--dangerbg)}
+
+/* ── 안내 ── */
+.steps{list-style:none;margin:0;padding:0;counter-reset:st}
+.steps li{position:relative;padding-left:32px;margin-bottom:12px;font-size:14px;font-weight:600;line-height:1.7;counter-increment:st}
+.steps li:last-child{margin-bottom:0}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;
+  font-size:12px;font-weight:800;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.steps li b{font-weight:800}
+.steps li .d{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.tbw{overflow-x:auto;margin:0 -2px;-webkit-overflow-scrolling:touch}
+table.kt{width:100%;min-width:560px;border-collapse:collapse;font-size:13px;line-height:1.6}
+table.kt th,table.kt td{border:1px solid var(--line);padding:9px 10px;vertical-align:top;text-align:left}
+table.kt th{background:var(--card2);font-weight:800;white-space:nowrap}
+table.kt td b{font-weight:800}
+table.kt td.k{font-weight:800;white-space:nowrap}
+.tnote{font-size:12px;font-weight:600;color:var(--muted);line-height:1.7;margin:10px 0 0}
+details{border-top:1px solid var(--line);padding:12px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;padding:10px 0;margin:-10px 0}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋ ";color:var(--accent);font-weight:800}
+details[open] summary::before{content:"－ "}
+details p{margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.8}
+details p b{color:var(--fg)}
+
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-height:1.8}
+footer b{color:var(--fg)}
+footer a{color:inherit}
+
+/* ══ 주의 문구 ══ */
+.nbx{border:1px solid var(--warn);border-radius:14px;background:var(--warnbg);padding:14px 15px;margin-top:14px}
+.nbx-h{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;color:var(--warn);margin:0 0 10px}
+.nbx-h .ic{flex:0 0 auto;width:19px;height:19px;border-radius:6px;background:var(--warn);color:var(--warnbg);
+  font-size:12px;font-weight:800;display:grid;place-items:center;line-height:1}
+.nbx ul{list-style:none;margin:0;padding:0}
+.nbx li{position:relative;padding-left:12px;margin-bottom:7px;font-size:12px;font-weight:600;line-height:1.68;color:var(--warn)}
+.nbx li:last-child{margin-bottom:0}
+.nbx li::before{content:"·";position:absolute;left:1px;top:-1px;font-weight:800}
+.nbx li b{font-weight:800}
+.nbx .nbx-f{margin:11px 0 0;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--warn) 32%,transparent);
+  font-size:12px;font-weight:700;line-height:1.72;color:var(--warn)}
+.nbx .nbx-f b{font-weight:800}
+
+/* ── 모바일 하단 바 ── */
+#mbar{position:fixed;left:0;right:0;bottom:0;z-index:50;transform:translateY(115%);transition:transform .22s;
+  background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 22px -14px rgba(0,0,0,.55);
+  padding:9px 14px calc(9px + env(safe-area-inset-bottom))}
+#mbar.on{transform:none}
+#mbar .in{max-width:700px;margin:0 auto;display:flex;align-items:center;gap:10px}
+#mbar .k{flex:1 1 auto;min-width:0;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.03em}
+#mbar .k b{display:block;font-size:13.5px;font-weight:800;color:var(--fg);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mbar .go{flex:0 0 auto;font:inherit;font-size:13px;font-weight:800;color:#fff;padding:10px 15px;border-radius:999px;border:0;cursor:pointer;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));min-height:42px}
+@media (prefers-color-scheme:dark){#mbar .go{color:var(--afg)}}
+@media (min-width:980px){#mbar{display:none}}
+
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#151b2b;color:#fff;font-size:13.5px;font-weight:700;line-height:1.5;
+  padding:10px 16px;border-radius:14px;width:max-content;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){#toast{background:#e8edf8;color:#0b1430}}
+
+@media (max-width:430px){
+  .lab{flex-direction:column;align-items:stretch;gap:2px}
+  .lab .hint{text-align:left}
+  .card{padding:14px}
+  .seg button{font-size:13px;min-width:0}
+  .rgrid button{font-size:13px}
+  .tag{font-size:14px}
+  .rsbox{padding-left:0}
+  .tgrid button b{font-size:14px}
+}
+
+/* ══ 취득세 계산기 — 이 도구만의 모양 ══ */
+.mt{margin-top:12px}
+
+/* 취득 원인·물건 종류 — 휴대폰 2칸, 넓으면 4칸 */
+.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.cgrid button{min-width:0;padding:10px 10px;text-align:left;min-height:62px;border:1px solid var(--line);background:var(--card2);
+  color:var(--muted);font:inherit;font-size:13px;font-weight:700;border-radius:10px;cursor:pointer;transition:.15s}
+.cgrid button:hover{border-color:var(--accent)}
+.cgrid button b{display:block;font-size:14.5px;font-weight:800;color:var(--fg)}
+.cgrid button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.cgrid button.on b{color:var(--accent)}
+.cgrid button .s{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px;line-height:1.45}
+@media (min-width:600px){.cgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* 금액·면적 */
+.money{display:flex;gap:8px;align-items:center}
+.money input{flex:1 1 auto;font-size:19px;font-weight:800;text-align:right;letter-spacing:-.01em}
+.money span{flex:0 0 auto;font-size:14px;font-weight:800;color:var(--muted)}
+.hangul{margin:7px 0 0;font-size:13.5px;font-weight:800;color:var(--accent);line-height:1.5;min-height:20px}
+.hangul em{font-style:normal;font-weight:700;color:var(--muted);font-size:12px;margin-left:5px}
+
+/* 85㎡ 눈금자 */
+.ruler{margin:12px 0 2px;position:relative;height:12px;border-radius:999px;
+  background:linear-gradient(90deg,var(--ok) 0 60%,color-mix(in srgb,var(--warn) 70%,transparent) 60% 100%)}
+.ruler i{position:absolute;top:-5px;width:4px;height:22px;border-radius:2px;background:var(--fg);transform:translateX(-2px);transition:left .25s}
+.ruler em{position:absolute;top:15px;white-space:nowrap;font-style:normal;font-size:10.5px;font-weight:800;color:var(--muted);transform:translateX(-50%)}
+.ruler .mk{left:60%}
+.rulepad{height:22px}
+
+/* 결과 */
+.big{font-size:clamp(30px,8.6vw,44px);font-weight:900;letter-spacing:-.03em;line-height:1.08;margin:2px 0 0}
+.big small{font-size:.42em;font-weight:800;margin-left:3px}
+.bigcap{font-size:13px;font-weight:700;color:var(--muted);margin:8px 0 0;line-height:1.6}
+.rflag{display:inline-block;font-size:11.5px;font-weight:800;padding:4px 11px;border-radius:999px;margin-top:10px;
+  background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.three>div{border:1px solid var(--line);border-radius:12px;padding:10px 11px;background:var(--card2);min-width:0}
+.three b{display:block;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.three .v{display:block;font-size:18px;font-weight:900;margin-top:3px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.three i{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:var(--muted);margin-top:2px}
+.three .t1{border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.three .t1 .v{color:var(--accent)}
+.three .t2 .v{color:var(--accent2)}
+.three .t3 .v{color:var(--warn)}
+.three .zero{opacity:.6}
+.three .zero .v{color:var(--muted)}
+@media (max-width:599px){.three{display:none}}
+
+/* 명세 — 세목 세 줄에 색 점 (휴대폰에서는 이게 세금 구분의 유일한 표시다) */
+.sheet .d1 td:first-child::before,.sheet .d2 td:first-child::before,.sheet .d3 td:first-child::before{
+  content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.sheet .d1 td:first-child::before{background:var(--accent)}
+.sheet .d2 td:first-child::before{background:var(--accent2)}
+.sheet .d3 td:first-child::before{background:var(--warn)}
+.sheet .d3.off td:first-child::before{background:color-mix(in srgb,var(--muted) 45%,transparent)}
+/* 명세 */
+.sheet{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:14px}
+.sheet td{padding:9px 0;border-bottom:1px dashed var(--line);vertical-align:top}
+.sheet tr:last-child td{border-bottom:0}
+.sheet td:first-child{color:var(--muted);font-weight:700}
+.sheet td:last-child{text-align:right;font-weight:800;white-space:nowrap}
+.sheet .rt{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:1px}
+.sheet .em td{font-size:16px;padding-top:12px;border-top:1px solid var(--line);border-bottom:0}
+.sheet .em td:first-child{color:var(--fg);font-weight:900}
+.sheet .em td:last-child{color:var(--accent);font-weight:900}
+.sheet .op td:first-child{padding-left:14px;font-weight:600;font-size:12.5px}
+.sheet .op td:last-child{font-weight:700;font-size:12.5px;color:var(--ok)}
+
+/* 주택 수 비교 */
+.cmp{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.cmp .c{display:flex;align-items:center;gap:11px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card2)}
+.cmp .c.now{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.cmp .c .nm{flex:0 0 auto;width:80px;font-size:13.5px;font-weight:800;line-height:1.2}
+.cmp .c .nm i{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:var(--muted);margin-top:1px}
+.cmp .c.now .nm{color:var(--accent)}
+.cmp .c .bar{flex:1 1 auto;min-width:0}
+.cmp .c .bar .am{font-size:15.5px;font-weight:900;white-space:nowrap}
+.cmp .c .bar .tr{height:6px;border-radius:999px;background:color-mix(in srgb,var(--muted) 20%,transparent);margin-top:6px;overflow:hidden}
+.cmp .c .bar .tr i{display:block;height:100%;border-radius:999px;background:var(--muted);transition:width .45s cubic-bezier(.22,1,.36,1)}
+.cmp .c.now .bar .tr i{background:var(--accent)}
+.cmp .c.hot .bar .tr i{background:var(--danger)}
+.cmp .c .df{flex:0 0 auto;text-align:right;font-size:12.5px;font-weight:800;color:var(--danger);white-space:nowrap}
+.cmp .c .df i{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:var(--muted);margin-top:1px}
+.cmp .c.now .df{color:var(--accent)}
+@media (max-width:360px){.cmp .c .nm{width:68px;font-size:12.5px}.cmp .c .bar .am{font-size:14px}}
+
+/* 가격 사다리 */
+.lad{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+.lad th{font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.04em;text-align:right;padding:0 0 7px;border-bottom:1px solid var(--line)}
+.lad th:first-child{text-align:left}
+.lad td{padding:0;border-bottom:1px dashed var(--line)}
+.lad tr:last-child td{border-bottom:0}
+.lad .cl{position:relative;padding:9px 0;z-index:1}
+.lad td:first-child .cl{padding-left:9px}
+.lad .bg{position:absolute;left:0;top:3px;bottom:3px;border-radius:5px;z-index:-1;transition:width .45s cubic-bezier(.22,1,.36,1);
+  background:color-mix(in srgb,var(--muted) 13%,transparent)}
+.lad .p{font-weight:800;white-space:nowrap}
+.lad .p i{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:var(--accent);margin-top:1px}
+.lad .r{text-align:right;font-weight:700;color:var(--muted);font-size:12px;white-space:nowrap}
+.lad .a{text-align:right;font-weight:800;white-space:nowrap}
+.lad tr.now .p,.lad tr.now .a{color:var(--accent)}
+.lad tr.now .bg{background:color-mix(in srgb,var(--accent) 20%,transparent)}
+
+/* 기한 */
+.due{margin-top:12px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:11px 13px;background:var(--card2)}
+.due b{font-size:14.5px;font-weight:900}
+.due p{margin:4px 0 0;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.65}
+.due.soon{border-left-color:var(--warn);background:var(--warnbg)}
+.due.over{border-left-color:var(--danger);background:var(--dangerbg)}
+.due.soon b,.due.over b{color:var(--fg)}
+
+/* 옆 칸 */
+.rl{list-style:none;margin:0;padding:0}
+.rl li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px;font-weight:700}
+.rl li:first-child{border-top:0}
+.rl li span:last-child{text-align:right;color:var(--muted);white-space:nowrap}
+.rl li.on{color:var(--accent)}
+.rl li.on span:last-child{color:var(--accent)}
+.tips{margin:0;padding:0 0 0 18px;font-size:13px;font-weight:600;color:var(--muted);line-height:1.75}
+.tips li+li{margin-top:7px}
+.tips b{color:var(--fg)}
+
+/* 안내 글 */
+.gp{font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.8;margin:12px 0}
+.gp b{color:var(--fg)}
+.gp:first-of-type{margin-top:0}
+table.kt td.num{text-align:right;white-space:nowrap;font-weight:800}
+.fml{margin:12px 0;padding:12px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--line);
+  font-size:13.5px;font-weight:800;line-height:1.9;text-align:center;letter-spacing:-.01em}
+.fml small{display:block;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:0;margin-top:5px}
+.files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.files .btn{flex-direction:column;gap:1px;min-height:56px}
+.files .btn small{font-size:11px;font-weight:700;opacity:.8}
+@media (max-width:599px){.files .btn:first-child{grid-column:1/-1;flex-direction:row;gap:7px;align-items:baseline}}
+@media (min-width:600px){.files{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.outrow{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+/* 금액·면적 칩의 작은 덧말 — 한 줄로 붙인다(칩이 두 줄로 커지지 않게) */
+.chips button .s{display:inline;font-size:11px;font-weight:600;opacity:.72;margin-left:4px}
+/* 휴대폰 터치 대상은 42px 이상 — 공용 칩은 38px 라 이 도구에서만 올린다 */
+.chips button{min-height:42px}
+</style>
+<style id="kz-home-style">.kz-home{max-width:1100px;margin:0 auto;padding:10px 16px 0;display:flex;gap:10px;align-items:baseline;font-size:13px;line-height:1.4;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif}.kz-home a{color:inherit;opacity:.72;text-decoration:none;font-weight:700}.kz-home a:hover,.kz-home a:focus-visible{opacity:1;text-decoration:underline}.kz-home span{color:inherit;opacity:.42}</style>
+</head>
+<body>
+<div class="kz-home"><a href="/">🏠 ktoolzip 홈</a><span>무료 웹 도구 모음</span></div>
+<div class="wrap">
+
+
+
+
+<!-- 네이버·카카오 앱 안에서 열렸을 때만 보이는 띠 (body.inapp) -->
+<div class="iabar" id="iabar">
+  <div class="ia-t"><span id="iaMsg">앱 안에서는 파일 저장이 안 될 수 있어요.</span>
+    <small id="iaSub">취득세 계산과 결과 복사는 그대로 돼요.</small></div>
+  <button class="ia-go" id="iaGo" type="button">크롬에서 열기</button>
+  <button class="ia-x" id="iaX" type="button" aria-label="안내 닫기">✕</button>
+</div>
+
+<header>
+  <div class="logo"><span class="ico">🏡</span><span>취득세 계산기</span></div>
+  <p class="tag"><b>집값과 전용면적만 넣으면</b> · <span class="nw">취득세</span> · <span class="nw">지방교육세</span> · <span class="nw">농어촌특별세</span>를 나눠서</p>
+  <div class="badges">
+    <span class="badge">🏷️ 2026~2027년 기준 세율</span>
+    <span class="badge gray">매매·증여·상속·신축</span>
+    <span class="badge gray">생애최초·출산 양육 감면</span>
+    <span class="badge gray">무료 · 설치·가입 없음</span>
+  </div>
+</header>
+
+<div class="layout">
+<main id="main">
+
+  <!-- ══ 1 어떻게 취득하나요 ══ -->
+  <section class="card" id="how">
+    <h2><span><span class="n">1</span>어떻게 취득하나요?</span><span class="opt" id="howTag"></span></h2>
+    <div class="lab"><span>취득 원인</span><span class="hint">세율이 완전히 달라져요</span></div>
+    <div class="cgrid" data-seg="cause" role="group" aria-label="취득 원인">
+      <button type="button" data-v="buy" class="on"><b>매매</b><span class="s">돈 주고 삼</span></button>
+      <button type="button" data-v="gift"><b>증여</b><span class="s">무상으로 받음</span></button>
+      <button type="button" data-v="inherit"><b>상속</b><span class="s">돌아가셔서</span></button>
+      <button type="button" data-v="new"><b>신축</b><span class="s">직접 지음</span></button>
+    </div>
+    <div class="row">
+      <div class="lab"><span>물건 종류</span><span class="hint" id="kindHint2">주택만 85㎡ 기준이 있어요</span></div>
+      <div class="cgrid" data-seg="kind" role="group" aria-label="물건 종류">
+        <button type="button" data-v="house" class="on"><b>주택</b><span class="s">아파트·빌라</span></button>
+        <button type="button" data-v="building"><b>상가·오피스텔</b><span class="s">건축물</span></button>
+        <button type="button" data-v="land"><b>토지</b><span class="s">대지·임야</span></button>
+        <button type="button" data-v="farm"><b>농지</b><span class="s">전·답·과수원</span></button>
+      </div>
+      <div class="rinfo info" id="kindInfo"></div>
+    </div>
+  </section>
+
+  <!-- ══ 2 얼마에 ══ -->
+  <section class="card" id="amt">
+    <h2><span><span class="n">2</span>얼마에 취득하나요?</span><span class="opt" id="amtTag"></span></h2>
+    <label class="lab" for="inPrice"><span id="priceLab">취득가액</span><span class="hint" id="priceHint">계약서에 적힌 실제 거래금액</span></label>
+    <div class="money"><input type="text" id="inPrice" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="예: 60,000"><span>만원</span></div>
+    <p class="hangul" id="priceWon"></p>
+    <div class="chips" id="priceChips">
+      <button type="button" data-p="30000">3억</button>
+      <button type="button" data-p="50000">5억</button>
+      <button type="button" data-p="60000">6억</button>
+      <button type="button" data-p="75000">7.5억</button>
+      <button type="button" data-p="90000">9억</button>
+      <button type="button" data-p="120000">12억</button>
+    </div>
+    <div class="rinfo" id="priceInfo"></div>
+
+    <div class="row" id="areaBox">
+      <label class="lab" for="inArea"><span>전용면적</span><span class="hint">공급면적(34평형)이 아니라 전용면적</span></label>
+      <div class="money"><input type="text" id="inArea" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="예: 84.9"><span>㎡</span></div>
+      <div class="ruler"><i id="rulePin"></i><em class="mk">85㎡</em></div>
+      <div class="rulepad"></div>
+      <div class="chips" id="areaChips">
+        <button type="button" data-a="59.8">59.8㎡<span class="s">약 18평</span></button>
+        <button type="button" data-a="84.9">84.9㎡<span class="s">약 26평</span></button>
+        <button type="button" data-a="99.7">99.7㎡<span class="s">약 30평</span></button>
+        <button type="button" data-a="114.8">114.8㎡<span class="s">약 35평</span></button>
+      </div>
+      <div class="rinfo" id="areaInfo"></div>
+    </div>
+  </section>
+
+  <!-- ══ 3 조건 ══ -->
+  <section class="card" id="cond">
+    <h2><span><span class="n">3</span>조건을 골라 주세요</span><span class="opt" id="condTag"></span></h2>
+
+    <div id="countBox">
+      <div class="lab"><span>취득 후 보유 주택 수</span><span class="hint">세대 전체 기준 · 이 집을 포함해서</span></div>
+      <div class="seg" data-seg="count" role="group" aria-label="취득 후 주택 수">
+        <button type="button" data-v="1" class="on">1주택</button>
+        <button type="button" data-v="2">2주택</button>
+        <button type="button" data-v="3">3주택</button>
+        <button type="button" data-v="4">4주택+</button>
+        <button type="button" data-v="9">법인</button>
+      </div>
+      <div class="rinfo info" id="countInfo"></div>
+    </div>
+
+    <div class="row" id="adjBox">
+      <label class="chk"><input type="checkbox" id="cbAdj" checked>
+        <span>조정대상지역이에요
+          <span class="d">조정대상지역은 <b>국토교통부가 수시로 지정·해제</b>합니다. 계약 전에 국토교통부 공고나 해당 시·군·구청에서 꼭 확인하세요.</span></span></label>
+    </div>
+    <div class="row hide" id="tempBox">
+      <label class="chk"><input type="checkbox" id="cbTemp">
+        <span>일시적 2주택이에요
+          <span class="d">종전 주택을 <b>3년 안에 처분</b>할 계획이면 중과가 아니라 1~3% 일반세율. 못 팔면 차액과 가산세를 추징당해요.</span></span></label>
+    </div>
+    <div class="row hide" id="heirBox">
+      <label class="chk"><input type="checkbox" id="cbHeir">
+        <span>무주택 세대가 1주택을 상속받아요
+          <span class="d">상속인 세대 전원이 무주택이면 2.8%가 아니라 <b>0.8%</b>.</span></span></label>
+    </div>
+    <div class="row hide" id="giftBox">
+      <label class="chk"><input type="checkbox" id="cbGift">
+        <span>증여 중과 대상이에요
+          <span class="d">조정대상지역 + 시가표준액 3억 이상 주택을 <b>다주택자가 증여</b>하면 12%.</span></span></label>
+    </div>
+
+    <div id="reliefBox">
+      <div class="lab mt"><span>감면</span><span class="hint">둘 다 켜면 유리한 쪽만 적용돼요</span></div>
+      <label class="chk"><input type="checkbox" id="cbFirst">
+        <span>생애최초로 집을 사요
+          <span class="d">본인·배우자 모두 주택 소유 이력 없음 · 취득가액 <b>12억 이하</b> · 한도 200만원</span></span></label>
+      <label class="chk"><input type="checkbox" id="cbBaby">
+        <span>출산·양육 가구예요
+          <span class="d">출산일 전 1년 ~ 출산 후 5년 사이 취득 · 1가구 1주택 · 한도 <b>500만원</b></span></span></label>
+      <label class="chk" id="declRow"><input type="checkbox" id="cbDecl">
+        <span>인구감소지역이에요
+          <span class="d">생애최초 감면 한도가 200만원 → <b>300만원</b></span></span></label>
+      <div class="rinfo" id="reliefInfo"></div>
+    </div>
+
+    <div class="row">
+      <label class="lab" for="inDate"><span id="dateLab">취득일</span><span class="hint" id="dateHint">잔금 치른 날</span></label>
+      <input type="date" id="inDate" min="2000-01-01" max="2040-12-31">
+    </div>
+  </section>
+
+  <!-- ══ 4 결과 ══ -->
+  <section class="card" id="res">
+    <h2><span>등기하며 낼 세금</span><span class="opt" id="resTag"></span></h2>
+    <div class="big" id="total">0<small>원</small></div>
+    <p class="bigcap" id="totalCap"></p>
+    <span class="rflag" id="rflag"></span>
+    <div class="three">
+      <div class="t1"><b>취득세</b><span class="v" id="vAcq">0원</span><i id="rAcq">—</i></div>
+      <div class="t2"><b>지방교육세</b><span class="v" id="vEdu">0원</span><i id="rEdu">—</i></div>
+      <div class="t3" id="boxFarm"><b>농어촌특별세</b><span class="v" id="vFarm">0원</span><i id="rFarm">—</i></div>
+    </div>
+    <table class="sheet"><tbody id="sheet"></tbody></table>
+    <div id="resNotes"></div>
+    <div class="due" id="due"></div>
+
+    <div class="outrow">
+      <div class="lab"><span>계산 내역 저장</span><span class="hint">배우자·공인중개사에게 바로 보내기</span></div>
+      <div class="files">
+        <button class="btn" id="btnCopy" type="button">📋 글로 복사<small>메신저에 붙여넣기</small></button>
+        <button class="btn" id="btnPng" type="button">📷 그림으로<small>PNG 한 장</small></button>
+        <button class="btn" id="btnPdf" type="button">📄 PDF로<small>인쇄·보관용</small></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 5 주택 수별 비교 ══ -->
+  <section class="card hide" id="cmpCard">
+    <h2><span>같은 집인데 주택 수가 다르면</span><span class="opt" id="cmpTag"></span></h2>
+    <div class="cmp" id="cmpList"></div>
+    <p class="fine" id="cmpNote"></p>
+  </section>
+
+  <!-- ══ 6 가격 사다리 ══ -->
+  <section class="card hide" id="ladCard">
+    <h2><span>취득가액이 오르면</span><span class="opt" id="ladTag"></span></h2>
+    <table class="lad">
+      <thead><tr><th>취득가액</th><th>취득세율</th><th>총 납부액</th></tr></thead>
+      <tbody id="ladBody"></tbody>
+    </table>
+    <p class="fine" id="ladNote"></p>
+  </section>
+
+</main>
+<aside id="side" class="side">
+  
+  
+  <section class="card" id="rateCard">
+    <h2><span>지금 적용되는 세율</span><span class="opt" id="rateTag"></span></h2>
+    <ul class="rl" id="rateList"></ul>
+    <p class="fine" id="rateWhy"></p>
+  </section>
+  <section class="card" id="tipCard">
+    <h2><span>등기 전에 챙길 것</span></h2>
+    <ul class="tips">
+      <li><b>전용면적은 등기부·건축물대장</b>에서 확인하세요. 분양 카탈로그의 「34평형」은 공급면적이라 다릅니다.</li>
+      <li><b>취득세 말고도</b> 인지세·국민주택채권·등기신청 수수료·법무사 보수·중개보수가 따로 듭니다. 100만원 안팎을 더 잡아 두세요.</li>
+      <li><b>감면을 받았다면</b> 3개월 안에 전입하고 3년 안에 팔거나 세를 놓지 마세요. 추징당합니다.</li>
+      <li><b>조정대상지역 지정</b>은 수시로 바뀝니다. 계약 전에 국토교통부 공고를 꼭 확인하세요.</li>
+    </ul>
+  </section>
+</aside>
+</div>
+
+<section class="card hide" id="doneCard">
+  <h2><span>저장했습니다</span><button class="mini" id="doneHide" type="button">닫기</button></h2>
+  <p class="dmsg" id="doneMsg"></p>
+  <ol class="dsteps" id="doneSteps"></ol>
+  <p class="dwarn hide" id="doneInapp">파일이 안 보이면 앱 안 브라우저라서 그래요. <button type="button" id="doneGo">크롬에서 열기</button></p>
+  
+</section>
+
+<!-- ══ 안내 글 ══ -->
+<section class="card" id="guide">
+  <h2><span>부동산 취득세, 이렇게 계산됩니다</span><span class="opt">2026~2027년 기준</span></h2>
+
+  <p class="gp">부동산을 사면 <b>취득세</b> 한 가지만 내는 게 아닙니다. <b>지방교육세</b>와 <b>농어촌특별세</b>가 항상 따라붙어 세 가지를 한 장의 고지서로 함께 신고·납부합니다. 그래서 「6억 이하는 취득세 1%」라고 알고 간 사람은 등기 날 잔금 계산이 틀어집니다. 6억 원 주택의 실제 부담은 전용 85㎡ 이하면 <b>1.1%</b>, 85㎡를 넘으면 <b>1.3%</b>입니다.</p>
+
+  <h3 class="lab" style="margin-top:18px"><span>① 주택을 샀을 때 — 취득 후 주택 수와 지역</span></h3>
+  <div class="tbw"><table class="kt">
+    <thead><tr><th>취득 후 주택 수</th><th>조정대상지역</th><th>비조정대상지역</th></tr></thead>
+    <tbody>
+      <tr><td class="k">1주택</td><td>1~3%</td><td>1~3%</td></tr>
+      <tr><td class="k">2주택</td><td><b>8%</b></td><td>1~3%</td></tr>
+      <tr><td class="k">3주택</td><td><b>12%</b></td><td><b>8%</b></td></tr>
+      <tr><td class="k">4주택 이상</td><td><b>12%</b></td><td><b>12%</b></td></tr>
+      <tr><td class="k">법인</td><td><b>12%</b></td><td><b>12%</b></td></tr>
+    </tbody>
+  </table></div>
+  <p class="tnote">주택 수는 <b>본인이 아니라 세대 전체</b> 기준이고 분양권·입주권·주거용 오피스텔도 들어갑니다. 1주택자가 이사하려고 새 집을 먼저 사서 생긴 <b>일시적 2주택</b>은 종전 주택을 3년 안에 처분하면 일반세율로 봅니다.</p>
+
+  <h3 class="lab" style="margin-top:18px"><span>② 1~3% 구간은 계단이 아니라 곡선</span></h3>
+  <div class="fml">6억 이하 → 1%　｜　9억 초과 → 3%<br>6억 초과 9억 이하 → ( 취득가액[억원] × 2 ÷ 3 − 3 ) %
+    <small>소수점 다섯째 자리에서 반올림 · 지방세법 제11조 제1항 제8호</small></div>
+  <div class="tbw"><table class="kt">
+    <thead><tr><th>취득가액</th><th>취득세율</th><th>계산</th></tr></thead>
+    <tbody><tr><td class="k">6억 원</td><td class="num">1%</td><td>6억 이하 → 1%</td></tr><tr><td class="k">6억 5,000만 원</td><td class="num">1.3333%</td><td>( 6.5 × 2 ÷ 3 − 3 ) = 1.3333%</td></tr><tr><td class="k">7억 원</td><td class="num">1.6667%</td><td>( 7 × 2 ÷ 3 − 3 ) = 1.6667%</td></tr><tr><td class="k">7억 5,000만 원</td><td class="num">2%</td><td>( 7.5 × 2 ÷ 3 − 3 ) = 2%</td></tr><tr><td class="k">8억 원</td><td class="num">2.3333%</td><td>( 8 × 2 ÷ 3 − 3 ) = 2.3333%</td></tr><tr><td class="k">9억 원</td><td class="num">3%</td><td>9억 초과 → 3%</td></tr></tbody>
+  </table></div>
+  <p class="tnote">2020년 개정 전에는 6억에서 1% → 2%로 한 번에 뛰는 <b>계단</b>이었습니다. 그래서 「5억 9,900만원에 계약하고 나머지는 따로」 같은 다운계약이 성행했죠. 지금은 연속 함수라 1,000만원 오를 때마다 세율이 약 0.0667%p씩 완만하게 올라갑니다.</p>
+
+  <h3 class="lab" style="margin-top:18px"><span>③ 지방교육세와 농어촌특별세</span></h3>
+  <div class="tbw"><table class="kt">
+    <thead><tr><th>취득세율</th><th>지방교육세</th><th>농어촌특별세<br><span style="font-weight:600">(전용 85㎡ 초과만)</span></th><th>합계<br><span style="font-weight:600">85㎡ 이하 / 초과</span></th></tr></thead>
+    <tbody>
+      <tr><td class="k">1%</td><td class="num">0.1%</td><td class="num">0.2%</td><td class="num">1.1% / 1.3%</td></tr>
+      <tr><td class="k">1.6667%<br><span style="font-weight:600;font-size:11.5px">(7억)</span></td><td class="num">0.1667%</td><td class="num">0.2%</td><td class="num">1.8334% / 2.0334%</td></tr>
+      <tr><td class="k">3%</td><td class="num">0.3%</td><td class="num">0.2%</td><td class="num">3.3% / 3.5%</td></tr>
+      <tr><td class="k"><b>8%</b> 중과</td><td class="num"><b>0.4%</b></td><td class="num"><b>0.6%</b></td><td class="num"><b>8.4% / 9%</b></td></tr>
+      <tr><td class="k"><b>12%</b> 중과</td><td class="num"><b>0.4%</b></td><td class="num"><b>1.0%</b></td><td class="num"><b>12.4% / 13.4%</b></td></tr>
+    </tbody>
+  </table></div>
+  <p class="tnote">주택을 돈 주고 산 경우의 지방교육세는 <b>취득세율의 정확히 1/10</b>입니다(지방세법 제151조 — 표준세율의 50%로 산출한 금액의 20%). 다만 8%·12% 중과 구간에서는 <b>0.4% 고정</b>입니다. 농어촌특별세는 국민주택규모(전용 85㎡, 수도권 외 읍·면은 100㎡) 이하면 <b>아예 붙지 않습니다</b>.</p>
+
+  <h3 class="lab" style="margin-top:18px"><span>④ 주택이 아니거나, 사는 게 아닐 때</span></h3>
+  <div class="tbw"><table class="kt">
+    <thead><tr><th>유형</th><th>취득세</th><th>지방교육세</th><th>농특세</th><th>합계</th></tr></thead>
+    <tbody>
+      <tr><td class="k">상가·오피스텔·건물</td><td class="num">4%</td><td class="num">0.4%</td><td class="num">0.2%</td><td class="num"><b>4.6%</b></td></tr>
+      <tr><td class="k">토지</td><td class="num">4%</td><td class="num">0.4%</td><td class="num">0.2%</td><td class="num"><b>4.6%</b></td></tr>
+      <tr><td class="k">농지</td><td class="num">3%</td><td class="num">0.2%</td><td class="num">0.2%</td><td class="num"><b>3.4%</b></td></tr>
+      <tr><td class="k">신축(원시취득)<br><span style="font-weight:600;font-size:11.5px">주택</span></td><td class="num">2.8%</td><td class="num">0.16%</td><td class="num">0 / 0.2%</td><td class="num"><b>2.96% / 3.16%</b></td></tr>
+      <tr><td class="k">증여<br><span style="font-weight:600;font-size:11.5px">주택</span></td><td class="num">3.5%</td><td class="num">0.3%</td><td class="num">0 / 0.2%</td><td class="num"><b>3.8% / 4.0%</b></td></tr>
+      <tr><td class="k">상속<br><span style="font-weight:600;font-size:11.5px">주택</span></td><td class="num">2.8%</td><td class="num">0.16%</td><td class="num">0 / 0.2%</td><td class="num"><b>2.96% / 3.16%</b></td></tr>
+      <tr><td class="k">무주택 세대의 1주택 상속</td><td class="num"><b>0.8%</b></td><td class="num">0.16%</td><td class="num">0 / 0.2%</td><td class="num"><b>0.96% / 1.16%</b></td></tr>
+      <tr><td class="k">농지 상속</td><td class="num">2.3%</td><td class="num">0.06%</td><td class="num">0.2%</td><td class="num"><b>2.56%</b></td></tr>
+    </tbody>
+  </table></div>
+  <p class="tnote">주택 외 부동산의 지방교육세는 <b>(표준세율 − 2%) × 20%</b> 입니다. 4%→0.4%, 3%→0.2%, 2.8%→0.16%, 2.3%→0.06%. 주택 행의 <b>A / B</b>는 전용 85㎡ 이하 / 초과 기준이고, 상가·토지·농지는 면적과 상관없이 0.2%가 붙습니다.</p>
+
+  <h3 class="lab" style="margin-top:18px"><span>⑤ 감면 — 생애최초와 출산·양육</span></h3>
+  <div class="tbw"><table class="kt">
+    <thead><tr><th>감면</th><th>한도</th><th>조건</th><th>적용 기한</th></tr></thead>
+    <tbody>
+      <tr><td class="k">생애최초 주택 구입<br><span style="font-weight:600;font-size:11.5px">지특법 제36조의3</span></td><td class="num">200만원<br><span style="font-weight:600;font-size:11.5px">인구감소지역 300만원</span></td><td>본인·배우자 모두 주택 소유 이력 없음 · 취득가액 12억 이하 · 소득 요건과 면적 요건은 폐지</td><td class="num">2028.12.31</td></tr>
+      <tr><td class="k">출산·양육 가구<br><span style="font-weight:600;font-size:11.5px">지특법 제36조의5</span></td><td class="num">500만원</td><td>자녀 출산일 전 1년 ~ 출산 후 5년 사이 취득 · 1가구 1주택 · 취득가액 제한 없음</td><td class="num">2028.12.31</td></tr>
+    </tbody>
+  </table></div>
+  <p class="tnote">둘은 <b>중복되지 않고 유리한 하나</b>만 적용됩니다. 한도가 큰 출산·양육 감면이 보통 유리합니다. 감면을 받으면 <b>지방교육세도 같은 감면율만큼 함께 줄어듭니다</b>. 그래서 2억 주택처럼 취득세가 200만원 이하라 전액 면제되는 경우에는 지방교육세 20만원도 0원이 되어 「220만원까지 면제」가 됩니다. 감면 후 <b>3개월 안에 전입</b>하지 않거나 <b>3년 안에 팔거나 임대</b>하면 추징됩니다.</p>
+  <p class="tnote">참고로 <b>주거용 오피스텔을 생애최초 감면 대상에 넣고, 40세 미만 청년의 한도를 300만원으로 올리는 개정안</b>이 2026년 10월 국회에 제출되어 심사 중입니다. 2027년 1월 1일 이후 취득분부터 적용하자는 안이지만 <b>아직 통과되지 않았습니다.</b> 이 계산기는 현행 법으로 계산합니다.</p>
+
+  <h3 class="lab" style="margin-top:18px"><span>⑥ 신고·납부 기한</span></h3>
+  <div class="tbw"><table class="kt">
+    <thead><tr><th>취득 원인</th><th>기한</th><th>기산일</th></tr></thead>
+    <tbody>
+      <tr><td class="k">매매·신축</td><td class="num">60일</td><td>취득일(잔금일 또는 등기일 중 빠른 날)부터</td></tr>
+      <tr><td class="k">증여(무상취득)</td><td class="num">3개월</td><td>취득일이 속하는 달의 <b>말일</b>부터</td></tr>
+      <tr><td class="k">상속</td><td class="num">6개월</td><td>상속개시일이 속하는 달의 <b>말일</b>부터</td></tr>
+    </tbody>
+  </table></div>
+  <p class="tnote">기한을 넘기면 무신고가산세 <b>20%</b>(과소신고 10%)에 납부지연가산세가 하루 10만분의 22(연 약 8.03%)씩 붙습니다. 실무에서는 취득세 영수증이 없으면 등기가 안 되기 때문에 잔금일에 법무사가 함께 처리합니다.</p>
+</section>
+
+<!-- ══ FAQ ══ -->
+<section class="card" id="faq">
+  <h2><span>자주 묻는 것</span></h2>
+
+  <details><summary>취득세만 내면 끝나는 거 아닌가요?</summary>
+    <p>아닙니다. 취득세에는 <b>지방교육세</b>와 <b>농어촌특별세</b>가 항상 따라붙어 한 장의 고지서로 함께 신고·납부합니다. 그래서 「6억 이하는 1%」라고 알고 있던 주택도 실제로는 전용 85㎡ 이하면 1.1%, 85㎡를 넘으면 1.3%를 냅니다. 이 계산기가 세 가지를 나눠서 보여 주는 이유입니다.</p></details>
+
+  <details><summary>전용 85㎡가 왜 그렇게 중요한가요?</summary>
+    <p><b>농어촌특별세는 국민주택규모(전용 85㎡) 이하 주택에는 아예 부과되지 않습니다.</b> 85.0㎡까지는 0원, 85.01㎡부터는 취득가액의 0.2%(중과 시 0.6~1.0%)가 붙습니다. 9억 원짜리 집이라면 0.1㎡ 차이로 180만원이 갈립니다. 국민평형이라 불리는 34평형이 84.9㎡·84.97㎡ 같은 어중간한 숫자로만 나오는 이유가 이 선 때문입니다. 수도권을 제외한 읍·면 지역은 100㎡ 이하가 기준입니다.</p></details>
+
+  <details><summary>6억~9억 사이는 세율이 어떻게 정해지나요?</summary>
+    <p>2020년부터 계단식이 아니라 <b>연속 누진</b>입니다. 산식은 <b>(취득가액[억원] × 2 ÷ 3 − 3) %</b>이고 소수점 다섯째 자리에서 반올림합니다. 6억은 정확히 1%, 7억은 1.6667%, 9억은 정확히 3%가 나옵니다. 덕분에 「6억 1원 때문에 세금이 두 배」 같은 절벽은 사라졌습니다. 지금 남은 절벽은 85㎡ 선과 다주택 중과뿐입니다.</p></details>
+
+  <details><summary>조정대상지역이면 무조건 중과인가요?</summary>
+    <p>아닙니다. <b>이 집을 사고 나서 몇 채가 되는지</b>가 기준입니다. 조정대상지역이라도 1주택이면 1~3% 일반세율입니다. 조정대상지역에서 2주택이 되면 8%, 3주택 이상이면 12%입니다. 비조정대상지역은 2주택까지 일반세율이고 3주택 8%, 4주택 이상 12%입니다. 법인은 지역·주택 수와 상관없이 12%입니다.</p></details>
+
+  <details><summary>일시적 2주택은 어떻게 되나요?</summary>
+    <p>1주택자가 이사하려고 새 집을 먼저 사서 잠깐 2주택이 되는 경우입니다. 종전 주택을 정해진 기간(현재 3년) 안에 처분하면 8% 중과가 아니라 <b>1~3% 일반세율</b>로 계산합니다. 다만 취득 시점에는 일단 일반세율로 신고하고, 기간 안에 못 팔면 차액과 가산세를 나중에 추징당합니다. 처분 계획이 확실할 때만 켜세요.</p></details>
+
+  <details><summary>생애최초 감면 200만원, 조건이 뭔가요?</summary>
+    <p>본인과 배우자 모두 <b>주택을 소유한 이력이 한 번도 없어야</b> 하고, 취득가액이 <b>12억 원 이하</b>여야 합니다. 예전에 있던 소득 요건(부부 합산 7,000만원)과 면적 요건은 없어졌습니다. 산출된 취득세가 200만원 이하면 전액 면제, 넘으면 200만원을 빼 줍니다. 인구감소지역은 한도가 300만원입니다. 적용 기한은 <b>2028년 12월 31일</b>까지입니다.</p></details>
+
+  <details><summary>생애최초와 출산·양육 감면을 같이 받을 수 있나요?</summary>
+    <p>중복은 안 됩니다. 둘 중 <b>유리한 하나</b>만 적용됩니다. 출산·양육 가구 감면은 한도가 500만원으로 더 크고 취득가액 제한도 없어서, 두 조건을 모두 만족한다면 보통 이쪽이 유리합니다. 이 계산기는 두 개를 다 켜면 자동으로 유리한 쪽을 골라 줍니다. 자녀 출산일 전 1년부터 출산 후 5년 사이에 취득한 1가구 1주택이 대상이고, 적용 기한은 2028년 12월 31일까지입니다.</p></details>
+
+  <details><summary>감면받으면 지방교육세도 줄어드나요?</summary>
+    <p>네. 지방교육세는 <b>취득세가 감면되면 같은 감면율만큼 함께 감면</b>됩니다. 그래서 취득세가 한도 안이라 전액 면제되는 경우에는 지방교육세도 0원이 됩니다. 정부 보도자료의 「생애최초는 220만원까지 면제」가 바로 이 숫자입니다(취득세 200만원 + 지방교육세 20만원). 취득세가 한도를 넘어 일부만 감면될 때는 그 비율만큼 지방교육세도 줄어듭니다. 다만 지자체 실무에 따라 처리가 달라질 수 있으니 고지서와 다르면 관할 시·군·구청에 확인하세요.</p></details>
+
+  <details><summary>오피스텔을 샀는데 주택 세율이 안 나와요.</summary>
+    <p>맞습니다. 주거용으로 쓰더라도 오피스텔은 건축물대장상 <b>업무시설</b>이라 취득세는 4%(합계 4.6%)를 냅니다. 반대로 재산세가 주택으로 과세되는 주거용 오피스텔은 <b>다른 집을 살 때 주택 수에는 포함</b>됩니다. 세금 낼 때는 주택이 아니고, 다음 집 세율 올릴 때는 주택인 셈이라 가장 많이 헷갈리는 지점입니다.</p></details>
+
+  <details><summary>부부 공동명의로 사면 취득세가 줄어드나요?</summary>
+    <p>줄지 않습니다. 취득세는 <b>물건 단위</b>로 과세표준 전체에 세율을 매긴 뒤 지분대로 나눠 내는 구조라 총액이 같습니다. 주택 수 판정도 세대 기준이라 공동명의라고 2채가 되지도 않습니다. 절세 효과는 취득세가 아니라 나중의 종부세·양도세 쪽에 있습니다.</p></details>
+
+  <details><summary>상속받은 집은 얼마를 넣나요?</summary>
+    <p>상속의 과세표준은 실거래가가 아니라 <b>시가표준액</b>(공동주택가격·개별주택가격)입니다. 시세보다 낮은 것이 보통이라 그 금액을 넣으세요. 반대로 <b>증여는 시가인정액</b>(감정가·유사매매사례가)입니다. 2023년부터 시가표준액이 아니라 시가인정액으로 바뀌어 증여 취득세 부담이 꽤 올랐습니다. 취득세와 별개로 상속세·증여세는 따로 부과됩니다.</p></details>
+
+  <details><summary>등기할 때 이 세금 말고 또 뭐가 드나요?</summary>
+    <p>취득세 3종 외에 <b>인지세</b>(1억 초과~10억 이하 15만원, 10억 초과 35만원 — 주택은 1억 원 이하 비과세), <b>국민주택채권</b> 매입 후 즉시 매도할 때의 할인 손실, <b>등기신청 수수료</b>(인터넷 13,000원), 법무사에게 맡기면 <b>법무사 보수</b>가 추가로 듭니다. 중개보수도 별도입니다. 목돈 계획을 세울 때는 취득세 합계에 100만원 안팎을 더 얹어 두는 편이 안전합니다.</p></details>
+
+  <details><summary>계산 결과가 고지서와 몇 십 원 다릅니다.</summary>
+    <p>세액은 10원 미만을 버리고 계산하는데, 지자체 전산이 어느 단계에서 버림을 하는지에 따라 수십 원이 달라집니다. 또 취득가액이 시가표준액보다 낮거나 특수관계인 간 거래처럼 <b>부당행위계산</b>에 해당하면 실거래가가 아니라 시가인정액으로 과세표준이 다시 잡힙니다. 이 계산기는 입력한 금액을 그대로 과세표준으로 봅니다.</p></details>
+</section>
+
+<!-- ══ 주의 문구 ══ -->
+<div class="nbx">
+  <div class="nbx-h"><span class="ic">!</span><span>알아 두세요</span></div>
+  <ul>
+    <li>이 계산기는 <b>참고용</b>입니다. 실제 부과액은 과세표준 판정(시가인정액·부당행위계산), 지자체별 감면 실무, 절사 방식에 따라 달라질 수 있습니다.</li>
+    <li><b>조정대상지역 지정은 수시로 바뀝니다.</b> 화면의 설명은 2025년 10월 대책 기준이니, 계약 전에 국토교통부 공고로 지금 상태를 꼭 확인하세요.</li>
+    <li>주택 수는 <b>세대 전체</b> 기준이고 분양권·입주권·주거용 오피스텔도 포함됩니다. 세대 분리 여부와 보유 현황은 직접 확인해야 합니다.</li>
+    <li>감면은 조건을 갖춰 <b>신고할 때 신청</b>해야 하고, 사후 요건(전입·보유)을 어기면 추징됩니다.</li>
+    <li>최종 금액과 납부는 <b>위택스(wetax.go.kr)</b> 또는 관할 시·군·구청에서 확인하세요.</li>
+  </ul>
+  <p class="nbx-f">이 도구는 <b>있는 그대로 제공되며</b>, 결과를 써서 생긴 일에 대해 <b>제작자와 운영자는 법적 책임을 지지 않습니다.</b></p>
+</div>
+<footer>
+  <b>취득세 계산기</b> · 부동산 취득세 · 지방교육세 · 농어촌특별세 · 생애최초 감면 · 다주택 중과 · 신고 기한<br>
+  함께 보면 좋은 도구: <a href="https://ktoolzip.com/brokerage_fee/" target="_blank" rel="noopener">부동산 중개수수료 계산기</a> · <a href="https://ktoolzip.com/funding_plan/" target="_blank" rel="noopener">자금조달계획서 작성기</a> · <a href="https://ktoolzip.com/sale_contract/" target="_blank" rel="noopener">부동산 매매계약서 작성기</a> · <a href="https://ktoolzip.com/lease_contract/" target="_blank" rel="noopener">임대차계약서 작성기</a> · <a href="https://ktoolzip.com/loan_calculator/" target="_blank" rel="noopener">대출 이자 계산기</a> · <a href="https://ktoolzip.com/moving_checklist/" target="_blank" rel="noopener">이사 준비 체크리스트</a><br>
+  「지방세법」 제11조·제13조의2·제20조·제151조 · 「농어촌특별세법」 · 「지방세특례제한법」 제36조의3·제36조의5 · 2026년 12월 확인<br>
+  넣은 내용은 어디에도 전송되지 않으며, 페이지를 연 뒤에는 인터넷 없이도 동작합니다 · 외부 라이브러리 없음
+</footer>
+</div>
+
+<!-- 앱 안(네이버·카카오톡 등) 안내 창 -->
+<div class="iamodal" id="iaModal" role="dialog" aria-modal="true" aria-labelledby="iaTitle">
+  <div class="iasheet">
+    <div class="iaic">📱</div>
+    <h2 id="iaTitle">앱 안에서는 파일이 저장되지 않을 수 있습니다</h2>
+    <p class="iap" id="iaDesc"></p>
+    <ol class="iasteps" id="iaSteps"></ol>
+    <button class="iabtn" id="iaGo2" type="button">크롬에서 열기</button>
+    <p class="iafine"><button type="button" id="iaStay">그냥 볼게요</button></p>
+  </div>
+</div>
+
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ════════════════════════════════════════════════════════════
+   부동산 취득세 계산기 — 라이브러리 없이 순수 JS
+   매매·증여·상속·신축 × 주택·상가·토지·농지 · 다주택 중과 · 생애최초·출산양육 감면
+   취득세 + 지방교육세 + 농어촌특별세 · 신고·납부 기한 · 글 복사 · 그림(PNG) · PDF
+   세율은 2026~2027년 기준이고 2026년 12월에 법령 원문으로 확인했다 (감면 적용 기한 2028년 12월 31일)
+   넣은 내용은 이 브라우저 밖으로 나가지 않는다(localStorage acquisition_tax.*)
+   ════════════════════════════════════════════════════════════ */
+/* ════════════════════════════════════════════════════════════
+   공통 — 요소 찾기 · 숫자 · 날짜 · 토스트
+   ════════════════════════════════════════════════════════════ */
+const $ = id => document.getElementById(id);
+const $$ = s => Array.prototype.slice.call(document.querySelectorAll(s));
+
+/* 1,234,567 */
+const won = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+/* 지방세는 10원 미만을 버리고 부과한다(국고금관리법 준용) */
+const tr10 = v => Math.floor(v / 10) * 10;
+/* 세율은 소수점 넷째 자리까지 — 6~9억 누진 산식이 「다섯째 자리에서 반올림」이라 그에 맞춘다 */
+const r4 = v => Math.round(v * 10000) / 10000;
+/* 0.1 → "0.1%" · 3 → "3%" (JS toString 이 뒤의 0 을 안 남긴다) */
+const pct = v => (Math.round(v * 10000) / 10000) + '%';
+
+/* 숫자만 뽑기 — "6,000만" → 6000 */
+function digits(v, fb) {
+  const n = parseInt(String(v == null ? '' : v).replace(/[^0-9]/g, ''), 10);
+  return isNaN(n) ? fb : n;
+}
+function decimals(v, fb) {
+  const n = parseFloat(String(v == null ? '' : v).replace(/[^0-9.]/g, ''));
+  return isNaN(n) ? fb : n;
+}
+/* 만원 단위를 사람 말로 — 65000 → "6억 5,000만 원" */
+function hangul(man) {
+  man = Math.round(man || 0);
+  if (!man) return '0원';
+  const eok = Math.floor(man / 10000), rest = man % 10000;
+  if (eok && rest) return eok + '억 ' + won(rest) + '만 원';
+  if (eok) return eok + '억 원';
+  return won(man) + '만 원';
+}
+/* ㎡ → 평 (1평 = 400/121 ㎡) — 칩에 적은 「약 26평」과 같게 정수로 */
+const pyeong = a => Math.round(a / (400 / 121));
+
+/* ── 날짜 ── */
+const ymd = d => d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function parseDate(s) {
+  const p = String(s || '').split('-').map(Number);
+  if (p.length !== 3 || !p[0] || !p[1] || !p[2]) return null;
+  const d = new Date(p[0], p[1] - 1, p[2]);
+  return isNaN(d.getTime()) ? null : d;
+}
+/* 어느 달의 말일 */
+const lastDay = (y, m1) => new Date(y, m1, 0);          /* m1 은 1~12 */
+/* N개월 뒤 — 그 달에 같은 날짜가 없으면 말일로 맞춘다(민법 제160조) */
+function addMonths(d, m) {
+  const y = d.getFullYear(), mo = d.getMonth(), day = d.getDate();
+  const last = new Date(y, mo + m + 1, 0).getDate();
+  return new Date(y, mo + m, Math.min(day, last));
+}
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const daysBetween = (a, b) => Math.round((b - a) / 86400000);
+
+/* ── 토스트 ── */
+let _toastT;
+function toast(msg, ms) {
+  const el = $('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(_toastT);
+  _toastT = setTimeout(() => el.classList.remove('show'), ms || 2200);
+}
+/* 클립보드 — 안 되는 브라우저는 textarea 로 */
+function copyText(text, okMsg) {
+  const done = () => toast(okMsg || '복사했습니다.');
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+      return;
+    }
+  } catch (e) { /* 아래로 */ }
+  fallbackCopy(text, done);
+}
+/* 파일 내려받기 — 앱 안 브라우저는 blob: 이 막혀 data: 로 돌린다 */
+function saveBlob(blob, name) {
+  if (typeof IA !== 'undefined' && IA.on) { downloadInApp(blob, name); return; }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+/* ════════════════════════════════════════════════════════════
+   세율·감면 상수 — 2026년 12월에 확인한 현행 법령
+     「지방세법」 제11조(표준세율) · 제13조의2(다주택 중과) · 제20조(신고·납부)
+     · 제15조(세율의 특례, 무주택 1주택 상속) · 제151조(지방교육세)
+     「농어촌특별세법」 제4조·제5조 — 국민주택규모 이하 주택은 비과세
+     「지방세특례제한법」 제36조의3(생애최초) · 제36조의5(출산·양육)
+   ※ 주거용 오피스텔을 생애최초 감면에 넣고 40세 미만 한도를 300만원으로 올리는
+      개정안은 2026-10-16 국회 제출 → 2026-12-03 행안위 소위 심사 중(미통과).
+      통과되면 RELIEF 와 안내 글을 함께 고친다.
+   ════════════════════════════════════════════════════════════ */
+const LAW_YEAR = '2026~2027';     /* 세율 체계가 두 해 모두 같아 묶어 적는다 */
+const LAW_CHECKED = '2026년 12월';
+const NAT_AREA = 85;              /* 국민주택규모(㎡) · 수도권 외 읍·면은 100 */
+
+/* 감면 — 지방세특례제한법, 적용 기한 2028-12-31 */
+const RELIEF = {
+  first:   { cap: 2000000, name: '생애최초 주택 구입 감면', limit: 1200000000 },
+  decline: { cap: 3000000, name: '생애최초 주택 구입 감면 (인구감소지역)', limit: 1200000000 },
+  baby:    { cap: 5000000, name: '출산·양육 가구 감면', limit: Infinity }
+};
+const RELIEF_UNTIL = '2028년 12월 31일';
+
+/* 취득 원인 */
+const CAUSES = [
+  ['buy', '매매', '유상거래', '실제 거래가액'],
+  ['gift', '증여', '무상취득', '시가인정액'],
+  ['inherit', '상속', '상속', '시가표준액'],
+  ['new', '신축', '원시취득', '공사비 등 사실상 취득가격']
+];
+/* 물건 종류 */
+const KINDS = [
+  ['house', '주택'],
+  ['building', '상가·오피스텔'],
+  ['land', '토지'],
+  ['farm', '농지']
+];
+
+/* 신고·납부 기한 — 지방세법 제20조 */
+const DUE = {
+  buy:     { n: 60, unit: 'day', from: 'acq',  label: '취득일부터 60일' },
+  new:     { n: 60, unit: 'day', from: 'acq',  label: '취득일부터 60일' },
+  gift:    { n: 3,  unit: 'mon', from: 'last', label: '취득일이 속하는 달의 말일부터 3개월' },
+  inherit: { n: 6,  unit: 'mon', from: 'last', label: '상속개시일이 속하는 달의 말일부터 6개월' }
+};
+
+/* 안내 글의 세율 예시 표 — 누진 구간이 계단이 아님을 보이는 용도 */
+const RATE_SAMPLES = [60000, 65000, 70000, 75000, 80000, 90000];
+
+/* 가격 사다리에 늘 넣는 지점(만원) */
+const LADDER = [30000, 50000, 60000, 70000, 80000, 90000, 120000, 150000];
+
+/* ════════════════════════════════════════════════════════════
+   계산 — 취득세 · 지방교육세 · 농어촌특별세 · 감면 · 신고 기한
+   화면 코드와 분리해 두어 빌드할 때 헤드리스 크롬으로 바로 검사한다.
+   ════════════════════════════════════════════════════════════ */
+
+/* 주택을 돈 주고 샀을 때의 누진세율 — 지방세법 제11조 제1항 제8호
+     6억 이하 1% / 6~9억 (가액[억]×2÷3−3)% / 9억 초과 3%
+   2020년 개정으로 계단이 사라져 6억·9억 양 끝에서 정확히 1%·3% 로 이어진다 */
+function houseRate(base) {
+  const eok = base / 1e8;
+  if (eok <= 6) return 1;
+  if (eok >= 9) return 3;
+  return r4(eok * 2 / 3 - 3);
+}
+
+/* 세율 결정. opt 로 주택 수·지역을 갈아 끼우면 「만약 2주택이라면」 비교에 쓸 수 있다 */
+function rates(S, opt) {
+  const o = opt || {};
+  const count = ('count' in o) ? o.count : S.count;
+  const adj = ('adj' in o) ? o.adj : S.adj;
+  const temp = ('temp' in o) ? o.temp : S.temp;
+  /* 농어촌특별세는 국민주택규모 이하 주택만 빠진다. 주택이 아니면 면적과 무관하게 붙는다 */
+  const over = S.kind === 'house' ? (S.area > NAT_AREA) : true;
+  let acq = 0, edu = 0, farm = 0, why = '', heavy = false;
+
+  if (S.cause === 'buy') {
+    if (S.kind === 'house') {
+      const b = houseRate(S.price * 10000);
+      if (count === 9) { acq = 12; why = '법인 취득 중과'; heavy = true; }
+      else if (adj) {
+        if (count <= 1) { acq = b; why = '1주택 · 일반세율'; }
+        else if (count === 2 && temp) { acq = b; why = '일시적 2주택 · 일반세율'; }
+        else if (count === 2) { acq = 8; why = '조정대상지역 2주택 중과'; heavy = true; }
+        else { acq = 12; why = '조정대상지역 ' + (count >= 4 ? '4주택 이상' : '3주택') + ' 중과'; heavy = true; }
+      } else {
+        if (count <= 1) { acq = b; why = '1주택 · 일반세율'; }
+        else if (count === 2) { acq = b; why = '비조정대상지역 2주택 · 일반세율'; }
+        else if (count === 3 && temp) { acq = b; why = '일시적 2주택 · 일반세율'; }
+        else if (count === 3) { acq = 8; why = '비조정대상지역 3주택 중과'; heavy = true; }
+        else { acq = 12; why = '비조정대상지역 4주택 이상 중과'; heavy = true; }
+      }
+      /* 주택 유상거래의 지방교육세는 취득세율의 1/10(제151조 특례). 중과 구간은 0.4% 고정 */
+      edu = heavy ? 0.4 : acq * 0.1;
+      farm = !over ? 0 : (acq === 12 ? 1.0 : (acq === 8 ? 0.6 : 0.2));
+    } else if (S.kind === 'farm') {
+      acq = 3; edu = 0.2; farm = 0.2; why = '농지 유상취득';
+    } else {
+      acq = 4; edu = 0.4; farm = 0.2;
+      why = S.kind === 'land' ? '토지 유상취득' : '주택 외 건축물 유상취득';
+    }
+  } else if (S.cause === 'gift') {
+    if (S.kind === 'house' && S.giftHeavy) {
+      acq = 12; edu = 0.4; farm = over ? 1.0 : 0; heavy = true;
+      why = '조정대상지역 3억 이상 주택 증여 중과';
+    } else {
+      acq = 3.5; edu = 0.3; why = '무상취득(증여) 표준세율';
+      farm = (S.kind === 'house' && !over) ? 0 : 0.2;
+    }
+  } else if (S.cause === 'inherit') {
+    if (S.kind === 'farm') { acq = 2.3; edu = 0.06; farm = 0.2; why = '농지 상속'; }
+    else if (S.kind === 'house' && S.heir) {
+      acq = 0.8; edu = 0.16; farm = over ? 0.2 : 0; why = '무주택 세대 1주택 상속 특례';
+    } else {
+      acq = 2.8; edu = 0.16; why = '상속 표준세율';
+      farm = (S.kind === 'house' && !over) ? 0 : 0.2;
+    }
+  } else {
+    acq = 2.8; edu = 0.16; why = '원시취득(신축) 표준세율';
+    farm = (S.kind === 'house' && !over) ? 0 : 0.2;
+  }
+  return { acq: acq, edu: edu, farm: farm, why: why, heavy: heavy, over: over };
+}
+
+/* 감면 — 집을 돈 주고 산 경우에만. 생애최초와 출산·양육은 중복되지 않아 유리한 쪽을 고른다 */
+function reliefOf(S, base, acqTax) {
+  if (S.cause !== 'buy' || S.kind !== 'house') return null;
+  const cands = [];
+  if (S.baby) cands.push(RELIEF.baby);
+  if (S.first) cands.push(S.decl ? RELIEF.decline : RELIEF.first);
+  if (!cands.length) return null;
+  const usable = cands.filter(c => base <= c.limit);
+  if (!usable.length) return { blocked: true, name: cands[0].name, limit: cands[0].limit };
+  usable.sort((a, b) => b.cap - a.cap);
+  const w = usable[0];
+  const cut = Math.min(w.cap, acqTax);
+  return {
+    name: w.name, cap: w.cap, cut: cut,
+    ratio: acqTax > 0 ? cut / acqTax : 0,
+    full: cut >= acqTax - 0.5,
+    alt: usable.length > 1 ? usable[1].name : ''
+  };
+}
+
+/* 전체 계산. opt.noRelief 면 감면을 빼고(순수 세율 비교용) 계산한다 */
+function compute(S, opt) {
+  const base = Math.round(S.price * 10000);
+  const R = rates(S, opt);
+  const acqRaw = base * R.acq / 100;
+  const eduRaw = base * R.edu / 100;
+  const farmRaw = base * R.farm / 100;
+  const rel = (opt && opt.noRelief) ? null : reliefOf(S, base, acqRaw);
+  let cutAcq = 0, cutEdu = 0;
+  if (rel && !rel.blocked) {
+    cutAcq = rel.cut;
+    /* 지방교육세는 취득세 감면율만큼 함께 감면된다 —
+       그래서 취득세가 한도 안이면 「200만원 + 지방교육세 20만원 = 220만원」이 통째로 면제된다 */
+    cutEdu = eduRaw * rel.ratio;
+  }
+  const acq = tr10(acqRaw - cutAcq);
+  const edu = tr10(eduRaw - cutEdu);
+  const farm = tr10(farmRaw);
+  const total = acq + edu + farm;
+  return {
+    base: base, R: R, rel: rel,
+    acqRaw: acqRaw, eduRaw: eduRaw, farmRaw: farmRaw,
+    cutAcq: cutAcq, cutEdu: cutEdu,
+    acq: acq, edu: edu, farm: farm, total: total,
+    eff: base > 0 ? total / base * 100 : 0,
+    sumRate: r4(R.acq + R.edu + R.farm)
+  };
+}
+
+/* 신고·납부 기한 — 매매·신축 60일 / 증여 말일+3개월 / 상속 말일+6개월 */
+function deadline(S, today) {
+  const d = parseDate(S.date);
+  if (!d) return null;
+  const spec = DUE[S.cause];
+  let due;
+  if (spec.from === 'acq') due = addDays(d, spec.n);
+  else due = addMonths(lastDay(d.getFullYear(), d.getMonth() + 1), spec.n);
+  const t0 = today ? parseDate(today) : new Date();
+  t0.setHours(0, 0, 0, 0);
+  return { due: due, left: daysBetween(t0, due), label: spec.label,
+           how: spec.unit === 'day' ? '+ ' + spec.n + '일' : '→ ' + spec.label };
+}
+
+/* ── 복사·저장에 쓰는 글 ── */
+function causeName(c) { const x = CAUSES.find(v => v[0] === c); return x ? x[1] : c; }
+function kindName(k) { const x = KINDS.find(v => v[0] === k); return x ? x[1] : k; }
+function baseName(c) { const x = CAUSES.find(v => v[0] === c); return x ? x[3] : ''; }
+
+/* 지방교육세가 어떻게 나왔는지 한 줄로 */
+function eduWhy(S, R) {
+  if (R.heavy) return '중과세율 적용분 0.4%';
+  if (S.kind === 'house' && S.cause === 'buy') return '취득세율의 1/10';
+  return '(표준세율 − 2%) × 20%';
+}
+function farmWhy(S, R) {
+  if (R.farm) return '과세표준의 ' + pct(R.farm);
+  return S.kind === 'house' ? ('전용 ' + NAT_AREA + '㎡ 이하라 비과세') : '—';
+}
+
+/* 조건 요약 한 줄 */
+function condLine(S) {
+  const bits = [];
+  if (S.kind === 'house' && S.cause === 'buy') {
+    bits.push(S.count === 9 ? '법인' : '취득 후 ' + S.count + (S.count >= 4 ? '주택 이상' : '주택'));
+    bits.push(S.adj ? '조정대상지역' : '비조정대상지역');
+    if (S.temp) bits.push('일시적 2주택');
+  }
+  if (S.kind === 'house' && S.cause === 'inherit' && S.heir) bits.push('무주택 세대 1주택 상속');
+  if (S.kind === 'house' && S.cause === 'gift' && S.giftHeavy) bits.push('증여 중과');
+  return bits.join(' · ');
+}
+
+function buildText(S, C, today) {
+  const R = C.R;
+  const L = [];
+  L.push('[취득세 계산 결과 · ' + LAW_YEAR + '년 기준]');
+  L.push('');
+  L.push('취득 유형   ' + causeName(S.cause) + ' / ' + kindName(S.kind));
+  L.push('과세표준    ' + won(C.base) + '원  (' + hangul(S.price) + ' · ' + baseName(S.cause) + ')');
+  if (S.kind === 'house') {
+    L.push('전용면적    ' + S.area + '㎡ (약 ' + pyeong(S.area) + '평, 국민주택규모 ' + (S.area > NAT_AREA ? '초과' : '이하') + ')');
+  }
+  const cl = condLine(S);
+  if (cl) L.push('조건        ' + cl);
+  L.push('');
+  L.push('적용세율    ' + R.why);
+  L.push('  취득세       ' + pct(R.acq) + '   ' + won(C.acq) + '원');
+  L.push('  지방교육세   ' + pct(R.edu) + '   ' + won(C.edu) + '원');
+  L.push('  농어촌특별세 ' + (R.farm ? pct(R.farm) : '비과세') + '   ' + won(C.farm) + '원');
+  if (C.cutAcq > 0) {
+    L.push('  (' + C.rel.name + ' −' + won(Math.floor(C.cutAcq + C.cutEdu)) + '원 반영)');
+  }
+  L.push('────────────────────────');
+  L.push('합계         ' + won(C.total) + '원   (실효세율 ' + (Math.round(C.eff * 1000) / 1000) + '%)');
+  const dl = deadline(S, today);
+  if (dl) {
+    L.push('');
+    L.push('신고·납부 기한  ' + ymd(dl.due) + '  (' + dl.label + ')');
+  }
+  L.push('');
+  L.push('※ 참고용입니다. 과세표준 판정과 지자체 절사 방식에 따라 실제 부과액이 다를 수 있습니다.');
+  L.push('※ 취득세 계산기 · https://ktoolzip.com/acquisition_tax/');
+  return L.join('\n');
+}
+
+/* ════════════════════════════════════════════════════════════
+   저장 — 결과를 캔버스에 그려 그림(PNG)으로, 그 그림을 넣어 PDF 로
+   · 글꼴을 PDF 에 심지 않는다 — 한글 글꼴을 넣으려면 글리프 윤곽선을 떠야 해서
+     파일이 수백 KB 로 커진다. 캔버스가 이미 한글을 제대로 그리니 그 그림을
+     JPEG 로 넣으면 어느 기기에서 열어도 글자가 깨지지 않는다.
+   · 저장 그림은 늘 밝은 색으로 그린다(어두운 화면에서 받아 밝은 곳에서 인쇄해도 읽히게)
+   ════════════════════════════════════════════════════════════ */
+const PAL = {
+  bg: '#ffffff', card: '#f7f8fb', fg: '#151a26', muted: '#556072', line: '#e0e4ec',
+  accent: '#3730a3', accent2: '#2563eb', ok: '#0f766e', warn: '#b45309'
+};
+const FFAM = '"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","Segoe UI",sans-serif';
+const fnt = (size, weight) => (weight || 400) + ' ' + size + 'px ' + FFAM;
+
+/* 저장할 내용을 미리 한 덩어리로 묶는다 — 그리기와 재는 일이 같은 자료를 본다 */
+function outData(S, C, today) {
+  const R = C.R;
+  const info = [];
+  info.push(['취득 유형', causeName(S.cause) + ' · ' + kindName(S.kind)]);
+  info.push(['과세표준', won(C.base) + '원', hangul(S.price) + ' · ' + baseName(S.cause)]);
+  if (S.kind === 'house') {
+    info.push(['전용면적', S.area + '㎡ (약 ' + pyeong(S.area) + '평)',
+      '국민주택규모 ' + NAT_AREA + '㎡ ' + (S.area > NAT_AREA ? '초과 — 농어촌특별세 붙음' : '이하 — 농어촌특별세 비과세')]);
+  }
+  const cl = condLine(S);
+  if (cl) info.push(['조건', cl]);
+
+  const three = [
+    { k: '취득세', rate: pct(R.acq), v: C.acq, why: R.why, c: PAL.accent },
+    { k: '지방교육세', rate: pct(R.edu), v: C.edu, why: eduWhy(S, R), c: PAL.accent2 },
+    { k: '농어촌특별세', rate: R.farm ? pct(R.farm) : '비과세', v: C.farm, why: farmWhy(S, R), c: R.farm ? PAL.warn : PAL.muted }
+  ];
+
+  const rows = [];
+  rows.push(['과세표준', won(C.base) + '원', baseName(S.cause)]);
+  rows.push(['취득세', won(Math.floor(C.acqRaw)) + '원', pct(R.acq)]);
+  if (C.cutAcq > 0) rows.push(['└ ' + C.rel.name, '−' + won(Math.floor(C.cutAcq)) + '원', '감면']);
+  rows.push(['지방교육세', won(Math.floor(C.eduRaw)) + '원', pct(R.edu)]);
+  if (C.cutEdu >= 1) rows.push(['└ 지방교육세 함께 감면', '−' + won(Math.floor(C.cutEdu)) + '원', '같은 비율']);
+  rows.push(['농어촌특별세', won(Math.floor(C.farmRaw)) + '원', R.farm ? pct(R.farm) : '비과세']);
+
+  const dl = deadline(S, today);
+  return {
+    title: '취득세 계산 결과',
+    sub: LAW_YEAR + '년 기준 세율 · ' + (today || iso(new Date())) + ' 계산',
+    info: info, three: three, rows: rows, cut10: '10원 미만 버림',
+    total: C.total, eff: Math.round(C.eff * 1000) / 1000,
+    flag: (C.rel && !C.rel.blocked) ? (C.rel.full ? C.rel.name + ' 전액 감면' : C.rel.name + ' 적용') : '',
+    due: dl ? { d: ymd(dl.due), label: dl.label } : null,
+    notes: [
+      '참고용입니다. 과세표준(시가인정액·시가표준액) 판정과 지자체의 절사 방식에 따라 실제 부과액이 다를 수 있습니다.',
+      '중과·감면 요건은 세대 전원의 주택 수와 지역 지정 여부로 가려집니다. 신고 전에 관할 시·군·구 세무부서나 세무 대리인에게 확인하세요.'
+    ],
+    url: 'ktoolzip.com/acquisition_tax'
+  };
+}
+
+/* 글 줄 바꾸기 */
+function wrapText(ctx, text, maxw) {
+  const out = [];
+  let line = '';
+  for (const ch of String(text)) {
+    const t = line + ch;
+    if (ctx.measureText(t).width > maxw && line) { out.push(line); line = ch === ' ' ? '' : ch; }
+    else line = t;
+  }
+  if (line) out.push(line);
+  return out;
+}
+function rrect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+const OUT_W = 820, OUT_PAD = 44;
+
+/* 한 번은 재기(dry)로 높이를 구하고, 두 번째에 실제로 그린다 */
+function paintSheet(ctx, D, dry) {
+  const W = OUT_W, X = OUT_PAD, IW = W - OUT_PAD * 2;
+  const T = (s, x, y, size, weight, color, align) => {
+    if (dry) return;
+    ctx.font = fnt(size, weight);
+    ctx.fillStyle = color || PAL.fg;
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(s, x, y);
+  };
+  const box = (x, y, w, h, r, fill, stroke) => {
+    if (dry) return;
+    rrect(ctx, x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+  };
+  ctx.font = fnt(13, 600);   /* 재기용 기본 글꼴 */
+
+  /* 머리 */
+  if (!dry) { ctx.fillStyle = PAL.accent; ctx.fillRect(0, 0, W, 9); }
+  let y = 72;
+  T(D.title, X, y, 31, 800);
+  y += 24;
+  T(D.sub, X, y, 13.5, 600, PAL.muted);
+  y += 22;
+  if (!dry) { ctx.fillStyle = PAL.line; ctx.fillRect(X, y, IW, 1); }
+  y += 26;
+
+  /* 입력 요약 */
+  for (const r of D.info) {
+    T(r[0], X, y + 13, 13, 700, PAL.muted);
+    T(r[1], X + 108, y + 13, 15.5, 800);
+    y += 22;
+    if (r[2]) { T(r[2], X + 108, y + 11, 12, 600, PAL.muted); y += 18; }
+    y += 6;
+  }
+  y += 10;
+
+  /* 합계 */
+  const hh = D.flag ? 128 : 104;
+  box(X, y, IW, hh, 16, '#eceafb', '#cfcaf0');
+  T('합계 (취득세 + 지방교육세 + 농어촌특별세)', X + 22, y + 30, 13, 700, PAL.accent);
+  T(won(D.total), X + 22, y + 76, 42, 900, PAL.fg);
+  if (!dry) {
+    ctx.font = fnt(42, 900);
+    const tw = ctx.measureText(won(D.total)).width;
+    T('원', X + 30 + tw, y + 76, 20, 800, PAL.fg);
+  }
+  T('실효세율 ' + D.eff + '%', X + IW - 22, y + 76, 14, 800, PAL.muted, 'right');
+  if (D.flag) T('✓ ' + D.flag, X + 22, y + 108, 13, 800, PAL.ok);
+  y += hh + 16;
+
+  /* 세목 셋 */
+  const gap = 14, bw = (IW - gap * 2) / 3, bh = 112;
+  D.three.forEach((t, i) => {
+    const bx = X + (bw + gap) * i;
+    box(bx, y, bw, bh, 14, PAL.card, PAL.line);
+    T(t.k, bx + 15, y + 27, 12.5, 800, PAL.muted);
+    T(t.rate, bx + bw - 15, y + 27, 12.5, 800, t.c, 'right');
+    T(won(t.v) + '원', bx + 15, y + 60, 23, 900, t.c);
+    if (!dry) {
+      ctx.font = fnt(11.5, 600);
+      const ls = wrapText(ctx, t.why, bw - 30).slice(0, 2);
+      ls.forEach((s, k) => T(s, bx + 15, y + 82 + k * 15, 11.5, 600, PAL.muted));
+    }
+  });
+  y += bh + 26;
+
+  /* 명세 */
+  T('계산 명세', X, y, 14, 800);
+  y += 14;
+  for (const r of D.rows) {
+    if (!dry) { ctx.fillStyle = PAL.line; ctx.fillRect(X, y, IW, 1); }
+    y += 1;
+    const sub = r[0].indexOf('└') === 0;
+    T(r[0], X + (sub ? 16 : 0), y + 22, sub ? 12.5 : 13.5, sub ? 600 : 700, sub ? PAL.ok : PAL.muted);
+    T(r[1], X + IW, y + 22, sub ? 12.5 : 14, sub ? 700 : 800, sub ? PAL.ok : PAL.fg, 'right');
+    if (r[2]) T(r[2], X + IW - 130, y + 22, 12, 700, PAL.muted, 'right');
+    y += 32;
+  }
+  if (!dry) { ctx.fillStyle = PAL.fg; ctx.fillRect(X, y, IW, 1.5); }
+  y += 1.5;
+  T('납부할 금액', X, y + 28, 15.5, 900);
+  T(won(D.total) + '원', X + IW, y + 28, 18, 900, PAL.accent, 'right');
+  T(D.cut10, X, y + 46, 11.5, 600, PAL.muted);
+  y += 62;
+
+  /* 기한 */
+  if (D.due) {
+    y += 8;
+    box(X, y, IW, 70, 14, PAL.card, PAL.line);
+    if (!dry) { ctx.fillStyle = PAL.accent; rrect(ctx, X, y, 5, 70, 2.5); ctx.fill(); }
+    T('신고·납부 기한', X + 20, y + 26, 12.5, 800, PAL.muted);
+    T(D.due.d + '까지', X + 20, y + 52, 17, 900);
+    T(D.due.label, X + IW - 20, y + 52, 12.5, 700, PAL.muted, 'right');
+    y += 86;
+  }
+
+  /* 꼬리 */
+  y += 6;
+  if (!dry) { ctx.fillStyle = PAL.line; ctx.fillRect(X, y, IW, 1); }
+  y += 20;
+  for (const n of D.notes) {
+    ctx.font = fnt(11.5, 600);
+    const ls = wrapText(ctx, n, IW - 16);
+    for (let k = 0; k < ls.length; k++) {
+      T((k ? '   ' : '※ ') + ls[k], X, y + 12, 11.5, 600, PAL.muted);
+      y += 17;
+    }
+    y += 4;
+  }
+  y += 8;
+  T('취득세 계산기 · ' + D.url, X, y + 12, 12, 800, PAL.accent);
+  y += 34;
+  return y;
+}
+
+/* 캔버스로 */
+function drawOut(S, C, today, scale) {
+  const D = outData(S, C, today);
+  const probe = document.createElement('canvas').getContext('2d');
+  const h = Math.ceil(paintSheet(probe, D, true));
+  const k = scale || 2;
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(OUT_W * k);
+  cv.height = Math.round(h * k);
+  const ctx = cv.getContext('2d');
+  ctx.scale(k, k);
+  ctx.fillStyle = PAL.bg;
+  ctx.fillRect(0, 0, OUT_W, h);
+  paintSheet(ctx, D, false);
+  return cv;
+}
+
+/* ── PDF ── 캔버스를 JPEG 로 넣은 A4 한 장 */
+function b64bytes(b64) {
+  const s = atob(b64);
+  const u = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+  return u;
+}
+function utf16hex(s) {
+  let h = 'FEFF';
+  for (let i = 0; i < s.length; i++) h += s.charCodeAt(i).toString(16).toUpperCase().padStart(4, '0');
+  return '<' + h + '>';
+}
+function pdfFromCanvas(cv, title) {
+  const jpg = b64bytes(cv.toDataURL('image/jpeg', 0.9).split(',')[1]);
+  const PW = 595.28, PH = 841.89, M = 34;
+  let dw = PW - M * 2, dh = dw * cv.height / cv.width;
+  if (dh > PH - M * 2) { dh = PH - M * 2; dw = dh * cv.width / cv.height; }
+  const f = n => String(Math.round(n * 100) / 100);
+  const dx = (PW - dw) / 2, dy = PH - M - dh;
+  const content = 'q ' + f(dw) + ' 0 0 ' + f(dh) + ' ' + f(dx) + ' ' + f(dy) + ' cm /Im0 Do Q\n';
+  const enc = new TextEncoder();
+  const parts = [];
+  let len = 0;
+  const put = u => { parts.push(u); len += u.length; };
+  const txt = s => put(enc.encode(s));
+  const off = [0, 0, 0, 0, 0, 0, 0];
+  const obj = (n, body) => { off[n] = len; txt(n + ' 0 obj\n' + body + '\nendobj\n'); };
+
+  txt('%PDF-1.4\n%\xC7\xEC\x8F\xA2\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] ' +
+    '/Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>');
+  obj(4, '<< /Length ' + enc.encode(content).length + ' >>\nstream\n' + content + 'endstream');
+  /* 그림은 스트림이 이진이라 손으로 이어 붙인다 */
+  off[5] = len;
+  txt('5 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + cv.width + ' /Height ' + cv.height +
+    ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>\nstream\n');
+  put(jpg);
+  txt('\nendstream\nendobj\n');
+  obj(6, '<< /Title ' + utf16hex(title) + ' /Producer (acquisition_tax calculator) /Creator ' + utf16hex('취득세 계산기') + ' >>');
+
+  const xref = len;
+  let x = 'xref\n0 7\n0000000000 65535 f \r\n';
+  for (let i = 1; i <= 6; i++) x += String(off[i]).padStart(10, '0') + ' 00000 n \r\n';
+  x += 'trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+  txt(x);
+
+  const all = new Uint8Array(len);
+  let p = 0;
+  for (const u of parts) { all.set(u, p); p += u.length; }
+  return new Blob([all], { type: 'application/pdf' });
+}
+
+/* ── 단추가 부르는 것 ── */
+function stamp(today) { return (today || iso(new Date())).replace(/-/g, ''); }
+
+function savePng(S, C, today) {
+  const cv = drawOut(S, C, today, 2);
+  const name = '취득세_계산_' + stamp(today) + '.png';
+  cv.toBlob(b => {
+    if (!b) { toast('그림을 만들지 못했습니다.'); return; }
+    saveBlob(b, name);
+    DONE.show(name + ' 을 저장했습니다.', [
+      '휴대폰은 「다운로드」 폴더, PC 는 받은 파일 폴더에 들어 있습니다.',
+      '카카오톡·메일에 그대로 붙여 보낼 수 있는 ' + cv.width + '×' + cv.height + ' 그림입니다.'
+    ]);
+  }, 'image/png');
+}
+function savePdf(S, C, today) {
+  const cv = drawOut(S, C, today, 2);
+  const name = '취득세_계산_' + stamp(today) + '.pdf';
+  const blob = pdfFromCanvas(cv, '취득세 계산 결과');
+  saveBlob(blob, name);
+  DONE.show(name + ' 을 저장했습니다.', [
+    'A4 한 장으로 바로 인쇄됩니다.',
+    '은행·법무사에 보낼 때는 이 PDF 를 그대로 첨부하세요.'
+  ]);
+}
+
+/* ════════════════════════════════════════════════════════════
+   인앱 브라우저 (네이버·카카오톡 앱 안에서 열었을 때)
+
+   앱 안 화면은 OS 가 주는 WebView 인데 내려받기 기능이 없다. blob: 주소를 넘기면
+   아무 일도 일어나지 않고 끝난다(카카오 공식 안내: a[download] 는 안드로이드만,
+   iOS 는 data: 주소 방식). 서버가 없는 도구라 응답 헤더로 내려줄 수도 없다.
+     ① 저장은 blob: 대신 data: 주소로 시도한다
+     ② 시작하기 전에 창을 띄워 브라우저를 옮기게 한다 — 다 쓰고 나서 옮기면
+        내용을 다시 써야 한다(내용은 그 탭에만 보관)
+     ③ 아이폰은 사파리를 강제로 열 수 없어 주소 복사 + 메뉴 안내로 간다
+   ════════════════════════════════════════════════════════════ */
+const UA = navigator.userAgent || '';
+const IA = {
+  naver: /NAVER\(inapp/i.test(UA),
+  kakao: /KAKAOTALK/i.test(UA),
+  line: /\bLine\//i.test(UA),
+  ios: /iPhone|iPad|iPod/i.test(UA),
+  android: /Android/i.test(UA)
+};
+IA.on = IA.naver || IA.kakao || IA.line ||
+  /Instagram|FBAN|FBAV|FB_IAB|DaumApps|everytimeApp|band\/|KAKAOSTORY/i.test(UA) ||
+  (IA.android && /;\s*wv\)/i.test(UA));   /* 안드로이드 WebView 표시 */
+
+/* 다른 브라우저로 넘기기. 앱마다 길이 달라 순서대로 고른다 */
+function externalUrl() {
+  const url = location.href;
+  if (IA.kakao) return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+  if (IA.line) return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'openExternalBrowser=1';
+  /* 안드로이드는 크롬을 직접 연다. 크롬이 없으면 fallback 주소로 되돌아온다 */
+  if (IA.android) return 'intent://' + url.replace(/^https?:\/\//i, '') +
+    '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+  return '';          /* 아이폰은 사파리를 강제로 열 수 없다 */
+}
+function copyAddr(guide) {
+  const url = location.href;
+  const done = () => toast(guide ? '주소를 복사했습니다. 사파리를 열고 붙여 넣거나, 오른쪽 아래 메뉴에서 「다른 브라우저로 열기」를 누르세요.' : '주소를 복사했습니다.', 5200);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, () => fallbackCopy(url, done)); return; }
+  } catch (e) { /* 아래로 */ }
+  fallbackCopy(url, done);
+}
+function fallbackCopy(text, done) {
+  const t = document.createElement('textarea');
+  t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+  try { document.execCommand('copy'); done(); } catch (e) { toast('주소를 길게 눌러 복사해 주세요.', 4200); }
+  t.remove();
+}
+/* 앱 안에서는 blob: 이 통하지 않아 data: 주소로 바꿔 넘긴다.
+   data: 는 문자열이라 너무 크면 앱이 통째로 거부한다 — PDF·그림(1~3MB 안팎)은 넉넉히 들어가게 상한을 둔다 */
+function downloadInApp(blob, name) {
+  const how = () => '위쪽 「' + $('iaGo').textContent + '」를 눌러 주세요.';
+  if (blob.size > 10 * 1024 * 1024) { toast('앱 안에서는 10MB가 넘는 파일을 저장할 수 없습니다. ' + how(), 5600); return; }
+  const go = href => {
+    const a = document.createElement('a');
+    a.href = href; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  const fr = new FileReader();
+  fr.onload = () => { try { go(fr.result); } catch (e) { /* 안내로 넘어간다 */ } };
+  fr.onerror = () => toast('앱 안에서는 저장이 막혀 있습니다. ' + how(), 5200);
+  fr.readAsDataURL(blob);
+}
+/* 앱 안에서 열렸으면 작성을 막고 창을 띄운다.
+   띠만 띄워 두면 다 채운 뒤에야 저장이 안 되는 걸 알게 되는데,
+   입력은 그 탭에만 있어서 브라우저를 옮기는 순간 처음부터 다시 써야 한다 */
+function initInApp() {
+  if (!IA.on) return;
+  const app = IA.naver ? '네이버 앱' : IA.kakao ? '카카오톡' : IA.line ? '라인' : '앱';
+  const copyOnly = IA.ios && !IA.kakao && !IA.line;   /* 아이폰은 사파리를 강제로 열 수 없다 */
+  /* 카카오·라인은 앱의 자체 통로(kakaotalk:// · openExternalBrowser)로 기본 브라우저가 열린다.
+     크롬을 콕 집어 여는 것은 안드로이드 intent:// 뿐이라 단추 문구와 순서를 나눈다 */
+  const chromeIntent = IA.android && !IA.kakao && !IA.line;
+
+  document.body.classList.add('inapp');
+  $('iaMsg').textContent = app + ' 안에서는 파일 저장이 안 될 수 있어요.';
+  $('doneInapp').classList.remove('hide');
+
+  $('iaDesc').innerHTML = '<b>' + app + '</b> 안에서 열렸습니다. 이 화면에서는 ' +
+    '<b>그림·PDF 파일 저장이 안 될 수 있습니다.</b> 취득세 계산과 결과 복사는 그대로 됩니다.';
+  const steps = copyOnly
+    ? ['아래 <b>주소 복사</b>를 누르세요.',
+       '오른쪽 아래 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르거나, <b>사파리</b> 주소창에 붙여 넣으세요.']
+    : chromeIntent
+      ? ['아래 <b>크롬에서 열기</b>를 누르세요.',
+         '크롬이 없으면 오른쪽 위 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.']
+      : ['아래 <b>다른 브라우저로 열기</b>를 누르세요.',
+         '열리지 않으면 ' + (IA.ios ? '화면의' : '오른쪽 위') + ' <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.'];
+  $('iaSteps').innerHTML = steps.map(s => '<li>' + s + '</li>').join('');
+  const label = copyOnly ? '주소 복사' : chromeIntent ? '크롬에서 열기' : '다른 브라우저로 열기';
+  $('iaGo').textContent = label;
+  $('iaGo2').textContent = label;
+  $('doneGo').textContent = label;
+  $('iaSub').textContent = copyOnly
+    ? '사파리에 붙여 넣거나, 오른쪽 아래 메뉴에서 「다른 브라우저로 열기」를 누르세요.'
+    : '계산과 복사는 그대로 돼요. 파일 저장은 브라우저를 옮겨 주세요.';
+
+  /* 윗머리 띠를 ✕ 로 닫았으면 새로 고쳐도 띠는 다시 띄우지 않는다(막는 창은 열 때마다 뜬다) */
+  let hidden = false;
+  try { hidden = sessionStorage.getItem('acquisition_tax.iahide') === '1'; } catch (e) { /* 무시 */ }
+  if (hidden) document.body.classList.remove('inapp');
+  /* 계산은 앱 안에서도 된다 — 막는 창은 띄우지 않고, 파일 저장만 data: 주소로 돌려 받는다(downloadInApp) */
+}
+/* 창이 떠 있는 동안에는 뒤쪽 입력칸을 아예 만지지 못하게 한다 */
+function lockInApp(on) {
+  document.body.classList.toggle('ia-lock', on);
+  const w = document.querySelector('.wrap');
+  if (on) w.setAttribute('inert', ''); else w.removeAttribute('inert');
+  if (!on) $('iaModal').blur();
+}
+/* 아이폰에서 주소를 복사했으면 창 안에서 바로 알려 준다 — 토스트는 창 위에 잠깐 떴다 사라진다 */
+function iaCopied() {
+  $('iaDesc').innerHTML = '주소를 <b>복사했습니다.</b> 이제 <b>사파리</b>를 열고 주소창에 붙여 넣으세요.';
+  $('iaSteps').innerHTML = '<li>홈 화면에서 <b>사파리</b>를 엽니다.</li>' +
+    '<li>주소창을 길게 눌러 <b>붙여넣기</b> 하세요.</li>' +
+    '<li>또는 이 화면 오른쪽 아래 <b>메뉴</b> → 「다른 브라우저로 열기」.</li>';
+}
+
+
+const AD = { /* ktoolzip: 이 사이트에는 광고 코드를 넣지 않습니다. */
+  started: true, off: true, pc: false, closed: true, popup: false, overlay: false, ready: false,
+  units: {},
+  init(){}, put(){}, show(){}, showSide(){}, done(){}, hideDone(){}, load(){}, sync(){},
+  onScreen(){ return false; } };
+/* 오버형을 내려 두는 카드 — 입력·결과·저장 단추가 있는 곳 */
+const WORK_CARDS = ['how', 'amt', 'cond', 'res', 'cmpCard', 'ladCard', 'doneCard'];
+/* 저장 완료 카드 — 화면 코드(j05)는 DONE 으로 부른다 */
+const DONE = { show: (msg, steps) => AD.done(msg, steps), hide: () => AD.hideDone() };
+
+/* ════════════════════════════════════════════════════════════
+   화면 — 입력 받기 · 결과 그리기
+   ════════════════════════════════════════════════════════════ */
+const S = {
+  cause: 'buy', kind: 'house', price: 60000, area: 84.9,
+  count: 1, adj: true, temp: false, heir: false, giftHeavy: false,
+  first: false, baby: false, decl: false, date: ''
+};
+const LSK = 'acquisition_tax.v2';
+const PRICE_MAX = 1500000;        /* 150억 — 재산세 과염 금액은 다뤄지지 않는다 */
+
+/* 원인별 말 */
+const PRICE_LAB = {
+  buy: ['취득가액', '계약서에 적힌 실제 거래금액'],
+  gift: ['시가인정액', '감정가액·유사 매매사례가액 (2023년부터 공시가격 아님)'],
+  inherit: ['시가표준액', '공동주택가격·개별주택가격'],
+  new: ['취득가격', '공사비·설계비 등 사실상 들어간 돈']
+};
+const DATE_LAB = {
+  buy: ['취득일', '잔금을 치른 날 (등기일이 빠르면 등기일)'],
+  gift: ['증여일', '증여계약서에 적힌 날'],
+  inherit: ['상속개시일', '돌아가신 날'],
+  new: ['취득일', '사용승인일과 사실상 사용한 날 중 빠른 날']
+};
+const KIND_INFO = {
+  house: '주택은 전용면적 ' + NAT_AREA + '㎡ 와 세대 주택 수에 따라 세금이 크게 달라집니다. 오피스텔은 주거용으로 써도 건축물(4%)로 봅니다.',
+  building: '상가·오피스텔·사무실은 주택 수와 무관하게 4% 고정입니다. 다주택 중과도, 생애최초 감면도 없습니다.',
+  land: '대지·임야 등 토지는 4% 고정입니다. 농지는 따로 골라 주세요.',
+  farm: '전·답·과수원은 3%(2년 이상 자경한 농민이 사면 1.5% 감면 대상). 농지 외 토지는 「토지」를 골라 주세요.'
+};
+
+/* ── 입력 모으기 ── */
+function setSeg(name, v) {
+  $$('[data-seg="' + name + '"] button').forEach(b => b.classList.toggle('on', b.dataset.v === String(v)));
+}
+function readUI() {
+  S.price = digits($('inPrice').value, 0);
+  S.area = decimals($('inArea').value, 0);
+  S.adj = $('cbAdj').checked;
+  S.temp = $('cbTemp').checked;
+  S.heir = $('cbHeir').checked;
+  S.giftHeavy = $('cbGift').checked;
+  S.first = $('cbFirst').checked;
+  S.baby = $('cbBaby').checked;
+  S.decl = $('cbDecl').checked;
+  S.date = $('inDate').value;
+}
+function writeUI() {
+  $('inPrice').value = S.price ? won(S.price) : '';
+  $('inArea').value = S.area ? String(S.area) : '';
+  $('cbAdj').checked = S.adj;
+  $('cbTemp').checked = S.temp;
+  $('cbHeir').checked = S.heir;
+  $('cbGift').checked = S.giftHeavy;
+  $('cbFirst').checked = S.first;
+  $('cbBaby').checked = S.baby;
+  $('cbDecl').checked = S.decl;
+  $('inDate').value = S.date;
+  setSeg('cause', S.cause);
+  setSeg('kind', S.kind);
+  setSeg('count', S.count);
+}
+function save() {
+  try { localStorage.setItem(LSK, JSON.stringify(S)); } catch (e) { /* 사생활 보호 모드 */ }
+}
+function load() {
+  let o = null;
+  try { o = JSON.parse(localStorage.getItem(LSK) || 'null'); } catch (e) { o = null; }
+  if (o && typeof o === 'object') for (const k in S) if (k in o && typeof o[k] === typeof S[k]) S[k] = o[k];
+  if (!parseDate(S.date)) S.date = iso(new Date());
+}
+
+/* ── 보이고 숨기기 ── */
+function showIf(id, on) { $(id).classList.toggle('hide', !on); }
+function syncVisible() {
+  const house = S.kind === 'house';
+  const buyHouse = S.cause === 'buy' && house;
+  showIf('areaBox', house);
+  showIf('countBox', buyHouse);
+  showIf('adjBox', buyHouse);
+  showIf('tempBox', buyHouse && ((S.adj && S.count === 2) || (!S.adj && S.count === 3)));
+  showIf('heirBox', S.cause === 'inherit' && house);
+  showIf('giftBox', S.cause === 'gift' && house);
+  showIf('reliefBox', buyHouse);
+  showIf('declRow', buyHouse && S.first);
+  /* 숨은 조건은 계산에서도 뺀다 — 안 보이는 체크가 금액을 바꾸면 안 된다 */
+  if (!buyHouse) { S.count = 1; S.temp = false; S.first = false; S.baby = false; S.decl = false; }
+  if (!(S.cause === 'inherit' && house)) S.heir = false;
+  if (!(S.cause === 'gift' && house)) S.giftHeavy = false;
+  if (!house) S.area = 0;
+}
+
+/* ── 결과 ── */
+function fill(id, html, cls) {
+  const el = $(id);
+  el.innerHTML = html || '';
+  el.className = 'rinfo' + (cls ? ' ' + cls : '');
+}
+
+function drawRes(C) {
+  const R = C.R;
+  $('total').innerHTML = won(C.total) + '<small>원</small>';
+  $('totalCap').innerHTML = '과세표준 <b>' + won(C.base) + '원</b> × 합계 ' + pct(C.sumRate) +
+    (C.cutAcq > 0
+      ? ' <b>− 감면 ' + won(Math.floor(C.cutAcq + C.cutEdu)) + '원</b> · 실효 ' + (Math.round(C.eff * 1000) / 1000) + '%'
+      : '');
+  const fl = $('rflag');
+  if (C.rel && !C.rel.blocked) {
+    fl.textContent = (C.rel.full ? '✓ ' + C.rel.name + ' 전액 감면' : '✓ ' + C.rel.name + ' 적용');
+    fl.classList.remove('hide');
+  } else fl.classList.add('hide');
+
+  $('vAcq').textContent = won(C.acq) + '원';
+  $('vEdu').textContent = won(C.edu) + '원';
+  $('vFarm').textContent = won(C.farm) + '원';
+  $('rAcq').textContent = pct(R.acq) + (C.cutAcq > 0 ? ' · 감면 후' : '');
+  $('rEdu').textContent = pct(R.edu);
+  $('rFarm').textContent = R.farm ? pct(R.farm) : '비과세';
+  $('boxFarm').classList.toggle('zero', !R.farm);
+  $('resTag').textContent = R.why;
+}
+
+function drawSheet(C) {
+  const R = C.R, L = [];
+  const row = (k, v, r, cls) => L.push('<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + k +
+    (r ? '<span class="rt">' + r + '</span>' : '') + '</td><td>' + v + '</td></tr>');
+  row('과세표준', won(C.base) + '원', baseName(S.cause));
+  row('취득세', won(Math.floor(C.acqRaw)) + '원', '과세표준 × ' + pct(R.acq), 'd1');
+  if (C.cutAcq > 0) row('└ ' + C.rel.name, '−' + won(Math.floor(C.cutAcq)) + '원',
+    C.rel.full ? '한도 ' + won(C.rel.cap) + '원 안에서 전액' : '한도 ' + won(C.rel.cap) + '원', 'op');
+  row('지방교육세', won(Math.floor(C.eduRaw)) + '원', eduWhy(S, R) + ' · ' + pct(R.edu), 'd2');
+  if (C.cutEdu >= 1) row('└ 지방교육세 함께 감면', '−' + won(Math.floor(C.cutEdu)) + '원', '취득세와 같은 비율', 'op');
+  row('농어촌특별세', won(Math.floor(C.farmRaw)) + '원', farmWhy(S, R), R.farm ? 'd3' : 'd3 off');
+  row('납부할 금액', won(C.total) + '원', '10원 미만 버림', 'em');
+  $('sheet').innerHTML = L.join('');
+}
+
+function drawNotes(C) {
+  const R = C.R, N = [];
+  const add = (cls, t) => N.push('<li class="' + cls + '">' + t + '</li>');
+
+  if (S.cause === 'buy' && S.kind === 'house' && R.acq > 1 && R.acq < 3 && !R.heavy) {
+    add('info', '<b>6억~9억 구간</b>은 계단이 없습니다. (' + (C.base / 1e8) + '억 × 2 ÷ 3 − 3) = <b>' +
+      pct(R.acq) + '</b> 로 비례해 올라갑니다.');
+  }
+  if (R.heavy) {
+    add('warn', '<b>중과세율 ' + pct(R.acq) + '</b> 입니다. 일시적 2주택·상속 주택(5년)·공시가격 1억 이하 주택 등은 주택 수에서 빠질 수 있으니 세대 전원의 보유 현황을 다시 확인하세요.');
+  }
+  if (C.rel && C.rel.blocked) {
+    add('bad', '취득가액이 <b>' + hangul(C.rel.limit / 10000) + '</b>을 넘어 ' + C.rel.name + '이 적용되지 않습니다.');
+  }
+  if (C.rel && !C.rel.blocked) {
+    add('ok', C.rel.name + ' 한도 <b>' + won(C.rel.cap) + '원</b>' + (C.rel.alt ? ' (' + C.rel.alt + '보다 유리해 이쪽을 적용)' : '') +
+      ' · 지방교육세까지 합쳐 <b>' + won(Math.floor(C.cutAcq + C.cutEdu)) + '원</b>이 줄었습니다. 적용 기한은 ' + RELIEF_UNTIL + '입니다.');
+    add('warn', '감면을 받으면 <b>3개월 안에 전입</b>해 살아야 하고, <b>3년 안에 팔거나 세를 놓으면</b> 감면액과 가산세를 추징당합니다.');
+  }
+  if (S.kind === 'house' && !R.over && R.farm === 0) {
+    add('ok', '전용 <b>' + S.area + '㎡</b> 는 국민주택규모(' + NAT_AREA + '㎡) 이하라 농어촌특별세가 <b>비과세</b>입니다.');
+  }
+  if (S.kind === 'house' && R.over) {
+    add('info', '전용 <b>' + S.area + '㎡</b> 는 국민주택규모를 넘어 농어촌특별세 ' + pct(R.farm) + '가 붙습니다. 수도권 밖 읍·면은 기준이 100㎡ 입니다.');
+  }
+  if (S.cause === 'buy' && S.kind === 'house' && !S.adj && S.count >= 2) {
+    add('info', '비조정대상지역은 <b>2주택까지 일반세율</b>입니다. 조정대상지역이면 2주택부터 8% 중과입니다.');
+  }
+  if (S.cause === 'gift' && S.kind === 'house' && !S.giftHeavy) {
+    add('info', '조정대상지역의 시가표준액 3억 이상 주택을 다주택자가 증여하면 <b>12% 중과</b>입니다. 해당하면 위 체크를 켜 주세요.');
+  }
+  if (S.cause === 'inherit') {
+    add('info', '상속은 <b>시가표준액</b>(공동주택가격 등)이 과세표준입니다. 실제 시세보다 낮아 세금도 적습니다.');
+  }
+  if (S.cause === 'new') {
+    add('info', '신축은 <b>사실상 취득가격</b>이 과세표준입니다. 법인이 아니면 공사비·설계비 등을 신고한 금액으로 봅니다.');
+  }
+  if (S.cause === 'buy' && (S.kind === 'building' || S.kind === 'land')) {
+    add('info', kindName(S.kind) + '은(는) 세대 주택 수·지역·면적과 무관하게 <b>4% + 0.4% + 0.2% = 합계 4.6%</b> 고정입니다. 다주택 중과도, 생애최초 감면도 없습니다.');
+  }
+  if (S.kind === 'farm') {
+    add('info', '2년 이상 영농에 종사한 농민이 농지를 사면 <b>50% 감면</b>(1.5%) 대상입니다. 농지원부·농업경영체 등록을 확인하세요.');
+  }
+  $('resNotes').innerHTML = N.length ? '<ul class="checks">' + N.join('') + '</ul>' : '';
+}
+
+function drawDue() {
+  const dl = deadline(S, null);
+  const el = $('due');
+  if (!dl) { el.innerHTML = ''; el.className = 'due'; return; }
+  let cls = 'due', tail;
+  if (dl.left < 0) { cls += ' over'; tail = '<b>' + (-dl.left) + '일 지났습니다.</b> 신고 불성실 가산세 20%와 하루 0.022% 납부지연 가산세가 붙습니다.'; }
+  else if (dl.left <= 14) { cls += ' soon'; tail = '<b>' + dl.left + '일</b> 남았습니다. 기한을 넘기면 가산세가 붙습니다.'; }
+  else tail = '아직 <b>' + dl.left + '일</b> 남았습니다. 보통 등기 접수 전에 함께 냅니다.';
+  el.className = cls;
+  el.innerHTML = '<b>신고·납부 기한 ' + ymd(dl.due) + '</b><p>' +
+    DATE_LAB[S.cause][0] + ' ' + ymd(parseDate(S.date)) + ' ' + dl.how + '. ' + tail + '</p>';
+}
+
+/* 옆 칸 세율 요약 */
+function drawSide(C) {
+  const R = C.R;
+  const rows = [
+    ['취득세', pct(R.acq)],
+    ['지방교육세', pct(R.edu)],
+    ['농어촌특별세', R.farm ? pct(R.farm) : '비과세'],
+    ['합계 세율', pct(C.sumRate)]
+  ];
+  $('rateList').innerHTML = rows.map((r, i) =>
+    '<li' + (i === 3 ? ' class="on"' : '') + '><span>' + r[0] + '</span><span>' + r[1] + '</span></li>').join('');
+  $('rateTag').textContent = causeName(S.cause) + ' · ' + kindName(S.kind);
+  let why = R.why + '.';
+  if (S.cause === 'buy' && S.kind === 'house' && !R.heavy) {
+    why += ' 6억 이하 1% · 6~9억 비례 · 9억 초과 3% 입니다.';
+  }
+  why += ' 지방교육세와 농어촌특별세는 취득세에 딸려 함께 냅니다.';
+  $('rateWhy').textContent = why;
+}
+
+/* 주택 수 비교 — 감면은 빼고 세율만 견준다 */
+const CMP_SET = [1, 2, 3, 4, 9];
+/* 세율이 같은 칸은 한 줄로 — 조정대상지역에서는 3·4주택·법인이 모두 12% 라 세 줄이 똑같아진다 */
+function cmpLabel(run) {
+  const ns = run.filter(n => n !== 9), corp = run.indexOf(9) >= 0;
+  const one = n => n === 4 ? '4주택+' : n + '주택';
+  let s = '';
+  if (ns.length === 1) s = one(ns[0]);
+  else if (ns.length > 1) s = ns[ns.length - 1] === 4 ? ns[0] + '주택+' : ns[0] + '~' + ns[ns.length - 1] + '주택';
+  return s + (corp ? (s ? ' · 법인' : '법인') : '');
+}
+function drawCmp(C) {
+  const on = S.cause === 'buy' && S.kind === 'house';
+  showIf('cmpCard', on);
+  if (!on) return;
+  const base = compute(S, { noRelief: true });
+  const raw = CMP_SET.map(c => {
+    const r = compute(S, { noRelief: true, count: c, temp: c === S.count ? S.temp : false });
+    return { n: c, v: r.total, rate: r.R.acq, hot: r.R.heavy };
+  });
+  const list = [];
+  for (const x of raw) {
+    const last = list[list.length - 1];
+    if (last && last.v === x.v) { last.run.push(x.n); last.nm = cmpLabel(last.run); }
+    else list.push({ run: [x.n], nm: cmpLabel([x.n]), v: x.v, rate: x.rate, hot: x.hot });
+  }
+  const max = Math.max.apply(null, list.map(x => x.v));
+  $('cmpList').innerHTML = list.map(x => {
+    const now = x.run.indexOf(S.count) >= 0;
+    const df = x.v - base.total;
+    return '<div class="c' + (now ? ' now' : '') + (x.hot && !now ? ' hot' : '') + '">' +
+      '<div class="nm">' + x.nm + '<i>취득세 ' + pct(x.rate) + '</i></div>' +
+      '<div class="bar"><div class="am">' + won(x.v) + '원</div>' +
+      '<div class="tr"><i style="width:' + (max ? Math.round(x.v / max * 100) : 0) + '%"></i></div></div>' +
+      '<div class="df">' + (now ? '지금' : (df >= 0 ? '+' : '−') + won(Math.abs(df))) +
+      '<i>' + (now ? '선택' : (df >= 0 ? '더 냄' : '덜 냄')) + '</i></div></div>';
+  }).join('');
+  $('cmpTag').textContent = (S.adj ? '조정대상지역' : '비조정대상지역') + ' · 감면 전';
+  $('cmpNote').textContent = '같은 ' + hangul(S.price) + ' 주택을 살 때 세대의 주택 수만 바꿔 본 금액입니다. ' +
+    '감면은 빼고 세율만 견주었습니다. 일시적 2주택처럼 중과에서 빠지는 경우가 있으니 위 체크로 맞춰 보세요.';
+}
+
+/* 가격 사다리 */
+function drawLad(C) {
+  const on = S.cause === 'buy' && S.kind === 'house';
+  showIf('ladCard', on);
+  if (!on) return;
+  const pts = LADDER.slice();
+  if (S.price > 0 && pts.indexOf(S.price) < 0) pts.push(S.price);
+  pts.sort((a, b) => a - b);
+  const rows = pts.map(p => {
+    const r = compute(Object.assign({}, S, { price: p }), { noRelief: true });
+    return { p: p, rate: r.R.acq, v: r.total, now: p === S.price };
+  });
+  const max = Math.max.apply(null, rows.map(x => x.v));
+  $('ladBody').innerHTML = rows.map(x =>
+    '<tr' + (x.now ? ' class="now"' : '') + '>' +
+    '<td><div class="cl p">' + hangul(x.p) + (x.now ? '<i>지금 넣은 금액</i>' : '') +
+    '<span class="bg" style="width:' + (max ? Math.round(x.v / max * 100) : 0) + '%"></span></div></td>' +
+    '<td><div class="cl r">' + pct(x.rate) + '</div></td>' +
+    '<td><div class="cl a">' + won(x.v) + '원</div></td></tr>').join('');
+  $('ladTag').textContent = (S.count === 9 ? '법인' : S.count + '주택') + ' · 전용 ' + (S.area || 0) + '㎡';
+  $('ladNote').textContent = '감면을 빼고 세율만 적용한 금액입니다. 6억과 9억 사이에서는 1,000만원이 올라갈 때 ' +
+    '세율이 0.0667%p 씩 오릅니다 — 6억에서 1원만 넘어도 세금이 두 배가 되던 2019년까지의 계단은 없습니다.';
+}
+
+/* ── 전체 그리기 ── */
+function render() {
+  syncVisible();
+  /* 말 바꾸기 */
+  $('priceLab').textContent = PRICE_LAB[S.cause][0];
+  $('priceHint').textContent = PRICE_LAB[S.cause][1];
+  $('dateLab').textContent = DATE_LAB[S.cause][0];
+  $('dateHint').textContent = DATE_LAB[S.cause][1];
+  $('howTag').textContent = causeName(S.cause) + ' · ' + kindName(S.kind);
+  $('amtTag').textContent = S.price ? hangul(S.price) : '금액을 넣어 주세요';
+  $('condTag').textContent = condLine(S) || DATE_LAB[S.cause][0] + '만 확인하세요';
+  fill('kindInfo', KIND_INFO[S.kind], 'info');
+
+  /* 칩 눌린 상태 */
+  $$('#priceChips button').forEach(b => b.classList.toggle('on', +b.dataset.p === S.price));
+  $$('#areaChips button').forEach(b => b.classList.toggle('on', +b.dataset.a === S.area));
+
+  /* 금액·면적 안내 */
+  $('priceWon').innerHTML = S.price ? hangul(S.price) + '<em>' + baseName(S.cause) + '</em>' : '';
+  if (S.cause === 'buy' && S.kind === 'house' && S.price > 60000 && S.price < 90000)
+    fill('priceInfo', '6억~9억 사이는 <b>비례 구간</b>입니다. 금액을 조금 바꿔도 세율이 조금씩만 움직입니다.', 'info');
+  else if (S.cause === 'gift') fill('priceInfo', '2023년부터 증여 과세표준은 공시가격이 아니라 <b>시가인정액</b>(감정가·유사 매매사례가)입니다.', 'info');
+  else fill('priceInfo', '', '');
+
+  if (S.kind === 'house') {
+    const pin = Math.max(0, Math.min(100, S.area / NAT_AREA * 60));
+    $('rulePin').style.left = pin + '%';
+    if (!S.area) fill('areaInfo', '전용면적을 넣으면 농어촌특별세 비과세 여부까지 계산합니다.', 'info');
+    else if (S.area > NAT_AREA) fill('areaInfo', '국민주택규모 <b>초과</b> — 농어촌특별세가 붙습니다. (약 ' + pyeong(S.area) + '평)', 'warn');
+    else fill('areaInfo', '국민주택규모 <b>이하</b> — 농어촌특별세 비과세입니다. (약 ' + pyeong(S.area) + '평)', 'ok');
+  }
+
+  /* 주택 수 안내 */
+  if (S.cause === 'buy' && S.kind === 'house') {
+    let t;
+    if (S.count === 9) t = '법인·단체가 주택을 사면 금액·지역과 무관하게 <b>12%</b>입니다.';
+    else if (S.count === 1) t = '세대 전원이 이 집 하나만 갖게 되면 금액에 따라 <b>1~3%</b>입니다.';
+    else t = '세대를 합쳐 세는 숫자입니다. 배우자와 미혼인 30세 미만 자녀는 같은 세대로 봅니다. ' +
+      '공시가격 1억 이하 주택·상속 주택(5년)·농어촌주택 등은 주택 수에서 빠집니다.';
+    fill('countInfo', t, 'info');
+  }
+
+  /* 감면 안내 */
+  if (S.cause === 'buy' && S.kind === 'house') {
+    if (S.first && S.baby) fill('reliefInfo', '두 감면은 함께 받을 수 없어 <b>유리한 쪽만</b> 적용합니다.', 'info');
+    else if (S.baby) fill('reliefInfo', '출산일 전 1년부터 출산 후 5년 사이에 취득한 <b>1가구 1주택</b>이어야 하고, 한도는 500만원입니다.', 'info');
+    else if (S.first) fill('reliefInfo', '본인과 배우자 모두 <b>주택 소유 이력이 없어야</b> 합니다. 취득가액 12억 이하, 한도 200만원(인구감소지역 300만원)입니다.', 'info');
+    else fill('reliefInfo', '', '');
+  }
+
+  const C = compute(S);
+  drawRes(C);
+  drawSheet(C);
+  drawNotes(C);
+  drawDue();
+  drawSide(C);
+  drawCmp(C);
+  drawLad(C);
+  save();
+  if (typeof AD !== 'undefined') AD.sync();
+  return C;
+}
+
+/* ── 이벤트 ── */
+function bind() {
+  $$('[data-seg="cause"] button').forEach(b => b.addEventListener('click', () => {
+    S.cause = b.dataset.v; setSeg('cause', S.cause); render();
+  }));
+  $$('[data-seg="kind"] button').forEach(b => b.addEventListener('click', () => {
+    S.kind = b.dataset.v; setSeg('kind', S.kind); render();
+  }));
+  $$('[data-seg="count"] button').forEach(b => b.addEventListener('click', () => {
+    S.count = +b.dataset.v; setSeg('count', S.count); render();
+  }));
+
+  /* 금액은 치는 동안 세 자리마다 쉼표를 넣는다 — 커서는 끝으로 */
+  $('inPrice').addEventListener('input', () => {
+    const n = digits($('inPrice').value, 0);
+    S.price = Math.min(n, PRICE_MAX);
+    if (n > PRICE_MAX) toast('150억(1,500,000만원)까지 넣을 수 있습니다.');
+    $('inPrice').value = S.price ? won(S.price) : '';
+    render();
+  });
+  $('inArea').addEventListener('input', () => {
+    const v = $('inArea').value.replace(/[^0-9.]/g, '');
+    if (v !== $('inArea').value) $('inArea').value = v;
+    S.area = decimals(v, 0);
+    render();
+  });
+  $('inArea').addEventListener('blur', () => { $('inArea').value = S.area ? String(S.area) : ''; render(); });
+  $$('#priceChips button').forEach(b => b.addEventListener('click', () => {
+    S.price = +b.dataset.p; $('inPrice').value = won(S.price); render();
+  }));
+  $$('#areaChips button').forEach(b => b.addEventListener('click', () => {
+    S.area = +b.dataset.a; $('inArea').value = String(S.area); render();
+  }));
+  ['cbAdj', 'cbTemp', 'cbHeir', 'cbGift', 'cbFirst', 'cbBaby', 'cbDecl'].forEach(id =>
+    $(id).addEventListener('change', () => { readUI(); render(); }));
+  $('inDate').addEventListener('change', () => {
+    S.date = $('inDate').value || iso(new Date());
+    $('inDate').value = S.date;
+    render();
+  });
+
+  $('btnCopy').addEventListener('click', () => {
+    const C = compute(S);
+    copyText(buildText(S, C, S.date), '계산 결과를 복사했습니다. 메신저에 붙여넣으세요.');
+  });
+  $('btnPng').addEventListener('click', () => { const C = compute(S); savePng(S, C, iso(new Date())); });
+  $('btnPdf').addEventListener('click', () => { const C = compute(S); savePdf(S, C, iso(new Date())); });
+  $('doneHide').addEventListener('click', () => DONE.hide());
+  $('iaGo').addEventListener('click', goExternal);
+  $('iaGo2').addEventListener('click', goExternal);
+  $('doneGo').addEventListener('click', goExternal);
+  $('iaStay').addEventListener('click', () => lockInApp(false));
+  $('iaX').addEventListener('click', () => {
+    document.body.classList.remove('inapp');
+    try { sessionStorage.setItem('acquisition_tax.iahide', '1'); } catch (e) { /* 못 쓰면 그냥 닫힌다 */ }
+  });
+  window.addEventListener('scroll', () => AD.sync(), { passive: true });
+  window.addEventListener('resize', () => AD.sync());
+}
+
+/* 엱 브라우자로 옮기기 — 아이폰은 강제로 여질 못해 주소 복사로 대슸한다 */
+function goExternal() {
+  const u = externalUrl();
+  if (u) location.href = u; else { copyAddr(true); iaCopied(); }
+}
+
+function boot() {
+  load();
+  writeUI();
+  bind();
+  initInApp();
+  render();
+  AD.init();
+  AD.sync();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+</script>
+</body>
+</html>

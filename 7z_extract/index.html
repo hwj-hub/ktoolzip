@@ -1,0 +1,4690 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d7d6e">
+<title>7z 압축 풀기 · 프로그램 설치 없이 7z 파일 열기 (브라우저에서 바로)</title>
+<link rel="canonical" href="https://ktoolzip.com/7z_extract/">
+<meta name="description" content="7z 파일을 7-Zip·반디집 설치 없이 브라우저에서 바로 엽니다. 목록을 보고 필요한 파일만 골라 받거나, 어디서나 열리는 zip으로 바꿔 저장할 수 있습니다. LZMA2·LZMA·PPMd·BZip2·Deflate 압축, 암호(AES-256)·파일 이름까지 잠긴 묶음, 통압축(solid)·분할 압축(.7z.001)·자동 압축 풀림(exe)까지 풀립니다. 맥·아이폰·안드로이드·회사 PC에서도 됩니다. 파일을 서버로 올리지 않고 내 브라우저 안에서만 처리합니다.">
+<meta property="og:title" content="7z 압축 풀기 · 설치 없이 7z 파일 열기">
+<meta property="og:description" content="프로그램을 깔지 않고 7z 를 열어 필요한 파일만 받거나 zip으로 바꿉니다. 파일은 서버로 전송되지 않습니다.">
+<meta property="og:type" content="website">
+<!-- 링크 미리보기 그림: 스크래퍼는 절대 주소만 읽으므로 배포 주소로 적는다. 그림은 make_thumbnail.py og 가 만든 og-image.png(1200×630) -->
+<meta property="og:image" content="https://ktoolzip.com/7z_extract/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="7z 압축 풀기 — 설치 없이 7z 파일을 열어 필요한 것만 받기, 서버 업로드 없이">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%93%A6%3C/text%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#f2f7f6; --card:#fff; --card2:#eefaf7; --fg:#0c1f1c; --muted:#4f6b66; --line:#d7ebe6;
+  --accent:#0d7d6e; --accent2:#4fd1c5; --afg:#052e2a;
+  --ok:#047857; --okbg:#e5f6ef; --warn:#b45309; --warnbg:#fef4e6; --danger:#dc2626;
+  --shadow:0 1px 2px rgba(12,31,28,.05),0 8px 24px -14px rgba(12,31,28,.32);
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){
+ :root{
+  --bg:#07120f; --card:#122120; --card2:#0d1a18; --fg:#e6f4f1; --muted:#9bb8b2; --line:#22403b;
+  --accent:#4fd1c5; --accent2:#99f6e4; --afg:#052e2a;
+  --ok:#34d399; --okbg:#0b2a22; --warn:#fbbf24; --warnbg:#2a2110; --danger:#f87171;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -16px rgba(0,0,0,.8);
+ }
+}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);line-height:1.55;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",Roboto,sans-serif;
+  word-break:keep-all;overflow-wrap:break-word;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px calc(70px + env(safe-area-inset-bottom))}
+/* PC 옆 칸 — 결과 카드 바로 위 320×50. 좁은 화면에서는 숨긴다(그 자리는 하단 오버형이 맡는다) */
+@media (max-width:979px){}
+@media (min-width:980px){
+body.anch .wrap{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+body.anch #toast{bottom:calc(118px + env(safe-area-inset-bottom))}
+
+/* ── 저장 완료 카드 ── 화면을 덮지 않고 본문 흐름 안에 펼친다 */
+#doneCard{border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+#doneCard h2 .dx{font:inherit;font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:0;background:var(--card2);
+  border:1px solid var(--line);border-radius:999px;padding:5px 12px;min-height:32px;cursor:pointer}
+.dmsg{margin:0 0 10px;font-size:14px;font-weight:700;line-height:1.6}
+.dsteps{margin:0;padding:0 0 0 20px;font-size:13px;font-weight:600;line-height:1.75;color:var(--muted)}
+.dsteps b{color:var(--fg);font-weight:800}
+
+header{text-align:center;padding:16px 0 4px}
+.logo{display:inline-flex;align-items:center;gap:9px;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.logo .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+.tag{font-size:14.5px;font-weight:600;color:var(--muted);margin:8px 0 0}
+.tag b{color:var(--fg)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.badge{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--okbg);color:var(--ok);border:1px solid transparent}
+.badge.gray{background:var(--card2);color:var(--muted);border-color:var(--line)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-top:14px}
+.card h2{font-size:12px;font-weight:800;color:var(--muted);margin:0 0 12px;letter-spacing:.07em;
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 .n{color:var(--accent);letter-spacing:0;font-size:12.5px;max-width:62%;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.hide{display:none !important}
+.nw{white-space:nowrap}
+
+#drop{border:2px dashed var(--line);border-radius:var(--r);background:var(--card);padding:30px 16px;text-align:center;
+  cursor:pointer;transition:.18s;margin-top:14px}
+#drop:hover,#drop.over{border-color:var(--accent);background:var(--card2)}
+#drop.over{box-shadow:0 0 0 4px rgba(13,125,110,.16)}
+#drop .big{font-size:38px;line-height:1}
+#drop .t1{font-weight:800;font-size:16.5px;margin-top:8px}
+#drop .t2{color:var(--muted);font-size:12.5px;margin-top:4px}
+#file{display:none}
+
+/* ── 공통 행/라벨 ── */
+.row{margin-top:15px}
+.row:first-child{margin-top:0}
+.lab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:800;margin-bottom:8px}
+.lab .hint{font-weight:500;color:var(--muted);font-size:12px;text-align:right}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 96px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-size:13px;
+  font-weight:700;padding:9px 6px;border-radius:11px;cursor:pointer;min-height:52px;transition:.15s;line-height:1.3}
+.seg button i{display:block;font-style:normal;font-size:11px;font-weight:600;color:var(--muted);margin-top:2px}
+.seg button:hover{border-color:var(--accent)}
+.seg button.on{border-color:transparent;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:var(--shadow)}
+.seg button.on i{color:rgba(255,255,255,.82)}
+@media (prefers-color-scheme:dark){.seg button.on{color:var(--afg)}.seg button.on i{color:rgba(5,46,42,.72)}}
+
+.tinp{font:inherit;font-size:16px;font-weight:700;color:var(--fg);background:var(--card2);border:1px solid var(--line);
+  border-radius:11px;padding:11px 12px;min-height:50px;width:100%;min-width:0}
+.tinp:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.tinp::placeholder{font-weight:600;color:var(--muted)}
+.pw{display:flex;gap:7px;align-items:center}
+.pw .tinp{flex:1 1 auto}
+.eye{flex:0 0 auto;border:1px solid var(--line);background:var(--card2);color:var(--muted);font:inherit;font-size:16px;
+  width:50px;min-height:50px;border-radius:11px;cursor:pointer;display:grid;place-items:center;line-height:1}
+.eye:hover,.eye.on{border-color:var(--accent);color:var(--accent)}
+
+/* ── 요약 숫자 ── */
+.tot{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.tot div{flex:1 1 30%;min-width:0;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.tot b{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.03em}
+.tot span{display:block;font-size:18px;font-weight:800;margin-top:2px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tot span.big{color:var(--accent)}
+
+/* ── 도구모음 ── */
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px;align-items:center}
+.mini{border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-size:12.5px;font-weight:700;
+  padding:9px 13px;border-radius:999px;cursor:pointer;min-height:42px;transition:.15s;white-space:nowrap}
+.mini:hover{border-color:var(--accent)}
+.mini.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+/* 같이 넣은 다른 압축 파일 — 긴 한글 파일명이 칸 밖으로 넘치지 않게 줄을 바꾼다 */
+#arcMore .mini{white-space:normal;overflow-wrap:anywhere;text-align:left;max-width:100%;min-height:36px;
+  padding:7px 12px;border-radius:12px;margin:7px 6px 0 0}
+.tbspace{flex:1 1 auto}
+.tbnum{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+
+/* ── 파일 트리 ── */
+#tree{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card2)}
+.tnode{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--card);
+  min-height:50px}
+.tnode:last-child{border-bottom:0}
+.tnode.dir{background:var(--card2)}
+.tnode.sel{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.tnode input[type=checkbox]{flex:0 0 auto;width:19px;height:19px;margin:0;accent-color:var(--accent);cursor:pointer}
+.tarrow{flex:0 0 auto;width:22px;height:36px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11px;
+  cursor:pointer;display:grid;place-items:center;padding:0}
+.tico{flex:0 0 auto;font-size:15px;width:20px;text-align:center;line-height:1}
+.tmeta{flex:1 1 auto;min-width:0;cursor:pointer}
+.tname{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tnode.dir .tname{font-weight:800}
+.tsub{font-size:11.5px;color:var(--muted);margin-top:2px;display:flex;gap:4px 8px;flex-wrap:wrap;
+  font-variant-numeric:tabular-nums;line-height:1.5}
+.tsub .lk{color:var(--warn);font-weight:700}
+.tsub .bad{color:var(--danger);font-weight:700}
+.tact{flex:0 0 auto;display:flex;gap:4px}
+.sq{border:1px solid var(--line);background:var(--card2);color:var(--muted);font:inherit;font-size:14px;font-weight:800;
+  width:38px;height:40px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;
+  text-decoration:none;flex:0 0 auto}
+.sq:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.more{width:100%;border:0;border-top:1px solid var(--line);background:var(--card2);color:var(--accent);font:inherit;
+  font-size:13px;font-weight:800;padding:13px;cursor:pointer;min-height:48px}
+.more:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+
+/* ── 버튼 ── */
+.actions{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap}
+.btn{flex:1 1 150px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-weight:800;font-size:15px;
+  padding:13px 14px;border-radius:12px;cursor:pointer;transition:.15s;min-height:52px;display:flex;align-items:center;
+  justify-content:center;gap:7px;text-decoration:none;text-align:center}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:var(--shadow)}
+.btn.primary:hover:not(:disabled){filter:brightness(1.08)}
+@media (prefers-color-scheme:dark){.btn.primary{color:var(--afg)}}
+
+/* ── 미리보기 ── */
+.pvbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.pvtitle{flex:1 1 130px;min-width:0;font-size:12.5px;font-weight:700;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvbox{border:1px solid var(--line);border-radius:12px;background:var(--card2);overflow:auto;
+  max-height:min(66vh,520px);display:flex;align-items:center;justify-content:center;padding:10px}
+.pvbox img,.pvbox video{max-width:100%;max-height:min(60vh,470px);border-radius:8px;display:block}
+.pvbox audio{width:100%}
+.pvbox pre{margin:0;width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
+  line-height:1.7;white-space:pre-wrap;word-break:break-all;color:var(--fg);max-height:min(60vh,470px);overflow:auto}
+.pvbox .empty{color:var(--muted);font-size:13px;font-weight:700;padding:26px 10px;text-align:center;line-height:1.8}
+.pvframe{width:100%;height:min(66vh,520px);border:1px solid var(--line);border-radius:12px;background:var(--card2);display:block}
+
+/* ── 진행률 ── */
+.prog{display:none;margin-top:14px}
+.prog.show{display:block}
+.bar{height:8px;background:var(--card2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .18s}
+.ptxt{font-size:12.5px;color:var(--muted);margin-top:7px;text-align:center;font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.note{border-radius:11px;padding:10px 12px;font-size:12.5px;font-weight:600;line-height:1.65;margin-top:11px}
+.note b{font-weight:800}
+.note.info{background:var(--card2);color:var(--muted);border:1px solid var(--line)}
+.note.good{background:var(--okbg);color:var(--ok)}
+.note.warn{background:var(--warnbg);color:var(--warn)}
+.note.bad{background:#fdecec;color:var(--danger)}
+@media (prefers-color-scheme:dark){.note.bad{background:#2c1414}}
+
+.use{list-style:none;margin:0;padding:0}
+.use li{position:relative;padding-left:26px;margin-bottom:13px;font-size:13.5px;font-weight:600;line-height:1.65}
+.use li:last-child{margin-bottom:0}
+.use li::before{content:"▸";position:absolute;left:4px;top:0;color:var(--accent);font-weight:800}
+.use li b{font-weight:800}
+.use li .d{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:3px;line-height:1.7}
+.use li code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:var(--accent)}
+
+.tbl{overflow-x:auto;margin-top:12px}
+.tbl table{border-collapse:collapse;width:100%;min-width:420px;font-size:12.5px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 10px;text-align:left;line-height:1.6}
+.tbl th{background:var(--card2);font-weight:800;color:var(--muted);font-size:11.5px;white-space:nowrap}
+.tbl td b{font-weight:800}
+.tbl td.no{color:var(--danger);font-weight:800}
+
+details{border-top:1px solid var(--line);padding:12px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;padding:10px 0;margin:-10px 0}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋ ";color:var(--accent);font-weight:800}
+details[open] summary::before{content:"－ "}
+details p{margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.8}
+details p b{color:var(--fg)}
+
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-height:1.8}
+footer b{color:var(--fg)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#0c1f1c;color:#fff;font-size:13.5px;
+  font-weight:700;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:99;
+  max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){#toast{background:#e6f4f1;color:#052e2a}}
+
+@media (max-width:430px){
+  .card{padding:14px}
+  .tot div{flex:1 1 0;padding:9px 8px}
+  .tot span{font-size:15px}
+  .seg button{flex:1 1 84px;font-size:12.5px}
+  .tnode{padding:8px 7px;gap:6px}
+  .sq{width:36px;height:40px}
+  .hidesm{display:none}
+}
+
+/* ══ 두 칸 배치 ═══════════════════════════════════════════
+   넓은 화면에서는 왼쪽에 「넣고 고르는 칸」, 오른쪽에 「결과(목록·미리보기)」를
+   붙여 스크롤 없이 같이 본다. 좁은 화면에서는 한 줄로 쌓이고,
+   결과가 화면 밖이면 아래 바(#mbar)가 데려간다 */
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}
+@media (min-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr) 430px;align-items:start}
+  /* 옆 칸이 화면보다 길면 sticky 만으로는 완료 카드가 화면 밖에 남는다 — 옆 칸이 스스로 스크롤한다 */
+  .side{position:sticky;top:8px;max-height:100vh;overflow:auto}
+  .side #tree{max-height:calc(100vh - 430px);min-height:150px;overflow:auto}
+  .side .pvbox{max-height:min(46vh,380px)}
+  .side .pvframe{height:min(46vh,380px)}
+}
+
+/* ── 인앱 브라우저 안내 띠 ── 앱 안 WebView 는 파일을 내려받지 못한다 */
+.iabar{display:none;align-items:center;gap:10px;margin:10px 0 0;padding:11px 12px;border-radius:12px;
+  background:var(--warnbg);border:1px solid color-mix(in srgb,var(--warn) 34%,transparent);line-height:1.5}
+body.inapp .iabar{display:flex}
+.iabar .ia-t{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--fg)}
+.iabar .ia-t small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.iabar .ia-go{flex:0 0 auto;font:inherit;font-size:12.5px;font-weight:800;color:#fff;border:0;border-radius:999px;
+  padding:9px 14px;min-height:38px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+@media (prefers-color-scheme:dark){.iabar .ia-go{color:var(--afg)}}
+.iabar .ia-x{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;
+  color:var(--muted);font:inherit;font-size:12px;line-height:1;cursor:pointer}
+
+/* ── 앱 안에서 열었을 때 막는 창 ── 토스트(z-index 99)보다 아래에 둔다 */
+.iamodal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;
+  background:rgba(4,16,14,.72);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+body.ia-lock{overflow:hidden}
+body.ia-lock .iamodal{display:flex}
+body.ia-lock .wrap{pointer-events:none}
+.iasheet{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  width:100%;max-width:420px;max-height:92vh;overflow:auto;padding:22px 18px 16px;text-align:center}
+.iasheet .iaic{font-size:34px;line-height:1;margin-bottom:10px}
+.iasheet h2{font-size:17.5px;font-weight:800;letter-spacing:-.02em;margin:0 0 10px;line-height:1.45;text-wrap:balance}
+.iap{font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.7;margin:0 0 14px}
+.iap b{color:var(--fg);font-weight:800}
+.iasteps{text-align:left;margin:0 0 16px;padding:12px 14px 12px 32px;border-radius:12px;background:var(--card2);
+  font-size:13px;font-weight:600;color:var(--muted);line-height:1.7}
+.iasteps li+li{margin-top:5px}
+.iasteps b{color:var(--fg);font-weight:800}
+.iabtn{display:block;width:100%;font:inherit;font-size:15px;font-weight:800;color:#fff;border:0;border-radius:12px;
+  padding:14px;min-height:52px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.iabtn{color:var(--afg)}}
+.iafine{margin:12px 0 0;font-size:12px;font-weight:600;color:var(--muted);line-height:1.6}
+.iafine button{font:inherit;font-size:12px;font-weight:700;color:var(--muted);background:none;border:0;padding:6px 8px;
+  text-decoration:underline;cursor:pointer;min-height:36px}
+.dwarn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);color:var(--warn);
+  font-size:12.5px;font-weight:700;line-height:1.6}
+.dwarn button{font:inherit;font-size:12.5px;font-weight:800;color:var(--warn);background:none;border:0;padding:0;
+  text-decoration:underline;cursor:pointer}
+
+/* ── 모바일 하단 바 ── 결과 카드가 화면 밖에 있을 때만 올라온다 */
+#mbar{position:fixed;left:0;right:0;bottom:0;z-index:50;transform:translateY(115%);transition:transform .22s;
+  background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 22px -14px rgba(0,0,0,.55);
+  padding:9px 14px calc(9px + env(safe-area-inset-bottom))}
+#mbar.on{transform:none}
+body.anch #mbar.on{bottom:calc(66px + env(safe-area-inset-bottom))}   /* 켜졌을 때만 올린다 — 숨은 바가 광고를 덮지 않게 */
+#mbar .in{max-width:700px;margin:0 auto;display:flex;align-items:center;gap:10px}
+#mbar .k{flex:1 1 auto;min-width:0;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.03em}
+#mbar .k b{display:block;font-size:13.5px;font-weight:800;color:var(--fg);letter-spacing:-.01em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mbar .go{flex:0 0 auto;font:inherit;font-size:13px;font-weight:800;color:#fff;padding:10px 15px;border-radius:999px;
+  border:0;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));min-height:42px}
+@media (prefers-color-scheme:dark){#mbar .go{color:var(--afg)}}
+@media (min-width:980px){#mbar{display:none}}
+
+/* ══ 주의 문구 ══════════════════════════════════════════
+   남의 파일을 여는 데도 쓰일 수 있는 도구다. 무엇을 못 하는지
+   (모르는 암호 찾기·AZO)와 무엇을 책임지지 않는지를 분명히 밝힌다.
+   ══════════════════════════════════════════════════════ */
+.nbx{border:1px solid var(--warn);border-radius:14px;background:var(--warnbg);padding:14px 15px;margin-top:14px}
+.nbx-h{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;color:var(--warn);margin:0 0 10px}
+.nbx-h .ic{flex:0 0 auto;width:19px;height:19px;border-radius:6px;background:var(--warn);color:var(--warnbg);
+  font-size:12px;font-weight:800;display:grid;place-items:center;line-height:1}
+.nbx ul{list-style:none;margin:0;padding:0}
+.nbx li{position:relative;padding-left:12px;margin-bottom:7px;font-size:12px;font-weight:600;line-height:1.68;color:var(--warn)}
+.nbx li:last-child{margin-bottom:0}
+.nbx li::before{content:"·";position:absolute;left:1px;top:-1px;font-weight:800}
+.nbx li b{font-weight:800}
+.nbx .nbx-f{margin:11px 0 0;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--warn) 32%,transparent);
+  font-size:12px;font-weight:700;line-height:1.72;color:var(--warn)}
+.nbx .nbx-f b{font-weight:800}
+
+/* 목록을 못 연 상태 — 오류 안내만 남긴다 */
+.noarc .toolbar,.noarc #tree,.noarc .actions,.noarc .tot{display:none}
+#encNote:empty{display:none}
+#btnReopen{margin-top:12px}
+</style>
+<style id="kz-home-style">.kz-home{max-width:1100px;margin:0 auto;padding:10px 16px 0;display:flex;gap:10px;align-items:baseline;font-size:13px;line-height:1.4;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif}.kz-home a{color:inherit;opacity:.72;text-decoration:none;font-weight:700}.kz-home a:hover,.kz-home a:focus-visible{opacity:1;text-decoration:underline}.kz-home span{color:inherit;opacity:.42}</style>
+</head>
+<body>
+<div class="kz-home"><a href="/">🏠 ktoolzip 홈</a><span>무료 웹 도구 모음</span></div>
+<div class="wrap">
+
+
+
+
+<!-- 네이버·카카오 앱 안에서 열렸을 때만 보이는 띠 (body.inapp)
+     앱 안 화면은 WebView 라 파일 저장이 막혀 있다 — 풀기 전에 옮겨 가는 편이 낫다 -->
+<div class="iabar" id="iabar">
+  <div class="ia-t"><span id="iaMsg">앱 안에서 열려서 파일 저장이 안 될 수 있어요.</span>
+    <small id="iaSub">풀기 전에 옮기면 처음부터 다시 하지 않아도 됩니다.</small></div>
+  <button class="ia-go" id="iaGo" type="button">크롬에서 열기</button>
+  <button class="ia-x" id="iaX" type="button" aria-label="안내 닫기">✕</button>
+</div>
+
+<header>
+  <div class="logo"><span class="ico">📦</span><span>7z 압축 풀기</span></div>
+  <p class="tag"><b>프로그램 없이</b> 7z 파일을 열어 <b>필요한 것만</b> 꺼냅니다 · 업로드 없이 브라우저에서 바로</p>
+  <div class="badges">
+    <span class="badge">🔒 파일이 서버로 전송되지 않음</span>
+    <span class="badge gray">맥 · 아이폰 · 안드로이드 · 회사 PC</span>
+    <span class="badge gray">암호 · 통압축 · 분할 압축</span>
+    <span class="badge gray">zip으로 바꿔 저장</span>
+    <span class="badge gray">무료 · 무제한 · 설치 없음</span>
+  </div>
+</header>
+
+<div class="layout">
+<main>
+
+<div id="drop">
+  <div class="big">📦</div>
+  <div class="t1">7z 파일을 여기에 놓거나 눌러서 선택</div>
+  <div class="t2">파일은 업로드되지 않습니다 · 고른 것만 풉니다</div>
+  <!-- 7z 는 휴대폰이 모르는 확장자라, 고르는 창에서 걸러지지 않게 application/octet-stream 도 적어 둔다.
+       분할 조각은 .7z.001 · .002 … 처럼 숫자 확장자라 accept 로 다 적을 수 없다 -->
+  <input type="file" id="file" multiple accept=".7z,.001,.002,.003,.004,.005,.exe,application/x-7z-compressed,application/octet-stream">
+</div>
+
+<!-- 읽는 방법 — 왼쪽 칸(넣고 고르는 자리) -->
+<section class="card hide" id="setCard">
+  <h2><span>읽은 내용</span></h2>
+
+  <div class="row">
+    <!-- 7z 는 파일 이름을 언제나 유니코드(UTF-16)로 적어서 zip·rar 처럼 인코딩을 고를 필요가 없다 -->
+    <div class="note info" id="encNote"></div>
+  </div>
+
+  <div class="row hide" id="pwRow">
+    <div class="lab"><span>압축 파일 암호</span><span class="hint">암호가 걸린 파일이 들어 있습니다</span></div>
+    <div class="pw">
+      <input class="tinp" type="password" id="pwIn" placeholder="압축을 풀 때 묻는 비밀번호"
+        autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button class="eye" id="pwEye" type="button" title="암호 보기" aria-label="암호 보기">👁</button>
+    </div>
+    <div class="note warn" id="pwNote">암호는 <b>이 기기 안에서만</b> 쓰이고 어디에도 저장·전송되지 않습니다.
+      <b>모르는 암호를 찾아내는 기능은 없습니다.</b></div>
+    <button class="btn hide" id="btnReopen" type="button">암호 넣고 목록 열기</button>
+  </div>
+</section>
+
+<!-- 무엇이 풀리고 무엇이 안 풀리는지 — 넣기 전에 보이는 자리에 둔다 -->
+<section class="card" id="specCard">
+  <h2><span>풀 수 있는 것</span></h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>구분</th><th>내용</th></tr></thead>
+      <tbody>
+        <tr><td><b>압축 방식</b></td><td>LZMA2 · LZMA · PPMd · BZip2 · Deflate · Deflate64 · 저장</td></tr>
+        <tr><td><b>보정 필터</b></td><td>실행 파일용 BCJ · BCJ2 · ARM · ARM64 · ARMT · PPC · SPARC · IA64 · Delta</td></tr>
+        <tr><td><b>암호</b></td><td>AES-256 · 파일 이름까지 잠긴 묶음</td></tr>
+        <tr><td><b>통압축(solid)</b></td><td>풀립니다 — 앞 파일부터 이어서 풉니다</td></tr>
+        <tr><td><b>분할 압축</b></td><td><span class="nw">이름.7z.001</span> · <span class="nw">.002</span> · <span class="nw">.003</span> …</td></tr>
+        <tr><td><b>자동 압축 풀림</b></td><td>7-Zip 으로 만든 <span class="nw">.exe</span> 도 열립니다</td></tr>
+        <tr><td><b>못 푸는 것</b></td><td class="no">Zstandard·Brotli·LZ4(7-Zip 변형판 전용) · RISC-V 필터 · 손상 파일 복구</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note info">7-Zip·반디집의 <b>기본 설정(LZMA2)</b>으로 만든 7z 는 그대로 열립니다. 7z 는 파일 이름을 늘 <b>유니코드</b>로 적어서
+    <b>한글 이름이 깨지지 않습니다.</b> 이 도구는 <b>푸는 것만</b> 합니다 — 다시 보낼 때는 「전부 zip으로 바꿔 저장」을 쓰세요.</div>
+</section>
+
+</main>
+
+<aside class="side" id="side">
+
+
+
+
+<section class="card hide" id="openCard">
+  <h2><span>압축 파일 안</span><span class="n" id="arcName">—</span></h2>
+
+  <div class="tot">
+    <div><b>파일</b><span id="totFiles">—</span></div>
+    <div><b>압축 전</b><span id="totRaw">—</span></div>
+    <div><b>압축 후</b><span class="big" id="totZip">—</span></div>
+  </div>
+
+  <!-- 압축 파일을 여러 개 한꺼번에 넣었을 때 — 하나씩 열고 나머지는 여기서 고른다 -->
+  <div class="note info hide" id="arcMore"></div>
+
+  <div class="note bad hide" id="arcErr"></div>
+
+  <div class="toolbar">
+    <button class="mini" id="btnSelAll" type="button">전체 선택</button>
+    <button class="mini" id="btnSelNone" type="button">선택 해제</button>
+    <button class="mini" id="btnExpand" type="button">모두 펼치기</button>
+    <button class="mini on" id="btnJunk" type="button">부가 파일 숨김</button>
+    <span class="tbspace"></span>
+    <span class="tbnum" id="selNum"></span>
+  </div>
+
+  <div id="tree"></div>
+
+  <div class="actions">
+    <button class="btn primary" id="btnGet" type="button">선택한 파일 내려받기</button>
+    <button class="btn" id="btnFix" type="button">전부 zip으로 바꿔 저장</button>
+  </div>
+
+  <div class="prog" id="prog"><div class="bar"><i id="bar"></i></div><div class="ptxt" id="ptxt"></div></div>
+  <div class="note good hide" id="okNote"></div>
+</section>
+
+<!-- ══════════ 미리보기 ══════════ -->
+<section class="card hide" id="pvCard">
+  <h2><span>미리보기</span><span class="n" id="pvName"></span></h2>
+  <div class="pvbar">
+    <span class="pvtitle" id="pvInfo"></span>
+    <button class="mini" id="pvDown" type="button">내려받기</button>
+    <button class="mini" id="pvClose" type="button">닫기</button>
+  </div>
+  <div class="pvbox" id="pvBox"></div>
+</section>
+
+<section class="card hide" id="doneCard">
+  <h2><span>저장했습니다</span><button class="dx" id="doneHide" type="button">닫기</button></h2>
+  <p class="dmsg" id="doneMsg"></p>
+  <ol class="dsteps">
+    <li><b>내려받기 폴더</b>를 확인하세요. 휴대폰은 「파일」 앱의 <b>다운로드</b>에 들어갑니다.</li>
+    <li>여러 개를 골랐다면 받은 <b>zip</b>을 두 번 눌러 여세요 — 윈도우·맥·휴대폰 모두 기본 기능으로 열립니다.</li>
+    <li>받은 파일은 <b>열어서 내용을 확인</b>한 뒤에 원본 7z 를 지우세요.</li>
+  </ol>
+  <p class="dwarn hide" id="doneInapp">저장된 파일이 안 보이나요? 앱 안 브라우저는 내려받기가 막혀 있습니다.
+    <button type="button" id="doneGo">다른 브라우저로 열기</button></p>
+  
+</section>
+
+<!-- 사용법 — 옆 칸이 비어 보이지 않게 결과 아래에 둔다 -->
+<section class="card" id="howCard">
+  <h2><span>이렇게 쓰세요</span></h2>
+  <ul class="use">
+    <li><b>7z 파일을 넣습니다</b><span class="d">목록만 먼저 읽어서 큰 파일도 바로 뜹니다. 분할 압축은 <b>조각(.001·.002…)을 한꺼번에</b> 고르세요.</span></li>
+    <li><b>암호가 걸려 있으면 왼쪽에 넣습니다</b><span class="d">목록까지 잠긴 묶음은 암호를 넣어야 이름이 보입니다.</span></li>
+    <li><b>필요한 파일만 체크해 받습니다</b><span class="d">여러 개를 고르면 새 zip 하나로 묶어 줍니다. 👁 로 먼저 열어 볼 수도 있습니다.</span></li>
+    <li><b>통째로 쓰려면 zip으로 바꿉니다</b><span class="d">7-Zip 이 없는 윈도우·맥·휴대폰에서도 <b>더블클릭만으로</b> 열리는 파일이 됩니다.</span></li>
+  </ul>
+</section>
+
+</aside>
+</div>
+
+
+
+
+
+<!-- ══════════ 설명 ══════════ -->
+<section class="card">
+  <h2><span>이럴 때 씁니다</span></h2>
+  <ul class="use">
+    <li><b>받은 자료가 7z 인데 압축 프로그램이 없을 때</b>
+      <span class="d">윈도우 탐색기는 zip 은 풀지만 <b>7z 는 옛 판에서 풀지 못합니다</b>(윈도우 11 최신판부터 되지만, 회사·학교 PC 는 아직 옛 판이 많습니다).
+        7-Zip 을 깔지 않아도 여기서 바로 열어 필요한 한글·엑셀 파일만 꺼낼 수 있습니다.</span></li>
+    <li><b>맥북·아이폰·안드로이드에서 7z 를 받았을 때</b>
+      <span class="d">맥 파인더와 아이폰 「파일」 앱은 zip 만 풉니다.
+        브라우저만 있으면 되니 <b>맥 사파리·아이폰·갤럭시</b>에서도 그대로 열립니다.</span></li>
+    <li><b>회사 PC라 프로그램을 설치할 수 없을 때</b>
+      <span class="d">설치 권한이 없는 업무용 PC에서도 <b>웹페이지 하나</b>로 끝납니다.
+        파일이 인터넷으로 나가지 않아 사내 자료를 열 때도 부담이 적습니다.</span></li>
+    <li><b>.7z.001 · .7z.002 로 나뉜 파일을 받았을 때</b>
+      <span class="d">용량 제한 때문에 <code>이름.7z.001</code>·<code>이름.7z.002</code>… 로 나눈 묶음도
+        <b>조각을 함께 넣으면</b> 이어서 엽니다. 조각이 빠졌거나 덜 받았으면 알려 드립니다.</span></li>
+    <li><b>남에게 다시 보내야 해서 zip으로 바꾸고 싶을 때</b>
+      <span class="d">「전부 zip으로 바꿔 저장」을 누르면 <b>어디서나 열리는 zip</b>이 됩니다.
+        7-Zip 이 없는 상대도 더블클릭만으로 열 수 있습니다.</span></li>
+    <li><b>큰 7z 에서 파일 몇 개만 필요할 때</b>
+      <span class="d">목록을 먼저 보여 주고 <b>고른 파일만</b> 꺼냅니다. 👁 미리보기로 사진·PDF·글 파일을 받기 전에 열어 볼 수 있습니다.</span></li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2><span>자주 묻는 질문</span></h2>
+
+  <details>
+    <summary>7-Zip·반디집을 안 깔아도 정말 열리나요?</summary>
+    <p>네. 7z 형식과 LZMA 압축 방식은 만든 사람(Igor Pavlov)이 <b>규격과 원본을 공개</b>해 두었고(LZMA SDK 는 누구나 쓸 수 있는 퍼블릭 도메인),
+      그 규격대로 <b>브라우저 안에서 직접</b> 풀기 때문에 프로그램이 필요 없습니다.
+      압축 방식·필터·암호별로 만든 7z <b>44종</b>을 공식 7-Zip 이 풀어 낸 결과와 <b>바이트 단위로 대조</b>해 맞는지 확인했습니다.</p>
+  </details>
+
+  <details>
+    <summary>정말 서버로 안 올라가나요?</summary>
+    <p>네. 압축을 푸는 일을 전부 <b>브라우저 안(자바스크립트)</b>에서 합니다.
+      페이지를 한 번 불러온 뒤 <b>비행기 모드로 바꿔도</b> 그대로 동작하는 것으로 확인할 수 있습니다.
+      광고만 외부에서 불러오고, 광고 스크립트는 파일이나 암호에 접근하지 않습니다.</p>
+  </details>
+
+  <details>
+    <summary>암호가 걸린 7z 도 열 수 있나요?</summary>
+    <p><b>암호를 알고 있다면</b> 열 수 있습니다. 7z 의 암호 방식인 <b>AES-256</b> 을 지원하고,
+      <b>파일 이름까지 잠긴 묶음</b>(7-Zip 의 「파일 이름 암호화」)도 암호를 넣으면 목록이 나옵니다.
+      7z 에는 「암호가 맞는지」 미리 확인하는 값이 없어서, 틀린 암호는 <b>풀어 보고 나서야</b> 알 수 있습니다 — 그래서 알려 드리기까지 잠깐 걸립니다.
+      <b>모르는 암호를 찾아내는 기능은 없습니다.</b> 넣지 않았고 앞으로도 넣지 않습니다.</p>
+  </details>
+
+  <details>
+    <summary>분할 압축(.7z.001·.002)도 되나요?</summary>
+    <p>됩니다. <b>조각을 모두 한꺼번에</b> 골라 넣거나 끌어다 놓으면 번호 순서대로 이어서 엽니다.
+      7z 의 목록은 <b>마지막 조각</b>에 들어 있어서, 조각이 하나라도 빠지면 목록을 읽지 못합니다 —
+      그때는 어떤 경우인지 알려 드립니다.</p>
+  </details>
+
+  <details>
+    <summary>「통압축(solid)」이라고 나옵니다. 왜 느린가요?</summary>
+    <p>7-Zip 은 기본으로 파일들을 <b>하나로 이어 붙여</b> 압축합니다(통압축). 그래서 뒤쪽 파일 하나를 꺼내려면
+      <b>앞쪽 파일들을 먼저 풀어야</b> 합니다. 파일 하나만 골라도 앞부분을 훑느라 시간이 걸리니,
+      여러 개를 받을 때는 <b>한 번에 골라</b> 받는 편이 훨씬 빠릅니다.</p>
+  </details>
+
+  <details>
+    <summary>7z 파일이 손상됐다고 나옵니다.</summary>
+    <p>내려받다 만 파일이거나 분할 조각이 빠진 경우가 대부분입니다. 파일 크기를 보낸 사람과 맞춰 보세요.
+      꺼낸 파일마다 <b>검사값(CRC)</b>을 확인해 내용이 어긋나면 그 자리에서 알려 드립니다.
+      이 도구에는 <b>손상된 파일을 복구하는 기능은 없습니다.</b></p>
+  </details>
+
+  <details>
+    <summary>몇 GB짜리 큰 파일도 되나요?</summary>
+    <p>목록 보기는 큰 파일에서도 바로 뜹니다. 다만 <b>꺼내는 파일 하나하나</b>는 메모리에 올라가므로,
+      휴대폰에서는 파일 한 개가 수백 MB를 넘지 않는 편이 좋습니다.
+      사전 크기를 아주 크게(1.5GB 이상) 잡아 만든 묶음은 브라우저가 메모리를 못 내주어 풀 수 없습니다.</p>
+  </details>
+
+  <details>
+    <summary>「Zstandard」·「Brotli」 방식이라 못 푼다고 나옵니다.</summary>
+    <p>공식 7-Zip 에는 없는, <b>변형판(7-Zip ZS·NanaZip 등)</b>에만 있는 압축 방식입니다.
+      공식 7-Zip 으로도 열리지 않는 파일이라, 만든 사람에게 <b>기본 설정(LZMA2)</b>으로 다시 묶어 달라고 하거나 그 변형판으로 푸세요.</p>
+  </details>
+
+  <details>
+    <summary>zip·rar·egg 도 되나요?</summary>
+    <p>이 도구는 <b>7z 전용</b>입니다. zip 은 윈도우 탐색기·맥 파인더에서 <b>더블클릭만 하면</b> 풀려서 일부러 넣지 않았고,
+      rar·egg·alz 는 압축 방식이 전혀 달라 지원하지 않습니다. 넣으면 그 자리에서 무엇으로 열면 되는지 알려 드립니다.</p>
+  </details>
+
+  <details>
+    <summary>휴대폰에서도 되나요?</summary>
+    <p>됩니다. 파일 선택을 누르면 <b>파일 앱·구글 드라이브·다운로드 폴더</b>에서 7z 를 고를 수 있습니다.
+      카톡·메일에서 받은 첨부는 먼저 <b>파일 앱에 저장</b>한 뒤 고르세요.
+      아이폰에서는 파일을 여러 개 한꺼번에 내려받는 것이 막혀 있어, 여러 개를 고르면 <b>새 zip 하나로 묶어</b> 드립니다.
+      네이버·카카오톡 <b>앱 안에서 링크를 타고 들어오면 저장이 막혀 있으니</b>, 안내에 따라 크롬·사파리로 옮겨서 쓰세요.</p>
+  </details>
+</section>
+
+<!-- ══ 주의 문구 ══ -->
+<div class="nbx">
+  <div class="nbx-h"><span class="ic">!</span><span>쓰기 전에 확인하세요</span></div>
+  <ul>
+    <li><b>본인이 권한을 가진 파일에만 쓰세요.</b> 이 도구에는 모르는 암호를 찾아내는 기능이 없습니다.
+      남의 압축 파일의 보호를 임의로 벗기는 행위는 <b>정보통신망법·저작권법 위반이 될 수 있고,
+      그 책임은 사용자에게 있습니다.</b></li>
+    <li><b>7-Zip 변형판 전용 방식(Zstandard·Brotli·LZ4 등)과 RISC-V 필터로 묶은 7z 는 풀 수 없습니다.</b>
+      그 밖에도 만든 프로그램에 따라 구조가 특이한 파일은 실패하거나 일부만 읽힐 수 있습니다.
+      <b>손상된 파일을 복구하는 기능은 없습니다.</b></li>
+    <li><b>zip으로 바꿔 저장한 파일은 내용은 그대로지만, 원본과 완전히 같은 파일은 아닙니다.</b>
+      파일 속성(숨김·읽기 전용)·만든 시각·유닉스 권한·심볼릭 링크 같은 부가 정보는 옮겨지지 않고,
+      <b>걸려 있던 암호는 풀린 채로</b> 저장됩니다. 원본 7z 는 지우지 말고 함께 보관하세요.</li>
+    <li><b>꺼낸 파일은 반드시 열어서 확인하세요.</b> 특히 제출·발송용 문서라면 내용이 온전한지 먼저 보고,
+      개인정보가 들어 있다면 공용 PC의 <b>다운로드 폴더에 남겨 두지 마세요.</b>
+      모르는 사람이 보낸 7z 안의 <code>.exe</code>·<code>.js</code> 같은 실행 파일은 <b>열지 마세요.</b></li>
+  </ul>
+  <p class="nbx-f">이 도구는 <b>있는 그대로 제공되며</b>, 이를 사용해 풀어낸 결과나 그 과정에서 발생한
+    어떠한 손해에 대해서도 <b>제작자와 운영자는 법적 책임을 지지 않습니다.</b>
+    7-Zip 은 Igor Pavlov 의 프로그램이며, 이 도구는 7-Zip 과 관련이 없습니다(7z 형식 규격과 공개된 LZMA SDK 를 참고해 따로 만들었습니다).</p>
+</div>
+
+<footer>
+  <b>7z 압축 풀기</b> · 업로드 없이 브라우저에서 처리<br>
+  7z 풀기(LZMA2·LZMA·PPMd·BZip2·Deflate/Deflate64 · BCJ/BCJ2/ARM/ARM64 등 필터 · AES-256 · 통압축 · 분할 · SFX)를 직접 구현했습니다<br>
+  AES 복호는 브라우저 내장 WebCrypto 사용 · 외부 라이브러리 없음 · 7z 로 새로 묶는 기능은 없습니다<br>
+  파일과 비밀번호는 어디에도 전송·저장되지 않으며, 페이지를 연 뒤에는 인터넷 없이도 동작합니다.
+</footer>
+</div>
+<!-- 앱 안(네이버·카카오톡 등)에서 열렸을 때 사용을 막는 창.
+     WebView 는 파일 내려받기를 못 해서, 다 풀어도 저장이 안 된다 -->
+<div class="iamodal" id="iaModal" role="dialog" aria-modal="true" aria-labelledby="iaTitle">
+  <div class="iasheet">
+    <div class="iaic">📱</div>
+    <h2 id="iaTitle">앱 안에서는 파일이 저장되지 않습니다</h2>
+    <p class="iap" id="iaDesc"></p>
+    <ol class="iasteps" id="iaSteps"></ol>
+    <button class="iabtn" id="iaGo2" type="button">크롬에서 열기</button>
+    <p class="iafine"><button type="button" id="iaStay">저장은 안 해도 돼요 · 안만 볼게요</button></p>
+  </div>
+</div>
+
+
+<div id="mbar"><div class="in"><div class="k"><span id="mbarLab">압축 파일 안</span><b id="mbarTxt">—</b></div>
+  <button class="go" id="mbarGo" type="button">결과 보기 ↓</button></div></div>
+
+<div id="toast"></div>
+
+
+
+<script>
+"use strict";
+/* ════════════════════════════════════════════════════════════
+   egg_alz/src/engine.js 에서 떼어 온 부품 — 손으로 고치지 말 것
+   (extract_engine.py 가 표지 문구로 잘라 옵니다)
+   ════════════════════════════════════════════════════════════ */
+
+/* ── 짧은 도우미 ───────────────────────────────────────── */
+const $ = id => document.getElementById(id);
+const ESC = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+const esc = s => String(s).replace(/[&<>"']/g, c => ESC[c]);
+let toastT = 0;
+function toast(msg, ms){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2600);
+}
+function fmtSize(n){
+  if(n === null || n === undefined || isNaN(n)) return '—';
+  if(n < 1024) return n + ' B';
+  if(n < 1024 * 1024) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + ' KB';
+  if(n < 1024 * 1024 * 1024) return (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + ' MB';
+  return (n / 1073741824).toFixed(2) + ' GB';
+}
+function fmtDate(d){
+  if(!d || isNaN(d.getTime()) || d.getFullYear() < 1981) return '';
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms || 0));
+class ZErr extends Error {}
+
+/* ── CRC32 ─────────────────────────────────────────────── */
+const CRC_T = (() => {
+  const t = new Uint32Array(256);
+  for(let i = 0; i < 256; i++){
+    let c = i;
+    for(let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(buf, prev){
+  let c = (~(prev >>> 0)) >>> 0;
+  for(let i = 0; i < buf.length; i++) c = (CRC_T[(c ^ buf[i]) & 0xFF] ^ (c >>> 8)) >>> 0;
+  return (~c) >>> 0;
+}
+
+/* ── 문자 인코딩 ────────────────────────────────────────
+   decodeBytes  : 라벨로 디코드 (실패하면 UTF-8 로)
+   strictUTF8   : 엄격하게 UTF-8 로 읽어 보고 아니면 null
+   scoreText    : "사람이 읽을 만한 이름인가" 점수
+   ─────────────────────────────────────────────────────── */
+const DECS = {};
+/* 주의: 브라우저 TextDecoder 에는 'cp949' 라는 이름이 없다(euc-kr 로 불러야 한다).
+   그냥 넘기면 RangeError 가 나고 조용히 UTF-8 로 떨어져 한글 복구가 통째로 죽는다. */
+const ENC_LABEL = {cp949: 'euc-kr', 'euc-kr': 'euc-kr', shift_jis: 'shift_jis', gbk: 'gbk',
+                   'utf-8': 'utf-8', 'utf-16le': 'utf-16le'};
+function decoder(label){
+  const real = ENC_LABEL[label] || label;
+  if(!DECS[real]){
+    try { DECS[real] = new TextDecoder(real); }
+    catch(e){ DECS[real] = new TextDecoder('utf-8'); }
+  }
+  return DECS[real];
+}
+function decodeBytes(bytes, label){
+  try { return decoder(label).decode(bytes); }
+  catch(e){ return decoder('utf-8').decode(bytes); }
+}
+let STRICT = null;
+function strictUTF8(bytes){
+  if(!STRICT) STRICT = new TextDecoder('utf-8', {fatal: true});
+  try { return STRICT.decode(bytes); } catch(e){ return null; }
+}
+function isAscii(bytes){
+  for(let i = 0; i < bytes.length; i++) if(bytes[i] > 0x7E || bytes[i] < 0x09) return false;
+  return true;
+}
+/* 글자 종류별 가중치를 인코딩마다 다르게 준다.
+   CP949·GBK 는 둘 다 한자를 갖고 있어서 "한자 = +2" 같은 공통 점수로는
+   중국어 이름이 한국어로 잘못 읽힌다(中文文件说明 → 櫓匡匡숭綱츠).
+   그 인코딩이 '무엇을 적으려고 만들어진 것인가'로 갈라 준다:
+     CP949 = 한글을 적는 인코딩(한자는 드물다) · GBK = 한자를 적는 인코딩
+     Shift_JIS = 가나가 있어야 일본어다 */
+const ENC_W = {
+  'cp949':     {hangul: 5,  jamo: 4,  hanja: 0.6, kana: -1.5, full: 0.5},
+  'shift_jis': {hangul: -1, jamo: -1, hanja: 1.6, kana: 4.5,  full: 0.5},
+  'gbk':       {hangul: 0.4, jamo: 0.2, hanja: 3,  kana: 0.4,  full: 0.5},
+  'utf-8':     {hangul: 5,  jamo: 4,  hanja: 2,   kana: 4,    full: 1}
+};
+function scoreText(s, enc){
+  const w = ENC_W[enc] || ENC_W['utf-8'];
+  let sc = 0;
+  for(const ch of s){
+    const c = ch.codePointAt(0);
+    if(c === 0xFFFD) sc -= 14;                                  // 깨진 글자 = 확실한 오답
+    else if(c >= 0xAC00 && c <= 0xD7A3) sc += w.hangul;         // 한글 완성형
+    else if(c >= 0x1100 && c <= 0x11FF) sc += w.jamo;           // 한글 자모(맥 NFD)
+    else if(c >= 0x3130 && c <= 0x318F) sc += w.jamo * 0.5;     // 호환 자모
+    else if(c >= 0x3040 && c <= 0x30FF) sc += w.kana;           // 가나
+    else if(c >= 0x4E00 && c <= 0x9FFF) sc += w.hanja;          // 한자
+    else if(c >= 0xFF01 && c <= 0xFF60) sc += w.full;           // 전각
+    else if(c < 0x80) sc += (c >= 0x20 ? 1 : -8);               // ASCII
+    else if(c >= 0x0300 && c <= 0x036F) sc -= 1;                // 결합 부호(라틴) — 보통 오답
+    else if((c >= 0xE000 && c <= 0xF8FF) || c < 0x20) sc -= 8;  // 사용자 영역·제어문자
+    else sc -= 2;
+  }
+  return sc;
+}
+const NAME_ENCS = ['cp949', 'shift_jis', 'gbk'];
+/* 압축 파일 전체를 보고 "옛 인코딩" 하나를 고른다 */
+function detectArchiveEnc(entries){
+  const legacy = [];
+  for(const e of entries){
+    if(e.flagUTF8 || e.uniName || e.nameEnc || isAscii(e.nameBytes)) continue;
+    legacy.push(e.nameBytes);
+  }
+  if(!legacy.length) return {enc: 'utf-8', sure: true, legacy: 0};
+  let allUTF8 = true;
+  for(const b of legacy) if(strictUTF8(b) === null){ allUTF8 = false; break; }
+  if(allUTF8) return {enc: 'utf-8', sure: true, legacy: legacy.length}; // 깃발만 빠뜨린 UTF-8
+  const scores = {};
+  for(const enc of NAME_ENCS){
+    let s = 0;
+    for(const b of legacy) s += scoreText(decodeBytes(b, enc), enc);
+    scores[enc] = s;
+  }
+  let best = NAME_ENCS[0];
+  for(const enc of NAME_ENCS) if(scores[enc] > scores[best]) best = enc;
+  const sorted = NAME_ENCS.slice().sort((a, b) => scores[b] - scores[a]);
+  const sure = scores[sorted[0]] > scores[sorted[1]] * 1.15 + 3;
+  return {enc: best, sure, legacy: legacy.length, scores};
+}
+/* CP949 로 '쓰기' 위한 역방향 표 — 브라우저에는 인코더가 없어서 디코더로 만든다
+   0x81~0xFE × 0x41~0xFE 두 바이트 조합을 한 번씩 디코드해 글자→바이트 표를 만든다(약 24000회) */
+let CP949_MAP = null;
+function cp949Table(){
+  if(CP949_MAP) return CP949_MAP;
+  const m = new Map(), d = decoder('euc-kr'), pair = new Uint8Array(2);
+  for(let lead = 0x81; lead <= 0xFE; lead++){
+    pair[0] = lead;
+    for(let tr = 0x41; tr <= 0xFE; tr++){
+      pair[1] = tr;
+      const s = d.decode(pair);
+      if(s.length === 1 && s !== '�' && !m.has(s)) m.set(s, (lead << 8) | tr);
+    }
+  }
+  CP949_MAP = m;
+  return m;
+}
+function encodeName(str, enc){
+  if(enc !== 'cp949') return {bytes: new TextEncoder().encode(str), utf8: true, lost: 0};
+  const t = cp949Table(), out = [];
+  let lost = 0;
+  for(const ch of str){
+    const c = ch.codePointAt(0);
+    if(c < 0x80){ out.push(c); continue; }
+    const v = t.get(ch);
+    if(v === undefined){ lost++; out.push(0x5F); }   // 표에 없는 글자(이모지 등)는 _
+    else { out.push(v >> 8, v & 0xFF); }
+  }
+  return {bytes: new Uint8Array(out), utf8: false, lost};
+}
+
+/* ── 압축/해제 (브라우저 내장 Compression Streams) ───────── */
+const HAS_CS = (typeof CompressionStream === 'function' && typeof DecompressionStream === 'function');
+async function inflateRaw(bytes){
+  const ds = new DecompressionStream('deflate-raw');
+  const st = new Blob([bytes]).stream().pipeThrough(ds);
+  /* 자료가 깨져 있으면 브라우저는 「Failed to fetch」 같은 엉뚱한 말을 던진다 — 알아들을 말로 바꾼다 */
+  try { return new Uint8Array(await new Response(st).arrayBuffer()); }
+  catch(e){ throw new ZErr('압축된 자료를 풀지 못했습니다 — 파일이 손상됐거나 비밀번호가 틀렸습니다.'); }
+}
+async function deflateBytes(bytes){
+  const cs = new CompressionStream('deflate-raw');
+  const st = new Blob([bytes]).stream().pipeThrough(cs);
+  return new Uint8Array(await new Response(st).arrayBuffer());
+}
+/* File 을 흘려 보내며 압축 + CRC 를 한 번에 — 통째로 메모리에 올리지 않는다 */
+async function deflateFile(file, onProg){
+  const cs = new CompressionStream('deflate-raw');
+  const chunks = [];
+  let csize = 0, crc = 0, read = 0;
+  const pump = (async () => {
+    const rd = cs.readable.getReader();
+    for(;;){
+      const r = await rd.read();
+      if(r.done) break;
+      chunks.push(r.value); csize += r.value.length;
+    }
+  })();
+  const w = cs.writable.getWriter();
+  if(file.stream){
+    const rd = file.stream().getReader();
+    for(;;){
+      const r = await rd.read();
+      if(r.done) break;
+      crc = crc32(r.value, crc); read += r.value.length;
+      if(onProg) onProg(read);
+      await w.ready; await w.write(r.value);
+    }
+  } else {
+    const all = new Uint8Array(await file.arrayBuffer());
+    crc = crc32(all, 0); if(onProg) onProg(all.length);
+    await w.ready; await w.write(all);
+  }
+  await w.close(); await pump;
+  return {blob: new Blob(chunks), crc, csize, usize: file.size};
+}
+async function crcOfFile(file, onProg){
+  let crc = 0, read = 0;
+  if(file.stream){
+    const rd = file.stream().getReader();
+    for(;;){
+      const r = await rd.read();
+      if(r.done) break;
+      crc = crc32(r.value, crc); read += r.value.length;
+      if(onProg) onProg(read);
+    }
+  } else {
+    crc = crc32(new Uint8Array(await file.arrayBuffer()), 0);
+  }
+  return crc;
+}
+
+/* ── ZipCrypto (옛 방식) ─────────────────────────────────
+   PKWARE 전통 암호. 약한 방식이지만 알집·탐색기 어디서나 열린다.
+   키 3개를 비밀번호로 굴리고, 바이트마다 키를 '평문'으로 갱신한다.
+   ─────────────────────────────────────────────────────── */
+function zcState(pwBytes){
+  let k0 = 305419896, k1 = 591751049, k2 = 878082192;
+  const upd = b => {
+    k0 = (CRC_T[(k0 ^ b) & 0xFF] ^ (k0 >>> 8)) >>> 0;
+    k1 = (k1 + (k0 & 0xFF)) >>> 0;
+    k1 = (Math.imul(k1, 134775813) + 1) >>> 0;
+    k2 = (CRC_T[(k2 ^ (k1 >>> 24)) & 0xFF] ^ (k2 >>> 8)) >>> 0;
+  };
+  for(let i = 0; i < pwBytes.length; i++) upd(pwBytes[i]);
+  return {
+    upd,
+    stream(){ const t = (k2 | 2) & 0xFFFF; return (Math.imul(t, t ^ 1) >>> 8) & 0xFF; }
+  };
+}
+function zcDecrypt(data, pwBytes){
+  const s = zcState(pwBytes), out = new Uint8Array(data.length);
+  for(let i = 0; i < data.length; i++){ out[i] = data[i] ^ s.stream(); s.upd(out[i]); }
+  return out;
+}
+function zcEncrypt(plain, pwBytes, checkByte){
+  const s = zcState(pwBytes), out = new Uint8Array(plain.length + 12), hdr = new Uint8Array(12);
+  crypto.getRandomValues(hdr);
+  hdr[11] = checkByte & 0xFF;
+  for(let i = 0; i < 12; i++){ out[i] = hdr[i] ^ s.stream(); s.upd(hdr[i]); }
+  for(let i = 0; i < plain.length; i++){ out[12 + i] = plain[i] ^ s.stream(); s.upd(plain[i]); }
+  return out;
+}
+
+/* ── AES (WinZip AE-1/AE-2) ──────────────────────────────
+   WebCrypto 의 AES-CTR 는 카운터를 큰끝(big-endian)으로 세는데
+   WinZip 은 작은끝(little-endian)으로 센다. 규격이 어긋나서 쓸 수 없다.
+   그래서 블록 암호화만 직접 구현하고, 키 유도(PBKDF2)와 무결성(HMAC)은
+   브라우저 내장 WebCrypto 를 쓴다.
+   ─────────────────────────────────────────────────────── */
+const AES = (() => {
+  const SBOX = new Uint8Array(256), RCON = [0x00,0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80,0x1B,0x36];
+  (function build(){
+    let p = 1, q = 1;
+    do {
+      p = (p ^ (p << 1) ^ (p & 0x80 ? 0x11B : 0)) & 0xFF;
+      q ^= q << 1; q ^= q << 2; q ^= q << 4; q &= 0xFF;
+      if(q & 0x80) q ^= 0x09;
+      SBOX[p] = (q ^ ((q << 1) | (q >>> 7)) ^ ((q << 2) | (q >>> 6)) ^ ((q << 3) | (q >>> 5)) ^ ((q << 4) | (q >>> 4)) ^ 0x63) & 0xFF;
+    } while(p !== 1);
+    SBOX[0] = 0x63;
+  })();
+  const xt = n => ((n << 1) ^ (n & 0x80 ? 0x1B : 0)) & 0xFF;
+  function expand(key){
+    const Nk = key.length / 4, Nr = Nk + 6, w = new Uint8Array(16 * (Nr + 1));
+    w.set(key);
+    for(let i = Nk; i < 4 * (Nr + 1); i++){
+      let a = w[4 * i - 4], b = w[4 * i - 3], c = w[4 * i - 2], d = w[4 * i - 1];
+      if(i % Nk === 0){
+        const t = a;
+        a = (SBOX[b] ^ RCON[i / Nk]) & 0xFF; b = SBOX[c]; c = SBOX[d]; d = SBOX[t];
+      } else if(Nk > 6 && i % Nk === 4){
+        a = SBOX[a]; b = SBOX[b]; c = SBOX[c]; d = SBOX[d];
+      }
+      w[4 * i]     = w[4 * (i - Nk)]     ^ a;
+      w[4 * i + 1] = w[4 * (i - Nk) + 1] ^ b;
+      w[4 * i + 2] = w[4 * (i - Nk) + 2] ^ c;
+      w[4 * i + 3] = w[4 * (i - Nk) + 3] ^ d;
+    }
+    return {w, Nr};
+  }
+  function encBlock(ks, s){                       // s: Uint8Array(16), 제자리에서 암호화
+    const w = ks.w, Nr = ks.Nr;
+    for(let i = 0; i < 16; i++) s[i] ^= w[i];
+    for(let r = 1; r <= Nr; r++){
+      for(let i = 0; i < 16; i++) s[i] = SBOX[s[i]];
+      let t = s[1]; s[1] = s[5]; s[5] = s[9]; s[9] = s[13]; s[13] = t;          // ShiftRows
+      t = s[2]; s[2] = s[10]; s[10] = t; t = s[6]; s[6] = s[14]; s[14] = t;
+      t = s[15]; s[15] = s[11]; s[11] = s[7]; s[7] = s[3]; s[3] = t;
+      if(r !== Nr){
+        for(let c = 0; c < 16; c += 4){
+          const a0 = s[c], a1 = s[c + 1], a2 = s[c + 2], a3 = s[c + 3], all = a0 ^ a1 ^ a2 ^ a3;
+          s[c]     = a0 ^ all ^ xt(a0 ^ a1);
+          s[c + 1] = a1 ^ all ^ xt(a1 ^ a2);
+          s[c + 2] = a2 ^ all ^ xt(a2 ^ a3);
+          s[c + 3] = a3 ^ all ^ xt(a3 ^ a0);
+        }
+      }
+      const off = 16 * r;
+      for(let i = 0; i < 16; i++) s[i] ^= w[off + i];
+    }
+  }
+  /* WinZip 방식 CTR: 16바이트 카운터를 작은끝으로 1부터 센다 */
+  function ctrXor(key, data){
+    const ks = expand(key), ctr = new Uint8Array(16), blk = new Uint8Array(16);
+    const out = new Uint8Array(data.length);
+    for(let p = 0; p < data.length; p += 16){
+      /* 작은끝 +1. 주의: Uint8Array 에서 ++ctr[i] 는 저장된 0 이 아니라 256 을 돌려준다 —
+         「!== 0」으로 비교하면 올림이 안 돼 256블록(4,080바이트)마다 카운터가 되감긴다 */
+      for(let i = 0; i < 16; i++){ ctr[i] = (ctr[i] + 1) & 0xFF; if(ctr[i]) break; }
+      blk.set(ctr); encBlock(ks, blk);
+      const n = Math.min(16, data.length - p);
+      for(let i = 0; i < n; i++) out[p + i] = data[p + i] ^ blk[i];
+    }
+    return out;
+  }
+  return {ctrXor};
+})();
+const AES_SALT = {1: 8, 2: 12, 3: 16}, AES_KEY = {1: 16, 2: 24, 3: 32};
+async function aesKeys(password, salt, strength){
+  const kl = AES_KEY[strength] || 32;
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    {name: 'PBKDF2', salt, iterations: 1000, hash: 'SHA-1'}, base, (kl * 2 + 2) * 8);
+  const b = new Uint8Array(bits);
+  return {key: b.slice(0, kl), mac: b.slice(kl, kl * 2), verify: b.slice(kl * 2, kl * 2 + 2)};
+}
+async function hmacSHA1(macKey, data){
+  const k = await crypto.subtle.importKey('raw', macKey, {name: 'HMAC', hash: 'SHA-1'}, false, ['sign']);
+  return new Uint8Array(await crypto.subtle.sign('HMAC', k, data));
+}
+async function aesDecrypt(buf, password, strength){
+  const sl = AES_SALT[strength] || 16;
+  if(buf.length < sl + 12) throw new ZErr('암호화된 자료가 너무 짧습니다 (파일이 손상됐을 수 있습니다).');
+  const salt = buf.subarray(0, sl), pv = buf.subarray(sl, sl + 2);
+  const body = buf.subarray(sl + 2, buf.length - 10), mac = buf.subarray(buf.length - 10);
+  /* 한글 암호는 만든 프로그램마다 바이트가 다르다 — 반디집은 CP949 로 넣고(2026-09-21 확인),
+     이 도구는 UTF-8 로 넣는다. 확인값(2바이트)이 맞는 쪽을 쓴다 */
+  let k = null;
+  for(const pw of pwCandidates(password, false)){
+    const t = await pbkdf2Keys(pw, salt, AES_KEY[strength] || 32);
+    if(t.verify[0] === pv[0] && t.verify[1] === pv[1]){ k = t; break; }
+  }
+  if(!k) throw new ZErr('비밀번호가 맞지 않습니다.');
+  const calc = await hmacSHA1(k.mac, body);
+  let bad = 0;
+  for(let i = 0; i < 10; i++) bad |= (calc[i] ^ mac[i]);
+  const data = AES.ctrXor(k.key, body);
+  return {data, authOK: bad === 0};
+}
+async function aesEncrypt(plain, password, strength){
+  const sl = AES_SALT[strength] || 16, salt = new Uint8Array(sl);
+  crypto.getRandomValues(salt);
+  const k = await aesKeys(password, salt, strength);
+  const body = AES.ctrXor(k.key, plain);
+  const mac = (await hmacSHA1(k.mac, body)).subarray(0, 10);
+  const out = new Uint8Array(sl + 2 + body.length + 10);
+  out.set(salt, 0); out.set(k.verify, sl); out.set(body, sl + 2); out.set(mac, sl + 2 + body.length);
+  return out;
+}
+
+/* ── DOS 날짜 ──────────────────────────────────────────── */
+function fromDos(t, d){
+  if(!d) return null;
+  return new Date(1980 + ((d >> 9) & 0x7F), ((d >> 5) & 0x0F) - 1, d & 0x1F,
+                  (t >> 11) & 0x1F, (t >> 5) & 0x3F, (t & 0x1F) * 2);
+}
+function toDos(dt){
+  const d = (dt && !isNaN(dt.getTime()) && dt.getFullYear() >= 1980) ? dt : new Date(1980, 0, 1);
+  return {
+    time: (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1),
+    date: ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()
+  };
+}
+
+const SIG_CD = 0x02014b50, SIG_LH = 0x04034b50, SIG_EOCD = 0x06054b50,
+      SIG_Z64 = 0x06064b50, SIG_Z64L = 0x07064b50;
+
+
+/* 압축 파일 전체를 보고 인코딩을 정하고 모든 이름을 다시 만든다
+   (zip_tool 의 ZipReader.applyNames 를 홀로 서는 함수로 옮긴 것) */
+function applyNamesOn(r, mode){
+  const det = detectArchiveEnc(r.entries);
+  const enc = (mode === 'auto') ? det.enc : mode;
+  let nfd = 0, legacy = 0;
+  for(const e of r.entries){
+    let raw;
+    /* 깃발(bit 11)과 Unicode Path 확장필드는 "확실한 정답"이라 수동 선택보다 앞선다.
+       한 압축 파일 안에 UTF-8 항목과 옛 인코딩 항목이 섞여 있는 경우가 실제로 있다. */
+    if(e.uniName) raw = e.uniName;
+    else if(e.nameEnc) raw = decodeBytes(e.nameBytes, e.nameEnc);    // egg: 지역 코드(949 등)를 밝혀 둔 이름
+    else if(e.flagUTF8) raw = decodeBytes(e.nameBytes, 'utf-8');
+    else if(isAscii(e.nameBytes)) raw = decodeBytes(e.nameBytes, 'utf-8');
+    else { raw = decodeBytes(e.nameBytes, enc); legacy++; }
+    const norm = raw.normalize('NFC');
+    if(norm !== raw) nfd++;
+    e.path = cleanPath(norm);
+    e.name = e.path.split('/').filter(Boolean).pop() || e.path;
+  }
+  r.enc = enc; r.det = det; r.nfdFixed = nfd; r.legacyCount = legacy;
+  return {enc, det, nfd, legacy};
+}
+
+function methodName(m){
+  return ({0: '저장', 1: 'Shrink', 6: 'Implode', 8: 'Deflate', 9: 'Deflate64', 12: 'BZip2',
+           14: 'LZMA', 20: 'zstd', 93: 'zstd', 95: 'XZ', 96: 'JPEG', 97: 'WavPack', 98: 'PPMd'})[m] || ('알 수 없는(' + m + ')');
+}
+/* 풀 수 없는 항목이면 그 방식 이름, 풀 수 있으면 null — egg·alz 는 읽기 부품이 미리 정해 둔다 */
+function unsupOf(e){
+  if('unsup' in e) return e.unsup;
+  const m = e.aes ? e.aes.method : e.method;
+  return (m !== 0 && m !== 8) ? methodName(m) : null;
+}
+function cleanPath(p){
+  let s = p.replace(/\\/g, '/').replace(/^\/+/, '');
+  s = s.split('/').filter(seg => seg !== '' && seg !== '.' && seg !== '..').join('/');
+  return s || p.replace(/[\\/]/g, '_');
+}
+/* 맥·윈도우가 끼워 넣는 부가 파일. __MACOSX 는 폴더 항목이라 뒤에 / 가 없을 수도 있다 */
+function isJunk(path){
+  return /^__MACOSX(\/|$)/.test(path) || /(^|\/)\.DS_Store$/.test(path) ||
+         /(^|\/)Thumbs\.db$/i.test(path) || /(^|\/)desktop\.ini$/i.test(path) ||
+         /(^|\/)\._[^/]*$/.test(path);
+}
+
+/* ════════════════════════════════════════════════════════════
+   알집 형식 — egg · alz 풀기
+   ────────────────────────────────────────────────────────────
+   egg : 이스트소프트가 2009년에 공개한 EGG 규격 1.0 을 보고 짰다.
+         압축 방식 저장·Deflate·bzip2·LZMA · 암호 ZipCrypto·AES·LEA ·
+         통압축(solid) · 분할(vol1·vol2…)을 푼다.
+         알집 전용 압축 AZO 는 규격서에 풀이 방법이 없어 넣지 않았다 —
+         그 항목은 목록에만 보이고 「풀 수 없음」으로 표시한다.
+   alz : 규격이 공개된 적 없는 옛 형식. 공개 구현(unalz)이 밝혀 둔 구조를 따랐다.
+         저장·Deflate·알집식 bzip2 · ZipCrypto · 분할(.alz .a00 .a01 …)
+   두 형식 모두 「묶기」는 하지 않는다(egg 규격서가 압축 쪽 개발을 금한다).
+   ════════════════════════════════════════════════════════════ */
+const le16 = (b, i) => b[i] | (b[i + 1] << 8);
+const le32 = (b, i) => (b[i] | (b[i + 1] << 8) | (b[i + 2] << 16) | (b[i + 3] << 24)) >>> 0;
+const le64 = (b, i) => le32(b, i) + le32(b, i + 4) * 4294967296;
+
+/* 여러 조각(분할 압축)을 이어 붙인 하나의 바이트 줄.
+   조각마다 머리·꼬리를 빼고 [file, off, len] 구간만 잇는다. */
+class PartStream {
+  constructor(segs){
+    this.segs = [];
+    let pos = 0;
+    for(const s of segs){
+      if(s.len <= 0) continue;
+      this.segs.push({file: s.file, off: s.off, len: s.len, pos});
+      pos += s.len;
+    }
+    this.size = pos;
+    this.win = null; this.winPos = 0;
+  }
+  blob(off, len){
+    const end = Math.min(this.size, off + len), parts = [];
+    for(const s of this.segs){
+      const a = Math.max(off, s.pos), b = Math.min(end, s.pos + s.len);
+      if(a < b) parts.push(s.file.slice(s.off + a - s.pos, s.off + b - s.pos));
+    }
+    return new Blob(parts);
+  }
+  async read(off, len){
+    if(len <= 0 || off >= this.size) return new Uint8Array(0);
+    return new Uint8Array(await this.blob(off, len).arrayBuffer());
+  }
+  /* 머리말을 차례로 읽을 때 — 64KB 창을 두고 그 안에서 꺼낸다(작은 읽기를 수천 번 하지 않게) */
+  async bytes(off, len){
+    if(!this.win || off < this.winPos || off + len > this.winPos + this.win.length){
+      this.win = await this.read(off, Math.max(len, 65536));
+      this.winPos = off;
+    }
+    const a = off - this.winPos;
+    return this.win.subarray(a, a + len);
+  }
+}
+
+/* 결과를 모으는 바이트 통 — 크기를 알면 한 번에 잡는다 */
+class ByteOut {
+  constructor(cap){ this.a = new Uint8Array(Math.max(64, cap || 0)); this.n = 0; }
+  room(k){
+    if(this.n + k <= this.a.length) return;
+    let c = this.a.length * 2;
+    while(c < this.n + k) c *= 2;
+    const b = new Uint8Array(c); b.set(this.a.subarray(0, this.n)); this.a = b;
+  }
+  done(){ return this.n === this.a.length ? this.a : this.a.slice(0, this.n); }
+}
+
+/* ── bzip2 풀기 ─────────────────────────────────────────────
+   표준 스트림(BZh…)과 alz 의 변형을 함께 다룬다. alz 변형은
+     · 스트림 머리 BZh9 가 없고(블록 크기 9 고정)
+     · 블록 표지가 48비트 π 대신 32비트 "DLZ\x01", 끝이 "DLZ\x02"
+     · 블록 CRC·랜덤화 비트가 빠져 있다 — 나머지(origPtr 이후)는 같다.
+   블록 끝은 허프만 부호를 끝까지 읽어야 알 수 있어서, 표지를 찾아 자르지 않고
+   블록을 실제로 풀면서 다음 표지 자리까지 나아간다. */
+class BitIn {
+  constructor(b){ this.b = b; this.p = 0; this.buf = 0; this.n = 0; }
+  bits(k){                                   // k ≤ 24
+    while(this.n < k){
+      this.buf = (this.buf << 8) | (this.p < this.b.length ? this.b[this.p] : 0);
+      this.p++; this.n += 8;
+    }
+    this.n -= k;
+    const v = (this.buf >>> this.n) & ((1 << k) - 1);
+    this.buf &= (1 << this.n) - 1;
+    return v;
+  }
+  bit(){ return this.bits(1); }
+  bits32(){ return (this.bits(16) * 65536 + this.bits(16)) >>> 0; }
+  left(){ return (this.b.length - this.p) * 8 + this.n; }
+  over(){ return this.p > this.b.length; }
+  align(){ this.n -= this.n % 8; this.buf &= (1 << this.n) - 1; }
+}
+const BZ_CRC_T = (() => {
+  const t = new Uint32Array(256);
+  for(let i = 0; i < 256; i++){
+    let c = i << 24;
+    for(let k = 0; k < 8; k++) c = (c & 0x80000000) ? ((c << 1) ^ 0x04C11DB7) : (c << 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+function bzBad(){ return new ZErr('bzip2 자료가 손상됐습니다.'); }
+/* 블록 하나: origPtr 부터 읽어 out 에 붙이고, 붙인 부분의 bzip2 CRC 를 돌려준다 */
+function bzBlock(br, tt, out){
+  const origPtr = br.bits(24);
+  /* 쓰인 글자 표 */
+  const used = br.bits(16), seq = [];
+  for(let i = 0; i < 16; i++){
+    if(!(used & (0x8000 >> i))) continue;
+    const v = br.bits(16);
+    for(let j = 0; j < 16; j++) if(v & (0x8000 >> j)) seq.push(i * 16 + j);
+  }
+  if(!seq.length) throw bzBad();
+  const alpha = seq.length + 2, EOB = seq.length + 1;
+  const nGroups = br.bits(3), nSel = br.bits(15);
+  if(nGroups < 2 || nGroups > 6 || nSel < 1) throw bzBad();
+  /* 표 고르기(selector) — MTF 로 적혀 있다 */
+  const selMtf = [0, 1, 2, 3, 4, 5].slice(0, nGroups), sel = new Uint8Array(nSel);
+  for(let i = 0; i < nSel; i++){
+    let j = 0;
+    while(br.bit()){ j++; if(j >= nGroups) throw bzBad(); }
+    const v = selMtf[j];
+    for(; j > 0; j--) selMtf[j] = selMtf[j - 1];
+    selMtf[0] = v; sel[i] = v;
+  }
+  /* 허프만 표 — libbzip2 의 limit/base/perm 방식 */
+  const tabs = [];
+  for(let t = 0; t < nGroups; t++){
+    const len = new Uint8Array(alpha);
+    let cur = br.bits(5);
+    for(let i = 0; i < alpha; i++){
+      for(;;){
+        if(cur < 1 || cur > 20) throw bzBad();
+        if(!br.bit()) break;
+        cur += br.bit() ? -1 : 1;
+      }
+      len[i] = cur;
+    }
+    let minL = 32, maxL = 0;
+    for(let i = 0; i < alpha; i++){ if(len[i] > maxL) maxL = len[i]; if(len[i] < minL) minL = len[i]; }
+    const perm = new Int32Array(alpha), base = new Int32Array(23), limit = new Int32Array(23);
+    let pp = 0;
+    for(let l = minL; l <= maxL; l++) for(let j = 0; j < alpha; j++) if(len[j] === l) perm[pp++] = j;
+    for(let i = 0; i < alpha; i++) base[len[i] + 1]++;
+    for(let i = 1; i < 23; i++) base[i] += base[i - 1];
+    let vec = 0;
+    for(let l = minL; l <= maxL; l++){ vec += base[l + 1] - base[l]; limit[l] = vec - 1; vec <<= 1; }
+    for(let l = minL + 1; l <= maxL; l++) base[l] = ((limit[l - 1] + 1) << 1) - base[l];
+    tabs.push({perm, base, limit, minL, maxL});
+  }
+  /* 기호 풀기 → MTF·RLE2 되돌리기 */
+  const mtf = new Uint8Array(256);
+  for(let i = 0; i < 256; i++) mtf[i] = i;
+  const cnt = new Int32Array(256);
+  const cap = tt.length;
+  let nb = 0, gi = -1, gleft = 0, tab = null, run = 0, runW = 1;
+  for(;;){
+    if(gleft === 0){
+      gi++; gleft = 50;
+      if(gi >= nSel) throw bzBad();
+      tab = tabs[sel[gi]];
+    }
+    gleft--;
+    let zn = tab.minL, zv = br.bits(zn);
+    while(zn > 20 || zv > tab.limit[zn]){
+      zn++;
+      if(zn > 20) throw bzBad();
+      zv = (zv << 1) | br.bit();
+    }
+    const idx = zv - tab.base[zn];
+    if(idx < 0 || idx >= alpha) throw bzBad();
+    const sym = tab.perm[idx];
+    if(sym <= 1){                                  // RUNA·RUNB — 맨 앞 글자를 되풀이
+      run += (sym + 1) * runW; runW <<= 1;
+      if(run > cap) throw bzBad();
+      continue;
+    }
+    if(run){
+      const uc = seq[mtf[0]];
+      if(nb + run > cap) throw bzBad();
+      cnt[uc] += run;
+      tt.fill(uc, nb, nb + run); nb += run;
+      run = 0; runW = 1;
+    }
+    if(sym === EOB) break;
+    const k = sym - 1, v = mtf[k];
+    mtf.copyWithin(1, 0, k); mtf[0] = v;
+    const uc = seq[v];
+    if(nb >= cap) throw bzBad();
+    cnt[uc]++; tt[nb++] = uc;
+  }
+  if(origPtr >= nb) throw bzBad();
+  /* BWT 되돌리기 — tt[i] 윗 24비트에 다음 위치를 심는다 */
+  const cf = new Int32Array(257);
+  for(let i = 0; i < 256; i++) cf[i + 1] = cf[i] + cnt[i];
+  for(let i = 0; i < nb; i++){ const uc = tt[i] & 0xFF; tt[cf[uc]++] |= (i << 8); }
+  let pos = tt[origPtr] >>> 8;
+  /* RLE1 되돌리기: 같은 글자 4개 뒤의 한 바이트는 「더 반복할 횟수」 */
+  out.room(nb + 1024);
+  let prev = -1, same = 0, crc = 0xFFFFFFFF;
+  for(let i = 0; i < nb; i++){
+    pos = tt[pos]; const b = pos & 0xFF; pos >>>= 8;
+    if(same === 4){
+      if(b){
+        out.room(b);
+        out.a.fill(prev, out.n, out.n + b); out.n += b;
+        for(let r = 0; r < b; r++) crc = ((crc << 8) ^ BZ_CRC_T[((crc >>> 24) ^ prev) & 0xFF]) >>> 0;
+      }
+      same = 0;
+      continue;
+    }
+    if(b === prev) same++; else { prev = b; same = 1; }
+    if(out.n >= out.a.length) out.room(1);
+    out.a[out.n++] = b;
+    crc = ((crc << 8) ^ BZ_CRC_T[((crc >>> 24) ^ b) & 0xFF]) >>> 0;
+  }
+  return (~crc) >>> 0;
+}
+function bunzip2(src, alz, expect){
+  const br = new BitIn(src), out = new ByteOut(expect);
+  let tt = null;
+  const table = level => (tt && tt.length === level * 100000) ? tt : (tt = new Uint32Array(level * 100000));
+  if(alz){
+    while(br.left() >= 32){
+      const mk = br.bits32();
+      if(mk === 0x444C5A02) break;                 // "DLZ\x02" — 끝
+      if(mk !== 0x444C5A01) throw bzBad();         // "DLZ\x01" — 블록
+      bzBlock(br, table(9), out);
+      if(br.over()) throw bzBad();
+    }
+    return out.done();
+  }
+  /* 표준 — 스트림이 여러 개 이어 붙어 있을 수 있다(pbzip2 등) */
+  while(br.left() >= 32){
+    if(br.bits(8) !== 0x42 || br.bits(8) !== 0x5A || br.bits(8) !== 0x68){
+      if(out.n) break;                             // 뒤에 붙은 찌꺼기
+      throw new ZErr('bzip2 자료가 아닙니다.');
+    }
+    const level = br.bits(8) - 0x30;
+    if(level < 1 || level > 9) throw bzBad();
+    let comb = 0;
+    for(;;){
+      const m1 = br.bits(24), m2 = br.bits(24);
+      if(m1 === 0x177245 && m2 === 0x385090){
+        const want = br.bits32();
+        if(want !== comb) throw new ZErr('내용 검사(bzip2 CRC)가 어긋납니다 — 파일이 손상됐습니다.');
+        break;
+      }
+      if(m1 !== 0x314159 || m2 !== 0x265359) throw bzBad();
+      const want = br.bits32();
+      if(br.bit()) throw new ZErr('아주 옛 bzip2(랜덤화 블록)는 풀 수 없습니다.');
+      const got = bzBlock(br, table(level), out);
+      if(br.over()) throw bzBad();
+      if(got !== want) throw new ZErr('내용 검사(bzip2 CRC)가 어긋납니다 — 파일이 손상됐습니다.');
+      comb = (((comb << 1) | (comb >>> 31)) ^ got) >>> 0;
+    }
+    br.align();
+  }
+  return out.done();
+}
+
+/* ── ZIP 쓰기 ──────────────────────────────────────────── */
+class ZipWriter {
+  constructor(opts){
+    this.o = Object.assign({enc: 'utf-8', level: 'auto', crypt: 'none', password: ''}, opts || {});
+    this.parts = []; this.cd = []; this.off = 0; this.n = 0; this.lost = 0;
+    this.skipped = 0;          // 사진·동영상처럼 이미 압축된 형식이라 그대로 담은 개수
+  }
+  push(x, len){ this.parts.push(x); this.off += len; }
+  nameBytes(name){
+    const r = encodeName(name, this.o.enc);
+    this.lost += r.lost;
+    return r;
+  }
+  /* 이미 압축되어 있는 조각을 그대로 복사 (재압축 없음 · 메모리 거의 안 씀) */
+  addRaw(name, blob, meta){
+    this.entry(name, blob, blob.size, meta.usize, meta.crc, meta.method, meta.date, meta.dir, null);
+  }
+  async addBytes(name, bytes, date, dir){
+    let method = 0, out = bytes, crc = crc32(bytes, 0);
+    if(!dir && bytes.length > 0 && this.o.level !== 'store' && skipCompress(name)) this.skipped++;
+    if(!dir && bytes.length > 0 && this.o.level !== 'store' && !skipCompress(name)){
+      const d = await deflateBytes(bytes);
+      if(d.length < bytes.length){ out = d; method = 8; }
+    }
+    let extra = null;
+    if(this.o.crypt !== 'none' && !dir && bytes.length >= 0){
+      const r = await this.encryptChunk(out, crc);
+      out = r.data; extra = r.extra; if(r.zeroCrc) crc = 0;
+    }
+    this.entry(name, out, out.length, bytes.length, crc, method, date, dir, extra);
+  }
+  async addFile(name, file, onProg){
+    const date = new Date(file.lastModified || Date.now());
+    if(this.o.crypt !== 'none'){                                  // 암호를 걸면 통째로 메모리에 올려야 한다
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      await this.addBytes(name, bytes, date, false);
+      if(onProg) onProg(file.size);
+      return;
+    }
+    if(this.o.level === 'store' || skipCompress(name) || file.size === 0){
+      if(this.o.level !== 'store' && skipCompress(name) && file.size > 0) this.skipped++;
+      const crc = await crcOfFile(file, onProg);
+      this.entry(name, file, file.size, file.size, crc, 0, date, false, null);
+      return;
+    }
+    const r = await deflateFile(file, onProg);
+    if(r.csize >= file.size){                                     // 압축해도 안 줄면 그냥 담는다
+      this.entry(name, file, file.size, file.size, r.crc, 0, date, false, null);
+    } else {
+      this.entry(name, r.blob, r.csize, r.usize, r.crc, 8, date, false, null);
+    }
+  }
+  async encryptChunk(data, crc){
+    if(this.o.crypt === 'zc'){
+      return {data: zcEncrypt(data, new TextEncoder().encode(this.o.password), (crc >>> 24) & 0xFF), extra: 'zc', zeroCrc: false};
+    }
+    const enc = await aesEncrypt(data, this.o.password, 3);
+    return {data: enc, extra: 'aes', zeroCrc: true};
+  }
+  entry(name, payload, csize, usize, crc, method, date, dir, cryptKind){
+    const nb = this.nameBytes(dir && !name.endsWith('/') ? name + '/' : name);
+    const dt = toDos(date);
+    let flags = nb.utf8 ? 0x800 : 0;
+    let extraL = null, extraC = null, storedMethod = method;
+    if(cryptKind === 'zc'){ flags |= 0x01; }
+    else if(cryptKind === 'aes'){
+      flags |= 0x01;
+      extraL = new Uint8Array(11);
+      const ev = new DataView(extraL.buffer);
+      ev.setUint16(0, 0x9901, true); ev.setUint16(2, 7, true);
+      ev.setUint16(4, 2, true);                       // AE-2
+      extraL[6] = 0x41; extraL[7] = 0x45;             // 'AE'
+      extraL[8] = 3;                                  // AES-256
+      ev.setUint16(9, method, true);
+      extraC = extraL;
+      storedMethod = 99;
+    }
+    const zip64 = (csize > 0xFFFFFFFE || usize > 0xFFFFFFFE);
+    const verNeed = cryptKind === 'aes' ? 51 : (zip64 ? 45 : 20);
+    const lh = new Uint8Array(30 + nb.bytes.length + (extraL ? extraL.length : 0) + (zip64 ? 20 : 0));
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, SIG_LH, true);
+    lv.setUint16(4, verNeed, true);
+    lv.setUint16(6, flags, true);
+    lv.setUint16(8, storedMethod, true);
+    lv.setUint16(10, dt.time, true); lv.setUint16(12, dt.date, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, zip64 ? 0xFFFFFFFF : csize, true);
+    lv.setUint32(22, zip64 ? 0xFFFFFFFF : usize, true);
+    lv.setUint16(26, nb.bytes.length, true);
+    lv.setUint16(28, (extraL ? extraL.length : 0) + (zip64 ? 20 : 0), true);
+    lh.set(nb.bytes, 30);
+    let q = 30 + nb.bytes.length;
+    if(extraL){ lh.set(extraL, q); q += extraL.length; }
+    if(zip64){
+      lv.setUint16(q, 0x0001, true); lv.setUint16(q + 2, 16, true);
+      lv.setBigUint64(q + 4, BigInt(usize), true); lv.setBigUint64(q + 12, BigInt(csize), true);
+    }
+    const localOff = this.off;
+    this.push(lh, lh.length);
+    if(csize > 0) this.push(payload, csize);
+    this.cd.push({nb, flags, method: storedMethod, dt, crc, csize, usize, localOff, dir, extraC, verNeed});
+    this.n++;
+  }
+  finish(){
+    const cdParts = [];
+    let cdLen = 0;
+    for(const c of this.cd){
+      const big = (c.csize > 0xFFFFFFFE || c.usize > 0xFFFFFFFE || c.localOff > 0xFFFFFFFE);
+      const z64 = big ? 4 + 8 * 3 : 0;
+      const ex = (c.extraC ? c.extraC.length : 0) + z64;
+      const b = new Uint8Array(46 + c.nb.bytes.length + ex);
+      const v = new DataView(b.buffer);
+      v.setUint32(0, SIG_CD, true);
+      v.setUint16(4, 0x031E, true);                       // 만든 시스템: Unix, 규격 3.0
+      v.setUint16(6, Math.max(c.verNeed, big ? 45 : 20), true);
+      v.setUint16(8, c.flags, true);
+      v.setUint16(10, c.method, true);
+      v.setUint16(12, c.dt.time, true); v.setUint16(14, c.dt.date, true);
+      v.setUint32(16, c.crc, true);
+      v.setUint32(20, big ? 0xFFFFFFFF : c.csize, true);
+      v.setUint32(24, big ? 0xFFFFFFFF : c.usize, true);
+      v.setUint16(28, c.nb.bytes.length, true);
+      v.setUint16(30, ex, true);
+      /* 외부 속성 — 윗 16비트는 유닉스 권한, 아랫 바이트는 DOS 속성.
+         'Unix 가 만들었다'고 적어 놓고 권한을 0으로 두면 리눅스에서 풀 때
+         권한 000 짜리 파일이 만들어진다. */
+      v.setUint32(38, c.dir ? ((0o40755 * 65536) + 0x10) : (0o100644 * 65536), true);
+      v.setUint32(42, big ? 0xFFFFFFFF : c.localOff, true);
+      b.set(c.nb.bytes, 46);
+      let q = 46 + c.nb.bytes.length;
+      if(c.extraC){ b.set(c.extraC, q); q += c.extraC.length; }
+      if(big){
+        v.setUint16(q, 0x0001, true); v.setUint16(q + 2, 24, true);
+        v.setBigUint64(q + 4, BigInt(c.usize), true);
+        v.setBigUint64(q + 12, BigInt(c.csize), true);
+        v.setBigUint64(q + 20, BigInt(c.localOff), true);
+      }
+      cdParts.push(b); cdLen += b.length;
+    }
+    const cdOff = this.off;
+    const needZ64 = (this.n > 0xFFFE || cdOff > 0xFFFFFFFE || cdLen > 0xFFFFFFFE);
+    const tail = new Uint8Array((needZ64 ? 56 + 20 : 0) + 22);
+    const tv = new DataView(tail.buffer);
+    let t = 0;
+    if(needZ64){
+      tv.setUint32(0, SIG_Z64, true);
+      tv.setBigUint64(4, 44n, true);
+      tv.setUint16(12, 0x031E, true); tv.setUint16(14, 45, true);
+      tv.setBigUint64(24, BigInt(this.n), true);
+      tv.setBigUint64(32, BigInt(this.n), true);
+      tv.setBigUint64(40, BigInt(cdLen), true);
+      tv.setBigUint64(48, BigInt(cdOff), true);
+      tv.setUint32(56, SIG_Z64L, true);
+      tv.setBigUint64(64, BigInt(cdOff + cdLen), true);
+      tv.setUint32(72, 1, true);
+      t = 76;
+    }
+    tv.setUint32(t, SIG_EOCD, true);
+    tv.setUint16(t + 8, needZ64 ? 0xFFFF : this.n, true);
+    tv.setUint16(t + 10, needZ64 ? 0xFFFF : this.n, true);
+    tv.setUint32(t + 12, needZ64 ? 0xFFFFFFFF : cdLen, true);
+    tv.setUint32(t + 16, needZ64 ? 0xFFFFFFFF : cdOff, true);
+    return new Blob(this.parts.concat(cdParts, [tail]), {type: 'application/zip'});
+  }
+}
+const NO_COMPRESS = /\.(jpe?g|png|gif|webp|avif|heic|heif|mp4|m4v|mov|avi|mkv|webm|mp3|m4a|aac|ogg|opus|flac|zip|7z|rar|alz|egg|gz|bz2|xz|zst|docx|xlsx|pptx|hwpx|apk|jar|epub)$/i;
+function skipCompress(name){ return NO_COMPRESS.test(name); }
+
+/* ════════════════════════════════════════════════════════════
+   rar_extract/src/rar_ppmd.js 에서 떼어 온 부품 — 손으로 고치지 말 것
+   (extract_engine.py 가 표지 문구로 잘라 옵니다)
+   ════════════════════════════════════════════════════════════ */
+
+const PPM_MAX_O = 64;
+const PPM_INT_BITS = 7, PPM_PERIOD_BITS = 7, PPM_TOT_BITS = 14;
+const PPM_INTERVAL = 1 << PPM_INT_BITS, PPM_BIN_SCALE = 1 << PPM_TOT_BITS, PPM_MAX_FREQ = 124;
+const PPM_TOP = 1 << 24, PPM_BOT = 1 << 15;
+const UNIT_SIZE = 12;
+/* 원본은 C 의 정수 나눗셈이라 N4 = 107/4 = 26 이다.  자바스크립트로 그대로 옮기면
+   26.75 가 되어 N_INDEXES 가 38.75 가 되고, 「++i === N_INDEXES」 비교가 영원히 참이 되지
+   않아 자리 찾기 고리가 끝나지 않는다(메모리가 꽉 찬 큰 파일에서만 드러난다) */
+const N1 = 4, N2 = 4, N3 = 4, N4 = Math.floor((128 + 3 - 1 * N1 - 2 * N2 - 3 * N3) / 4);
+const N_INDEXES = N1 + N2 + N3 + N4;
+const ExpEscape = [25, 14, 9, 7, 5, 5, 4, 4, 4, 3, 3, 3, 2, 2, 2, 2];
+const InitBinEsc = [0x3CDD, 0x1F3F, 0x59BF, 0x48F3, 0x64A1, 0x5ABC, 0x6632, 0x6051];
+
+class RarPPM {
+  constructor(){
+    this.subSize = 0;
+    this.heap = null;
+    this.see = [];
+    for (let i = 0; i < 25; i++){
+      const row = [];
+      for (let k = 0; k < 16; k++) row.push({summ: 0, shift: 0, count: 0});
+      this.see.push(row);
+    }
+    this.dummySee = {summ: 0, shift: PPM_PERIOD_BITS, count: 64};
+    this.binSumm = new Uint16Array(128 * 64);
+    this.charMask = new Uint8Array(256);
+    this.ns2Indx = new Uint8Array(256);
+    this.ns2BSIndx = new Uint8Array(256);
+    this.hb2Flag = new Uint8Array(256);
+    this.indx2Units = new Uint8Array(N_INDEXES);
+    this.units2Indx = new Uint8Array(128);
+    this.freeList = new Uint32Array(N_INDEXES);
+    this.minContext = 0; this.maxContext = 0; this.medContext = 0;
+    this.foundState = 0;
+    this.escChar = 2;
+    this.numMasked = 0; this.initEsc = 0; this.orderFall = 0; this.maxOrder = 0;
+    this.runLength = 0; this.initRL = 0;
+    this.escCount = 1; this.prevSuccess = 0; this.hiBitsFlag = 0;
+    this.ps = new Int32Array(256);
+    // 범위 부호기
+    this.low = 0; this.code = 0; this.range = 0;
+    this.scale = 0; this.lowCount = 0; this.highCount = 0;
+  }
+
+  /* ── 힙 접근 도우미 ─────────────────────────────── */
+  stSym(p){ return this.u8[p]; }
+  stFreq(p){ return this.u8[p + 1]; }
+  setStSym(p, v){ this.u8[p] = v; }
+  setStFreq(p, v){ this.u8[p + 1] = v; }
+  stSucc(p){ return this.dv.getUint32(p + 2, true); }
+  setStSucc(p, v){ this.dv.setUint32(p + 2, v, true); }
+  copyState(dst, src){ this.u8.copyWithin(dst, src, src + 6); }
+  swapState(a, b){
+    const t = this.u8.slice(a, a + 6);
+    this.u8.copyWithin(a, b, b + 6);
+    this.u8.set(t, b);
+  }
+  ctxNS(c){ return this.dv.getUint16(c, true); }
+  setCtxNS(c, v){ this.dv.setUint16(c, v & 0xffff, true); }
+  ctxSumm(c){ return this.dv.getUint16(c + 2, true); }
+  setCtxSumm(c, v){ this.dv.setUint16(c + 2, v & 0xffff, true); }
+  ctxStats(c){ return this.dv.getUint32(c + 4, true); }
+  setCtxStats(c, v){ this.dv.setUint32(c + 4, v, true); }
+  ctxOne(c){ return c + 2; }
+  ctxSuffix(c){ return this.dv.getUint32(c + 8, true); }
+  setCtxSuffix(c, v){ this.dv.setUint32(c + 8, v, true); }
+
+  /* ── 메모리 나눠 쓰기 ───────────────────────────── */
+  u2b(nu){ return UNIT_SIZE * nu; }
+  insertNode(p, indx){
+    this.dv.setUint32(p, this.freeList[indx], true);
+    this.freeList[indx] = p;
+  }
+  removeNode(indx){
+    const ret = this.freeList[indx];
+    this.freeList[indx] = this.dv.getUint32(ret, true);
+    return ret;
+  }
+  splitBlock(pv, oldIndx, newIndx){
+    let i, uDiff = this.indx2Units[oldIndx] - this.indx2Units[newIndx];
+    let p = pv + this.u2b(this.indx2Units[newIndx]);
+    i = this.units2Indx[uDiff - 1];
+    if (this.indx2Units[i] !== uDiff){
+      i--;
+      this.insertNode(p, i);
+      i = this.indx2Units[i];
+      p += this.u2b(i);
+      uDiff -= i;
+    }
+    this.insertNode(p, this.units2Indx[uDiff - 1]);
+  }
+  startSubAllocator(sizeMB){
+    const t = sizeMB * 1048576;
+    if (this.subSize === t) return true;
+    const allocSize = Math.floor(t / UNIT_SIZE) * UNIT_SIZE + 2 * UNIT_SIZE;
+    const buf = new ArrayBuffer(allocSize + UNIT_SIZE);
+    this.heapBuf = buf;
+    this.u8 = new Uint8Array(buf);
+    this.dv = new DataView(buf);
+    this.heapStart = UNIT_SIZE;               // 0 은 NULL 자리
+    this.heapEnd = this.heapStart + allocSize - UNIT_SIZE;
+    this.subSize = t;
+    return true;
+  }
+  stopSubAllocator(){
+    this.subSize = 0;
+    this.heapBuf = null; this.u8 = null; this.dv = null;
+  }
+  initSubAllocator(){
+    this.freeList.fill(0);
+    /* 힙을 0 으로 지우지 않는다 — unrar 도 지우지 않고(malloc 한 그대로),
+       모형을 다시 시작할 때마다 지우면 큰 자료에서 그 비용이 수십 배로 불어난다 */
+    this.pText = this.heapStart;
+    const size2 = UNIT_SIZE * (Math.floor(Math.floor(this.subSize / 8) / UNIT_SIZE) * 7);
+    const realSize2 = Math.floor(size2 / UNIT_SIZE) * UNIT_SIZE;
+    const size1 = this.subSize - size2;
+    const realSize1 = Math.floor(size1 / UNIT_SIZE) * UNIT_SIZE + UNIT_SIZE;
+    this.loUnit = this.unitsStart = this.heapStart + realSize1;
+    this.fakeUnitsStart = this.heapStart + size1;
+    this.hiUnit = this.loUnit + realSize2;
+    let i, k;
+    for (i = 0, k = 1; i < N1; i++, k += 1) this.indx2Units[i] = k;
+    for (k++; i < N1 + N2; i++, k += 2) this.indx2Units[i] = k;
+    for (k++; i < N1 + N2 + N3; i++, k += 3) this.indx2Units[i] = k;
+    for (k++; i < N1 + N2 + N3 + N4; i++, k += 4) this.indx2Units[i] = k;
+    this.glueCount = 0;
+    for (k = 0, i = 0; k < 128; k++){
+      i += (this.indx2Units[i] < k + 1) ? 1 : 0;
+      this.units2Indx[k] = i;
+    }
+  }
+  mbPtr(base, items){ return base + this.u2b(items); }
+  glueFreeBlocks(){
+    // s0 는 임시 목록 머리 — 힙 밖의 자리가 필요하므로 0번 단위(NULL 자리)를 쓴다
+    const s0 = 0;
+    const setNext = (p, v) => this.dv.setUint32(p + 4, v, true);
+    const setPrev = (p, v) => this.dv.setUint32(p + 8, v, true);
+    const getNext = p => this.dv.getUint32(p + 4, true);
+    const getPrev = p => this.dv.getUint32(p + 8, true);
+    const setStamp = (p, v) => this.dv.setUint16(p, v, true);
+    const getStamp = p => this.dv.getUint16(p, true);
+    const setNU = (p, v) => this.dv.setUint16(p + 2, v, true);
+    const getNU = p => this.dv.getUint16(p + 2, true);
+    const insertAt = (p, at) => {          // p->insertAt(at)
+      const nx = getNext(at);
+      setPrev(p, at); setNext(p, nx);
+      setNext(at, p); setPrev(nx, p);
+    };
+    const remove = p => {
+      setNext(getPrev(p), getNext(p));
+      setPrev(getNext(p), getPrev(p));
+    };
+    if (this.loUnit !== this.hiUnit) this.u8[this.loUnit] = 0;
+    setNext(s0, s0); setPrev(s0, s0);
+    for (let i = 0; i < N_INDEXES; i++)
+      while (this.freeList[i]){
+        const p = this.removeNode(i);
+        insertAt(p, s0);
+        setStamp(p, 0xffff);
+        setNU(p, this.indx2Units[i]);
+      }
+    let gA = 0;
+    for (let p = getNext(s0); p !== s0; p = getNext(p)){
+      if (++gA > 400000){ this.broken = true; return; }
+      let p1, gB = 0;
+      while (getStamp(p1 = this.mbPtr(p, getNU(p))) === 0xffff && getNU(p) + getNU(p1) < 0x10000){
+        if (++gB > 400000 || p1 <= p){ this.broken = true; return; }
+        remove(p1);
+        setNU(p, getNU(p) + getNU(p1));
+      }
+    }
+    let p, gC = 0;
+    while ((p = getNext(s0)) !== s0){
+      if (++gC > 400000){ this.broken = true; return; }
+      remove(p);
+      let sz = getNU(p);
+      for (; sz > 128; sz -= 128, p = this.mbPtr(p, 128)) this.insertNode(p, N_INDEXES - 1);
+      let i = this.units2Indx[sz - 1];
+      if (this.indx2Units[i] !== sz){
+        i--;
+        const k = sz - this.indx2Units[i];
+        this.insertNode(this.mbPtr(p, sz - k), k - 1);
+      }
+      this.insertNode(p, i);
+    }
+  }
+  allocUnitsRare(indx){
+    if (!this.glueCount){
+      this.glueCount = 255;
+      this.glueFreeBlocks();
+      if (this.freeList[indx]) return this.removeNode(indx);
+    }
+    let i = indx;
+    do {
+      if (++i === N_INDEXES){
+        this.glueCount--;
+        i = this.u2b(this.indx2Units[indx]);
+        const j = UNIT_SIZE * this.indx2Units[indx];
+        if (this.fakeUnitsStart - this.pText > j){
+          this.fakeUnitsStart -= j;
+          this.unitsStart -= i;
+          return this.unitsStart;
+        }
+        return 0;
+      }
+    } while (!this.freeList[i]);
+    const ret = this.removeNode(i);
+    this.splitBlock(ret, i, indx);
+    return ret;
+  }
+  allocUnits(nu){
+    const indx = this.units2Indx[nu - 1];
+    if (this.freeList[indx]) return this.removeNode(indx);
+    const ret = this.loUnit;
+    this.loUnit += this.u2b(this.indx2Units[indx]);
+    if (this.loUnit <= this.hiUnit) return ret;
+    this.loUnit -= this.u2b(this.indx2Units[indx]);
+    return this.allocUnitsRare(indx);
+  }
+  allocContext(){
+    if (this.hiUnit !== this.loUnit) return (this.hiUnit -= UNIT_SIZE);
+    if (this.freeList[0]) return this.removeNode(0);
+    return this.allocUnitsRare(0);
+  }
+  expandUnits(oldPtr, oldNU){
+    const i0 = this.units2Indx[oldNU - 1], i1 = this.units2Indx[oldNU];
+    if (i0 === i1) return oldPtr;
+    const ptr = this.allocUnits(oldNU + 1);
+    if (ptr){
+      this.u8.copyWithin(ptr, oldPtr, oldPtr + this.u2b(oldNU));
+      this.insertNode(oldPtr, i0);
+    }
+    return ptr;
+  }
+  shrinkUnits(oldPtr, oldNU, newNU){
+    const i0 = this.units2Indx[oldNU - 1], i1 = this.units2Indx[newNU - 1];
+    if (i0 === i1) return oldPtr;
+    if (this.freeList[i1]){
+      const ptr = this.removeNode(i1);
+      this.u8.copyWithin(ptr, oldPtr, oldPtr + this.u2b(newNU));
+      this.insertNode(oldPtr, i0);
+      return ptr;
+    }
+    this.splitBlock(oldPtr, i0, i1);
+    return oldPtr;
+  }
+  freeUnits(ptr, oldNU){ this.insertNode(ptr, this.units2Indx[oldNU - 1]); }
+
+  /* ── 범위 부호기 ────────────────────────────────── */
+  getChar(){ return this.unp.ppmGetChar(); }
+  initDecoder(){
+    this.low = 0; this.code = 0; this.range = 0xffffffff;
+    for (let i = 0; i < 4; i++) this.code = (((this.code << 8) >>> 0) + this.getChar()) >>> 0;
+  }
+  normalize(){
+    /* 범위가 0 이 되면 아래 고리가 끝나지 않는다 — 자료가 깨졌다는 뜻이므로 멈춘다
+       (원본 C 코드도 같은 모양이라 이 자리에서 무한 반복에 빠질 수 있다) */
+    let guard = 0;
+    while (((this.low ^ ((this.low + this.range) >>> 0)) >>> 0) < PPM_TOP ||
+           (this.range < PPM_BOT && ((this.range = ((-this.low) & (PPM_BOT - 1)) >>> 0), true))){
+      if (this.range === 0 || ++guard > 64){ this.broken = true; return; }
+      this.code = (((this.code << 8) >>> 0) + this.getChar()) >>> 0;
+      this.range = (this.range << 8) >>> 0;
+      this.low = (this.low << 8) >>> 0;
+    }
+  }
+  getCurrentCount(){
+    this.range = Math.floor(this.range / this.scale) >>> 0;
+    return Math.floor(((this.code - this.low) >>> 0) / this.range);
+  }
+  getCurrentShiftCount(shift){
+    this.range = this.range >>> shift;
+    return Math.floor(((this.code - this.low) >>> 0) / this.range);
+  }
+  decode(){
+    this.low = (this.low + Math.imul(this.range, this.lowCount)) >>> 0;
+    this.range = Math.imul(this.range, this.highCount - this.lowCount) >>> 0;
+  }
+
+  /* ── 모형 ───────────────────────────────────────── */
+  seeInit(s, initVal){
+    s.shift = PPM_PERIOD_BITS - 4;
+    s.summ = (initVal << s.shift) & 0xffff;
+    s.count = 4;
+  }
+  seeGetMean(s){
+    const retVal = s.summ >>> s.shift;                 // ushort 로 보고 나눈다
+    s.summ = (s.summ - retVal) & 0xffff;
+    return retVal + (retVal === 0 ? 1 : 0);
+  }
+  seeUpdate(s){
+    if (s.shift < PPM_PERIOD_BITS && --s.count === 0){
+      s.summ = (s.summ + s.summ) & 0xffff;
+      s.count = 3 << s.shift++;
+    }
+  }
+
+  restartModelRare(){
+    this.charMask.fill(0);
+    this.initSubAllocator();
+    this.initRL = -(this.maxOrder < 12 ? this.maxOrder : 12) - 1;
+    this.minContext = this.maxContext = this.allocContext();
+    if (!this.minContext) throw new ZErr('PPM 메모리가 모자랍니다.');
+    this.setCtxSuffix(this.minContext, 0);
+    this.orderFall = this.maxOrder;
+    this.setCtxNS(this.minContext, 256);
+    this.setCtxSumm(this.minContext, 256 + 1);
+    const stats = this.allocUnits(256 / 2);
+    if (!stats) throw new ZErr('PPM 메모리가 모자랍니다.');
+    this.setCtxStats(this.minContext, stats);
+    this.foundState = stats;
+    this.runLength = this.initRL;
+    this.prevSuccess = 0;
+    for (let i = 0; i < 256; i++){
+      const p = stats + i * 6;
+      this.setStSym(p, i);
+      this.setStFreq(p, 1);
+      this.setStSucc(p, 0);
+    }
+    for (let i = 0; i < 128; i++)
+      for (let k = 0; k < 8; k++)
+        for (let m = 0; m < 64; m += 8)
+          this.binSumm[i * 64 + k + m] = (PPM_BIN_SCALE - Math.floor(InitBinEsc[k] / (i + 2))) & 0xffff;
+    for (let i = 0; i < 25; i++)
+      for (let k = 0; k < 16; k++)
+        this.seeInit(this.see[i][k], 5 * i + 10);
+  }
+
+  startModelRare(maxOrder){
+    this.escCount = 1;
+    this.maxOrder = maxOrder;
+    this.restartModelRare();
+    this.ns2BSIndx[0] = 0;
+    this.ns2BSIndx[1] = 2;
+    this.ns2BSIndx.fill(4, 2, 11);
+    this.ns2BSIndx.fill(6, 11, 256);
+    for (let i = 0; i < 3; i++) this.ns2Indx[i] = i;
+    let m = 3, k = 1, step = 1;
+    for (let i = 3; i < 256; i++){
+      this.ns2Indx[i] = m;
+      if (!--k){
+        step++;
+        k = step;
+        m++;
+      }
+    }
+    this.hb2Flag.fill(0, 0, 0x40);
+    this.hb2Flag.fill(0x08, 0x40, 0x100);
+    this.dummySee.shift = PPM_PERIOD_BITS;
+  }
+
+  rescale(ctx){
+    const oldNS = this.ctxNS(ctx);
+    let i = oldNS - 1;
+    const stats = this.ctxStats(ctx);
+    let p = this.foundState;
+    /* 아래 고리들은 원본 C 코드 그대로면 자료가 깨졌을 때 배열 밖으로 계속 걸어간다.
+       브라우저가 멈추면 안 되므로 걸음 수를 재고, 넘으면 「깨졌다」로 표시하고 빠져나온다 */
+    let g = 0;
+    for (; p !== stats; p -= 6) {
+      if (++g > 300 || p < stats){ this.broken = true; return; }
+      this.swapState(p, p - 6);
+    }
+    this.setStFreq(stats, this.stFreq(stats) + 4);
+    this.setCtxSumm(ctx, this.ctxSumm(ctx) + 4);
+    let escFreq = this.ctxSumm(ctx) - this.stFreq(p);
+    const adder = this.orderFall !== 0 ? 1 : 0;
+    this.setStFreq(p, (this.stFreq(p) + adder) >> 1);
+    let summFreq = this.stFreq(p);
+    do {
+      p += 6;
+      escFreq -= this.stFreq(p);
+      this.setStFreq(p, (this.stFreq(p) + adder) >> 1);
+      summFreq += this.stFreq(p);
+      if (this.stFreq(p) > this.stFreq(p - 6)){
+        let p1 = p;
+        const tmp = this.u8.slice(p, p + 6);
+        const tmpFreq = tmp[1];
+        let g2 = 0;
+        do {
+          if (++g2 > 300 || p1 < stats){ this.broken = true; return; }
+          this.copyState(p1, p1 - 6);
+          p1 -= 6;
+        } while (p1 !== stats && tmpFreq > this.stFreq(p1 - 6));
+        this.u8.set(tmp, p1);
+      }
+    } while (--i);
+    if (this.stFreq(p) === 0){
+      i = 0;
+      do {
+        i++; p -= 6;
+        if (i > 300 || p < stats){ this.broken = true; return; }
+      } while (this.stFreq(p) === 0);
+      escFreq += i;
+      const ns = this.ctxNS(ctx) - i;
+      this.setCtxNS(ctx, ns);
+      if (ns === 1){
+        const tmp = this.u8.slice(stats, stats + 6);
+        let f = tmp[1];
+        do {
+          f -= (f >> 1);
+          escFreq >>= 1;
+        } while (escFreq > 1);
+        tmp[1] = f;
+        this.freeUnits(stats, (oldNS + 1) >> 1);
+        this.u8.set(tmp, this.ctxOne(ctx));
+        this.foundState = this.ctxOne(ctx);
+        return;
+      }
+    }
+    escFreq -= (escFreq >> 1);
+    summFreq += escFreq;
+    this.setCtxSumm(ctx, summFreq);
+    const n0 = (oldNS + 1) >> 1, n1 = (this.ctxNS(ctx) + 1) >> 1;
+    if (n0 !== n1) this.setCtxStats(ctx, this.shrinkUnits(stats, n0, n1));
+    this.foundState = this.ctxStats(ctx);
+  }
+
+  createSuccessors(skip, p1){
+    let pc = this.minContext;
+    const upBranch = this.stSucc(this.foundState);
+    const ps = this.ps;
+    let numPs = 0;
+    let p = 0;
+    let entry = false;
+    if (!skip){
+      ps[numPs++] = this.foundState;
+      if (!this.ctxSuffix(pc)) { entry = 'noloop'; }
+    }
+    if (entry !== 'noloop'){
+      if (p1){
+        p = p1;
+        pc = this.ctxSuffix(pc);
+        entry = 'loop';
+      }
+      for (;;){
+        if (entry !== 'loop'){
+          pc = this.ctxSuffix(pc);
+          if (this.ctxNS(pc) !== 1){
+            p = this.ctxStats(pc);
+            const end = p + this.ctxNS(pc) * 6;
+            const want = this.stSym(this.foundState);
+            while (this.stSym(p) !== want){        // 없는 기호면 자료가 깨진 것이다
+              p += 6;
+              if (p >= end){ this.broken = true; return 0; }
+            }
+          } else p = this.ctxOne(pc);
+        }
+        entry = null;
+        if (this.stSucc(p) !== upBranch){
+          pc = this.stSucc(p);
+          break;
+        }
+        if (numPs >= PPM_MAX_O) return 0;
+        ps[numPs++] = p;
+        if (!this.ctxSuffix(pc)) break;
+      }
+    }
+    if (numPs === 0) return pc;
+    const upSym = this.u8[upBranch];
+    const upSucc = upBranch + 1;
+    let upFreq;
+    if (this.ctxNS(pc) !== 1){
+      if (pc <= this.pText) return 0;
+      p = this.ctxStats(pc);
+      const endU = p + this.ctxNS(pc) * 6;
+      while (this.stSym(p) !== upSym){
+        p += 6;
+        if (p >= endU){ this.broken = true; return 0; }
+      }
+      const cf = this.stFreq(p) - 1;
+      const s0 = this.ctxSumm(pc) - this.ctxNS(pc) - cf;
+      upFreq = 1 + ((2 * cf <= s0) ? (5 * cf > s0 ? 1 : 0) : Math.floor((2 * cf + 3 * s0 - 1) / (2 * s0)));
+    } else {
+      upFreq = this.stFreq(this.ctxOne(pc));
+    }
+    do {
+      // createChild
+      const pcNew = this.allocContext();
+      if (!pcNew) return 0;
+      this.setCtxNS(pcNew, 1);
+      const one = this.ctxOne(pcNew);
+      this.setStSym(one, upSym);
+      this.setStFreq(one, upFreq);
+      this.setStSucc(one, upSucc);
+      this.setCtxSuffix(pcNew, pc);
+      this.setStSucc(ps[--numPs], pcNew);
+      pc = pcNew;
+    } while (numPs !== 0);
+    return pc;
+  }
+
+  updateModel(){
+    if (this.broken) return;
+    const fsSym = this.stSym(this.foundState), fsFreq = this.stFreq(this.foundState);
+    let fsSucc = this.stSucc(this.foundState);
+    let p = 0;
+    let pc, successor;
+    if (fsFreq < PPM_MAX_FREQ / 4 && (pc = this.ctxSuffix(this.minContext)) !== 0){
+      if (this.ctxNS(pc) !== 1){
+        p = this.ctxStats(pc);
+        const endF = p + this.ctxNS(pc) * 6;
+        if (this.stSym(p) !== fsSym){
+          do {
+            p += 6;
+            if (p >= endF){ this.broken = true; return; }
+          } while (this.stSym(p) !== fsSym);
+          if (this.stFreq(p) >= this.stFreq(p - 6)){
+            this.swapState(p, p - 6);
+            p -= 6;
+          }
+        }
+        if (this.stFreq(p) < PPM_MAX_FREQ - 9){
+          this.setStFreq(p, this.stFreq(p) + 2);
+          this.setCtxSumm(pc, this.ctxSumm(pc) + 2);
+        }
+      } else {
+        p = this.ctxOne(pc);
+        if (this.stFreq(p) < 32) this.setStFreq(p, this.stFreq(p) + 1);
+      }
+    }
+    if (!this.orderFall){
+      const nc = this.createSuccessors(true, p);
+      if (!nc){ this.restartModelRare(); this.escCount = 0; return; }
+      this.minContext = this.maxContext = nc;
+      this.setStSucc(this.foundState, nc);
+      return;
+    }
+    this.u8[this.pText++] = fsSym;
+    successor = this.pText;
+    if (this.pText >= this.fakeUnitsStart){ this.restartModelRare(); this.escCount = 0; return; }
+    if (fsSucc){
+      if (fsSucc <= this.pText){
+        fsSucc = this.createSuccessors(false, p);
+        if (!fsSucc){ this.restartModelRare(); this.escCount = 0; return; }
+      }
+      if (!--this.orderFall){
+        successor = fsSucc;
+        this.pText -= (this.maxContext !== this.minContext) ? 1 : 0;
+      }
+    } else {
+      this.setStSucc(this.foundState, successor);
+      fsSucc = this.minContext;
+    }
+    const ns = this.ctxNS(this.minContext);
+    const s0 = this.ctxSumm(this.minContext) - ns - (fsFreq - 1);
+    let gLoop = 0;
+    for (pc = this.maxContext; pc !== this.minContext; pc = this.ctxSuffix(pc)){
+      if (++gLoop > PPM_MAX_O * 4 || pc <= this.pText || pc > this.heapEnd){ this.broken = true; return; }
+      let ns1 = this.ctxNS(pc);
+      if (ns1 !== 1){
+        if ((ns1 & 1) === 0){
+          const np = this.expandUnits(this.ctxStats(pc), ns1 >> 1);
+          if (!np){ this.restartModelRare(); this.escCount = 0; return; }
+          this.setCtxStats(pc, np);
+        }
+        this.setCtxSumm(pc, this.ctxSumm(pc) + ((2 * ns1 < ns) ? 1 : 0) +
+                        2 * (((4 * ns1 <= ns) ? 1 : 0) & ((this.ctxSumm(pc) <= 8 * ns1) ? 1 : 0)));
+      } else {
+        const np = this.allocUnits(1);
+        if (!np){ this.restartModelRare(); this.escCount = 0; return; }
+        this.copyState(np, this.ctxOne(pc));
+        this.setCtxStats(pc, np);
+        let f = this.stFreq(np);
+        if (f < PPM_MAX_FREQ / 4 - 1) f += f;
+        else f = PPM_MAX_FREQ - 4;
+        this.setStFreq(np, f);
+        this.setCtxSumm(pc, f + this.initEsc + (ns > 3 ? 1 : 0));
+      }
+      let cf = 2 * fsFreq * (this.ctxSumm(pc) + 6);
+      const sf = s0 + this.ctxSumm(pc);
+      if (cf < 6 * sf){
+        cf = 1 + (cf > sf ? 1 : 0) + (cf >= 4 * sf ? 1 : 0);
+        this.setCtxSumm(pc, this.ctxSumm(pc) + 3);
+      } else {
+        cf = 4 + (cf >= 9 * sf ? 1 : 0) + (cf >= 12 * sf ? 1 : 0) + (cf >= 15 * sf ? 1 : 0);
+        this.setCtxSumm(pc, this.ctxSumm(pc) + cf);
+      }
+      const np2 = this.ctxStats(pc) + ns1 * 6;
+      this.setStSucc(np2, successor);
+      this.setStSym(np2, fsSym);
+      this.setStFreq(np2, cf);
+      this.setCtxNS(pc, ++ns1);
+    }
+    this.maxContext = this.minContext = fsSucc;
+  }
+
+  decodeBinSymbol(ctx){
+    const rs = this.ctxOne(ctx);
+    this.hiBitsFlag = this.hb2Flag[this.stSym(this.foundState)];
+    const idx = (this.stFreq(rs) - 1) * 64 + this.prevSuccess +
+                this.ns2BSIndx[this.ctxNS(this.ctxSuffix(ctx)) - 1] +
+                this.hiBitsFlag + 2 * this.hb2Flag[this.stSym(rs)] +
+                ((this.runLength >> 26) & 0x20);
+    let bs = this.binSumm[idx];
+    const mean = (bs + (1 << (PPM_PERIOD_BITS - 2))) >> PPM_PERIOD_BITS;
+    if (this.getCurrentShiftCount(PPM_TOT_BITS) < bs){
+      this.foundState = rs;
+      if (this.stFreq(rs) < 128) this.setStFreq(rs, this.stFreq(rs) + 1);
+      this.lowCount = 0;
+      this.highCount = bs;
+      this.binSumm[idx] = (bs + PPM_INTERVAL - mean) & 0xffff;
+      this.prevSuccess = 1;
+      this.runLength++;
+    } else {
+      this.lowCount = bs;
+      bs = (bs - mean) & 0xffff;
+      this.binSumm[idx] = bs;
+      this.highCount = PPM_BIN_SCALE;
+      this.initEsc = ExpEscape[bs >> 10];
+      this.numMasked = 1;
+      this.charMask[this.stSym(rs)] = this.escCount;
+      this.prevSuccess = 0;
+      this.foundState = 0;
+    }
+  }
+
+  update1(ctx, p){
+    this.foundState = p;
+    this.setStFreq(p, this.stFreq(p) + 4);
+    this.setCtxSumm(ctx, this.ctxSumm(ctx) + 4);
+    if (this.stFreq(p) > this.stFreq(p - 6)){
+      this.swapState(p, p - 6);
+      p -= 6;
+      this.foundState = p;
+      if (this.stFreq(p) > PPM_MAX_FREQ) this.rescale(ctx);
+    }
+  }
+
+  update2(ctx, p){
+    this.foundState = p;
+    this.setStFreq(p, this.stFreq(p) + 4);
+    this.setCtxSumm(ctx, this.ctxSumm(ctx) + 4);
+    if (this.stFreq(p) > PPM_MAX_FREQ) this.rescale(ctx);
+    this.escCount = (this.escCount + 1) & 0xff;
+    this.runLength = this.initRL;
+  }
+
+  decodeSymbol1(ctx){
+    this.scale = this.ctxSumm(ctx);
+    let p = this.ctxStats(ctx);
+    const count = this.getCurrentCount();
+    if (count >= this.scale) return false;
+    let hiCnt = this.stFreq(p);
+    if (count < hiCnt){
+      this.highCount = hiCnt;
+      this.prevSuccess = (2 * hiCnt > this.scale) ? 1 : 0;
+      this.runLength += this.prevSuccess;
+      this.foundState = p;
+      hiCnt += 4;
+      this.setStFreq(p, hiCnt);
+      this.setCtxSumm(ctx, this.ctxSumm(ctx) + 4);
+      if (hiCnt > PPM_MAX_FREQ) this.rescale(ctx);
+      this.lowCount = 0;
+      return true;
+    } else if (this.foundState === 0) return false;
+    this.prevSuccess = 0;
+    let i = this.ctxNS(ctx) - 1;
+    while (true){
+      p += 6;
+      hiCnt += this.stFreq(p);
+      if (hiCnt > count) break;
+      if (--i === 0){
+        this.hiBitsFlag = this.hb2Flag[this.stSym(this.foundState)];
+        this.lowCount = hiCnt;
+        this.charMask[this.stSym(p)] = this.escCount;
+        this.numMasked = this.ctxNS(ctx);
+        i = this.numMasked - 1;
+        this.foundState = 0;
+        do {
+          p -= 6;
+          this.charMask[this.stSym(p)] = this.escCount;
+        } while (--i);
+        this.highCount = this.scale;
+        return true;
+      }
+    }
+    this.highCount = hiCnt;
+    this.lowCount = hiCnt - this.stFreq(p);
+    this.update1(ctx, p);
+    return true;
+  }
+
+  makeEscFreq2(ctx, diff){
+    let psee2c;
+    if (this.ctxNS(ctx) !== 256){
+      const row = this.see[this.ns2Indx[diff - 1]];
+      const idx = (diff < this.ctxNS(this.ctxSuffix(ctx)) - this.ctxNS(ctx) ? 1 : 0) +
+                  2 * (this.ctxSumm(ctx) < 11 * this.ctxNS(ctx) ? 1 : 0) +
+                  4 * (this.numMasked > diff ? 1 : 0) + this.hiBitsFlag;
+      psee2c = row[idx];
+      this.scale = this.seeGetMean(psee2c);
+    } else {
+      psee2c = this.dummySee;
+      this.scale = 1;
+    }
+    return psee2c;
+  }
+
+  decodeSymbol2(ctx){
+    const ns = this.ctxNS(ctx);
+    if (this.numMasked > ns) return false;
+    let i = ns - this.numMasked;
+    const psee2c = this.makeEscFreq2(ctx, i);
+    const ps = this.ps;
+    let numPs = 0;
+    let p = this.ctxStats(ctx) - 6;
+    const statsEnd = this.ctxStats(ctx) + ns * 6;
+    let hiCnt = 0;
+    do {
+      do {
+        p += 6;
+        if (p >= statsEnd) return false;
+      } while (this.charMask[this.stSym(p)] === this.escCount);
+      hiCnt += this.stFreq(p);
+      if (numPs >= 256) return false;
+      ps[numPs++] = p;
+    } while (--i);
+    this.scale += hiCnt;
+    const count = this.getCurrentCount();
+    if (count >= this.scale) return false;
+    let k = 0;
+    p = ps[0];
+    if (count < hiCnt){
+      hiCnt = 0;
+      while ((hiCnt += this.stFreq(p)) <= count){
+        k++;
+        if (k >= numPs) return false;
+        p = ps[k];
+      }
+      this.highCount = hiCnt;
+      this.lowCount = hiCnt - this.stFreq(p);
+      this.seeUpdate(psee2c);
+      this.update2(ctx, p);
+    } else {
+      this.lowCount = hiCnt;
+      this.highCount = this.scale;
+      i = ns - this.numMasked;
+      k = 0;
+      do {
+        if (k >= numPs) return false;
+        this.charMask[this.stSym(ps[k])] = this.escCount;
+        k++;
+      } while (--i);
+      psee2c.summ = (psee2c.summ + this.scale) & 0xffff;
+      this.numMasked = ns;
+    }
+    return true;
+  }
+
+  clearMask(){
+    this.escCount = 1;
+    this.charMask.fill(0);
+  }
+
+  cleanUp(){
+    this.stopSubAllocator();
+    this.startSubAllocator(1);
+    this.startModelRare(2);
+  }
+
+  decodeInit(unp){
+    this.unp = unp;
+    let maxOrder = unp.ppmGetChar();
+    const reset = (maxOrder & 0x20) !== 0;
+    let maxMB = 0;
+    if (reset) maxMB = unp.ppmGetChar();
+    else if (this.subSize === 0) return false;
+    if (maxOrder & 0x40) this.escChar = unp.ppmGetChar();
+    this.initDecoder();
+    if (reset){
+      maxOrder = (maxOrder & 0x1f) + 1;
+      if (maxOrder > 16) maxOrder = 16 + (maxOrder - 16) * 3;
+      if (maxOrder === 1){
+        this.stopSubAllocator();
+        return false;
+      }
+      this.startSubAllocator(maxMB + 1);
+      this.startModelRare(maxOrder);
+    }
+    return this.minContext !== 0;
+  }
+
+  decodeChar(){
+    if (this.broken) return -1;
+    if (this.minContext <= this.pText || this.minContext > this.heapEnd) return -1;
+    if (this.ctxNS(this.minContext) !== 1){
+      const stats = this.ctxStats(this.minContext);
+      if (stats <= this.pText || stats > this.heapEnd) return -1;
+      if (!this.decodeSymbol1(this.minContext)) return -1;
+    } else {
+      this.decodeBinSymbol(this.minContext);
+    }
+    this.decode();
+    while (!this.foundState){
+      this.normalize();
+      if (this.broken) return -1;
+      let gSuf = 0;
+      do {
+        if (++gSuf > PPM_MAX_O * 4) return -1;
+        this.orderFall++;
+        this.minContext = this.ctxSuffix(this.minContext);
+        if (this.minContext <= this.pText || this.minContext > this.heapEnd) return -1;
+      } while (this.ctxNS(this.minContext) === this.numMasked);
+      if (!this.decodeSymbol2(this.minContext)) return -1;
+      this.decode();
+    }
+    const symbol = this.stSym(this.foundState);
+    if (!this.orderFall && this.stSucc(this.foundState) > this.pText){
+      this.minContext = this.maxContext = this.stSucc(this.foundState);
+    } else {
+      this.updateModel();
+      if (this.escCount === 0) this.clearMask();
+    }
+    this.normalize();
+    if (this.broken) return -1;
+    return symbol;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   7z 풀기 — 여기서부터 이 도구가 새로 짠 부분
+     sz_util.js    오류·흐름(stream)·SHA-256·AES 열쇠
+     sz_lzma.js    LZMA·LZMA2 (이어 풀기 — 사전을 고리 버퍼로)
+     sz_codecs.js  PPMd·Deflate(64)·BZip2·필터(BCJ·BCJ2·ARM…·Delta·Swap)
+     sz_read.js    7z 머리말 읽기(목록)
+     sz_extract.js 폴더(한 덩이로 압축된 묶음) 풀어 파일로 나누기
+   규격은 7-Zip 의 7zFormat.txt 와 LZMA SDK(퍼블릭 도메인)를 따랐다.
+   ════════════════════════════════════════════════════════════ */
+
+class SzNeedPassword extends ZErr {}
+class SzBadPassword extends ZErr {}
+const szBad = what => new ZErr((what || '7z') + ' 자료가 손상됐습니다.');
+
+/* ── 흐름(stream) 약속 ─────────────────────────────────────
+   read(n) 은 최대 n 바이트를 담은 Uint8Array 를 돌려준다(끝이면 길이 0).
+   돌려준 배열은 「다음 read 를 부를 때까지만」 유효하다 — 계속 쓰려면 복사한다. */
+class MemIn {
+  constructor(buf){ this.buf = buf; this.p = 0; }
+  read(n){
+    const a = this.p, b = Math.min(this.buf.length, a + n);
+    this.p = b;
+    return this.buf.subarray(a, b);
+  }
+}
+/* 흐름을 끝까지 읽어 한 배열로 — 크기를 알면 한 번에 잡는다 */
+function readAll(st, size){
+  if(st instanceof MemIn && st.p === 0){ st.p = st.buf.length; return st.buf; }
+  const out = new ByteOut(size || 65536);
+  for(;;){
+    const c = st.read(1 << 20);
+    if(!c.length) break;
+    out.room(c.length); out.a.set(c, out.n); out.n += c.length;
+  }
+  return out.done();
+}
+/* 한 바이트씩 읽을 때 — 덩이를 받아 두고 꺼낸다(BCJ2 의 작은 흐름들) */
+class ByteReader {
+  constructor(st){ this.st = st; this.b = new Uint8Array(0); this.p = 0; this.eof = false; }
+  byte(){
+    if(this.p >= this.b.length){
+      if(this.eof) return -1;
+      this.b = this.st.read(65536); this.p = 0;
+      if(!this.b.length){ this.eof = true; return -1; }
+    }
+    return this.b[this.p++];
+  }
+}
+
+/* ── SHA-256 (이어 넣기 가능) ─────────────────────────────
+   7z 의 AES 열쇠는 (소금+암호+회차 8바이트) 를 2^19 번 이어 붙인 것을 한 번에 해시한다.
+   WebCrypto 는 중간 상태를 이어 갈 수 없어서(한 번에 넘겨야 함) 직접 짰다 —
+   한 번에 넘기려면 암호 길이에 따라 수십~수백 MB 를 만들어야 한다. */
+const SHA_K = new Uint32Array([
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2]);
+class Sha256 {
+  constructor(){
+    this.h = new Int32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+                             0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+    this.blk = new Uint8Array(64); this.n = 0; this.total = 0;
+    this.w = new Int32Array(64);
+  }
+  compress(){
+    const w = this.w, b = this.blk, h = this.h;
+    for(let i = 0; i < 16; i++) w[i] = (b[i * 4] << 24) | (b[i * 4 + 1] << 16) | (b[i * 4 + 2] << 8) | b[i * 4 + 3];
+    for(let i = 16; i < 64; i++){
+      const x = w[i - 15], y = w[i - 2];
+      const s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3);
+      const s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+    }
+    let a = h[0], bb = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+    for(let i = 0; i < 64; i++){
+      const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+      const t1 = (hh + S1 + ((e & f) ^ (~e & g)) + SHA_K[i] + w[i]) | 0;
+      const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+      const t2 = (S0 + ((a & bb) ^ (a & c) ^ (bb & c))) | 0;
+      hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
+    }
+    h[0] = (h[0] + a) | 0; h[1] = (h[1] + bb) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0;
+    h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + hh) | 0;
+  }
+  update(d){
+    const blk = this.blk;
+    let n = this.n;
+    for(let i = 0; i < d.length; i++){
+      blk[n++] = d[i];
+      if(n === 64){ this.compress(); n = 0; }
+    }
+    this.n = n; this.total += d.length;
+  }
+  digest(){
+    const bits = this.total * 8;
+    const pad = new Uint8Array(((this.n < 56) ? 56 : 120) - this.n + 8);
+    pad[0] = 0x80;
+    const L = pad.length;
+    const hi = Math.floor(bits / 4294967296), lo = bits >>> 0;
+    pad[L - 8] = hi >>> 24; pad[L - 7] = hi >>> 16; pad[L - 6] = hi >>> 8; pad[L - 5] = hi;
+    pad[L - 4] = lo >>> 24; pad[L - 3] = lo >>> 16; pad[L - 2] = lo >>> 8; pad[L - 1] = lo;
+    this.update(pad);
+    const out = new Uint8Array(32);
+    for(let i = 0; i < 8; i++){
+      out[i * 4] = this.h[i] >>> 24; out[i * 4 + 1] = this.h[i] >>> 16;
+      out[i * 4 + 2] = this.h[i] >>> 8; out[i * 4 + 3] = this.h[i];
+    }
+    return out;
+  }
+}
+
+/* ── 7z AES-256 열쇠 ────────────────────────────────────────
+   열쇠 = SHA-256( [소금 + 암호(UTF-16LE) + 회차(8바이트, 작은 끝)] × 2^numCyclesPower )
+   numCyclesPower 가 0x3F 면 해시 없이 소금+암호를 그대로 32바이트에 채운다. */
+function szPwBytes(pw){
+  const b = new Uint8Array(pw.length * 2);
+  for(let i = 0; i < pw.length; i++){ const c = pw.charCodeAt(i); b[i * 2] = c & 0xff; b[i * 2 + 1] = c >>> 8; }
+  return b;
+}
+async function szAesKey(pw, salt, cyclesPower, onTick){
+  const pwb = szPwBytes(pw);
+  if(cyclesPower === 0x3F){
+    const k = new Uint8Array(32);
+    let p = 0;
+    for(let i = 0; i < salt.length && p < 32; i++) k[p++] = salt[i];
+    for(let i = 0; i < pwb.length && p < 32; i++) k[p++] = pwb[i];
+    return k;
+  }
+  if(cyclesPower > 24) throw new ZErr('암호 열쇠를 만드는 반복 횟수가 너무 큽니다(2^' + cyclesPower + ').');
+  const sha = new Sha256();
+  /* 한 회차 몫을 미리 한 배열에 붙여 두고 끝 8바이트(회차 번호)만 바꿔 가며 넣는다 */
+  const unit = new Uint8Array(salt.length + pwb.length + 8);
+  unit.set(salt, 0); unit.set(pwb, salt.length);
+  const cp = salt.length + pwb.length;
+  const rounds = Math.pow(2, cyclesPower);
+  for(let r = 0; r < rounds; r++){
+    /* 회차 번호는 8바이트 작은 끝 — 2^32 를 넘지 않으니 아래 4바이트만 바꾼다 */
+    unit[cp] = r & 0xff; unit[cp + 1] = (r >>> 8) & 0xff; unit[cp + 2] = (r >>> 16) & 0xff; unit[cp + 3] = (r >>> 24) & 0xff;
+    sha.update(unit);
+    if(onTick && (r & 0xffff) === 0xffff) await onTick((r + 1) / rounds);
+  }
+  return sha.digest();
+}
+/* AES-256-CBC, 덧살 없음 — 내장 복호는 PKCS#7 덧살을 꼭 떼려 해서
+   「덧살만 든 덩이」를 하나 만들어 붙였다가 결과에서 떼어 낸다(rar_extract 와 같은 수) */
+async function szAesDecrypt(rawKey, iv, data){
+  const n = data.length - (data.length % 16);
+  if(n === 0) return new Uint8Array(0);
+  const key = await crypto.subtle.importKey('raw', rawKey, {name: 'AES-CBC'}, false, ['encrypt', 'decrypt']);
+  const last = data.subarray(n - 16, n);
+  const padBlock = new Uint8Array(16).fill(0x10);
+  const enc = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-CBC', iv: last}, key, padBlock));
+  const buf = new Uint8Array(n + 16);
+  buf.set(data.subarray(0, n));
+  buf.set(enc.subarray(0, 16), n);
+  const out = new Uint8Array(await crypto.subtle.decrypt({name: 'AES-CBC', iv: iv}, key, buf));
+  return out.subarray(0, n);
+}
+
+/* ── LZMA · LZMA2 풀기 ──────────────────────────────────────
+   egg_alz 의 lzmaDecode 는 「결과 전체를 사전으로 쓰는」 한 번에 풀기라 7z 에는 모자란다.
+     · 7z 는 여러 파일을 한 덩이(폴더)로 압축해서, 폴더 하나가 수백 MB 일 수 있다
+       → 사전을 고리 버퍼(dictSize)로 두고 조금씩 꺼내 준다(read)
+     · LZMA2 는 덩이(chunk)마다 상태·속성·사전을 따로 초기화할 수 있다
+   확률표 배치는 LZMA SDK(LzmaDec.c)와 같다. */
+const LZ_IsMatch = 0, LZ_IsRep = 192, LZ_IsRepG0 = 204, LZ_IsRepG1 = 216, LZ_IsRepG2 = 228,
+      LZ_IsRep0Long = 240, LZ_PosSlot = 432, LZ_SpecPos = 688, LZ_Align = 802,
+      LZ_LenCoder = 818, LZ_RepLenCoder = 1332, LZ_Literal = 1846;
+
+class LzmaDec {
+  constructor(dictSize){
+    this.dictSize = dictSize;
+    this.dict = new Uint8Array(dictSize);
+    this.pos = 0;              // 사전 안에서 다음에 쓸 자리
+    this.processed = 0;        // 사전을 비운 뒤 풀어 낸 바이트 수(위치 상태·거리 검사에 쓴다)
+    this.remLen = 0;           // 앞 read 에서 다 못 옮긴 일치 길이
+    this.eos = false;
+    this.probs = null; this.lc = 0; this.lp = 0; this.pb = 0;
+  }
+  setProps(lc, lp, pb){
+    if(lc > 8 || lp > 4 || pb > 4) throw szBad('LZMA');
+    this.lc = lc; this.lp = lp; this.pb = pb;
+    const n = LZ_Literal + (0x300 << (lc + lp));
+    if(!this.probs || this.probs.length !== n) this.probs = new Uint16Array(n);
+  }
+  resetState(){
+    this.probs.fill(1024);
+    this.state = 0; this.rep0 = this.rep1 = this.rep2 = this.rep3 = 0;
+    this.remLen = 0;
+  }
+  resetDict(){ this.processed = 0; this.remLen = 0; }
+  wrap(){ if(this.pos === this.dictSize) this.pos = 0; }
+  initRc(buf, ip, end){
+    this.inBuf = buf; this.inEnd = end;
+    if(ip + 5 > end || buf[ip] !== 0) throw szBad('LZMA');
+    this.code = ((buf[ip + 1] << 24) | (buf[ip + 2] << 16) | (buf[ip + 3] << 8) | buf[ip + 4]) >>> 0;
+    this.range = 0xFFFFFFFF;
+    this.ip = ip + 5;
+  }
+
+  /* 사전 자리 limit(≤ dictSize) 까지 채운다. 끝 표지를 만나면 eos 를 켜고 멈춘다 */
+  decodeTo(limit){
+    const dict = this.dict, dsz = this.dictSize, probs = this.probs, inb = this.inBuf, inEnd = this.inEnd;
+    const lc = this.lc, lpMask = (1 << this.lp) - 1, pbMask = (1 << this.pb) - 1;
+    let pos = this.pos, processed = this.processed, state = this.state;
+    let rep0 = this.rep0, rep1 = this.rep1, rep2 = this.rep2, rep3 = this.rep3;
+    let range = this.range, code = this.code, ip = this.ip;
+
+    /* 지난번에 남긴 일치부터 마저 옮긴다 */
+    let rem = this.remLen;
+    while(rem > 0 && pos < limit){
+      let s = pos - rep0 - 1; if(s < 0) s += dsz;
+      dict[pos++] = dict[s]; processed++; rem--;
+    }
+
+    function bit(i){
+      const p = probs[i], bound = (range >>> 11) * p;
+      let b;
+      if(code < bound){ range = bound; probs[i] = p + ((2048 - p) >>> 5); b = 0; }
+      else { range -= bound; code -= bound; probs[i] = p - (p >>> 5); b = 1; }
+      if(range < 16777216){ range *= 256; code = code * 256 + (ip < inEnd ? inb[ip] : 0); ip++; }
+      return b;
+    }
+    function tree(base, nbits){
+      let m = 1;
+      for(let i = 0; i < nbits; i++) m = (m << 1) | bit(base + m);
+      return m - (1 << nbits);
+    }
+    function rtree(base, nbits){
+      let m = 1, sym = 0;
+      for(let i = 0; i < nbits; i++){ const b = bit(base + m); m = (m << 1) | b; sym |= b << i; }
+      return sym;
+    }
+    function lenDec(base, ps){
+      if(!bit(base)) return tree(base + 2 + (ps << 3), 3);
+      if(!bit(base + 1)) return 8 + tree(base + 130 + (ps << 3), 3);
+      return 16 + tree(base + 258, 8);
+    }
+
+    while(pos < limit && rem === 0){
+      if(ip > inEnd + 4) throw szBad('LZMA');          // 입력을 넘어 읽었다 = 깨진 자료
+      const ps = processed & pbMask;
+      if(!bit(LZ_IsMatch + (state << 4) + ps)){
+        /* 글자 하나 */
+        const prev = processed ? dict[pos ? pos - 1 : dsz - 1] : 0;
+        const base = LZ_Literal + 0x300 * (((processed & lpMask) << lc) + (prev >>> (8 - lc)));
+        let sym = 1;
+        if(state >= 7){
+          let s = pos - rep0 - 1; if(s < 0) s += dsz;
+          let mb = dict[s];
+          do {
+            const mbit = (mb >>> 7) & 1; mb <<= 1;
+            const b = bit(base + ((1 + mbit) << 8) + sym);
+            sym = (sym << 1) | b;
+            if(mbit !== b) break;
+          } while(sym < 0x100);
+        }
+        while(sym < 0x100) sym = (sym << 1) | bit(base + sym);
+        dict[pos++] = sym & 0xFF; processed++;
+        state = state < 4 ? 0 : (state < 10 ? state - 3 : state - 6);
+        continue;
+      }
+      let len;
+      if(bit(LZ_IsRep + state)){
+        if(processed === 0) throw szBad('LZMA');
+        if(!bit(LZ_IsRepG0 + state)){
+          if(!bit(LZ_IsRep0Long + (state << 4) + ps)){          // 짧은 반복(한 글자)
+            state = state < 7 ? 9 : 11;
+            let s = pos - rep0 - 1; if(s < 0) s += dsz;
+            dict[pos++] = dict[s]; processed++;
+            continue;
+          }
+        } else {
+          let d;
+          if(!bit(LZ_IsRepG1 + state)) d = rep1;
+          else {
+            if(!bit(LZ_IsRepG2 + state)) d = rep2;
+            else { d = rep3; rep3 = rep2; }
+            rep2 = rep1;
+          }
+          rep1 = rep0; rep0 = d;
+        }
+        len = lenDec(LZ_RepLenCoder, ps);
+        state = state < 7 ? 8 : 11;
+      } else {
+        rep3 = rep2; rep2 = rep1; rep1 = rep0;
+        len = lenDec(LZ_LenCoder, ps);
+        state = state < 7 ? 7 : 10;
+        const slot = tree(LZ_PosSlot + ((len < 3 ? len : 3) << 6), 6);
+        if(slot < 4) rep0 = slot;
+        else {
+          const nd = (slot >>> 1) - 1;
+          let dist = (2 | (slot & 1)) * Math.pow(2, nd);
+          if(slot < 14) dist += rtree(LZ_SpecPos + dist - slot - 1, nd);
+          else {
+            let d2 = 0;
+            for(let i = 0; i < nd - 4; i++){
+              range = Math.floor(range / 2);
+              let b = 0;
+              if(code >= range){ code -= range; b = 1; }
+              d2 = d2 * 2 + b;
+              if(range < 16777216){ range *= 256; code = code * 256 + (ip < inEnd ? inb[ip] : 0); ip++; }
+            }
+            dist += d2 * 16 + rtree(LZ_Align, 4);
+          }
+          rep0 = dist;
+        }
+        if(rep0 === 0xFFFFFFFF){ this.eos = true; break; }  // 끝 표지
+        if(rep0 >= processed || rep0 >= dsz) throw szBad('LZMA');
+      }
+      len += 2;
+      /* 옮기기 — 사전이 고리라 원본 자리가 끝을 넘어갈 수 있다 */
+      let s = pos - rep0 - 1; if(s < 0) s += dsz;
+      let n = limit - pos; if(n > len) n = len;
+      rem = len - n;
+      processed += n;
+      if(rep0 + 1 >= n && s + n <= dsz){ dict.copyWithin(pos, s, s + n); pos += n; }
+      else {
+        for(let i = 0; i < n; i++){
+          dict[pos++] = dict[s++];
+          if(s === dsz) s = 0;
+        }
+      }
+    }
+    this.pos = pos; this.processed = processed; this.state = state;
+    this.rep0 = rep0; this.rep1 = rep1; this.rep2 = rep2; this.rep3 = rep3;
+    this.range = range; this.code = code; this.ip = ip;
+    this.remLen = rem;
+  }
+}
+
+/* 사전 크기 — 풀린 크기보다 크게 잡을 필요가 없다(작은 파일을 64MB 사전으로 묶어도 메모리를 아낀다) */
+function szDictCap(dictSize, outSize){
+  const cap = Math.min(dictSize, outSize);
+  if(cap > 1536 * 1048576) throw new ZErr('사전 크기(' + fmtSize(cap) + ')가 너무 커서 브라우저에서 풀 수 없습니다.');
+  return Math.max(1, cap);
+}
+
+/* 7z 의 LZMA 방식 — 속성 5바이트(lc·lp·pb, 사전 크기) + 자료. 풀린 크기는 7z 머리말이 알려 준다 */
+class LzmaStream {
+  constructor(input, props, outSize){
+    if(!props || props.length < 5) throw szBad('LZMA');
+    let d = props[0];
+    if(d >= 9 * 5 * 5) throw szBad('LZMA');
+    const lc = d % 9; d = (d / 9) | 0;
+    const lp = d % 5, pb = (d / 5) | 0;
+    const dictSize = (props[1] | (props[2] << 8) | (props[3] << 16) | (props[4] << 24)) >>> 0;
+    this.dec = new LzmaDec(szDictCap(Math.max(dictSize, 4096), outSize));
+    this.dec.setProps(lc, lp, pb);
+    this.dec.resetState();
+    this.left = outSize;
+    if(outSize > 0) this.dec.initRc(input, 0, input.length);
+  }
+  read(n){
+    const dec = this.dec;
+    if(this.left <= 0) return new Uint8Array(0);
+    dec.wrap();
+    let want = Math.min(n, this.left, dec.dictSize - dec.pos);
+    const start = dec.pos;
+    dec.decodeTo(start + want);
+    const got = dec.pos - start;
+    if(got === 0) throw new ZErr('LZMA 자료가 중간에 끝났습니다.');
+    this.left -= got;
+    return dec.dict.subarray(start, dec.pos);
+  }
+}
+
+/* 7z 의 LZMA2 방식 — 속성 1바이트(사전 크기) + 덩이들.
+   덩이 머리: 0x00 끝 · 0x01 사전 비우고 날것 · 0x02 날것 · 0x80~ LZMA 덩이(상태·속성·사전 초기화 단계) */
+class Lzma2Stream {
+  constructor(input, props, outSize){
+    const p = props && props.length ? props[0] & 0x3F : 0;
+    if(p > 40) throw szBad('LZMA2');
+    const dictSize = p === 40 ? 0xFFFFFFFF : (2 | (p & 1)) * Math.pow(2, (p >>> 1) + 11);
+    this.dec = new LzmaDec(szDictCap(dictSize, outSize));
+    this.inb = input; this.ip = 0;
+    this.left = outSize; this.chunk = 0; this.mode = 0; this.end = false;
+    this.needProps = true; this.needDict = true;
+  }
+  nextChunk(){
+    const b = this.inb, dec = this.dec;
+    if(this.ip >= b.length) throw new ZErr('LZMA2 자료가 중간에 끝났습니다.');
+    const c = b[this.ip++];
+    if(c === 0){ this.end = true; return; }
+    if(c === 1 || c === 2){
+      if(c === 1){ dec.resetDict(); this.needDict = false; }
+      else if(this.needDict) throw szBad('LZMA2');
+      const size = ((b[this.ip] << 8) | b[this.ip + 1]) + 1;
+      this.ip += 2;
+      this.mode = 1; this.chunk = size; this.copyP = this.ip; this.ip += size;
+      if(this.ip > b.length) throw new ZErr('LZMA2 자료가 중간에 끝났습니다.');
+      return;
+    }
+    if(c < 0x80) throw szBad('LZMA2');
+    const usize = ((c & 0x1F) << 16) + (b[this.ip] << 8) + b[this.ip + 1] + 1;
+    const psize = ((b[this.ip + 2] << 8) | b[this.ip + 3]) + 1;
+    this.ip += 4;
+    const reset = (c >>> 5) & 3;
+    if(reset === 3){ dec.resetDict(); this.needDict = false; }
+    else if(this.needDict) throw szBad('LZMA2');
+    if(reset >= 2){
+      let d = b[this.ip++];
+      if(d >= 9 * 5 * 5) throw szBad('LZMA2');
+      const lc = d % 9; d = (d / 9) | 0;
+      const lp = d % 5, pb = (d / 5) | 0;
+      if(lc + lp > 4) throw szBad('LZMA2');
+      dec.setProps(lc, lp, pb);
+      this.needProps = false;
+    } else if(this.needProps) throw szBad('LZMA2');
+    if(reset >= 1) dec.resetState();
+    if(this.ip + psize > b.length) throw new ZErr('LZMA2 자료가 중간에 끝났습니다.');
+    dec.initRc(b, this.ip, this.ip + psize);
+    this.ip += psize;
+    this.mode = 2; this.chunk = usize;
+  }
+  read(n){
+    const dec = this.dec;
+    for(;;){
+      if(this.left <= 0) return new Uint8Array(0);
+      if(this.chunk === 0){
+        if(this.end) throw new ZErr('LZMA2 자료가 중간에 끝났습니다.');
+        this.nextChunk();
+        continue;
+      }
+      dec.wrap();
+      const want = Math.min(n, this.chunk, dec.dictSize - dec.pos, this.left);
+      const start = dec.pos;
+      if(this.mode === 1){
+        dec.dict.set(this.inb.subarray(this.copyP, this.copyP + want), start);
+        this.copyP += want; dec.pos += want; dec.processed += want;
+      } else {
+        dec.decodeTo(start + want);
+        if(dec.pos - start !== want) throw szBad('LZMA2');
+      }
+      this.chunk -= want; this.left -= want;
+      return dec.dict.subarray(start, dec.pos);
+    }
+  }
+}
+
+/* ── PPMd (7z 판) ───────────────────────────────────────────
+   7z 의 PPMd 는 RAR 3 의 텍스트 압축과 같은 「변형 H」 모형을 쓴다. 다른 것은 범위 부호기뿐이다.
+     RAR : Subbotin 식(자리올림 없는 low·range, 아래 한계 2^15)
+     7z  : LZMA 와 같은 모양(code·range, 위 한계 2^24) — 게다가 2진 문맥의 기호는
+           범위를 (range>>14)*확률 로 「자르고 남은 쪽」을 쓴다. RAR 식처럼
+           (range>>14)*(2^14-확률) 로 계산하면 range 의 아래 14비트만큼 어긋난다.
+   그래서 rar_extract 의 모형(RarPPM)을 그대로 물려받고 부호기 다섯 개만 바꿨다. */
+class SzPPM extends RarPPM {
+  constructor(input){
+    super();
+    this.inb = input; this.ip = 0; this.bin = false; this.binR = 0;
+  }
+  getChar(){ return this.ip < this.inb.length ? this.inb[this.ip++] : (this.ip++, 0); }
+  initDecoder(){
+    this.low = 0; this.range = 0xFFFFFFFF; this.code = 0;
+    if(this.getChar() !== 0) throw szBad('PPMd');
+    for(let i = 0; i < 4; i++) this.code = this.code * 256 + this.getChar();
+  }
+  normalize(){
+    while(this.range < PPM_TOP){
+      if(this.range === 0){ this.broken = true; return; }
+      this.code = (this.code * 256 + this.getChar()) % 4294967296;
+      this.range *= 256;
+    }
+  }
+  getCurrentCount(){
+    this.bin = false;
+    this.range = Math.floor(this.range / this.scale);
+    return Math.floor(this.code / this.range);
+  }
+  getCurrentShiftCount(shift){
+    this.bin = true; this.binR = this.range;
+    this.range = this.range >>> shift;
+    return Math.floor(this.code / this.range);
+  }
+  decode(){
+    if(this.bin){
+      this.bin = false;
+      if(this.lowCount === 0) this.range = this.range * this.highCount;
+      else {
+        const nb = this.range * this.lowCount;
+        this.code -= nb; this.range = this.binR - nb;
+      }
+      return;
+    }
+    this.code -= this.range * this.lowCount;
+    this.range = this.range * (this.highCount - this.lowCount);
+  }
+}
+class PpmdStream {
+  constructor(input, props, outSize){
+    if(!props || props.length < 5) throw szBad('PPMd');
+    const order = props[0];
+    const mem = (props[1] | (props[2] << 8) | (props[3] << 16) | (props[4] << 24)) >>> 0;
+    if(order < 2 || order > 64 || mem < 2048) throw szBad('PPMd');
+    if(mem > 1536 * 1048576) throw new ZErr('PPMd 메모리(' + fmtSize(mem) + ')가 너무 커서 브라우저에서 풀 수 없습니다.');
+    this.left = outSize;
+    this.ppm = new SzPPM(input);
+    if(outSize > 0){
+      this.ppm.startSubAllocator(mem / 1048576);
+      this.ppm.startModelRare(order);
+      this.ppm.initDecoder();
+    }
+    this.buf = null;
+  }
+  read(n){
+    const want = Math.min(n, this.left, 1 << 20);
+    if(want <= 0) return new Uint8Array(0);
+    if(!this.buf || this.buf.length < want) this.buf = new Uint8Array(Math.min(Math.max(want, 65536), 1 << 20));
+    const out = this.buf, ppm = this.ppm;
+    for(let i = 0; i < want; i++){
+      const c = ppm.decodeChar();
+      if(c < 0) throw szBad('PPMd');
+      out[i] = c;
+    }
+    this.left -= want;
+    return out.subarray(0, want);
+  }
+}
+
+/* ── Deflate · Deflate64 ────────────────────────────────────
+   브라우저 내장 해제는 Deflate64(창 64KB·길이 부호 285 = 16비트 덧붙임·거리 부호 30·31)를 모른다.
+   7z 에서 Deflate 는 드물어서 결과 전체를 한 번에 만든다. */
+const INF_LBASE = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
+const INF_LEXT = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+const INF_DBASE = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073,
+  4097, 6145, 8193, 12289, 16385, 24577, 32769, 49153];
+const INF_DEXT = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14];
+const INF_CLORDER = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+/* 부호 길이 → 한 번에 찾는 표(뒤집은 부호로 색인). 값 = 기호<<4 | 길이 */
+function infTable(lens, n){
+  let max = 0;
+  for(let i = 0; i < n; i++) if(lens[i] > max) max = lens[i];
+  if(max === 0) return {t: new Int32Array(1).fill(-1), bits: 1};
+  const cnt = new Int32Array(16), next = new Int32Array(16);
+  for(let i = 0; i < n; i++) cnt[lens[i]]++;
+  cnt[0] = 0;
+  let code = 0;
+  for(let l = 1; l <= 15; l++){ code = (code + cnt[l - 1]) << 1; next[l] = code; }
+  const t = new Int32Array(1 << max).fill(-1);
+  for(let s = 0; s < n; s++){
+    const l = lens[s];
+    if(!l) continue;
+    let c = next[l]++, r = 0;
+    for(let k = 0; k < l; k++){ r = (r << 1) | (c & 1); c >>= 1; }
+    for(let j = r; j < t.length; j += 1 << l) t[j] = (s << 4) | l;
+  }
+  return {t, bits: max};
+}
+function inflate7z(src, outSize, is64){
+  const out = new ByteOut(outSize);
+  let p = 0, bb = 0, bc = 0;
+  const need = k => { while(bc < k){ bb |= (p < src.length ? src[p] : 0) << bc; p++; bc += 8; } };
+  const bits = k => { need(k); const v = bb & ((1 << k) - 1); bb >>>= k; bc -= k; return v; };
+  const sym = h => {
+    need(h.bits);
+    const v = h.t[bb & ((1 << h.bits) - 1)];
+    if(v < 0) throw szBad('Deflate');
+    const l = v & 15; bb >>>= l; bc -= l;
+    return v >> 4;
+  };
+  const lbase = INF_LBASE.slice(), lext = INF_LEXT.slice();
+  if(is64){ lbase[28] = 3; lext[28] = 16; }
+  const ndist = is64 ? 32 : 30;
+  let fixL = null, fixD = null;
+  for(;;){
+    if(p > src.length + 4) throw new ZErr('Deflate 자료가 중간에 끝났습니다.');
+    const fin = bits(1), type = bits(2);
+    if(type === 0){
+      bb = 0; bc = 0;                                   // 바이트 경계로
+      if(p + 4 > src.length) throw new ZErr('Deflate 자료가 중간에 끝났습니다.');
+      const len = src[p] | (src[p + 1] << 8), nlen = src[p + 2] | (src[p + 3] << 8);
+      p += 4;
+      if((len ^ 0xFFFF) !== nlen || p + len > src.length) throw szBad('Deflate');
+      out.room(len); out.a.set(src.subarray(p, p + len), out.n); out.n += len; p += len;
+    } else if(type === 1 || type === 2){
+      let hl, hd;
+      if(type === 1){
+        if(!fixL){
+          const l = new Uint8Array(288);
+          l.fill(8, 0, 144); l.fill(9, 144, 256); l.fill(7, 256, 280); l.fill(8, 280, 288);
+          fixL = infTable(l, 288);
+          fixD = infTable(new Uint8Array(32).fill(5), 32);
+        }
+        hl = fixL; hd = fixD;
+      } else {
+        const nl = bits(5) + 257, nd = bits(5) + 1, nc = bits(4) + 4;
+        const cl = new Uint8Array(19);
+        for(let i = 0; i < nc; i++) cl[INF_CLORDER[i]] = bits(3);
+        const hc = infTable(cl, 19);
+        const lens = new Uint8Array(nl + nd);
+        for(let i = 0; i < nl + nd;){
+          const s = sym(hc);
+          if(s < 16) lens[i++] = s;
+          else {
+            let rep, v = 0;
+            if(s === 16){ if(!i) throw szBad('Deflate'); v = lens[i - 1]; rep = 3 + bits(2); }
+            else if(s === 17) rep = 3 + bits(3);
+            else rep = 11 + bits(7);
+            if(i + rep > nl + nd) throw szBad('Deflate');
+            while(rep--) lens[i++] = v;
+          }
+        }
+        hl = infTable(lens.subarray(0, nl), nl);
+        hd = infTable(lens.subarray(nl), nd);
+      }
+      for(;;){
+        const s = sym(hl);
+        if(s < 256){ if(out.n >= out.a.length) out.room(1); out.a[out.n++] = s; continue; }
+        if(s === 256) break;
+        const li = s - 257;
+        if(li >= 29) throw szBad('Deflate');
+        const len = lbase[li] + (lext[li] ? bits(lext[li]) : 0);
+        const ds = sym(hd);
+        if(ds >= ndist) throw szBad('Deflate');
+        const dist = INF_DBASE[ds] + (INF_DEXT[ds] ? bits(INF_DEXT[ds]) : 0);
+        if(dist > out.n) throw szBad('Deflate');
+        out.room(len);
+        const a = out.a;
+        let o = out.n, f = o - dist;
+        if(dist >= len){ a.copyWithin(o, f, f + len); o += len; }
+        else for(let k = 0; k < len; k++) a[o++] = a[f++];
+        out.n = o;
+      }
+    } else throw szBad('Deflate');
+    if(fin) break;
+  }
+  const r = out.done();
+  return r.length > outSize ? r.subarray(0, outSize) : r;
+}
+
+/* ── 실행 파일 보정 필터(BCJ 계열) ───────────────────────────
+   압축 전에 「상대 주소 → 절대 주소」로 바꿔 둔 것을 되돌린다. LZMA SDK Bra.c·Bra86.c·BraIA64.c 를 따랐다.
+   각 함수는 data[s .. s+size) 를 제자리에서 바꾸고 「처리한 바이트 수」를 돌려준다
+   (끝의 몇 바이트는 다음 덩이와 이어 봐야 해서 남겨 둔다). */
+const X86_ALLOWED = [1, 1, 1, 0, 1, 0, 0, 0], X86_BITNUM = [0, 1, 2, 2, 3, 3, 3, 3];
+const t86 = b => ((b + 1) & 0xFE) === 0;
+function convX86(d, s, size, ip, st){
+  if(size < 5) return 0;
+  let pos = 0, prevPosT = -1, prevMask = st.prevMask & 7;
+  ip += 5;
+  const limit = size - 4;
+  for(;;){
+    let p = pos;
+    while(p < limit && (d[s + p] & 0xFE) !== 0xE8) p++;
+    pos = p;
+    if(p >= limit) break;
+    prevPosT = pos - prevPosT;
+    if(prevPosT > 3) prevMask = 0;
+    else {
+      prevMask = (prevMask << (prevPosT - 1)) & 7;
+      if(prevMask !== 0){
+        const b = d[s + p + 4 - X86_BITNUM[prevMask]];
+        if(!X86_ALLOWED[prevMask] || t86(b)){
+          prevPosT = pos; prevMask = ((prevMask << 1) & 7) | 1; pos++;
+          continue;
+        }
+      }
+    }
+    prevPosT = pos;
+    const q = s + p;
+    if(t86(d[q + 4])){
+      let src = ((d[q + 4] << 24) | (d[q + 3] << 16) | (d[q + 2] << 8) | d[q + 1]) >>> 0;
+      let dest;
+      for(;;){
+        dest = (src - (ip + pos)) >>> 0;
+        if(prevMask === 0) break;
+        const idx = X86_BITNUM[prevMask] * 8;
+        if(!t86((dest >>> (24 - idx)) & 0xFF)) break;
+        src = (dest ^ ((1 << (32 - idx)) - 1)) >>> 0;
+      }
+      d[q + 4] = (~(((dest >>> 24) & 1) - 1)) & 0xFF;
+      d[q + 3] = (dest >>> 16) & 0xFF; d[q + 2] = (dest >>> 8) & 0xFF; d[q + 1] = dest & 0xFF;
+      pos += 5;
+    } else {
+      prevMask = ((prevMask << 1) & 7) | 1;
+      pos++;
+    }
+  }
+  prevPosT = pos - prevPosT;
+  st.prevMask = prevPosT > 3 ? 0 : ((prevMask << (prevPosT - 1)) & 7);
+  return pos;
+}
+function convARM(d, s, size, ip){
+  if(size < 4) return 0;
+  size -= 4; ip += 8;
+  let i;
+  for(i = 0; i <= size; i += 4){
+    const q = s + i;
+    if(d[q + 3] === 0xEB){
+      const src = ((d[q + 2] << 16) | (d[q + 1] << 8) | d[q]) * 4;
+      const dest = ((src - (ip + i)) >>> 0) >>> 2;
+      d[q + 2] = (dest >>> 16) & 0xFF; d[q + 1] = (dest >>> 8) & 0xFF; d[q] = dest & 0xFF;
+    }
+  }
+  return i;
+}
+function convARMT(d, s, size, ip){
+  if(size < 4) return 0;
+  size -= 4; ip += 4;
+  let i;
+  for(i = 0; i <= size; i += 2){
+    const q = s + i;
+    if((d[q + 1] & 0xF8) === 0xF0 && (d[q + 3] & 0xF8) === 0xF8){
+      const src = (((d[q + 1] & 7) << 19) | (d[q] << 11) | ((d[q + 3] & 7) << 8) | d[q + 2]) * 2;
+      const dest = ((src - (ip + i)) >>> 0) >>> 1;
+      d[q + 1] = 0xF0 | ((dest >>> 19) & 7); d[q] = (dest >>> 11) & 0xFF;
+      d[q + 3] = 0xF8 | ((dest >>> 8) & 7); d[q + 2] = dest & 0xFF;
+      i += 2;
+    }
+  }
+  return i;
+}
+function convPPC(d, s, size, ip){
+  if(size < 4) return 0;
+  size -= 4;
+  let i;
+  for(i = 0; i <= size; i += 4){
+    const q = s + i;
+    if((d[q] >>> 2) === 0x12 && (d[q + 3] & 3) === 1){
+      const src = (((d[q] & 3) << 24) | (d[q + 1] << 16) | (d[q + 2] << 8) | (d[q + 3] & ~3)) >>> 0;
+      const dest = (src - (ip + i)) >>> 0;
+      d[q] = 0x48 | ((dest >>> 24) & 3); d[q + 1] = (dest >>> 16) & 0xFF; d[q + 2] = (dest >>> 8) & 0xFF;
+      d[q + 3] = (d[q + 3] & 3) | (dest & 0xFC);
+    }
+  }
+  return i;
+}
+function convSPARC(d, s, size, ip){
+  if(size < 4) return 0;
+  size -= 4;
+  let i;
+  for(i = 0; i <= size; i += 4){
+    const q = s + i;
+    if((d[q] === 0x40 && (d[q + 1] & 0xC0) === 0) || (d[q] === 0x7F && (d[q + 1] & 0xC0) === 0xC0)){
+      let src = ((d[q] << 24) | (d[q + 1] << 16) | (d[q + 2] << 8) | d[q + 3]) >>> 0;
+      src = (src * 4) % 4294967296;
+      let dest = ((src - (ip + i)) >>> 0) >>> 2;
+      dest = (((((0 - ((dest >>> 22) & 1)) << 22) & 0x3FFFFFFF) | (dest & 0x3FFFFF) | 0x40000000)) >>> 0;
+      d[q] = dest >>> 24; d[q + 1] = (dest >>> 16) & 0xFF; d[q + 2] = (dest >>> 8) & 0xFF; d[q + 3] = dest & 0xFF;
+    }
+  }
+  return i;
+}
+const IA64_BRANCH = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 6, 6, 0, 0, 7, 7, 4, 4, 0, 0, 4, 4, 0, 0];
+function convIA64(d, s, size, ip){
+  if(size < 16) return 0;
+  size -= 16;
+  let i;
+  for(i = 0; i <= size; i += 16){
+    const mask = IA64_BRANCH[d[s + i] & 0x1F];
+    let bitPos = 5;
+    for(let slot = 0; slot < 3; slot++, bitPos += 41){
+      if(((mask >>> slot) & 1) === 0) continue;
+      const bytePos = bitPos >>> 3, bitRes = BigInt(bitPos & 7);
+      let ins = 0n;
+      for(let j = 0; j < 6; j++) ins |= BigInt(d[s + i + j + bytePos]) << BigInt(8 * j);
+      let norm = ins >> bitRes;
+      if(((norm >> 37n) & 0xFn) === 5n && ((norm >> 9n) & 7n) === 0n){
+        let src = Number((norm >> 13n) & 0xFFFFFn);
+        src |= Number((norm >> 36n) & 1n) << 20;
+        src = (src << 4) >>> 0;
+        let dest = ((src - (ip + i)) >>> 0) >>> 4;
+        norm &= ~(0x8FFFFFn << 13n);
+        norm |= BigInt(dest & 0xFFFFF) << 13n;
+        norm |= BigInt(dest & 0x100000) << 16n;
+        ins &= (1n << bitRes) - 1n;
+        ins |= norm << bitRes;
+        for(let j = 0; j < 6; j++) d[s + i + j + bytePos] = Number((ins >> BigInt(8 * j)) & 0xFFn);
+      }
+    }
+  }
+  return i;
+}
+/* ARM64 — 7-Zip 23 에 새로 들어온 필터. BL(분기)과 ADRP(주소) 두 명령만 고친다 */
+function convARM64(d, s, size, ip){
+  size &= ~3;
+  const flag = 1 << 20, mask = (1 << 24) - (flag << 1);
+  for(let i = 0; i < size; i += 4){
+    const q = s + i;
+    let v = (d[q] | (d[q + 1] << 8) | (d[q + 2] << 16) | (d[q + 3] << 24)) >>> 0;
+    const pc = (ip + i) >>> 0;
+    if((((v - 0x94000000) >>> 0) & 0xfc000000) === 0){
+      v = ((((v - (pc >>> 2)) >>> 0) & 0x03ffffff) | 0x94000000) >>> 0;
+    } else {
+      v = (v - 0x90000000) >>> 0;
+      if((v & 0x9f000000) !== 0) continue;
+      v = (v + flag) >>> 0;
+      if(v & mask) continue;
+      let z = ((v & 0xffffffe0) | (v >>> 26)) >>> 0;
+      const c = ((pc >>> 9) & ~7) >>> 0;
+      z = (z - c) >>> 0;
+      v = ((v & 0x1f) | 0x90000000 | (z << 26) | (0x00ffffe0 & (((z & ((flag << 1) - 1)) - flag) >>> 0))) >>> 0;
+    }
+    d[q] = v & 0xFF; d[q + 1] = (v >>> 8) & 0xFF; d[q + 2] = (v >>> 16) & 0xFF; d[q + 3] = v >>> 24;
+  }
+  return size;
+}
+function convSwap(unit){
+  return (d, s, size) => {
+    size -= size % unit;
+    for(let i = 0; i < size; i += unit){
+      const q = s + i;
+      if(unit === 2){ const t = d[q]; d[q] = d[q + 1]; d[q + 1] = t; }
+      else { let t = d[q]; d[q] = d[q + 3]; d[q + 3] = t; t = d[q + 1]; d[q + 1] = d[q + 2]; d[q + 2] = t; }
+    }
+    return size;
+  };
+}
+
+/* 필터를 흐름으로 — 덩이를 받아 바꾸고, 다 못 바꾼 끝부분은 다음 덩이 앞에 붙인다 */
+class FilterStream {
+  constructor(input, conv, outSize, ip){
+    this.input = input; this.conv = conv; this.left = outSize;
+    this.ip = ip || 0; this.st = {prevMask: 0};
+    this.buf = new Uint8Array(1 << 20); this.start = 0; this.done = 0; this.end = 0; this.eof = false;
+  }
+  read(n){
+    if(this.left <= 0) return new Uint8Array(0);
+    if(this.done === this.start){
+      /* 남은(아직 못 바꾼) 몇 바이트를 앞으로 당기고 새로 채운다 */
+      const b = this.buf;
+      b.copyWithin(0, this.start, this.end);
+      this.end -= this.start; this.start = this.done = 0;
+      while(this.end < b.length && !this.eof){
+        const c = this.input.read(b.length - this.end);
+        if(!c.length){ this.eof = true; break; }
+        b.set(c, this.end); this.end += c.length;
+      }
+      if(this.end === 0) return new Uint8Array(0);
+      let k = this.conv(b, 0, this.end, this.ip, this.st);
+      if(this.eof) k = this.end;                // 끝에 남은 몇 바이트는 그대로 내보낸다
+      this.ip = (this.ip + k) >>> 0;
+      this.done = k;
+      if(k === 0) throw szBad('필터');
+    }
+    const a = this.start, e = Math.min(this.done, a + n, a + this.left);
+    this.start = e; this.left -= e - a;
+    return this.buf.subarray(a, e);
+  }
+}
+/* Delta — 「distance 바이트 앞 값과의 차이」로 적어 둔 것을 되돌린다 */
+class DeltaStream {
+  constructor(input, props, outSize){
+    this.input = input; this.dist = (props && props.length ? props[0] : 0) + 1;
+    this.hist = new Uint8Array(256); this.hp = 0; this.left = outSize;
+  }
+  read(n){
+    /* 받은 덩이는 윗 흐름(LZMA 사전 등)의 것이라 제자리에서 바꾸면 안 된다 — 복사해서 바꾼다 */
+    const c = this.input.read(Math.min(n, this.left, 1 << 20)).slice();
+    const h = this.hist, dist = this.dist;
+    let hp = this.hp;
+    for(let i = 0; i < c.length; i++){
+      const v = (c[i] + h[hp]) & 0xFF;
+      c[i] = v; h[hp] = v;
+      if(++hp === dist) hp = 0;
+    }
+    this.hp = hp; this.left -= c.length;
+    return c;
+  }
+}
+/* 크기만 자르는 흐름(저장 방식) */
+class LimitStream {
+  constructor(input, size){ this.input = input; this.left = size; }
+  read(n){
+    if(this.left <= 0) return new Uint8Array(0);
+    const c = this.input.read(Math.min(n, this.left));
+    this.left -= c.length;
+    return c;
+  }
+}
+
+/* ── BCJ2 — 입력 4개(본문·호출 주소·점프 주소·범위 부호) ────────
+   x86 의 E8(call)·E9(jmp)·0F 8x(조건 점프) 뒤 4바이트 주소를 따로 떼어 압축한 것을 다시 끼운다.
+   「이 자리가 정말 주소였나」는 범위 부호기가 한 비트로 알려 준다(LZMA SDK Bcj2Dec). */
+class Bcj2Stream {
+  constructor(ins, outSize){
+    this.main = ins[0]; this.call = new ByteReader(ins[1]); this.jump = new ByteReader(ins[2]);
+    this.rcIn = new ByteReader(ins[3]);
+    this.probs = new Uint16Array(258).fill(1024);
+    this.range = 0xFFFFFFFF; this.code = 0;
+    for(let i = 0; i < 5; i++){
+      const b = this.rcIn.byte();
+      if(b < 0) throw szBad('BCJ2');
+      this.code = ((this.code << 8) | b) >>> 0;
+    }
+    this.left = outSize; this.total = outSize; this.outPos = 0;
+    this.mb = new Uint8Array(0); this.mp = 0; this.prev = 0;
+    this.pend = new Uint8Array(4); this.pn = 0; this.pp = 0;
+    this.out = new Uint8Array(1 << 20);
+  }
+  bit(i){
+    const p = this.probs[i], bound = (this.range >>> 11) * p;
+    let b;
+    if(this.code < bound){ this.range = bound; this.probs[i] = p + ((2048 - p) >>> 5); b = 0; }
+    else { this.range -= bound; this.code -= bound; this.probs[i] = p - (p >>> 5); b = 1; }
+    if(this.range < 16777216){
+      const c = this.rcIn.byte();
+      if(c < 0) throw szBad('BCJ2');
+      this.range *= 256; this.code = this.code * 256 + c;
+    }
+    return b;
+  }
+  read(n){
+    const want = Math.min(n, this.left, this.out.length);
+    const out = this.out;
+    let o = 0;
+    while(o < want){
+      if(this.pp < this.pn){ out[o++] = this.pend[this.pp++]; continue; }
+      if(this.mp >= this.mb.length){
+        this.mb = this.main.read(1 << 20); this.mp = 0;
+        if(!this.mb.length) throw new ZErr('BCJ2 자료가 중간에 끝났습니다.');
+      }
+      /* 주소 후보(E8·E9·0F 8x)가 나올 때까지는 그대로 옮긴다 */
+      const mb = this.mb;
+      let mp = this.mp, prev = this.prev, b = 0, hit = false;
+      while(mp < mb.length && o < want){
+        b = mb[mp++];
+        out[o++] = b; this.outPos++;
+        if((b & 0xFE) === 0xE8 || (prev === 0x0F && (b & 0xF0) === 0x80)){ hit = true; break; }
+        prev = b;
+      }
+      this.mp = mp;
+      if(!hit){ this.prev = prev; continue; }
+      if(this.outPos === this.total){ this.prev = b; break; }      // 맨 끝 바이트면 비트를 읽지 않는다
+      const idx = b === 0xE8 ? prev : (b === 0xE9 ? 256 : 257);
+      if(this.bit(idx) === 0){ this.prev = b; continue; }
+      const r = b === 0xE8 ? this.call : this.jump;
+      let src = 0;
+      for(let k = 0; k < 4; k++){
+        const c = r.byte();
+        if(c < 0) throw szBad('BCJ2');
+        src = ((src << 8) | c) >>> 0;
+      }
+      const dest = (src - (this.outPos + 4)) >>> 0;
+      this.pend[0] = dest & 0xFF; this.pend[1] = (dest >>> 8) & 0xFF;
+      this.pend[2] = (dest >>> 16) & 0xFF; this.pend[3] = dest >>> 24;
+      this.pn = 4; this.pp = 0;
+      this.outPos += 4;
+      this.prev = dest >>> 24;
+    }
+    this.left -= o;
+    return out.subarray(0, o);
+  }
+}
+
+/* ── 방식 번호(코덱 ID) ─────────────────────────────────── */
+const SZ_METHODS = {
+  '00': 'Copy', '21': 'LZMA2', '030101': 'LZMA', '030401': 'PPMd', '040108': 'Deflate', '040109': 'Deflate64',
+  '040202': 'BZip2', '0303011b': 'BCJ2', '03030103': 'BCJ', '03030205': 'PPC', '03030401': 'IA64',
+  '03030501': 'ARM', '03030701': 'ARMT', '03030805': 'SPARC', '04': 'BCJ', '05': 'PPC', '06': 'IA64',
+  '07': 'ARM', '08': 'ARMT', '09': 'SPARC', '0a': 'ARM64', '0b': 'RISCV', '03': 'Delta',
+  '020302': 'Swap2', '020304': 'Swap4', '06f10701': 'AES-256',
+  '04f71101': 'Zstandard', '04f71102': 'Brotli', '04f71104': 'LZ4', '04f71105': 'LZ5', '04f71106': 'Lizard',
+  '040110': 'ZIP 재압축', '040301': 'Z', '040305': 'LZMA86', '040405': 'Rar', '06f10101': 'ZipCrypto',
+  '06f10303': 'AES-128 (zip)', '06f10701ff': '?'
+};
+const SZ_CAN = new Set(['Copy', 'LZMA2', 'LZMA', 'PPMd', 'Deflate', 'Deflate64', 'BZip2', 'BCJ2', 'BCJ', 'PPC',
+  'IA64', 'ARM', 'ARMT', 'SPARC', 'ARM64', 'Delta', 'Swap2', 'Swap4', 'AES-256']);
+function szMethodName(id){ return SZ_METHODS[id] || ('알 수 없는 방식(' + id + ')'); }
+
+/* 코더 하나를 흐름으로 만든다. ins 는 입력 흐름들, props 는 속성 바이트 */
+async function szMakeCoder(name, props, ins, outSize, ctx){
+  const one = () => ins[0];
+  switch(name){
+    case 'Copy': return new LimitStream(one(), outSize);
+    case 'LZMA': return new LzmaStream(readAll(one()), props, outSize);
+    case 'LZMA2': return new Lzma2Stream(readAll(one()), props, outSize);
+    case 'PPMd': return new PpmdStream(readAll(one()), props, outSize);
+    case 'Deflate': return new MemIn(inflate7z(readAll(one()), outSize, false));
+    case 'Deflate64': return new MemIn(inflate7z(readAll(one()), outSize, true));
+    case 'BZip2': return new MemIn(bunzip2(readAll(one()), false, outSize));
+    case 'BCJ2': return new Bcj2Stream(ins, outSize);
+    case 'Delta': return new DeltaStream(one(), props, outSize);
+    case 'AES-256': return new MemIn((await ctx.aes(props, readAll(one()))).subarray(0, outSize));
+  }
+  const conv = {BCJ: convX86, ARM: convARM, ARMT: convARMT, PPC: convPPC, SPARC: convSPARC,
+    IA64: convIA64, ARM64: convARM64, Swap2: convSwap(2), Swap4: convSwap(4)}[name];
+  if(!conv) throw new ZErr(name + ' 방식은 이 도구로 풀 수 없습니다.');
+  /* 7-Zip 23 은 ARM64 등에 「시작 주소」 4바이트를 속성으로 붙일 수 있다 */
+  const ip = props && props.length >= 4 ? ((props[0] | (props[1] << 8) | (props[2] << 16) | (props[3] << 24)) >>> 0) : 0;
+  return new FilterStream(one(), conv, outSize, ip);
+}
+
+/* ── 7z 머리말 읽기 ─────────────────────────────────────────
+   파일 구조:  [서명 머리 32바이트][압축 자료(폴더들)…][머리말]
+     서명 머리 : '7z\xBC\xAF\x27\x1C' · 판 · 뒤 20바이트의 CRC · 머리말 위치/크기/CRC
+     머리말    : 대개 그 자체가 LZMA 로 압축돼 있다(kEncodedHeader) — 암호를 건 묶음(-mhe)이면
+                 머리말도 AES 로 잠겨 있어 암호 없이는 파일 이름조차 볼 수 없다.
+   숫자는 「첫 바이트의 윗 비트 수 = 뒤에 붙는 바이트 수」인 가변 길이(7zFormat.txt 의 NUMBER). */
+const SZ_SIG = [0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C];
+
+class SzBuf {
+  constructor(b){ this.b = b; this.p = 0; }
+  need(k){ if(this.p + k > this.b.length) throw szBad('7z 머리말'); }
+  byte(){ this.need(1); return this.b[this.p++]; }
+  bytes(k){ this.need(k); const r = this.b.subarray(this.p, this.p + k); this.p += k; return r; }
+  u32(){ this.need(4); const v = le32(this.b, this.p); this.p += 4; return v; }
+  u64(){ this.need(8); const v = le64(this.b, this.p); this.p += 8; return v; }
+  num(){
+    const first = this.byte();
+    let mask = 0x80, v = 0;
+    for(let i = 0; i < 8; i++){
+      if((first & mask) === 0) return v + (first & (mask - 1)) * Math.pow(2, 8 * i);
+      v += this.byte() * Math.pow(2, 8 * i);
+      mask >>>= 1;
+    }
+    return v;
+  }
+  /* 개수 — 터무니없는 값이면 깨진 머리말(또는 틀린 암호)이다 */
+  count(max){
+    const v = this.num();
+    if(v > (max || 1e7)) throw szBad('7z 머리말');
+    return v;
+  }
+  bits(n){
+    const out = new Array(n);
+    let b = 0, m = 0;
+    for(let i = 0; i < n; i++){
+      if(m === 0){ b = this.byte(); m = 0x80; }
+      out[i] = (b & m) !== 0; m >>>= 1;
+    }
+    return out;
+  }
+  /* 「전부 있음」 한 바이트 또는 비트 목록 */
+  defined(n){
+    const all = this.byte();
+    return all ? new Array(n).fill(true) : this.bits(n);
+  }
+  digests(n){
+    const def = this.defined(n), crc = new Array(n).fill(undefined);
+    for(let i = 0; i < n; i++) if(def[i]) crc[i] = this.u32();
+    return crc;
+  }
+  skipData(){ const k = this.num(); this.bytes(k); }
+}
+
+function szHex(b){ let s = ''; for(const x of b) s += (x < 16 ? '0' : '') + x.toString(16); return s; }
+
+class SzArchive {
+  /* parts: [{name, file}] — 분할 압축(.7z.001 …)은 이름 순서대로 이어 붙이면 원래 파일이 된다 */
+  constructor(parts){
+    this.parts = parts;
+    this.blob = new Blob(parts.map(p => p.file));
+    this.entries = []; this.folders = [];
+    this.encryptedHeaders = false; this.keyCache = new Map();
+  }
+  async read(off, len){
+    if(off + len > this.blob.size) throw new ZErr(this.shortMsg());
+    return new Uint8Array(await this.blob.slice(off, off + len).arrayBuffer());
+  }
+  shortMsg(){
+    return this.parts.length > 1 || /\.7z\.\d{3}$/i.test(this.parts[0].name)
+      ? '파일이 끝까지 없습니다 — 분할 조각(.7z.001 · .002 …)이 빠졌거나 덜 받은 조각이 있습니다. 조각을 모두 함께 넣어 주세요.'
+      : '파일이 끝까지 없습니다 — 내려받다 만 파일이거나, 분할 압축의 한 조각일 수 있습니다.';
+  }
+
+  /* 서명 머리 찾기 — 보통 맨 앞, 자동 압축 풀림(.exe)이면 실행 코드 뒤에 붙어 있다 */
+  async findStart(){
+    const head = await this.read(0, Math.min(this.blob.size, 32));
+    if(this.sigAt(head, 0) && this.startOk(head, 0)) return 0;
+    const lim = Math.min(this.blob.size, 8 * 1048576);
+    const buf = await this.read(0, lim);
+    for(let i = 1; i + 32 <= buf.length; i++){
+      if(buf[i] !== 0x37 || !this.sigAt(buf, i)) continue;
+      if(this.startOk(buf, i)) return i;
+    }
+    return -1;
+  }
+  sigAt(b, i){ for(let k = 0; k < 6; k++) if(b[i + k] !== SZ_SIG[k]) return false; return b.length >= i + 32; }
+  startOk(b, i){ return crc32(b.subarray(i + 12, i + 32), 0) === le32(b, i + 8); }
+
+  async open(pw){
+    this.pw = pw || '';
+    if(this.blob.size < 32) throw new ZErr('7z 파일이 아닙니다(너무 짧습니다).');
+    const base = await this.findStart();
+    if(base < 0){
+      const h = await this.read(0, 32);
+      if(this.sigAt(h, 0)) throw new ZErr('7z 머리가 손상됐습니다(머리 검사값이 맞지 않습니다).');
+      throw new ZErr('7z 파일이 아닙니다(파일 머리가 7z 가 아닙니다).');
+    }
+    this.sfx = base > 0;
+    const h = await this.read(base, 32);
+    this.ver = h[6] + '.' + h[7];
+    if(h[6] !== 0) throw new ZErr('더 새로운 7z 판(' + this.ver + ')이라 풀 수 없습니다.');
+    const nextOff = le64(h, 12), nextSize = le64(h, 20), nextCrc = le32(h, 28);
+    this.dataBase = base + 32;
+    if(nextSize === 0){ this.entries = []; this.folders = []; return; }   // 빈 묶음
+    if(nextSize > 256 * 1048576) throw szBad('7z 머리말');
+    if(this.dataBase + nextOff + nextSize > this.blob.size) throw new ZErr(this.shortMsg());
+    this.extraTail = this.blob.size - (this.dataBase + nextOff + nextSize);
+    let hdr = await this.read(this.dataBase + nextOff, nextSize);
+    if(crc32(hdr, 0) !== nextCrc) throw new ZErr('7z 머리말이 손상됐습니다(검사값이 맞지 않습니다).');
+
+    for(let guard = 0; guard < 4; guard++){
+      const r = new SzBuf(hdr);
+      const t = r.byte();
+      if(t === 0x01){ this.parseHeader(r); return; }
+      if(t !== 0x17) throw szBad('7z 머리말');
+      /* 압축(·암호)된 머리말 — 폴더 하나를 풀면 진짜 머리말이 나온다 */
+      const si = this.readStreamsInfo(r);
+      if(!si.folders.length) throw szBad('7z 머리말');
+      const fo = si.folders[0];
+      if(fo.encrypted) this.encryptedHeaders = true;
+      let plain;
+      try {
+        plain = await szDecodeFolder(this, si, 0);
+      } catch(e){
+        if(e instanceof SzNeedPassword) throw e;
+        if(fo.encrypted) throw new SzBadPassword('암호가 다릅니다');
+        throw e;
+      }
+      if(fo.crc !== undefined && crc32(plain, 0) !== fo.crc){
+        if(fo.encrypted) throw new SzBadPassword('암호가 다릅니다');
+        throw new ZErr('7z 머리말이 손상됐습니다(검사값이 맞지 않습니다).');
+      }
+      hdr = plain;
+    }
+    throw szBad('7z 머리말');
+  }
+
+  /* ── StreamsInfo: 압축 자료 조각(PackInfo)·폴더(UnpackInfo)·폴더 안 파일 나누기(SubStreamsInfo) ── */
+  readStreamsInfo(r){
+    const si = {packPos: 0, packSizes: [], folders: [], subSizes: null, subCrcs: null};
+    for(;;){
+      const t = r.byte();
+      if(t === 0x00) break;
+      if(t === 0x06){                                   // PackInfo
+        si.packPos = r.num();
+        const n = r.count();
+        for(;;){
+          const u = r.byte();
+          if(u === 0x00) break;
+          if(u === 0x09){ for(let i = 0; i < n; i++) si.packSizes.push(r.num()); }
+          else if(u === 0x0A) r.digests(n);
+          else r.skipData();
+        }
+      } else if(t === 0x07){                            // UnpackInfo
+        if(r.byte() !== 0x0B) throw szBad('7z 머리말');
+        const nf = r.count(1e6);
+        if(r.byte() !== 0) throw new ZErr('외부 자료를 가리키는 특수한 7z 라 풀 수 없습니다.');
+        for(let i = 0; i < nf; i++) si.folders.push(this.readFolder(r));
+        if(r.byte() !== 0x0C) throw szBad('7z 머리말');
+        for(const f of si.folders){
+          f.unpackSizes = [];
+          for(let k = 0; k < f.numOut; k++) f.unpackSizes.push(r.num());
+          f.size = f.unpackSizes[f.mainOut];
+        }
+        for(;;){
+          const u = r.byte();
+          if(u === 0x00) break;
+          if(u === 0x0A){ const c = r.digests(nf); si.folders.forEach((f, i) => { f.crc = c[i]; }); }
+          else r.skipData();
+        }
+      } else if(t === 0x08){                            // SubStreamsInfo
+        this.readSubStreams(r, si);
+      } else throw szBad('7z 머리말');
+    }
+    /* 폴더마다 쓰는 압축 조각의 위치 */
+    let pi = 0, off = 0;
+    const offs = [];
+    for(const s of si.packSizes){ offs.push(off); off += s; }
+    for(const f of si.folders){
+      f.packIdx = [];
+      for(let k = 0; k < f.packed.length; k++) f.packIdx.push(pi + k);
+      f.packOff = f.packIdx.map(i => offs[i]);
+      f.packLen = f.packIdx.map(i => si.packSizes[i]);
+      f.packTotal = f.packLen.reduce((a, b) => a + (b || 0), 0);
+      pi += f.packed.length;
+    }
+    if(pi > si.packSizes.length) throw szBad('7z 머리말');
+    if(!si.subSizes){                                  // SubStreamsInfo 가 없으면 폴더 하나 = 파일 하나
+      si.subSizes = si.folders.map(f => f.size);
+      si.subCrcs = si.folders.map(f => f.crc);
+      si.folders.forEach(f => { f.numStreams = 1; });
+    }
+    return si;
+  }
+  readFolder(r){
+    const nc = r.count(64);
+    if(nc < 1) throw szBad('7z 머리말');
+    const coders = [];
+    let numIn = 0, numOut = 0;
+    for(let i = 0; i < nc; i++){
+      const b = r.byte();
+      if(b & 0xC0) throw new ZErr('알 수 없는 7z 코더 표기라 풀 수 없습니다.');
+      const id = szHex(r.bytes(b & 0x0F));
+      let ni = 1, no = 1;
+      if(b & 0x10){ ni = r.count(64); no = r.count(64); }
+      const props = (b & 0x20) ? Uint8Array.from(r.bytes(r.count(1 << 16))) : new Uint8Array(0);
+      coders.push({id, name: szMethodName(id), numIn: ni, numOut: no, props, inBase: numIn, outBase: numOut});
+      numIn += ni; numOut += no;
+    }
+    if(numOut < 1 || numIn < 1) throw szBad('7z 머리말');
+    const bind = [];
+    for(let i = 0; i < numOut - 1; i++) bind.push({inIndex: r.num(), outIndex: r.num()});
+    const np = numIn - bind.length;
+    if(np < 1) throw szBad('7z 머리말');
+    const packed = [];
+    if(np === 1){
+      for(let i = 0; i < numIn; i++) if(!bind.some(b => b.inIndex === i)){ packed.push(i); break; }
+      if(!packed.length) throw szBad('7z 머리말');
+    } else for(let i = 0; i < np; i++) packed.push(r.num());
+    let mainOut = -1;
+    for(let i = 0; i < numOut; i++) if(!bind.some(b => b.outIndex === i)){ mainOut = i; break; }
+    if(mainOut < 0) throw szBad('7z 머리말');
+    const names = coders.map(c => c.name);
+    /* 보여 줄 이름 — 코더 순서는 만든 프로그램마다 달라서, 압축 방식을 앞에·필터를 뒤에 둔다 */
+    const COMP = ['LZMA2', 'LZMA', 'PPMd', 'BZip2', 'Deflate', 'Deflate64', 'Copy'];
+    const comp = [...new Set(names.filter(n => COMP.indexOf(n) >= 0).map(n => n === 'Copy' ? '저장' : n))];
+    const filt = names.filter(n => COMP.indexOf(n) < 0 && n !== 'AES-256');
+    return {
+      coders, bind, packed, numIn, numOut, mainOut,
+      encrypted: names.indexOf('AES-256') >= 0 || coders.some(c => c.id.startsWith('06f1')),
+      unsup: names.find(n => !SZ_CAN.has(n)) || null,
+      method: (comp.join('+') || '저장') + (filt.length ? ' + ' + filt.join('·') + ' 필터' : '')
+    };
+  }
+  readSubStreams(r, si){
+    const fs = si.folders;
+    fs.forEach(f => { f.numStreams = 1; });
+    let t;
+    for(;;){
+      t = r.byte();
+      if(t === 0x0D){ for(const f of fs) f.numStreams = r.count(); continue; }
+      if(t === 0x0A || t === 0x09 || t === 0x00) break;
+      r.skipData();
+    }
+    const sizes = [];
+    for(const f of fs){
+      if(f.numStreams === 0) continue;
+      let sum = 0;
+      if(t === 0x09) for(let k = 1; k < f.numStreams; k++){ const s = r.num(); sizes.push(s); sum += s; }
+      if(sum > f.size) throw szBad('7z 머리말');
+      sizes.push(f.size - sum);
+    }
+    if(t === 0x09) t = r.byte();
+    /* 검사값 — 파일 하나짜리 폴더가 이미 폴더 검사값을 가진 경우는 다시 적지 않는다 */
+    const crcs = [];
+    let unknown = 0;
+    for(const f of fs) if(!(f.numStreams === 1 && f.crc !== undefined)) unknown += f.numStreams;
+    let given = null;
+    for(;;){
+      if(t === 0x00) break;
+      if(t === 0x0A) given = r.digests(unknown);
+      else r.skipData();
+      t = r.byte();
+    }
+    let gi = 0;
+    for(const f of fs){
+      if(f.numStreams === 1 && f.crc !== undefined){ crcs.push(f.crc); continue; }
+      for(let k = 0; k < f.numStreams; k++) crcs.push(given ? given[gi++] : undefined);
+    }
+    si.subSizes = sizes; si.subCrcs = crcs;
+  }
+
+  /* ── Header ── */
+  parseHeader(r){
+    let si = null, files = null;
+    for(;;){
+      const t = r.byte();
+      if(t === 0x00) break;
+      if(t === 0x02){                                   // ArchiveProperties
+        for(;;){ const u = r.byte(); if(u === 0) break; r.skipData(); }
+      } else if(t === 0x03){ this.readStreamsInfo(r); }  // AdditionalStreamsInfo(쓰이지 않음)
+      else if(t === 0x04){ si = this.readStreamsInfo(r); }
+      else if(t === 0x05){ files = this.readFiles(r); }
+      else throw szBad('7z 머리말');
+    }
+    this.si = si || {packPos: 0, packSizes: [], folders: [], subSizes: [], subCrcs: []};
+    this.folders = this.si.folders;
+    this.buildEntries(files || {n: 0});
+  }
+  readFiles(r){
+    const n = r.count();
+    const F = {n, names: [], empty: new Array(n).fill(false), emptyFile: [], anti: [],
+               mtime: [], attr: [], ctime: []};
+    let numEmpty = 0;
+    for(;;){
+      const t = r.byte();
+      if(t === 0x00) break;
+      const size = r.num();
+      const end = r.p + size;
+      if(end > r.b.length) throw szBad('7z 머리말');
+      const sub = new SzBuf(r.b.subarray(r.p, end));
+      if(t === 0x0E){ F.empty = sub.bits(n); numEmpty = F.empty.filter(Boolean).length; }
+      else if(t === 0x0F){ F.emptyFile = sub.bits(numEmpty); }
+      else if(t === 0x10){ F.anti = sub.bits(numEmpty); }
+      else if(t === 0x11){
+        if(sub.byte() !== 0) throw new ZErr('외부 자료를 가리키는 특수한 7z 라 풀 수 없습니다.');
+        const b = sub.b;
+        let s = sub.p, cur = [];
+        for(let i = sub.p; i + 1 < b.length; i += 2){
+          const c = b[i] | (b[i + 1] << 8);
+          if(c === 0){ F.names.push(String.fromCharCode.apply(null, cur)); cur = []; }
+          else { cur.push(c); if(cur.length > 32768) throw szBad('7z 머리말'); }
+        }
+        void s;
+      } else if(t === 0x14 || t === 0x12){             // 고친 시각 · 만든 시각
+        const def = sub.defined(n);
+        if(sub.byte() !== 0) throw new ZErr('외부 자료를 가리키는 특수한 7z 라 풀 수 없습니다.');
+        const arr = t === 0x14 ? F.mtime : F.ctime;
+        for(let i = 0; i < n; i++) arr.push(def[i] ? sub.u64() : undefined);
+      } else if(t === 0x15){                            // 윈도우 속성
+        const def = sub.defined(n);
+        if(sub.byte() !== 0) throw new ZErr('외부 자료를 가리키는 특수한 7z 라 풀 수 없습니다.');
+        for(let i = 0; i < n; i++) F.attr.push(def[i] ? sub.u32() : undefined);
+      }
+      r.p = end;                                        // 나머지(접근 시각·주석·자리 채움 등)는 건너뛴다
+    }
+    return F;
+  }
+  buildEntries(F){
+    const si = this.si, fs = si.folders;
+    const entries = [];
+    let fi = 0, inF = 0, si_ = 0, ei = 0;
+    for(const f of fs){ f.files = []; }
+    for(let i = 0; i < F.n; i++){
+      const name = F.names[i] !== undefined ? F.names[i] : ('파일' + (i + 1));
+      const attr = F.attr[i];
+      const e = {uniName: name.replace(/\\/g, '/'), nameBytes: new Uint8Array(0), idx: i,
+                 usize: 0, csize: 0, attr: attr, date: null, encrypted: false, solid: false, unsup: null};
+      const ft = F.mtime[i];
+      if(ft){ const ms = ft / 10000 - 11644473600000; if(ms > -1e13 && ms < 1e14) e.date = new Date(ms); }
+      if(F.empty[i]){
+        const k = ei++;
+        e.emptyStream = true;
+        e.dir = !(F.emptyFile[k]) ;
+        if(F.anti[k]) e.anti = true;
+      } else {
+        if(inF === 0){
+          while(fi < fs.length && fs[fi].numStreams === 0) fi++;
+          if(fi >= fs.length) throw szBad('7z 머리말');
+        }
+        const f = fs[fi];
+        e.folder = fi; e.inFolder = inF;
+        e.usize = si.subSizes[si_]; e.crc = si.subCrcs[si_];
+        si_++;
+        if(inF === 0) e.csize = f.packTotal;
+        e.encrypted = f.encrypted;
+        e.solid = f.numStreams > 1;
+        e.unsup = f.unsup;
+        e.method = f.method;
+        f.files.push(e);
+        if(++inF >= f.numStreams){ fi++; inF = 0; }
+      }
+      if(attr !== undefined){
+        if(attr & 0x10) e.dir = true;
+        /* 유닉스에서 만든 묶음: 윗 16비트가 st_mode — 심볼릭 링크는 내용이 「가리키는 이름」 */
+        if((attr & 0x8000) && ((attr >>> 16) & 0xF000) === 0xA000) e.link = true;
+      }
+      if(e.dir){ e.usize = 0; }
+      if(e.encrypted) e.encLabel = 'AES-256';
+      if(!e.anti) entries.push(e);
+    }
+    this.entries = entries;
+  }
+  applyNames(mode){ return applyNamesOn(this, mode); }
+}
+
+/* ── 폴더 풀기 ─────────────────────────────────────────────
+   7z 의 「폴더」는 한 덩이로 압축된 자료다. 코더 여러 개가 사슬(또는 BCJ2 처럼 갈래)로 이어져 있다.
+     예) 기본 설정  : [압축 자료] → LZMA2 → 결과
+         실행 파일  : [압축 자료] → LZMA2 → BCJ → 결과
+         BCJ2       : [본문]→LZMA2 ┐
+                      [호출]→LZMA  ├→ BCJ2 → 결과
+                      [점프]→LZMA  │
+                      [범위 부호]──┘
+         암호       : [압축 자료] → AES → LZMA2 → …
+   코더마다 「입력 줄」 번호가 있고, 묶음 짝(bind pair)이 「이 입력 줄은 저 코더의 출력」을 알려 준다.
+   짝이 없는 입력 줄이 압축 자료 조각(packed stream)이다. */
+
+/* AES 열쇠 — 같은 소금·반복 횟수면 다시 만들지 않는다(2^19 번 SHA-256 이라 0.1~0.5초 걸린다) */
+async function szAesFor(arc, props, data){
+  if(!arc.pw) throw new SzNeedPassword('암호');
+  if(!props || props.length < 1) throw szBad('AES');
+  const b0 = props[0], cycles = b0 & 0x3F;
+  let salt = new Uint8Array(0), iv = new Uint8Array(16);
+  if(b0 & 0xC0){
+    if(props.length < 2) throw szBad('AES');
+    const b1 = props[1];
+    const saltSize = ((b0 >>> 7) & 1) + (b1 >>> 4), ivSize = ((b0 >>> 6) & 1) + (b1 & 0x0F);
+    if(props.length !== 2 + saltSize + ivSize) throw szBad('AES');
+    salt = props.subarray(2, 2 + saltSize);
+    iv.set(props.subarray(2 + saltSize, 2 + saltSize + ivSize));
+  }
+  const kk = cycles + ':' + szHex(salt) + ':' + arc.pw;
+  let key = arc.keyCache.get(kk);
+  if(!key){
+    key = await szAesKey(arc.pw, salt, cycles, () => sleep(0));
+    arc.keyCache.set(kk, key);
+  }
+  if(data.length % 16) throw szBad('AES');
+  return szAesDecrypt(key, iv, data);
+}
+
+/* 폴더 fi 의 결과 흐름을 만든다 */
+async function szFolderStream(arc, si, fi){
+  const f = si.folders[fi];
+  if(f.unsup) throw new ZErr(f.unsup + ' 방식은 이 도구로 풀 수 없습니다.');
+  const packs = [];
+  for(let k = 0; k < f.packed.length; k++){
+    const off = arc.dataBase + si.packPos + f.packOff[k];
+    packs.push(await arc.read(off, f.packLen[k]));
+  }
+  const ctx = {aes: (props, data) => szAesFor(arc, props, data)};
+  const seen = new Set();
+  async function build(outIdx){
+    const ci = f.coders.findIndex(c => outIdx >= c.outBase && outIdx < c.outBase + c.numOut);
+    if(ci < 0 || seen.has(ci)) throw szBad('7z 머리말');
+    seen.add(ci);
+    const c = f.coders[ci];
+    if(c.numOut !== 1) throw new ZErr('출력이 여러 개인 코더(' + c.name + ')는 풀 수 없습니다.');
+    const ins = [];
+    for(let j = 0; j < c.numIn; j++){
+      const inIdx = c.inBase + j;
+      const bp = f.bind.find(b => b.inIndex === inIdx);
+      if(bp) ins.push(await build(bp.outIndex));
+      else {
+        const k = f.packed.indexOf(inIdx);
+        if(k < 0) throw szBad('7z 머리말');
+        ins.push(new MemIn(packs[k]));
+      }
+    }
+    return szMakeCoder(c.name, c.props, ins, f.unpackSizes[outIdx], ctx);
+  }
+  return build(f.mainOut);
+}
+/* 폴더를 통째로 — 압축된 머리말을 풀 때 */
+async function szDecodeFolder(arc, si, fi){
+  const st = await szFolderStream(arc, si, fi);
+  const f = si.folders[fi];
+  const out = new Uint8Array(f.size);
+  let n = 0;
+  while(n < f.size){
+    const c = st.read(f.size - n);
+    if(!c.length) throw new ZErr('7z 머리말이 중간에 끝났습니다.');
+    out.set(c, n); n += c.length;
+  }
+  return out;
+}
+
+/* ── 고른 파일 꺼내기 ─────────────────────────────────────
+   같은 폴더(통압축)에 든 파일은 앞에서부터 차례로 풀어야 뒤 파일이 나온다.
+   그래서 폴더별로 「고른 것 중 가장 뒤 파일」까지만 풀고, 고르지 않은 앞 파일은 흘려보낸다. */
+class SzExtractor {
+  constructor(arc, pw){
+    this.arc = arc;
+    if(pw !== undefined) arc.pw = pw || '';
+  }
+  async extract(selected, onOne, onProgress){
+    const arc = this.arc;
+    const sel = new Set(selected);
+    const byFolder = new Map();
+    for(const e of selected){
+      if(e.folder === undefined){
+        /* 빈 파일·폴더·바로가기 대상이 없는 항목 */
+        await onOne(e, {data: new Uint8Array(0), ok: true});
+        continue;
+      }
+      const cur = byFolder.get(e.folder);
+      if(cur === undefined || e.inFolder > cur) byFolder.set(e.folder, e.inFolder);
+    }
+    let total = 0, done = 0;
+    for(const [fi, last] of byFolder){
+      const fo = arc.folders[fi];
+      for(let k = 0; k <= last; k++) total += fo.files[k].usize;
+    }
+    const order = [...byFolder.keys()].sort((a, b) => a - b);
+    for(const fi of order){
+      const fo = arc.folders[fi], last = byFolder.get(fi);
+      let k = 0;
+      try {
+        if(fo.encrypted && !arc.pw) throw new SzNeedPassword('암호');
+        const st = await szFolderStream(arc, arc.si, fi);
+        let tick = 0;
+        for(; k <= last; k++){
+          const e = fo.files[k], size = e.usize, keep = sel.has(e);
+          const buf = keep ? new Uint8Array(size) : null;
+          let got = 0, crc = 0;
+          while(got < size){
+            const c = st.read(Math.min(size - got, 1 << 20));
+            if(!c.length) throw new ZErr('자료가 중간에 끝났습니다(손상된 파일).');
+            if(keep) buf.set(c, got);
+            crc = crc32(c, crc);
+            got += c.length; done += c.length; tick += c.length;
+            if(tick >= (4 << 20)){ tick = 0; if(onProgress) await onProgress(done, total, e); }
+          }
+          const ok = e.crc === undefined || crc === e.crc;
+          if(!ok && fo.encrypted && k === 0) throw new SzBadPassword('암호가 다릅니다');
+          if(keep){
+            await onOne(e, {data: buf, ok, err: ok ? null
+              : (fo.encrypted ? '암호가 다르거나 자료가 손상됐습니다.' : '검사값(CRC)이 맞지 않습니다(손상된 파일).')});
+          }
+          if(onProgress) await onProgress(done, total, e);
+        }
+      } catch(ex){
+        if(ex instanceof SzNeedPassword || ex instanceof SzBadPassword) throw ex;
+        /* 암호 묶음에서 풀기가 깨지면 거의 언제나 암호가 틀린 것이다(7z 에는 암호 확인값이 없다) */
+        if(fo.encrypted && k === 0) throw new SzBadPassword('암호가 다릅니다');
+        const msg = ex instanceof ZErr ? ex.message : ('풀지 못했습니다: ' + (ex.message || ex));
+        for(; k <= last; k++){
+          const e = fo.files[k];
+          if(sel.has(e)) await onOne(e, {data: null, ok: false, err: msg});
+        }
+      }
+    }
+  }
+}
+/* ════════════════════════════════════════════════════════════
+   여기서부터 화면 — 7z 를 「푸는 것」만 한다 (rar_extract 판을 물려받았다)
+
+   rar 판과 다른 점
+     · 7z 이름은 언제나 유니코드라 「파일명 인코딩」 단추가 없다
+     · 압축 파일을 통째로 메모리에 읽지 않는다 — 목록(머리말)은 파일 끝에 있고,
+       꺼낼 때 필요한 폴더 조각만 Blob.slice 로 읽는다
+     · 분할 조각은 .7z.001 · .002 … 로 이름만 번호가 붙고, 둘째 조각부터는 머리가 없다
+       → 확장자(번호)로 묶는다
+   ════════════════════════════════════════════════════════════ */
+const S = {
+  arc: null, root: null, sel: new Set(), showJunk: false, encMode: 'auto', arcSets: null,
+  pw: '', limit: 300, junkCount: 0, urls: [], busy: false, files: null, needPw: false,
+  cache: null
+};
+function keepURL(u){ S.urls.push(u); if(S.urls.length > 40) URL.revokeObjectURL(S.urls.shift()); return u; }
+
+/* ════════════════════════════════════════════════════════════
+   앱 안 브라우저(인앱) — 네이버·카카오톡 앱에서 링크를 타고 들어오면 화면은
+   OS 가 주는 WebView 다. WebView 에는 내려받기 기능이 없어서, 도구가
+   URL.createObjectURL 로 만든 blob: 주소를 눌러도 아무 일이 일어나지 않는다.
+   서버가 없어 Content-Disposition 으로 내려주는 정석은 쓸 수 없다.
+     ① 저장은 blob: 대신 data: 주소로 바꿔 넘긴다(문자열이라 10MB 까지만)
+     ② 열자마자 창으로 막고 「다른 브라우저로 열기」로 데려간다 —
+        다 풀어 놓고 저장이 안 되는 걸 그때 아는 것이 제일 나쁘다
+     ③ 아이폰은 사파리를 강제로 열 수 없어(애플 정책) 주소 복사로 간다
+   ════════════════════════════════════════════════════════════ */
+const UA = navigator.userAgent || '';
+const IA = {
+  naver:   /NAVER\(inapp/i.test(UA),
+  blog:    /NAVER\(inapp;\s*blog/i.test(UA),
+  kakao:   /KAKAOTALK/i.test(UA),
+  line:    /\bLine\//i.test(UA),
+  ios:     /iPhone|iPad|iPod/i.test(UA),
+  android: /Android/i.test(UA)
+};
+IA.on = IA.naver || IA.kakao || IA.line ||
+  /Instagram|FBAN|FBAV|FB_IAB|DaumApps|everytimeApp|band\/|KAKAOSTORY/i.test(UA) ||
+  (IA.android && /;\s*wv\)/i.test(UA));          /* 안드로이드 WebView 공통 표시 */
+/* 크롬을 콕 집어 열 수 있는 것은 안드로이드의 intent:// 뿐이다 —
+   카카오·라인은 「기본 브라우저」가 열리므로 단추 문구를 달리한다 */
+IA.chromeIntent = IA.android && !IA.kakao && !IA.line;
+
+function externalUrl(){
+  const url = location.href;
+  if(IA.kakao) return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+  if(IA.line) return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'openExternalBrowser=1';
+  if(IA.android) return 'intent://' + url.replace(/^https?:\/\//i, '') +
+    '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+  return '';
+}
+function fallbackCopy(text, done){
+  const t = document.createElement('textarea');
+  t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+  try { document.execCommand('copy'); done(); } catch(e){ toast('주소를 길게 눌러 복사해 주세요.', 4200); }
+  t.remove();
+}
+function copyAddr(){
+  const url = location.href;
+  const done = () => toast('주소를 복사했습니다. 사파리를 열어 붙여 넣거나, 화면의 메뉴에서 「다른 브라우저로 열기」를 누르세요.', 5200);
+  try {
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done, () => fallbackCopy(url, done));
+      return;
+    }
+  } catch(e){ /* 아래 방식으로 */ }
+  fallbackCopy(url, done);
+}
+function goOut(){
+  const u = externalUrl();
+  if(u){ location.href = u; return; }
+  copyAddr(); iaCopied();
+}
+/* 저장 — 앱 안에서는 blob: 이 통하지 않아 data: 주소로 바꿔 넘긴다.
+   막혔으면 false 를 돌려준다(저장도 안 됐는데 「저장했습니다」 카드가 뜨지 않게) */
+function dl(blob, filename){
+  if(IA.on) return dlInApp(blob, filename);
+  const u = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = u; a.download = filename; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 120000);
+  return true;
+}
+/* data: 주소는 문자열이라 큰 파일은 앱이 통째로 거부한다. base64 는 원본의 4/3 배라
+   금방 커지니 미리 막고 안내로 돌린다 */
+function dlInApp(blob, filename){
+  if(blob.size > 10 * 1024 * 1024){
+    toast('앱 안에서는 10MB가 넘는 파일을 저장할 수 없습니다. 위쪽 「' + $('iaGo').textContent +
+          '」를 눌러 크롬·사파리에서 다시 열어 주세요.', 5600);
+    return false;
+  }
+  const go = href => {
+    const a = document.createElement('a');
+    a.href = href; a.download = filename; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  const fr = new FileReader();
+  fr.onload = () => { try { go(fr.result); } catch(e){ /* 안내로 넘어간다 */ } };
+  fr.onerror = () => toast('앱 안에서는 저장이 막혀 있습니다. 위쪽 「' + $('iaGo').textContent + '」를 눌러 주세요.', 5200);
+  fr.readAsDataURL(blob);
+  return true;
+}
+/* 앱 안에서 열렸으면 쓰기 전에 막는다. 띠만 띄우면 지나치기 쉽다 */
+function initInApp(){
+  if(!IA.on) return;
+  const app = IA.blog ? '네이버 블로그 앱' : IA.naver ? '네이버 앱' : IA.kakao ? '카카오톡' : IA.line ? '라인' : '앱';
+  const copyOnly = IA.ios && !IA.kakao && !IA.line;   /* 아이폰은 사파리를 강제로 열 수 없다 */
+  document.body.classList.add('inapp');
+  $('iaMsg').textContent = app + ' 안에서는 파일 저장이 안 됩니다.';
+  $('doneInapp').classList.remove('hide');
+  $('iaDesc').innerHTML = '<b>' + app + '</b> 안에서 열렸습니다. 이 화면에서는 <b>꺼낸 파일이 저장되지 않습니다.</b> ' +
+    '다 풀어도 받을 수 없으니 <b>시작하기 전에</b> 브라우저를 옮겨 주세요.';
+  const steps = copyOnly
+    ? ['아래 <b>주소 복사</b>를 누르세요.',
+       '화면의 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르거나, <b>사파리</b> 주소창에 붙여 넣으세요.']
+    : IA.chromeIntent
+      ? ['아래 <b>크롬에서 열기</b>를 누르세요.',
+         '크롬이 없으면 오른쪽 위 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.']
+      : ['아래 <b>다른 브라우저로 열기</b>를 누르세요.',
+         '열리지 않으면 화면의 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.'];
+  $('iaSteps').innerHTML = steps.map(t => '<li>' + t + '</li>').join('');
+  const label = copyOnly ? '주소 복사' : IA.chromeIntent ? '크롬에서 열기' : '다른 브라우저로 열기';
+  $('iaGo').textContent = label;
+  $('iaGo2').textContent = label;
+  $('doneGo').textContent = label;
+  $('iaSub').textContent = copyOnly
+    ? '사파리에 붙여 넣거나, 화면의 메뉴에서 「다른 브라우저로 열기」를 누르세요.'
+    : '저장하려면 브라우저를 옮겨 주세요.';
+  try { if(sessionStorage.getItem('szIaHide') === '1') document.body.classList.remove('inapp'); } catch(e){}
+  lockInApp(true);
+}
+/* 창이 떠 있는 동안에는 뒤쪽을 아예 만지지 못하게 한다(입력칸에 커서도 안 들어간다) */
+function lockInApp(on){
+  document.body.classList.toggle('ia-lock', on);
+  const w = document.querySelector('.wrap');
+  if(on) w.setAttribute('inert', ''); else w.removeAttribute('inert');
+  if(!on) $('iaModal').blur();
+}
+/* 아이폰에서 주소를 복사했으면 창 안에서 바로 알려 준다 — 토스트는 창 위에 잠깐 떴다 사라진다 */
+function iaCopied(){
+  $('iaDesc').innerHTML = '주소를 <b>복사했습니다.</b> 이제 <b>사파리</b>를 열고 주소창에 붙여 넣으세요.';
+  $('iaSteps').innerHTML = '<li>홈 화면에서 <b>사파리</b>를 엽니다.</li>' +
+    '<li>주소창을 길게 눌러 <b>붙여넣기</b> 하세요.</li>' +
+    '<li>또는 이 화면의 <b>메뉴</b> → 「다른 브라우저로 열기」.</li>';
+}
+
+/* 모바일 하단 바 — 결과 카드가 화면 밖일 때만 올라온다(광고가 아니다) */
+function updateMbar(){
+  const pc = window.matchMedia('(min-width:980px)').matches;
+  const card = $('openCard');
+  let on = false, above = false;
+  if(!pc && card && !card.classList.contains('hide') && !document.body.classList.contains('ia-lock')){
+    const r = card.getBoundingClientRect();
+    above = r.bottom < 40;                              /* 결과가 위로 지나갔다 */
+    const below = r.top > window.innerHeight - 40;      /* 아직 아래에 있다 */
+    on = (above || below) && window.scrollY > 60;
+  }
+  $('mbar').classList.toggle('on', on);
+  if(on){
+    $('mbarGo').textContent = above ? '결과 보기 ↑' : '결과 보기 ↓';
+    $('mbarTxt').textContent = S.sel.size ? S.sel.size.toLocaleString() + '개 선택함' : $('totFiles').textContent + ' 들어 있음';
+  }
+}
+function showProg(on){ $('prog').classList.toggle('show', !!on); }
+function setProg(ratio, text){
+  $('bar').style.width = Math.max(0, Math.min(1, ratio)) * 100 + '%';
+  $('ptxt').textContent = text || '';
+}
+
+/* ── 어떤 압축 파일인지 머리 몇 바이트로 가른다 ───────── */
+async function arcKind(file){
+  const head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+  const is = (...b) => b.every((v, i) => head[i] === v);
+  if(is(0x52, 0x61, 0x72, 0x21, 0x1a, 0x07)) return 'rar';
+  if(is(0x50, 0x4b)) return 'zip';
+  if(is(0x45, 0x47, 0x47, 0x41)) return 'egg';
+  if(is(0x41, 0x4c, 0x5a)) return 'alz';
+  if(is(0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c)) return '7z';
+  if(is(0x1f, 0x8b)) return 'gz';
+  if(is(0x4d, 0x5a)) return 'exe';           /* 자동 압축 풀림(7z SFX)일 수 있다 */
+  return 'other';
+}
+/* exe 안에 7z 가 들어 있는지(자동 압축 풀림) 앞부분에서 찾아본다 */
+async function sfxHas7z(file){
+  const head = new Uint8Array(await file.slice(0, Math.min(file.size, 8 * 1048576)).arrayBuffer());
+  for(let i = 1; i + 6 <= head.length; i++)
+    if(head[i] === 0x37 && head[i + 1] === 0x7A && head[i + 2] === 0xBC && head[i + 3] === 0xAF &&
+       head[i + 4] === 0x27 && head[i + 5] === 0x1C) return true;
+  return false;
+}
+/* 분할 조각 — 이름.7z.001 · 이름.7z.002 … (둘째 조각부터는 파일 머리가 7z 가 아니다) */
+function volInfo(name){
+  const m = /^(.*)\.(\d{3})$/.exec(name);
+  return m ? {base: m[1], no: +m[2]} : null;
+}
+
+/* ── 압축 파일 열기 — 7z (분할 압축이면 조각 여러 개) ── */
+async function openArc(input, sets){
+  if(S.busy) return;
+  const files = Array.isArray(input) ? input : [input];
+  const file = files[0];
+  S.busy = true;
+  S.files = files;
+  S.arcSets = sets || null;                 // 한꺼번에 넣은 압축 파일 묶음들(없으면 null)
+  $('arcErr').classList.add('hide');
+  $('okNote').classList.add('hide');
+  $('pvCard').classList.add('hide');
+  $('btnReopen').classList.add('hide');
+  S.needPw = false;
+  try {
+    const kind = await arcKind(file);
+    const vi = volInfo(file.name);
+    if(kind !== '7z' && !(kind === 'exe' && await sfxHas7z(file))){
+      if(vi && vi.no > 1) throw new ZErr('분할 압축의 ' + vi.no + '번째 조각입니다. 첫 조각(.001)부터 조각을 모두 함께 넣어 주세요.');
+      throw new ZErr(not7zMsg(file, kind));
+    }
+    const arc = new SzArchive(files.map(f => ({name: f.name, file: f})));
+    await arc.open(S.pw);
+    S.arc = arc; S.sel = new Set(); S.limit = 300; S.cache = null;
+    $('openCard').classList.remove('noarc');
+    $('arcName').textContent = file.name + (files.length > 1 ? ' 외 조각 ' + (files.length - 1) + '개' : '');
+    rebuild();
+    $('setCard').classList.remove('hide');
+    $('openCard').classList.remove('hide');
+    /* 넓은 화면에서 옆 칸은 스스로 스크롤한다(max-height:100vh) — 여기서 scrollIntoView 를 부르면
+       옆 칸이 굴러가 그 위에 있던 광고 자리가 화면 밖으로 밀려난다. PC 는 목록이 이미 보이므로 굴리지 않는다 */
+    if(window.matchMedia('(min-width:980px)').matches) $('side').scrollTop = 0;
+    else $('openCard').scrollIntoView({behavior: 'smooth', block: 'start'});
+  } catch(err){
+    S.arc = null;
+    /* 목록을 못 열었으면 빈 목록 상자·고르기 단추를 감춘다(누를 것이 없는데 보이면 헷갈린다) */
+    $('openCard').classList.add('noarc');
+    const needPw = (err instanceof SzNeedPassword) || (err instanceof SzBadPassword);
+    $('setCard').classList.toggle('hide', !needPw);
+    $('openCard').classList.remove('hide');
+    $('arcName').textContent = file.name;
+    $('tree').innerHTML = '';
+    $('totFiles').textContent = $('totRaw').textContent = $('totZip').textContent = '—';
+    const box = $('arcErr');
+    box.classList.remove('hide');
+    if(needPw){
+      S.needPw = true;
+      $('pwRow').classList.remove('hide');
+      $('btnReopen').classList.remove('hide');
+      $('pwNote').innerHTML = '이 묶음은 <b>파일 목록까지 잠겨 있습니다.</b> 암호를 넣고 <b>목록 열기</b>를 누르세요. ' +
+        '암호는 이 기기 안에서만 쓰이고 어디에도 저장·전송되지 않습니다.';
+      box.innerHTML = (err instanceof SzBadPassword)
+        ? '<b>암호가 맞지 않습니다.</b> 다시 넣어 보세요.'
+        : '<b>암호가 필요합니다.</b> 왼쪽 「압축 파일 암호」에 넣고 <b>목록 열기</b>를 누르세요.';
+      $('encNote').textContent = '';
+    } else {
+      box.innerHTML = '<b>열지 못했습니다.</b> ' + esc(err.message || String(err));
+      $('encNote').textContent = '';
+    }
+  }
+  renderArcMore(input);
+  S.busy = false;
+  updateMbar();
+}
+/* 7z 가 아닌 것을 넣었을 때 — 무엇을 해야 하는지까지 알려 준다 */
+function not7zMsg(file, kind){
+  if(kind === 'zip') return 'zip 파일입니다. zip 은 프로그램 없이 열립니다 — ' +
+    '윈도우는 파일을 마우스 오른쪽 단추로 눌러 「압축 풀기」, 맥·아이폰·안드로이드는 파일을 두 번 누르면 바로 풀립니다.';
+  if(kind === 'rar') return 'rar 파일입니다. rar 은 이 도구로 풀 수 없습니다 — rar 전용 풀기 도구나 반디집으로 풀어 주세요.';
+  if(kind === 'egg' || kind === 'alz') return kind.toUpperCase() +
+    ' 은 알집이 쓰는 형식이라 이 도구로는 풀 수 없습니다. 알집·반디집으로 풀거나, egg·alz 전용 도구를 쓰세요.';
+  if(kind === 'gz') return 'gz(tar.gz) 형식은 이 도구로 풀 수 없습니다. 반디집·7-Zip 으로 풀어 주세요.';
+  if(kind === 'exe') return '실행 파일이지만 안에 7z 자료가 없습니다. 7-Zip 으로 만든 자동 압축 풀림(SFX) 파일이 맞는지 확인해 주세요.';
+  return '7z 파일이 아닙니다(파일 머리가 7z 가 아닙니다). 확장자만 바뀐 파일이거나 내려받다 만 파일일 수 있습니다.';
+}
+/* 한꺼번에 넣은 압축 파일 가운데 지금 열지 않은 것들 — 눌러서 바로 연다 */
+function renderArcMore(cur){
+  const box = $('arcMore'), sets = S.arcSets || [];
+  const others = sets.map((g, i) => ({g, i})).filter(o => o.g !== cur);
+  box.classList.toggle('hide', !others.length);
+  box.innerHTML = others.length ? '같이 넣은 압축 파일이 <b>' + others.length + '개</b> 더 있습니다. 눌러서 여세요.<br>' +
+    others.map(o => '<button class="mini" type="button" data-set="' + o.i + '">' + esc(o.g[0].name) +
+      (o.g.length > 1 ? ' 외 조각 ' + (o.g.length - 1) + '개' : '') + '</button>').join('') : '';
+}
+
+function rebuild(){
+  const arc = S.arc;
+  if(!arc) return;
+  const info = arc.applyNames(S.encMode);
+  /* 요약 */
+  let files = 0, raw = 0, comp = 0, enc = 0, junk = 0, unsup = 0, solid = 0, link = 0;
+  for(const e of arc.entries){
+    if(isJunk(e.path)){ junk++; if(!S.showJunk) continue; }
+    if(e.dir) continue;
+    files++; raw += e.usize; comp += e.csize;
+    if(e.encrypted) enc++;
+    if(e.solid) solid++;
+    if(e.link) link++;
+    if(unsupOf(e)) unsup++;
+  }
+  S.junkCount = junk;
+  $('totFiles').textContent = files.toLocaleString() + '개';
+  $('totRaw').textContent = fmtSize(raw);
+  $('totZip').textContent = fmtSize(comp);
+  $('pwRow').classList.toggle('hide', enc === 0 && !S.needPw && !arc.encryptedHeaders);
+  $('btnJunk').classList.toggle('hide', junk === 0);
+  $('btnJunk').classList.toggle('on', !S.showJunk);
+  $('btnJunk').textContent = S.showJunk ? '부가 파일 보임' : '부가 파일 숨김 ' + junk;
+  $('pwNote').innerHTML = '암호는 <b>이 기기 안에서만</b> 쓰이고 어디에도 저장·전송되지 않습니다. ' +
+    '<b>모르는 암호를 찾아내는 기능은 없습니다.</b>';
+  $('btnReopen').classList.toggle('hide', !arc.encryptedHeaders);
+
+  /* 안내 — 어떤 파일을 어떻게 읽었는지 */
+  const meth = [];
+  for(const f of arc.folders) if(meth.indexOf(f.method) < 0) meth.push(f.method);
+  const bits = [];
+  bits.push('<b>7z</b> 묶음입니다' + (arc.sfx ? '(자동 압축 풀림 .exe 안)' : '') +
+    (arc.parts.length > 1 ? ' — 조각 <b>' + arc.parts.length + '개</b>를 이어서 읽었습니다' : '') +
+    (meth.length ? ' · 압축 방식 <b>' + esc(meth.slice(0, 3).join(', ')) + (meth.length > 3 ? ' 외' : '') + '</b>' : '') +
+    (solid ? ' · <b>통압축</b>이라 앞 파일부터 이어서 풉니다' : '') + '.');
+  bits.push('7z 는 이름을 <b>유니코드</b>로 적어 두어 한글 이름이 깨지지 않습니다.');
+  if(info.nfd) bits.push('맥에서 쪼개진 자모 <b>' + info.nfd + '건</b>을 합쳤습니다.');
+  if(arc.encryptedHeaders) bits.push('파일 <b>이름까지 암호로 잠긴</b> 묶음입니다.');
+  if(link) bits.push('<b>' + link + '개</b>는 바로가기(심볼릭 링크)라 <b>연결 대상 이름만</b> 저장됩니다.');
+  if(unsup) bits.push('<b>' + unsup + '개</b>는 이 도구가 풀 수 없는 방식입니다.');
+  if(enc) bits.push('<b>' + enc + '개</b>에 암호가 걸려 있습니다 — 왼쪽에 비밀번호를 넣어 주세요.');
+  if(!arc.entries.length) bits.push('<b>빈 묶음</b>입니다 — 들어 있는 파일이 없습니다.');
+  $('encNote').innerHTML = bits.join(' ');
+
+  buildTree();
+  renderTree();
+}
+
+/* ── 트리 ─────────────────────────────────────────────── */
+function buildTree(){
+  const arc = S.arc;
+  const root = {name: '', path: '', dir: true, ch: new Map(), open: true, size: 0, cnt: 0, ent: -1};
+  const kid = (p, name, dir) => {
+    let c = p.ch.get(name);
+    if(!c){
+      c = {name, path: p.path ? p.path + '/' + name : name, dir, ch: dir ? new Map() : null,
+           open: false, size: 0, cnt: 0, ent: -1};
+      p.ch.set(name, c);
+    }
+    return c;
+  };
+  arc.entries.forEach((e, i) => {
+    if(!e.path) return;
+    const parts = e.path.split('/').filter(Boolean);
+    if(!parts.length) return;
+    let cur = root;
+    for(let k = 0; k < parts.length - 1; k++) cur = kid(cur, parts[k], true);
+    const leaf = parts[parts.length - 1];
+    const node = kid(cur, leaf, !!e.dir);
+    node.ent = i;
+    node.junk = isJunk(e.path);
+    if(!e.dir) node.size = e.usize;
+  });
+  /* 부가 파일만 들어 있는 폴더(__MACOSX 등)는 폴더째 접어 둔다 */
+  const hide = !S.showJunk;
+  (function agg(n){
+    if(!n.dir){ n.cnt = 1; return; }
+    let s = 0, c = 0, kids = 0, junkKids = 0;
+    for(const ch of n.ch.values()){
+      agg(ch); kids++;
+      if(ch.junk) junkKids++;
+      if(ch.junk && hide) continue;
+      s += ch.size; c += ch.dir ? ch.cnt : 1;
+    }
+    n.size = s; n.cnt = c;
+    if(kids && junkKids === kids) n.junk = true;
+  })(root);
+  /* 최상위가 폴더 하나뿐이면 펼쳐 둔다 */
+  const top = [...root.ch.values()];
+  if(top.length === 1 && top[0].dir) top[0].open = true;
+  else if(top.length <= 12) for(const t of top) if(t.dir) t.open = true;
+  S.root = root;
+}
+function sortedKids(n){
+  return [...n.ch.values()]
+    .filter(c => S.showJunk || !c.junk)
+    .sort((a, b) => {
+      if(a.dir !== b.dir) return a.dir ? -1 : 1;
+      return a.name.localeCompare(b.name, 'ko', {numeric: true});
+    });
+}
+function flatten(){
+  const out = [];
+  (function walk(n, d){
+    for(const c of sortedKids(n)){
+      out.push({n: c, d});
+      if(c.dir && c.open) walk(c, d + 1);
+    }
+  })(S.root, 0);
+  return out;
+}
+function fileNodes(n, out){
+  if(!n.dir){ if(n.ent >= 0) out.push(n.ent); return out; }
+  for(const c of sortedKids(n)) fileNodes(c, out);
+  return out;
+}
+/* 화면에 보이는 항목(폴더 항목 포함) — zip 으로 바꿀 때 이 목록을 쓴다 */
+function visibleEntries(){
+  const out = [];
+  (function walk(n){
+    for(const c of sortedKids(n)){
+      if(c.ent >= 0) out.push(c.ent);
+      if(c.dir) walk(c);
+    }
+  })(S.root);
+  return out.sort((a, b) => a - b).map(i => S.arc.entries[i]);
+}
+const ICO = [
+  [/\.(jpe?g|png|gif|webp|avif|bmp|heic|heif|svg|ico|tiff?)$/i, '🖼️'],   // U+FE0F 가 없으면 윈도우에서 흑백 글자로 나온다
+  [/\.(mp4|m4v|mov|avi|mkv|webm|wmv|flv)$/i, '🎬'],
+  [/\.(mp3|m4a|aac|wav|ogg|opus|flac|wma)$/i, '🎵'],
+  [/\.pdf$/i, '📕'],
+  [/\.(docx?|hwpx?|odt|rtf)$/i, '📄'],
+  [/\.(xlsx?|csv|ods)$/i, '📊'],
+  [/\.(pptx?|key|odp)$/i, '📽️'],
+  [/\.(zip|7z|rar|alz|egg|gz|tar|bz2|xz)$/i, '📦'],
+  [/\.(txt|md|log|json|xml|html?|css|js|ts|py|java|c|cpp|cs|go|rs|sh|ini|yml|yaml|srt|smi|vtt)$/i, '📃']
+];
+function iconOf(name){
+  for(const [re, ic] of ICO) if(re.test(name)) return ic;
+  return '📎';
+}
+function renderTree(){
+  const list = flatten();
+  const shown = list.slice(0, S.limit);
+  const rows = shown.map(({n, d}) => {
+    const e = (n.ent >= 0 && !n.dir) ? S.arc.entries[n.ent] : null;
+    const pad = 9 + d * 15;
+    const ids = [];
+    if(n.dir) fileNodes(n, ids); else if(n.ent >= 0) ids.push(n.ent);
+    const on = ids.length && ids.every(i => S.sel.has(i));
+    const part = !on && ids.some(i => S.sel.has(i));
+    let sub;
+    if(n.dir){
+      sub = '<span>' + n.cnt.toLocaleString() + '개</span><span>' + fmtSize(n.size) + '</span>';
+    } else {
+      const un = unsupOf(e);
+      sub = '<span>' + fmtSize(e.usize) + '</span>' +
+        (e.date ? '<span class="hidesm">' + fmtDate(e.date) + '</span>' : '') +
+        (e.encrypted ? '<span class="lk">🔒 ' + esc(e.encLabel || '암호') + '</span>' : '') +
+        (e.solid ? '<span class="hidesm">통압축</span>' : '') +
+        (un ? '<span class="bad">' + esc(un) + ' 지원 안 함</span>' : '');
+    }
+    return '<div class="tnode' + (n.dir ? ' dir' : '') + (on ? ' sel' : '') + '" data-p="' + esc(n.path) + '" style="padding-left:' + pad + 'px">' +
+      '<input type="checkbox" data-a="chk"' + (on ? ' checked' : '') + (part ? ' data-part="1"' : '') + ' aria-label="선택">' +
+      (n.dir ? '<button class="tarrow" data-a="tog" type="button" aria-label="펼치기">' + (n.open ? '▼' : '▶') + '</button>' : '<span class="tarrow"></span>') +
+      '<span class="tico">' + (n.dir ? (n.open ? '📂' : '📁') : iconOf(n.name)) + '</span>' +
+      '<div class="tmeta" data-a="' + (n.dir ? 'tog' : 'pv') + '"><div class="tname">' + esc(n.name) + '</div>' +
+      '<div class="tsub">' + sub + '</div></div>' +
+      (n.dir ? '' : '<div class="tact">' +
+        '<button class="sq" data-a="pv" type="button" title="미리보기">👁</button>' +
+        '<button class="sq" data-a="dl" type="button" title="내려받기">⤓</button></div>') +
+      '</div>';
+  }).join('');
+  const more = list.length > S.limit
+    ? '<button class="more" data-a="more" type="button">' + (list.length - S.limit).toLocaleString() + '개 더 보기</button>' : '';
+  $('tree').innerHTML = rows + more;
+  for(const el of $('tree').querySelectorAll('input[data-part]')) el.indeterminate = true;
+  updateSelNum();
+}
+function updateSelNum(){
+  const n = S.sel.size;
+  let bytes = 0;
+  for(const i of S.sel) bytes += S.arc.entries[i].usize;
+  $('selNum').textContent = n ? n.toLocaleString() + '개 · ' + fmtSize(bytes) : '내려받을 파일을 고르세요';
+  $('btnGet').textContent = n === 0 ? '선택한 파일 내려받기'
+    : (n === 1 ? '고른 파일 내려받기' : '고른 ' + n.toLocaleString() + '개 zip으로 받기');
+}
+function nodeByPath(p){
+  if(!p) return S.root;
+  let cur = S.root;
+  for(const seg of p.split('/')){
+    if(!cur || !cur.ch) return null;
+    cur = cur.ch.get(seg);
+  }
+  return cur || null;
+}
+
+/* ── 꺼내기 (통압축이면 앞 파일부터 이어서 푼다) ───────── */
+async function extractList(list, onOne){
+  const ex = new SzExtractor(S.arc, S.pw);
+  let last = '';
+  await ex.extract(list, onOne, async (done, total, e) => {
+    if(e.path !== last){
+      last = e.path;
+      setProg(total ? done / total : 0, e.name + ' 푸는 중…');
+    }
+    await sleep(0);            /* 화면이 멈추지 않게 숨 돌릴 틈을 준다 */
+  });
+}
+/* 파일 하나 — 미리보기·한 개 내려받기에서 쓴다(방금 푼 것은 다시 풀지 않는다) */
+async function readOne(e){
+  if(S.cache && S.cache.e === e) return S.cache.data;
+  let out = null, err = null;
+  await extractList([e], async (ent, res) => {
+    if(!res.data) err = new ZErr(res.err || '풀지 못했습니다.');
+    else { out = res.data; if(!res.ok) err = new ZErr(res.err || '검사값이 맞지 않습니다.'); }
+  });
+  if(err) throw err;
+  if(!out) throw new ZErr('풀지 못했습니다.');
+  S.cache = {e, data: out};
+  return out;
+}
+
+/* ── 미리보기 ─────────────────────────────────────────── */
+const EXT_IMG = /\.(jpe?g|png|gif|webp|avif|bmp|ico|svg)$/i;
+const EXT_VID = /\.(mp4|webm|m4v|mov|ogv)$/i;
+const EXT_AUD = /\.(mp3|m4a|wav|ogg|opus|flac|aac)$/i;
+const EXT_TXT = /\.(txt|md|csv|tsv|json|xml|html?|css|js|mjs|ts|jsx|tsx|py|java|c|h|cpp|cs|go|rs|rb|php|sh|bat|ini|cfg|conf|yml|yaml|sql|log|srt|smi|vtt|gitignore|env|properties)$/i;
+async function preview(idx){
+  const e = S.arc.entries[idx];
+  $('pvCard').classList.remove('hide');
+  $('pvName').textContent = e.name;
+  $('pvInfo').textContent = fmtSize(e.usize) + (e.date ? ' · ' + fmtDate(e.date) : '');
+  const box = $('pvBox');
+  box.innerHTML = '<div class="empty">여는 중…</div>';
+  $('pvCard').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+  const isImg = EXT_IMG.test(e.name), isVid = EXT_VID.test(e.name), isAud = EXT_AUD.test(e.name),
+        isPdf = /\.pdf$/i.test(e.name), isTxt = EXT_TXT.test(e.name);
+  if(!(isImg || isVid || isAud || isPdf || isTxt)){
+    box.innerHTML = '<div class="empty">이 형식은 미리보기를 지원하지 않습니다.<br>위 <b>내려받기</b>로 받아서 열어 보세요.</div>';
+    $('pvDown').onclick = () => grabOne(idx);
+    return;
+  }
+  if(e.usize > 80 * 1024 * 1024){
+    box.innerHTML = '<div class="empty">80MB 가 넘어 미리보기를 건너뜁니다.<br><b>내려받기</b>로 받아 주세요.</div>';
+    $('pvDown').onclick = () => grabOne(idx);
+    return;
+  }
+  try {
+    showProg(true);
+    const data = await readOne(e);
+    $('pvDown').onclick = () => { if(dl(new Blob([data]), e.name)) AD.done('「' + e.name + '」 을(를) 내려받았습니다.'); };
+    if(isTxt){
+      let txt;
+      if(data.length >= 3 && data[0] === 0xEF && data[1] === 0xBB && data[2] === 0xBF) txt = decodeBytes(data.subarray(3), 'utf-8');
+      else if(data.length >= 2 && data[0] === 0xFF && data[1] === 0xFE) txt = decodeBytes(data, 'utf-16le');
+      else {
+        const head = data.subarray(0, Math.min(data.length, 60000));
+        txt = strictUTF8(head) !== null ? decodeBytes(data, 'utf-8')
+            : (scoreText(decodeBytes(head, 'cp949'), 'cp949') >= scoreText(decodeBytes(head, 'shift_jis'), 'shift_jis')
+               ? decodeBytes(data, 'cp949') : decodeBytes(data, 'shift_jis'));
+      }
+      const cut = txt.length > 200000;
+      box.innerHTML = '<pre>' + esc(txt.slice(0, 200000)) + (cut ? '\n\n… (너무 길어 앞부분만 보여 줍니다)' : '') + '</pre>';
+    } else {
+      const url = keepURL(URL.createObjectURL(new Blob([data], {type: mimeOf(e.name)})));
+      if(isImg) box.innerHTML = '<img src="' + url + '" alt="">';
+      else if(isVid) box.innerHTML = '<video src="' + url + '" controls playsinline></video>';
+      else if(isAud) box.innerHTML = '<audio src="' + url + '" controls></audio>';
+      else box.innerHTML = '<iframe class="pvframe" src="' + url + '"></iframe>';
+    }
+  } catch(err){
+    box.innerHTML = '<div class="empty" style="color:var(--danger)">' + esc(err.message || String(err)) + '</div>';
+  } finally {
+    setTimeout(() => showProg(false), 400);
+  }
+}
+function mimeOf(name){
+  const m = (name.match(/\.([a-z0-9]+)$/i) || [, ''])[1].toLowerCase();
+  return ({jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp',
+    avif: 'image/avif', bmp: 'image/bmp', svg: 'image/svg+xml', ico: 'image/x-icon', pdf: 'application/pdf',
+    mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', ogv: 'video/ogg',
+    mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', ogg: 'audio/ogg', opus: 'audio/ogg',
+    flac: 'audio/flac', aac: 'audio/aac'})[m] || 'application/octet-stream';
+}
+
+/* ── 내려받기 ─────────────────────────────────────────── */
+async function grabOne(idx){
+  if(S.busy) return;
+  const e = S.arc.entries[idx];
+  S.busy = true;
+  try {
+    showProg(true); setProg(.1, e.name + ' 푸는 중…');
+    const data = await readOne(e);
+    setProg(1, '완료');
+    if(!dl(new Blob([data], {type: mimeOf(e.name)}), e.name)) return;
+    ok('<b>' + esc(e.name) + '</b> 을(를) 내려받았습니다.');
+    AD.done('「' + e.name + '」 을(를) 내려받았습니다.');
+  } catch(err){
+    fail(err);
+  } finally {
+    S.busy = false;
+    setTimeout(() => showProg(false), 600);
+  }
+}
+function ok(html){
+  const n = $('okNote'); n.innerHTML = html; n.classList.remove('hide');
+  $('arcErr').classList.add('hide');
+}
+function fail(err){
+  const n = $('arcErr');
+  const pw = (err instanceof SzNeedPassword) ? '암호가 필요합니다. 왼쪽 「압축 파일 암호」에 넣어 주세요.'
+           : (err instanceof SzBadPassword) ? '암호가 맞지 않습니다(또는 파일이 손상됐습니다).' : (err.message || String(err));
+  n.innerHTML = '<b>' + esc(pw) + '</b>';
+  n.classList.remove('hide'); $('okNote').classList.add('hide');
+  toast(pw);
+}
+/* 여러 개를 고르면 새 zip 으로 묶어 한 번에 준다.
+   7z 는 zip 과 압축 방식이 달라 그대로 옮길 수 없고, 풀어서 다시 담는다 */
+async function repack(list){
+  const w = new ZipWriter({enc: 'utf-8', level: 'auto', crypt: 'none'});
+  const dirs = list.filter(e => e.dir), files = list.filter(e => !e.dir);
+  for(const e of dirs) await w.addBytes(e.path + '/', new Uint8Array(0), e.date, true);
+  let bad = 0;
+  await extractList(files, async (e, res) => {
+    if(!res.data || !res.ok){ bad++; return; }
+    await w.addBytes(e.path, res.data, e.date, false);
+  });
+  setProg(1, '묶는 중…');
+  return {blob: await w.finish(), bad};
+}
+/* 받을 파일 이름의 바탕 — 이름.7z · 이름.7z.001 · 이름.exe → 이름 */
+function arcBase(){
+  const n = (S.files && S.files[0] && S.files[0].name) || '압축파일';
+  return n.replace(/\.\d{3}$/, '').replace(/\.(7z|exe)$/i, '') || '압축파일';
+}
+async function grabSelected(){
+  if(S.busy) return;
+  const idx = [...S.sel].sort((a, b) => a - b);
+  if(!idx.length){ toast('내려받을 파일을 먼저 고르세요'); return; }
+  if(idx.length === 1 && !S.arc.entries[idx[0]].dir){ grabOne(idx[0]); return; }
+  S.busy = true; showProg(true); setProg(0, '준비 중…');
+  try {
+    const list = idx.map(i => S.arc.entries[i]);
+    const base = arcBase();
+    const {blob, bad} = await repack(list);
+    if(!dl(blob, base + '_선택.zip')) return;
+    AD.done(list.length.toLocaleString() + '개를 zip 하나로 묶어 저장했습니다.');
+    ok('<b>' + list.length.toLocaleString() + '개</b>를 <b>' + esc(base) + '_선택.zip</b> 으로 묶어 내려받았습니다. ' +
+       '이름은 고쳐진 상태로 들어갑니다.' +
+       (list.some(e => e.encrypted) ? ' 암호는 <b>풀린 채로</b> 저장됩니다.' : '') +
+       (bad ? ' <b>' + bad + '개</b>는 풀지 못해 빠졌습니다.' : ''));
+  } catch(err){ fail(err); }
+  finally { S.busy = false; setTimeout(() => showProg(false), 700); }
+}
+/* 통째로 zip 으로 — 7-Zip 이 없는 쪽(맥·휴대폰·회사 PC)에서도 기본 기능으로 열린다 */
+async function toZip(){
+  if(S.busy) return;
+  const list = visibleEntries();
+  if(!list.length){ toast('담을 파일이 없습니다'); return; }
+  S.busy = true; showProg(true); setProg(0, '준비 중…');
+  try {
+    const base = arcBase();
+    const {blob, bad} = await repack(list);
+    if(!dl(blob, base + '.zip')) return;
+    AD.done('zip으로 바꿔 저장했습니다.');
+    ok('<b>' + esc(base) + '.zip</b> 으로 바꿔 저장했습니다. 7-Zip 이 없는 윈도우·맥·아이폰·안드로이드에서도 기본 기능으로 열립니다. ' +
+       '이름은 <b>UTF-8</b>로 적었습니다.' +
+       (list.some(e => e.encrypted) ? ' 다만 <b>암호는 풀린 채로</b> 저장되니 보낼 때 주의하세요.' : '') +
+       (bad ? ' <b>' + bad + '개</b>는 풀지 못해 빠졌습니다.' : ''));
+  } catch(err){ fail(err); }
+  finally { S.busy = false; setTimeout(() => showProg(false), 700); }
+}
+
+/* ── 넣기 ─────────────────────────────────────────────── */
+/* 넣은 파일을 「압축 파일 하나」 단위로 묶는다 — 분할 조각(.7z.001 · .002 …)은 한 묶음, 번호 순서로 */
+async function arcGroups(files){
+  const groups = [], rest = [], by = new Map();
+  for(const f of files){
+    const vi = volInfo(f.name);
+    let key;
+    if(vi) key = 'v:' + vi.base.toLowerCase();
+    else {
+      const k = await arcKind(f);
+      if(!(k === '7z' || (k === 'exe' && await sfxHas7z(f)))){ rest.push(f); continue; }
+      key = 'f:' + f.name;
+    }
+    let g = by.get(key);
+    if(!g){ g = []; by.set(key, g); groups.push(g); }
+    g.push(f);
+  }
+  for(const g of groups) g.sort((a, b) => {
+    const x = volInfo(a.name), y = volInfo(b.name);
+    return (x ? x.no : 0) - (y ? y.no : 0);
+  });
+  return {groups, rest};
+}
+async function handleInput(files){
+  if(!files.length) return;
+  if(document.body.classList.contains('ia-lock')) return;   /* 막는 창이 떠 있는 동안은 받지 않는다 */
+  const {groups, rest} = await arcGroups(files);
+  if(!groups.length){
+    /* 하나도 7z 가 아니면 첫 파일로 「왜 안 되는지」를 보여 준다 */
+    openArc(rest[0]);
+    return;
+  }
+  openArc(groups[0], groups.length > 1 ? groups : null);
+  if(groups.length > 1) toast('압축 파일은 하나씩 열립니다 — 나머지는 목록 위 단추로 여세요', 4200);
+  else if(rest.length) toast('7z 가 아닌 파일 ' + rest.length + '개는 건너뛰었습니다', 4200);
+}
+/* 폴더를 끌어다 놓아도 안의 7z 를 찾아낸다 */
+function walkEntry(en, out, depth){
+  return new Promise(res => {
+    if(!en || depth > 6){ res(); return; }
+    if(en.isFile){
+      en.file(f => { out.push(f); res(); }, () => res());
+    } else if(en.isDirectory){
+      const rd = en.createReader(), all = [];
+      const step = () => rd.readEntries(async es => {
+        if(!es.length){
+          for(const e of all) await walkEntry(e, out, depth + 1);
+          res(); return;
+        }
+        all.push(...es); step();
+      }, () => res());
+      step();
+    } else res();
+  });
+}
+async function fromDrop(dt){
+  const roots = [];
+  if(dt.items){
+    for(const it of dt.items){
+      if(it.kind !== 'file') continue;
+      const en = it.webkitGetAsEntry ? it.webkitGetAsEntry() : null;
+      if(en) roots.push(en);
+    }
+  }
+  const out = [];
+  if(roots.length){
+    for(const r of roots) await walkEntry(r, out, 0);
+  } else if(dt.files){
+    for(const f of dt.files) out.push(f);
+  }
+  return out;
+}
+
+/* ── 이벤트 ───────────────────────────────────────────── */
+const drop = $('drop');
+drop.addEventListener('click', () => $('file').click());
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', async e => {
+  e.preventDefault(); drop.classList.remove('over');
+  handleInput(await fromDrop(e.dataTransfer));
+});
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => e.preventDefault());
+$('file').addEventListener('change', e => {
+  const fs = [...e.target.files];
+  e.target.value = '';
+  handleInput(fs);
+});
+
+$('pwEye').addEventListener('click', () => {
+  const i = $('pwIn');
+  i.type = i.type === 'password' ? 'text' : 'password';
+  $('pwEye').classList.toggle('on', i.type === 'text');
+});
+$('pwIn').addEventListener('input', e => { S.pw = e.target.value; S.cache = null; });
+$('pwIn').addEventListener('keydown', e => { if(e.key === 'Enter' && !$('btnReopen').classList.contains('hide')) reopen(); });
+$('btnReopen').addEventListener('click', reopen);
+function reopen(){
+  if(!S.files) { toast('먼저 7z 파일을 넣어 주세요'); return; }
+  if(!S.pw){ toast('비밀번호를 넣어 주세요'); return; }
+  openArc(S.files.length === 1 ? S.files[0] : S.files, S.arcSets);
+}
+
+$('tree').addEventListener('click', async e => {
+  const act = e.target.closest('[data-a]');
+  if(!act) return;
+  const a = act.dataset.a;
+  if(a === 'more'){ S.limit += 500; renderTree(); return; }
+  const row = e.target.closest('.tnode');
+  if(!row) return;
+  const node = nodeByPath(row.dataset.p);
+  if(!node) return;
+  if(a === 'tog'){
+    if(node.dir){ node.open = !node.open; renderTree(); }
+    else preview(node.ent);
+  } else if(a === 'chk'){
+    const ids = node.dir ? fileNodes(node, []) : (node.ent >= 0 ? [node.ent] : []);
+    const on = ids.every(i => S.sel.has(i));
+    for(const i of ids){ if(on) S.sel.delete(i); else S.sel.add(i); }
+    renderTree();
+  } else if(a === 'pv'){
+    if(node.ent >= 0 && !node.dir) preview(node.ent);
+  } else if(a === 'dl'){
+    if(node.ent >= 0 && !node.dir) grabOne(node.ent);
+  }
+});
+$('btnSelAll').addEventListener('click', () => { S.sel = new Set(fileNodes(S.root, [])); renderTree(); });
+$('btnSelNone').addEventListener('click', () => { S.sel = new Set(); renderTree(); });
+$('btnExpand').addEventListener('click', () => {
+  let anyClosed = false;
+  (function w(n){ for(const c of n.ch.values()) if(c.dir){ if(!c.open) anyClosed = true; w(c); } })(S.root);
+  (function w(n){ for(const c of n.ch.values()) if(c.dir){ c.open = anyClosed; w(c); } })(S.root);
+  $('btnExpand').textContent = anyClosed ? '모두 접기' : '모두 펼치기';
+  renderTree();
+});
+$('btnJunk').addEventListener('click', () => { S.showJunk = !S.showJunk; S.sel = new Set(); rebuild(); });
+$('btnGet').addEventListener('click', grabSelected);
+$('btnFix').addEventListener('click', toZip);
+$('arcMore').addEventListener('click', e => {
+  const b = e.target.closest('[data-set]');
+  if(b && S.arcSets) openArc(S.arcSets[+b.dataset.set], S.arcSets);
+});
+$('pvClose').addEventListener('click', () => $('pvCard').classList.add('hide'));
+
+/* ── 하단 바·인앱 안내 연결 ── */
+$('mbarGo').addEventListener('click', () => $('openCard').scrollIntoView({behavior: 'smooth', block: 'start'}));
+$('iaGo').addEventListener('click', goOut);
+$('iaGo2').addEventListener('click', goOut);
+$('doneGo').addEventListener('click', goOut);
+/* 앱 판별이 넓어(안드로이드 WebView 공통 표시) 저장이 되는 곳까지 잡을 수 있어 좁은 문을 남긴다 */
+$('iaStay').addEventListener('click', () => {
+  lockInApp(false);
+  AD.init();                                   /* 창에 가려 있는 동안에는 광고를 부르지 않았다 */
+  toast('저장은 안 될 수 있습니다. 파일을 받으려면 위쪽 「' + $('iaGo').textContent + '」를 눌러 주세요.', 5200);
+  updateMbar();
+});
+$('iaX').addEventListener('click', () => {
+  document.body.classList.remove('inapp');
+  try { sessionStorage.setItem('szIaHide', '1'); } catch(e){}
+});
+window.addEventListener('scroll', updateMbar, {passive: true});
+window.addEventListener('resize', updateMbar, {passive: true});
+
+const AD = { /* ktoolzip: 이 사이트에는 광고 코드를 넣지 않습니다. */
+  started: true, off: true, pc: false, closed: true, popup: false, overlay: false, ready: false,
+  units: {},
+  init(){}, put(){}, show(){}, showSide(){}, done(){}, hideDone(){}, load(){}, sync(){},
+  onScreen(){ return false; } };
+
+/* ── 시작 ─────────────────────────────────────────────── */
+(function init(){
+  if(!HAS_CS){
+    $('drop').insertAdjacentHTML('afterend',
+      '<div class="note bad">이 브라우저는 압축 해제 기능(Compression Streams)을 지원하지 않습니다. ' +
+      '<b>크롬·엣지·사파리 16.4 이상</b>에서 열어 주세요.</div>');
+  }
+  initInApp();     /* 앱 안이면 쓰기 전에 창으로 막는다 */
+  /* 막는 창이 떠 있는 동안에는 광고를 부르지 않는다 — 어두운 막 뒤에서 노출만 잡힌다 */
+  if(!document.body.classList.contains('ia-lock')) AD.init();
+  updateMbar();
+})();
+</script>
+</body>
+</html>

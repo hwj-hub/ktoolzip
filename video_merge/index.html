@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<title>동영상 합치기 · 여러 영상을 하나로 이어붙이기, 업로드 없이 브라우저에서</title>
+<link rel="canonical" href="https://ktoolzip.com/video_merge/">
+<meta name="description" content="동영상 여러 개를 순서대로 이어 붙여 하나의 MP4로 만듭니다. 같은 기기로 찍은 영상은 다시 인코딩하지 않고 그대로 이어 붙여 화질이 전혀 떨어지지 않고 몇 초 만에 끝납니다. 해상도·방향이 섞여 있으면 기준에 맞춰 자동으로 정리합니다. 순서 바꾸기, 앞뒤 잘라내기, 소리 끄기도 함께 됩니다. 영상을 어디에도 올리지 않고 내 브라우저 안에서만 처리하므로 개인 영상도 안전합니다. 설치도 회원가입도 워터마크도 용량 제한도 없습니다.">
+<meta property="og:title" content="동영상 합치기 · 여러 영상을 하나로">
+<meta property="og:description" content="업로드 없이 브라우저 안에서만 이어 붙입니다. 같은 기기 영상은 화질 손실 0으로 몇 초 만에.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%8E%9E%3C/text%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#f2f5fc; --card:#fff; --card2:#f6f8fe; --fg:#0f172a; --muted:#556080; --line:#dee5f4;
+  --accent:#1d4ed8; --accent2:#60a5fa; --afg:#fff;
+  --ok:#047857; --okbg:#e6f6f0; --warn:#b45309; --warnbg:#fef4e6; --danger:#dc2626;
+  --shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px -14px rgba(15,23,42,.32);
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){
+ :root{
+  --bg:#080e1c; --card:#131c31; --card2:#0f1728; --fg:#e8eefc; --muted:#94a3c4; --line:#25314d;
+  --accent:#60a5fa; --accent2:#93c5fd; --afg:#0a1021;
+  --ok:#34d399; --okbg:#0d2a22; --warn:#fbbf24; --warnbg:#2a2110; --danger:#f87171;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -16px rgba(0,0,0,.85);
+ }
+}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);line-height:1.55;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:940px;margin:0 auto;padding:0 14px calc(56px + env(safe-area-inset-bottom))}
+
+header{text-align:center;padding:16px 0 4px}
+.logo{display:inline-flex;align-items:center;gap:9px;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.logo .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+.tag{font-size:14.5px;font-weight:600;color:var(--muted);margin:8px 0 0}
+.tag b{color:var(--fg)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.badge{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--okbg);color:var(--ok);border:1px solid transparent}
+.badge.gray{background:var(--card2);color:var(--muted);border-color:var(--line)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-top:14px}
+.card h2{font-size:12px;font-weight:800;color:var(--muted);margin:0 0 12px;letter-spacing:.07em;
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 .n{color:var(--accent);letter-spacing:0;font-variant-numeric:tabular-nums}
+.hide{display:none !important}
+
+#drop{border:2px dashed var(--line);border-radius:var(--r);background:var(--card);padding:30px 16px;text-align:center;
+  cursor:pointer;transition:.18s;margin-top:14px}
+#drop:hover,#drop.over{border-color:var(--accent);background:var(--card2)}
+#drop.over{box-shadow:0 0 0 4px rgba(29,78,216,.16)}
+#drop .big{font-size:38px;line-height:1}
+#drop .t1{font-weight:800;font-size:16.5px;margin-top:8px}
+#drop .t2{color:var(--muted);font-size:12.5px;margin-top:4px}
+#drop.small{padding:14px 16px;margin-top:12px}
+#drop.small .big{font-size:22px}
+#drop.small .t1{font-size:14px;margin-top:4px}
+#drop.small .t2{display:none}
+#file{display:none}
+
+.mini{border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-size:12.5px;font-weight:700;
+  padding:9px 13px;border-radius:999px;cursor:pointer;min-height:42px;transition:.15s}
+.mini:hover{border-color:var(--accent)}
+.mini.danger:hover{border-color:var(--danger);color:var(--danger)}
+
+/* ── 클립 목록 ── */
+.clips{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.clip{display:flex;gap:11px;align-items:flex-start;flex-wrap:wrap;border:1px solid var(--line);background:var(--card2);
+  border-radius:13px;padding:9px;position:relative;transition:.15s}
+.clip.bad{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 7%,transparent)}
+.clip.drag{opacity:.45}
+.clip.over{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.clip .idx{position:absolute;left:5px;top:5px;z-index:2;min-width:20px;height:20px;padding:0 5px;border-radius:7px;
+  background:var(--accent);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;
+  font-variant-numeric:tabular-nums;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+@media (prefers-color-scheme:dark){.clip .idx{color:#0a1021}}
+.clip .thumb{flex:0 0 auto;width:104px;height:66px;border-radius:9px;background:#000;overflow:hidden;
+  display:grid;place-items:center;position:relative}
+.clip .thumb canvas,.clip .thumb img{display:block;width:100%;height:100%;object-fit:contain}
+.clip .thumb .ld{color:#6b7ba0;font-size:11px;font-weight:700}
+.clip .meta{flex:1 1 130px;min-width:0}
+.clip .nm{font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.clip .sub{font-size:11.5px;font-weight:600;color:var(--muted);margin-top:3px;line-height:1.6;
+  font-variant-numeric:tabular-nums;word-break:keep-all}
+.clip .sub .warnt{color:var(--warn);font-weight:800}
+.clip .sub .badt{color:var(--danger);font-weight:800}
+/* 버튼 줄은 카드 전체 폭을 쓴다 — 좁은 화면에서 「삭제」만 아래로 떨어지지 않도록 */
+.clip .ops{display:flex;gap:5px;flex:1 1 100%;margin-top:1px;flex-wrap:wrap}
+.clip .ops button{border:1px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-size:12px;
+  font-weight:800;min-width:44px;height:42px;padding:0 12px;border-radius:10px;cursor:pointer;transition:.15s;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.clip .ops button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.clip .ops button:disabled{opacity:.3;cursor:not-allowed}
+.clip .ops button.rm:hover{border-color:var(--danger);color:var(--danger)}
+.clip .ops button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.clip .handle{flex:0 0 auto;width:26px;min-height:66px;display:grid;place-items:center;cursor:grab;
+  color:var(--muted);font-size:16px;touch-action:none;user-select:none;-webkit-user-select:none}
+.clip .handle:active{cursor:grabbing}
+.trim{display:flex;gap:7px;align-items:center;flex:1 1 100%;margin-top:2px;flex-wrap:wrap;
+  font-size:12px;font-weight:700;color:var(--muted)}
+/* 아래쪽 `input[type=number]{width:100%}` 와 구체성이 같아 그쪽이 이긴다 — .clip 을 붙여 이긴다 */
+.clip .trim input{width:88px;flex:0 0 auto;min-height:44px;padding:8px 10px;font-size:13px;text-align:right}
+.trim .sp{flex:1 1 auto}
+.trim b{color:var(--fg);font-variant-numeric:tabular-nums}
+
+.sumbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sumbar div{flex:1 1 22%;min-width:76px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.sumbar b{display:block;font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.03em}
+.sumbar span{display:block;font-size:15px;font-weight:800;margin-top:2px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
+/* ── 비디오 ── */
+.vbox{position:relative;width:100%;border:1px solid var(--line);border-radius:12px;background:#000;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;min-height:140px}
+.vbox video{display:block;width:100%;max-height:min(52vh,380px);height:auto;background:#000}
+
+/* ── 옵션 폼 ── */
+.row{margin-top:15px}
+.row:first-child{margin-top:0}
+.lab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:800;margin-bottom:8px}
+.lab .hint{font-weight:500;color:var(--muted);font-size:12px;text-align:right}
+input[type=text],input[type=number],select{font:inherit;font-size:15px;color:var(--fg);background:var(--card2);border:1px solid var(--line);
+  border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+input[type=text]:focus,input[type=number]:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.seg{display:flex;gap:5px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;border:1px solid var(--line);background:var(--card2);color:var(--muted);font:inherit;
+  font-size:13px;font-weight:800;padding:9px 8px;border-radius:10px;cursor:pointer;min-height:44px;transition:.15s;min-width:60px}
+.seg button:hover:not(:disabled){border-color:var(--accent)}
+.seg button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.seg button .s{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:1px}
+.seg button.on .s{color:var(--accent)}
+
+/* ── 예상 결과 ── */
+.tot{display:flex;gap:9px;flex-wrap:wrap;margin-top:4px}
+.tot div{flex:1 1 30%;min-width:0;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.tot b{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.03em}
+.tot span{display:block;font-size:18px;font-weight:800;margin-top:2px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tot span.good{color:var(--ok)}
+.tot span.bad{color:var(--danger)}
+.bararea{margin-top:13px}
+.barwrap{height:10px;border-radius:5px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
+.barfill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
+.barfill.done{background:var(--ok)}
+.barlab{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:var(--muted);margin-top:6px;
+  font-variant-numeric:tabular-nums}
+
+.actions{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap}
+.btn{flex:1 1 150px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-weight:800;font-size:15px;
+  padding:13px 14px;border-radius:12px;cursor:pointer;transition:.15s;min-height:52px;display:flex;align-items:center;justify-content:center;gap:7px;
+  text-decoration:none}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:var(--shadow)}
+.btn.primary:hover:not(:disabled){filter:brightness(1.08)}
+@media (prefers-color-scheme:dark){.btn.primary{color:var(--afg)}}
+
+.note{border-radius:11px;padding:10px 12px;font-size:12.5px;font-weight:600;line-height:1.65;margin-top:11px}
+.note b{font-weight:800}
+.note.info{background:var(--card2);color:var(--muted);border:1px solid var(--line)}
+.note.good{background:var(--okbg);color:var(--ok)}
+.note.warn{background:var(--warnbg);color:var(--warn)}
+.note.bad{background:#fdecec;color:var(--danger)}
+@media (prefers-color-scheme:dark){.note.bad{background:#2c1414}}
+
+.plan{display:flex;align-items:center;gap:10px;border-radius:12px;padding:11px 13px;margin-top:2px;
+  border:1px solid var(--line);background:var(--card2)}
+.plan.fast{border-color:var(--ok);background:var(--okbg)}
+.plan .pi{flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;
+  background:var(--card);border:1px solid var(--line)}
+.plan.fast .pi{border-color:transparent;background:var(--ok);color:var(--okbg)}
+.plan .pt{flex:1 1 auto;min-width:0}
+.plan .pt b{display:block;font-size:13.5px;font-weight:800}
+.plan.fast .pt b{color:var(--ok)}
+.plan .pt span{display:block;font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.6;margin-top:2px}
+.plan.fast .pt span{color:var(--ok);opacity:.92}
+
+.use{list-style:none;margin:0;padding:0}
+.use li{position:relative;padding-left:26px;margin-bottom:13px;font-size:13.5px;font-weight:600;line-height:1.65}
+.use li:last-child{margin-bottom:0}
+.use li::before{content:"▸";position:absolute;left:4px;top:0;color:var(--accent);font-weight:800}
+.use li b{font-weight:800}
+.use li .d{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:3px;line-height:1.7}
+
+details{border-top:1px solid var(--line);padding:12px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;padding:10px 0;margin:-10px 0}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋ ";color:var(--accent);font-weight:800}
+details[open] summary::before{content:"－ "}
+details p{margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.8}
+details p b{color:var(--fg)}
+
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-height:1.8}
+footer b{color:var(--fg)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#0f172a;color:#fff;font-size:13.5px;font-weight:700;
+  padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){#toast{background:#e8eefc;color:#0a1021}}
+
+@media (max-width:430px){
+  .lab{flex-direction:column;align-items:stretch;gap:2px}
+  .lab .hint{text-align:left}
+  .card{padding:14px}
+  .tot div{flex:1 1 0;padding:9px 8px}
+  .tot span{font-size:15px}
+  .sumbar div{padding:8px 8px;flex:1 1 44%}
+  .sumbar span{font-size:13.5px}
+  .clip .thumb{width:92px;height:58px}
+  .clip .handle{min-height:58px}
+  .clip .nm{font-size:12.5px}
+  .clip .ops button{flex:1 1 auto;padding:0 8px}
+  .clip .trim input{width:76px}
+  .trim .sp{display:none}
+  .vbox video{max-height:min(44vh,300px)}
+}
+
+/* ══ 주의 문구 ══ */
+.nbx{border:1px solid var(--warn);border-radius:14px;background:var(--warnbg);padding:14px 15px;margin-top:14px}
+.nbx-h{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;color:var(--warn);margin:0 0 10px}
+.nbx-h .ic{flex:0 0 auto;width:19px;height:19px;border-radius:6px;background:var(--warn);color:var(--warnbg);
+  font-size:12px;font-weight:800;display:grid;place-items:center;line-height:1}
+.nbx ul{list-style:none;margin:0;padding:0}
+.nbx li{position:relative;padding-left:12px;margin-bottom:7px;font-size:12px;font-weight:600;line-height:1.68;color:var(--warn)}
+.nbx li:last-child{margin-bottom:0}
+.nbx li::before{content:"·";position:absolute;left:1px;top:-1px;font-weight:800}
+.nbx li b{font-weight:800}
+.nbx .nbx-f{margin:11px 0 0;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--warn) 32%,transparent);
+  font-size:12px;font-weight:700;line-height:1.72;color:var(--warn)}
+.nbx .nbx-f b{font-weight:800}
+</style>
+<style id="kz-home-style">.kz-home{max-width:1100px;margin:0 auto;padding:10px 16px 0;display:flex;gap:10px;align-items:baseline;font-size:13px;line-height:1.4;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif}.kz-home a{color:inherit;opacity:.72;text-decoration:none;font-weight:700}.kz-home a:hover,.kz-home a:focus-visible{opacity:1;text-decoration:underline}.kz-home span{color:inherit;opacity:.42}</style>
+</head>
+<body>
+<div class="kz-home"><a href="/">🏠 ktoolzip 홈</a><span>무료 웹 도구 모음</span></div>
+<div class="wrap">
+
+
+
+
+
+<header>
+  <div class="logo"><span class="ico">🎞️</span><span>동영상 합치기</span></div>
+  <p class="tag">영상 여러 개를 <b>순서대로 이어 붙여</b> 하나의 MP4로</p>
+  <div class="badges">
+    <span class="badge">🔒 영상이 서버로 전송되지 않음</span>
+    <span class="badge gray">무료 · 용량 제한 없음 · 워터마크 없음</span>
+  </div>
+</header>
+
+<div id="unsupported" class="note bad hide"></div>
+
+<div id="drop">
+  <div class="big">🎞️</div>
+  <div class="t1">이어 붙일 영상을 여기에 끌어다 놓으세요</div>
+  <div class="t2">여러 개를 한꺼번에 골라도 됩니다 · MP4 · MOV · M4V · 파일은 업로드되지 않습니다</div>
+  <input type="file" id="file" accept="video/mp4,video/quicktime,video/x-m4v,.mp4,.mov,.m4v" multiple>
+</div>
+
+<!-- ══ 클립 목록 ══ -->
+<section class="card hide" id="listCard">
+  <h2><span>이어 붙일 순서</span><span class="n" id="clipCount">-</span></h2>
+  <ul class="clips" id="clips"></ul>
+  <div class="sumbar">
+    <div><b>영상 수</b><span id="sN">-</span></div>
+    <div><b>합친 길이</b><span id="sDur">-</span></div>
+    <div><b>원본 합계</b><span id="sSize">-</span></div>
+    <div><b>기준 해상도</b><span id="sRes">-</span></div>
+  </div>
+  <div id="listNote"></div>
+  <div class="actions" style="margin-top:12px">
+    <button class="mini" id="addBtn" type="button" style="flex:0 0 auto">＋ 영상 더 넣기</button>
+    <button class="mini" id="sortNameBtn" type="button" style="flex:0 0 auto">이름순 정렬</button>
+    <button class="mini danger" id="clearBtn" type="button" style="flex:0 0 auto">전부 비우기</button>
+  </div>
+</section>
+
+<!-- ══ 방식 ══ -->
+<section class="card hide" id="planCard">
+  <h2><span>이어 붙이는 방식</span></h2>
+  <div class="plan" id="planBox">
+    <div class="pi" id="planIcon">⚙</div>
+    <div class="pt"><b id="planTitle">-</b><span id="planDesc">-</span></div>
+  </div>
+  <div class="row" id="forceRow">
+    <div class="lab"><span>처리</span><span class="hint">보통은 「자동」이면 됩니다</span></div>
+    <div class="seg" id="modeSeg">
+      <button data-m="auto" class="on">자동<span class="s">가능하면 무손실</span></button>
+      <button data-m="reenc">항상 다시 만들기<span class="s">화질·크기 통일</span></button>
+    </div>
+  </div>
+  <div id="planNote"></div>
+</section>
+
+<!-- ══ 옵션 ══ -->
+<section class="card hide" id="optCard">
+  <h2><span>결과 설정</span><span class="n" id="optWhen">다시 만들 때만 적용</span></h2>
+  <div class="row">
+    <div class="lab"><span>해상도</span><span class="hint">세로 영상은 세로 그대로 유지됩니다</span></div>
+    <div class="seg" id="resSeg">
+      <button data-r="0" class="on">자동<span class="s">가장 큰 영상 기준</span></button>
+      <button data-r="1080">1080p</button>
+      <button data-r="720">720p</button>
+      <button data-r="480">480p</button>
+    </div>
+  </div>
+  <div class="row">
+    <div class="lab"><span>크기가 다른 영상 맞추기</span><span class="hint">가로세로 비율이 다를 때</span></div>
+    <div class="seg" id="fitSeg">
+      <button data-f="fit" class="on">여백 채우기<span class="s">잘리지 않음</span></button>
+      <button data-f="fill">꽉 채우기<span class="s">가장자리 잘림</span></button>
+    </div>
+  </div>
+  <div class="row">
+    <div class="lab"><span>화질</span><span class="hint">높을수록 용량이 커집니다</span></div>
+    <div class="seg" id="qSeg">
+      <button data-q="high">높음</button>
+      <button data-q="std" class="on">보통</button>
+      <button data-q="low">낮음</button>
+    </div>
+  </div>
+  <div class="row">
+    <div class="lab"><span>소리</span></div>
+    <div class="seg" id="audSeg">
+      <button data-a="keep" class="on">유지</button>
+      <button data-a="none">전부 끄기<span class="s">무음 영상</span></button>
+    </div>
+  </div>
+  <div id="optNote"></div>
+</section>
+
+<!-- ══ 예상 ══ -->
+<section class="card hide" id="estCard">
+  <h2><span>예상 결과</span></h2>
+  <div class="tot">
+    <div><b>길이</b><span id="eDur">-</span></div>
+    <div><b>해상도</b><span id="eRes">-</span></div>
+    <div><b>예상 용량</b><span id="eSize">-</span></div>
+  </div>
+  <div id="estNote"></div>
+</section>
+
+<!-- ══ 실행 ══ -->
+<section class="card hide" id="runCard">
+  <div class="actions" style="margin-top:0">
+    <button class="btn primary" id="goBtn" type="button">합치기 시작</button>
+    <button class="btn hide" id="stopBtn" type="button">중지</button>
+  </div>
+  <div class="bararea hide" id="progArea">
+    <div class="barwrap"><div class="barfill" id="barFill"></div></div>
+    <div class="barlab"><span id="progText">준비 중...</span><span id="progPct">0%</span></div>
+  </div>
+  <div id="runNote"></div>
+</section>
+
+<!-- ══ 결과 ══ -->
+<section class="card hide" id="outCard">
+  <h2><span>결과</span><span class="n" id="outWay"></span></h2>
+  <div class="vbox"><video id="outVideo" controls playsinline></video></div>
+  <div class="sumbar" style="margin-top:12px">
+    <div><b>용량</b><span id="oSize">-</span></div>
+    <div><b>길이</b><span id="oDur">-</span></div>
+    <div><b>해상도</b><span id="oRes">-</span></div>
+    <div><b>걸린 시간</b><span id="oTime">-</span></div>
+  </div>
+  <div id="outNote"></div>
+  <div class="row" style="margin-top:14px">
+    <div class="lab"><span>파일 이름</span></div>
+    <input type="text" id="outName" value="합친영상.mp4" spellcheck="false">
+  </div>
+  <div class="actions">
+    <a class="btn primary" id="dlBtn" download="합친영상.mp4">⬇ 내려받기</a>
+    <button class="btn" id="againBtn" type="button">설정 바꿔 다시</button>
+  </div>
+</section>
+
+<!-- ══ 설명 ══ -->
+<section class="card">
+  <h2><span>이럴 때 씁니다</span></h2>
+  <ul class="use">
+    <li><b>나눠 찍힌 영상을 하나로</b><span class="d">휴대폰은 통화·알림·저장 공간 때문에 녹화가 끊겨 파일이 여러 개로 나뉘는 일이 잦습니다. 순서대로 넣으면 원래 하나였던 것처럼 이어집니다.</span></li>
+    <li><b>같은 기기로 찍은 영상은 화질 손실 0</b><span class="d">해상도·코덱이 같으면 <b>다시 인코딩하지 않고</b> 데이터를 그대로 옮겨 붙입니다. 1GB짜리도 몇 초면 끝나고 화질이 조금도 떨어지지 않습니다.</span></li>
+    <li><b>여행·돌잔치 영상 모아서 한 편으로</b><span class="d">여러 사람이 찍어 해상도와 방향이 제각각이어도, 기준 크기에 맞춰 자동으로 정리해 한 편으로 만들어 줍니다.</span></li>
+    <li><b>인트로·본편·엔딩 붙이기</b><span class="d">앞뒤에 붙일 짧은 영상이 따로 있을 때 순서만 잡아 주면 됩니다. 각 영상의 앞뒤 군더더기는 <b>구간</b>에서 잘라낼 수 있습니다.</span></li>
+    <li><b>남에게 보여 주기 어려운 영상</b><span class="d">가족 영상, 블랙박스, 회사 자료처럼 올리기 꺼려지는 파일도 브라우저 안에서만 처리되어 밖으로 나가지 않습니다. 용량 제한도 없습니다.</span></li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2><span>자주 묻는 것</span></h2>
+  <details><summary>정말 서버에 안 올라가나요?</summary><p>네. 이 페이지는 <b>HTML 파일 하나</b>이고, 영상을 읽고 다시 만드는 일을 전부 브라우저 안에서 합니다. 파일을 보내는 코드가 없습니다. 페이지를 연 뒤 <b>인터넷을 끊고</b> 써 보면 그대로 동작합니다(상단 광고만 안 보입니다). 그래서 용량 제한도 없습니다.</p></details>
+  <details><summary>「그대로 이어 붙이기」와 「다시 만들기」가 뭐가 다른가요?</summary><p><b>그대로 이어 붙이기</b>는 영상 데이터를 손대지 않고 순서만 이어 담는 방식입니다. 화질 손실이 <b>0</b>이고 1GB짜리도 몇 초면 끝납니다. 대신 모든 영상의 해상도·코덱·인코딩 설정이 완전히 같아야 합니다(같은 폰으로 같은 모드로 찍으면 대개 같습니다).<br>조건이 하나라도 어긋나면 <b>다시 만들기</b>로 넘어갑니다. 모든 영상을 풀었다가 하나의 기준으로 다시 인코딩하므로 시간이 걸리고 화질이 조금 떨어집니다. 화면 위쪽에 지금 어느 방식이 쓰이는지, 왜 그런지 표시됩니다.</p></details>
+  <details><summary>해상도가 다른 영상을 섞어도 되나요?</summary><p>됩니다. 이때는 자동으로 「다시 만들기」가 됩니다. 기준 해상도는 <b>가장 큰 영상</b>에 맞추고, 비율이 다른 영상은 <b>여백 채우기</b>(검은 여백을 넣고 전체를 보여 줌) 또는 <b>꽉 채우기</b>(가장자리를 잘라 가득 채움) 중에서 고를 수 있습니다. 가로 영상과 세로 영상을 섞으면 여백이 크게 생기므로, 되도록 방향을 맞추는 편이 보기 좋습니다.</p></details>
+  <details><summary>왜 MP4·MOV만 되나요?</summary><p>이 도구는 영상 파일의 구조를 <b>직접 해석</b>해서 필요한 데이터만 꺼내 씁니다. 그래서 구조가 같은 계열(MP4·M4V·MOV)만 지원합니다. AVI·WMV·MKV·WebM은 읽지 못합니다. 안드로이드·아이폰·디지털카메라·화면 녹화는 대부분 MP4나 MOV라 그대로 넣으면 됩니다.</p></details>
+  <details><summary>소리가 없는 영상이 섞여 있으면요?</summary><p>그 구간만 <b>무음</b>으로 채워 소리 트랙을 이어 줍니다. 이때는 소리를 다시 만들어야 해서 「다시 만들기」로 처리됩니다. 소리가 아예 필요 없다면 <b>소리 → 전부 끄기</b>를 고르는 편이 빠르고 결과도 가볍습니다.</p></details>
+  <details><summary>영상 앞뒤를 잘라낼 수 있나요?</summary><p>각 영상 카드의 <b>구간</b> 버튼을 누르면 시작·끝 시각을 초 단위로 넣을 수 있습니다. 「그대로 이어 붙이기」에서는 영상 구조상 <b>가까운 키프레임</b>(보통 1~2초 간격)으로 시작점이 옮겨집니다. 정확히 그 지점에서 잘라야 한다면 「항상 다시 만들기」를 고르세요.</p></details>
+  <details><summary>얼마나 걸리나요?</summary><p>「그대로 이어 붙이기」는 <b>합친 길이 1분당 1초 안팎</b>입니다(PC 기준). 파일 <b>용량이 커도 거의 같습니다</b> — 영상 데이터를 읽지 않고 옮기기만 하기 때문입니다. 「다시 만들기」는 기기 성능에 달렸는데, PC에서 1080p 1분이 대략 10~30초, 휴대폰은 그보다 느립니다. 진행 중에는 화면을 켜 두세요 — 탭을 오래 가려 두면 브라우저가 작업을 늦춥니다.</p></details>
+  <details><summary>영상 순서는 어떻게 바꾸나요?</summary><p>카드 오른쪽의 <b>≡</b> 손잡이를 잡아 끌면 순서가 바뀝니다. 휴대폰에서도 손가락으로 끌 수 있고, <b>▲▼</b> 버튼으로 한 칸씩 옮겨도 됩니다. 파일 이름에 번호가 붙어 있다면 <b>이름순 정렬</b>이 가장 빠릅니다.</p></details>
+</section>
+
+<!-- ══ 주의 문구 ══ -->
+<div class="nbx">
+  <p class="nbx-h"><span class="ic">!</span>내보내기 전에 확인하세요</p>
+  <ul>
+    <li><b>결과 파일을 내려받아 직접 재생해 보고</b> 쓰세요. 이어지는 지점의 소리·화면, 전체 길이, 영상 방향은 이 화면의 미리보기만으로는 놓칠 수 있습니다.</li>
+    <li>「다시 만들기」로 처리하면 <b>화질이 한 번 더 떨어집니다.</b> 되돌릴 수 없으니 <b>원본 파일은 지우지 말고 따로 보관</b>하세요.</li>
+    <li>이어지는 지점에서 <b>소리가 아주 짧게 끊기거나 어긋날 수 있습니다.</b> 영상과 소리의 한 토막 길이가 서로 딱 떨어지지 않기 때문이며, 이 도구는 그 오차가 쌓이지 않도록 매 영상마다 맞춰 주지만 완전히 0은 아닙니다.</li>
+    <li>원본에 들어 있던 <b>자막 트랙·챕터·촬영 위치(GPS) 같은 부가 정보는 결과에 옮겨지지 않습니다.</b> 반대로 <b>위치 정보가 사라지는 것은 개인정보 측면에서는 이점</b>입니다.</li>
+    <li>영상이 여러 개인 트랙(다국어 음성 등)을 담고 있으면 <b>첫 번째 영상·소리 트랙만</b> 남습니다.</li>
+    <li>업무·법적 증빙(블랙박스, CCTV, 제출 자료)으로 쓸 영상은 <b>이어 붙인 것이 아니라 원본 그대로</b> 제출하는 것이 원칙입니다. 편집된 영상은 증거로 인정되지 않을 수 있습니다.</li>
+  </ul>
+  <p class="nbx-f"><b>면책</b> — 이 도구는 참고용으로 제공되며, 결과물의 화질·재생 호환성·소리 동기화에 대해 어떠한 보증도 하지 않습니다. 결과물 사용으로 생긴 손해에 대해 책임지지 않으니 <b>중요한 파일은 반드시 원본을 따로 보관</b>하시기 바랍니다. 저작권이 있는 영상을 권리자 허락 없이 가공·배포하는 것은 이용자 책임입니다.</p>
+</div>
+
+<footer>
+  <p><b>동영상 합치기</b> · 파일은 서버로 전송되지 않고 브라우저 안에서만 처리됩니다<br>설치 없음 · 회원가입 없음 · 워터마크 없음 · 용량 제한 없음</p>
+</footer>
+
+</div>
+<div id="toast"></div>
+<script>
+"use strict";
+/* ══════════════════════════════════════════════════════════════════════
+   동영상 합치기 — 라이브러리 없이 순수 JS
+   ① ISO-BMFF(MP4/MOV) 컨테이너를 직접 해석해 샘플 목록을 만든다
+   ② 모든 영상의 설정이 같으면 샘플 바이트를 그대로 옮겨 붙인다
+      (무손실 · 용량과 무관하게 몇 초)
+   ③ 하나라도 어긋나면 WebCodecs 로 전부 풀었다가 하나의 기준으로 다시 인코딩
+   ④ MP4 를 직접 조립한다 (faststart: moov 를 앞에)
+
+   ※ 이어 붙이기에서 가장 까다로운 것은 「소리가 조금씩 밀리는 것」이다.
+     영상 한 토막과 소리 한 토막의 길이가 딱 떨어지지 않아서, 영상마다
+     수십 ms 씩 어긋나고 10개를 붙이면 0.5초까지 벌어진다.
+     그래서 이 도구는 소리를 「앞 영상 끝에 이어서」가 아니라
+     매번 「영상 타임라인의 절대 위치」에 다시 맞춰 놓는다. (fixAudioStart)
+   ══════════════════════════════════════════════════════════════════════ */
+
+
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+/* ── 작은 도구들 ── */
+function fmtBytes(n){
+  if(n == null || !isFinite(n)) return '-';
+  if(n < 1024) return n + ' B';
+  if(n < 1048576) return (n/1024).toFixed(0) + ' KB';
+  if(n < 1073741824) return (n/1048576).toFixed(n < 10485760 ? 2 : 1) + ' MB';
+  return (n/1073741824).toFixed(2) + ' GB';
+}
+function fmtTime(s){
+  if(!isFinite(s) || s < 0) s = 0;
+  const m = Math.floor(s/60), ss = s - m*60;
+  const h = Math.floor(m/60);
+  if(h > 0) return h + ':' + String(m-h*60).padStart(2,'0') + ':' + (ss<10?'0':'') + ss.toFixed(1);
+  return m + ':' + (ss<10?'0':'') + ss.toFixed(1);
+}
+function fmtRate(bps){
+  if(!isFinite(bps) || bps <= 0) return '-';
+  if(bps >= 1e6) return (bps/1e6).toFixed(bps<1e7?2:1) + ' Mbps';
+  return Math.round(bps/1000) + ' kbps';
+}
+let toastT = 0;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+function note(host, cls, html){
+  const el = typeof host === 'string' ? $(host) : host;
+  if(!html){ el.innerHTML = ''; return; }
+  el.innerHTML = '<div class="note ' + cls + '">' + html + '</div>';
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   1. 파일 읽기 — 큰 영상을 통째로 메모리에 올리지 않는다.
+   moov 처럼 한 번에 필요한 곳만 읽고, 샘플 바이트는 창(window) 단위로 캐시.
+   ══════════════════════════════════════════════════════════════════════ */
+class Src {
+  constructor(file){
+    this.file = file; this.size = file.size;
+    this.win = null; this.winStart = 0; this.winEnd = 0;
+    this.WIN = 12 * 1048576;
+  }
+  async raw(off, len){
+    const end = Math.min(this.size, off + len);
+    if(end <= off) return new Uint8Array(0);
+    return new Uint8Array(await this.file.slice(off, end).arrayBuffer());
+  }
+  /* 순차 접근에 최적화된 캐시 읽기 */
+  async read(off, len){
+    if(len > this.WIN) return this.raw(off, len);
+    if(this.win && off >= this.winStart && off + len <= this.winEnd){
+      const s = off - this.winStart;
+      return this.win.subarray(s, s + len);
+    }
+    const start = Math.max(0, off - 262144);
+    this.win = await this.raw(start, this.WIN);
+    this.winStart = start; this.winEnd = start + this.win.length;
+    if(off + len > this.winEnd) return this.raw(off, len);
+    const s = off - this.winStart;
+    return this.win.subarray(s, s + len);
+  }
+}
+
+/* ── 바이트 도우미 ── */
+const dvOf = u8 => new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+function rdU32(u8, o){ return dvOf(u8).getUint32(o); }
+function rdI32(u8, o){ return dvOf(u8).getInt32(o); }
+function rdU16(u8, o){ return dvOf(u8).getUint16(o); }
+function rdU64(u8, o){ const d = dvOf(u8); return d.getUint32(o) * 4294967296 + d.getUint32(o+4); }
+function typeAt(u8, o){ return String.fromCharCode(u8[o], u8[o+1], u8[o+2], u8[o+3]); }
+
+const CONTAINER_BOXES = new Set(['moov','trak','mdia','minf','stbl','edts','dinf','udta','mvex',
+  'moof','traf','mfra','skip','meta','ipro','sinf','wave','stsd']);
+
+/* buf(Uint8Array) 안에서 [start,end) 구간의 박스를 훑는다.
+   반환: {type, start, size, hdr, kids}  — start 는 buf 기준 오프셋 */
+function walkBoxes(buf, start, end, depth){
+  const out = [];
+  let p = start;
+  while(p + 8 <= end){
+    let size = rdU32(buf, p);
+    const type = typeAt(buf, p + 4);
+    let hdr = 8;
+    if(size === 1){ size = rdU64(buf, p + 8); hdr = 16; }
+    else if(size === 0){ size = end - p; }
+    if(size < hdr || p + size > end) break;
+    let kids = null;
+    if(CONTAINER_BOXES.has(type) && (depth||0) < 8){
+      let s = p + hdr;
+      if(type === 'meta') s += 4;          /* meta 는 FullBox */
+      if(type === 'stsd') s += 8;          /* version/flags + entry_count */
+      kids = walkBoxes(buf, s, p + size, (depth||0) + 1);
+    }
+    out.push({type, start: p, size, hdr, kids});
+    p += size;
+  }
+  return out;
+}
+const findBox = (list, t) => (list || []).find(b => b.type === t) || null;
+const findAll = (list, t) => (list || []).filter(b => b.type === t);
+function deepBox(list, path){
+  let cur = list, node = null;
+  for(const t of path){ node = findBox(cur, t); if(!node) return null; cur = node.kids; }
+  return node;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   2. 컨테이너 해석 — moov 를 읽어 트랙별 샘플 목록을 만든다
+   ══════════════════════════════════════════════════════════════════════ */
+
+const VIDEO_FORMATS = new Set(['avc1','avc3','hvc1','hev1','av01','vp09','vp08','mp4v']);
+const AUDIO_FORMATS = new Set(['mp4a','alac','.mp3','ac-3','ec-3','Opus','fLaC','sowt','twos','lpcm','ulaw','alaw']);
+
+/* avcC/hvcC → WebCodecs 코덱 문자열 */
+function hex2(n){ return n.toString(16).padStart(2,'0'); }
+function avcCodecString(avcC){
+  return 'avc1.' + hex2(avcC[1]) + hex2(avcC[2]) + hex2(avcC[3]);
+}
+function hevcCodecString(fmt, c){
+  const profileSpace = (c[1] >> 6) & 3;
+  const tier = (c[1] >> 5) & 1;
+  const profileIdc = c[1] & 31;
+  /* 호환 플래그는 비트를 뒤집어 적는다 */
+  let compat = (c[2]<<24 >>> 0) + (c[3]<<16) + (c[4]<<8) + c[5];
+  let rev = 0;
+  for(let i=0;i<32;i++){ rev = (rev << 1) | ((compat >>> i) & 1); }
+  rev = rev >>> 0;
+  const cons = [];
+  for(let i = 11; i >= 6; i--){ if(c[i] !== 0 || cons.length) cons.unshift(hex2(c[i])); }
+  return fmt + '.' + ['','A','B','C'][profileSpace] + profileIdc + '.' +
+    rev.toString(16) + '.' + (tier ? 'H' : 'L') + c[12] + (cons.length ? '.' + cons.join('.') : '');
+}
+function av1CodecString(c){
+  const seqProfile = (c[1] >> 5) & 7;
+  const seqLevelIdx = c[1] & 31;
+  const seqTier = (c[2] >> 7) & 1;
+  const highBitdepth = (c[2] >> 6) & 1;
+  const twelveBit = (c[2] >> 5) & 1;
+  const depth = highBitdepth ? (twelveBit ? 12 : 10) : 8;
+  return 'av01.' + seqProfile + '.' + String(seqLevelIdx).padStart(2,'0') + (seqTier ? 'H' : 'M') +
+    '.' + String(depth).padStart(2,'0');
+}
+function vp9CodecString(c){
+  const profile = c[4], level = c[5], depth = c[6] >> 4;
+  return 'vp09.' + String(profile).padStart(2,'0') + '.' + String(level).padStart(2,'0') + '.' + String(depth).padStart(2,'0');
+}
+
+function matrixToRotation(m){
+  /* 16.16 고정소수점 a,b,c,d */
+  const a = Math.round(m[0]/65536), b = Math.round(m[1]/65536), c = Math.round(m[3]/65536), d = Math.round(m[4]/65536);
+  if(a===0 && b===1 && c===-1 && d===0) return 90;
+  if(a===-1 && b===0 && c===0 && d===-1) return 180;
+  if(a===0 && b===-1 && c===1 && d===0) return 270;
+  return 0;
+}
+
+/* 하나의 trak 박스 해석 */
+function parseTrak(buf, trak){
+  const t = { samples: null, elstShift: 0 };
+  const ks = trak.kids;
+
+  const tkhd = findBox(ks, 'tkhd');
+  if(tkhd){
+    const o = tkhd.start + tkhd.hdr;
+    const ver = buf[o];
+    t.id = rdU32(buf, o + 4 + (ver === 1 ? 16 : 8));
+    const mo = o + (ver === 1 ? 52 : 40);
+    t.matrix = []; for(let i=0;i<9;i++) t.matrix.push(rdI32(buf, mo + i*4));
+    t.rotation = matrixToRotation(t.matrix);
+    t.tkWidth = rdU32(buf, mo + 36) / 65536;
+    t.tkHeight = rdU32(buf, mo + 40) / 65536;
+    t.tkhdRaw = buf.subarray(tkhd.start, tkhd.start + tkhd.size);
+  }
+
+  const mdhd = deepBox(ks, ['mdia','mdhd']);
+  if(mdhd){
+    const o = mdhd.start + mdhd.hdr, ver = buf[o];
+    if(ver === 1){ t.timescale = rdU32(buf, o + 20); t.duration = rdU64(buf, o + 24); }
+    else { t.timescale = rdU32(buf, o + 12); t.duration = rdU32(buf, o + 16); }
+  }
+  const hdlr = deepBox(ks, ['mdia','hdlr']);
+  t.handler = hdlr ? typeAt(buf, hdlr.start + hdlr.hdr + 8) : '';
+
+  /* 편집 리스트 — 첫 구간의 media_time 만큼 앞을 건너뛴다는 뜻 */
+  const elst = deepBox(ks, ['edts','elst']);
+  if(elst){
+    const o = elst.start + elst.hdr, ver = buf[o], n = rdU32(buf, o + 4);
+    if(n >= 1){
+      const mt = ver === 1 ? rdU64(buf, o + 8 + 8) : rdI32(buf, o + 8 + 4);
+      if(mt > 0) t.elstShift = mt;      /* media 단위 */
+    }
+  }
+
+  const stbl = deepBox(ks, ['mdia','minf','stbl']);
+  if(!stbl) return t;
+  const sk = stbl.kids;
+
+  /* ── stsd: 샘플 기술자 ── */
+  const stsd = findBox(sk, 'stsd');
+  if(stsd && stsd.kids && stsd.kids.length){
+    const e = stsd.kids[0];
+    t.format = e.type;
+    t.sampleEntryRaw = buf.subarray(e.start, e.start + e.size);
+    let subStart;
+    if(VIDEO_FORMATS.has(e.type)){
+      t.width = rdU16(buf, e.start + 8 + 24);
+      t.height = rdU16(buf, e.start + 8 + 26);
+      subStart = e.start + 8 + 78;
+    } else {
+      const sVer = rdU16(buf, e.start + 8 + 8);
+      t.channels = rdU16(buf, e.start + 8 + 16);
+      t.sampleSize = rdU16(buf, e.start + 8 + 18);
+      t.sampleRate = rdU32(buf, e.start + 8 + 24) / 65536;
+      subStart = e.start + 8 + 28 + (sVer === 1 ? 16 : sVer === 2 ? 36 : 0);
+    }
+    const subs = walkBoxes(buf, subStart, e.start + e.size, 7);
+    t.subBoxes = subs.map(b => b.type);
+    const grab = n => { const b = findBox(subs, n); return b ? buf.slice(b.start + b.hdr, b.start + b.size) : null; };
+    if(e.type === 'avc1' || e.type === 'avc3'){
+      t.description = grab('avcC');
+      if(t.description) t.codec = avcCodecString(t.description);
+    } else if(e.type === 'hvc1' || e.type === 'hev1'){
+      t.description = grab('hvcC');
+      if(t.description) t.codec = hevcCodecString(e.type, t.description);
+    } else if(e.type === 'av01'){
+      t.description = grab('av1C');
+      if(t.description) t.codec = av1CodecString(t.description);
+    } else if(e.type === 'vp09' || e.type === 'vp08'){
+      t.description = grab('vpcC');
+      if(t.description) t.codec = vp9CodecString(t.description);
+    } else if(e.type === 'mp4a'){
+      /* esds → DecoderSpecificInfo (AAC AudioSpecificConfig) */
+      const esdsBox = findBox(subs, 'esds') || (findBox(subs,'wave') ? findBox(findBox(subs,'wave').kids,'esds') : null);
+      if(esdsBox){
+        const dsi = parseEsds(buf, esdsBox.start + esdsBox.hdr + 4, esdsBox.start + esdsBox.size);
+        if(dsi){ t.description = dsi.dsi; t.objectType = dsi.objectType; }
+      }
+      t.codec = 'mp4a.40.' + ((t.description && (t.description[0] >> 3)) || 2);
+    }
+    /* colr(색공간) 은 결과 파일에 그대로 옮겨 색이 달라지지 않게 한다 */
+    const colr = findBox(subs, 'colr');
+    if(colr) t.colrRaw = buf.slice(colr.start, colr.start + colr.size);
+  }
+
+  /* ── 샘플 테이블 ── */
+  const rd = n => { const b = findBox(sk, n); return b ? { o: b.start + b.hdr, ver: buf[b.start + b.hdr], end: b.start + b.size } : null; };
+  const bStts = rd('stts'), bCtts = rd('ctts'), bStsc = rd('stsc'),
+        bStsz = rd('stsz') || rd('stz2'), bStco = rd('stco') || rd('co64'), bStss = rd('stss');
+  const co64 = !!findBox(sk, 'co64');
+  if(!bStts || !bStsc || !bStsz || !bStco) return t;
+
+  const nSamples = rdU32(buf, bStsz.o + 8);
+  if(!nSamples) { t.samples = { n: 0 }; return t; }
+  const constSize = rdU32(buf, bStsz.o + 4);
+
+  const size = new Uint32Array(nSamples);
+  if(constSize) size.fill(constSize);
+  else for(let i=0;i<nSamples;i++) size[i] = rdU32(buf, bStsz.o + 12 + i*4);
+
+  /* stts → dts */
+  const dts = new Float64Array(nSamples);
+  {
+    const n = rdU32(buf, bStts.o + 4);
+    let s = 0, tcur = 0;
+    for(let i=0;i<n && s<nSamples;i++){
+      const cnt = rdU32(buf, bStts.o + 8 + i*8), delta = rdU32(buf, bStts.o + 12 + i*8);
+      for(let j=0;j<cnt && s<nSamples;j++){ dts[s++] = tcur; tcur += delta; }
+    }
+    while(s < nSamples){ dts[s] = tcur; s++; }
+    t.mediaEnd = tcur;
+  }
+  /* ctts → cts */
+  const cts = new Float64Array(nSamples);
+  if(bCtts){
+    const n = rdU32(buf, bCtts.o + 4);
+    let s = 0;
+    for(let i=0;i<n && s<nSamples;i++){
+      const cnt = rdU32(buf, bCtts.o + 8 + i*8);
+      const off = bCtts.ver === 1 ? rdI32(buf, bCtts.o + 12 + i*8) : rdU32(buf, bCtts.o + 12 + i*8);
+      for(let j=0;j<cnt && s<nSamples;j++){ cts[s] = dts[s] + off; s++; }
+    }
+    for(; s<nSamples; s++) cts[s] = dts[s];
+  } else cts.set(dts);
+
+  /* stsc + stco → 샘플별 파일 오프셋 */
+  const offset = new Float64Array(nSamples);
+  {
+    const nChunks = rdU32(buf, bStco.o + 4);
+    const chunkOff = i => co64 ? rdU64(buf, bStco.o + 8 + i*8) : rdU32(buf, bStco.o + 8 + i*4);
+    const nSc = rdU32(buf, bStsc.o + 4);
+    const sc = [];
+    for(let i=0;i<nSc;i++){
+      sc.push({ first: rdU32(buf, bStsc.o + 8 + i*12), spc: rdU32(buf, bStsc.o + 12 + i*12) });
+    }
+    let s = 0;
+    for(let ci = 0; ci < nChunks && s < nSamples; ci++){
+      let spc = 1;
+      for(let k = sc.length - 1; k >= 0; k--){ if(ci + 1 >= sc[k].first){ spc = sc[k].spc; break; } }
+      let off = chunkOff(ci);
+      for(let j=0;j<spc && s<nSamples;j++){ offset[s] = off; off += size[s]; s++; }
+    }
+    if(s < nSamples) return t;   /* 테이블이 깨짐 */
+  }
+
+  /* stss → 키프레임 */
+  const sync = new Uint8Array(nSamples);
+  if(bStss){
+    const n = rdU32(buf, bStss.o + 4);
+    for(let i=0;i<n;i++){ const k = rdU32(buf, bStss.o + 8 + i*4) - 1; if(k >= 0 && k < nSamples) sync[k] = 1; }
+  } else sync.fill(1);
+
+  /* 표시 순서(cts)의 끝 — B프레임이 있으면 dts 의 끝보다 뒤에 있다 */
+  let maxCts = 0;
+  for(let i = 0; i < nSamples; i++) if(cts[i] > maxCts) maxCts = cts[i];
+  t.presEnd = maxCts + Math.max(0, t.mediaEnd - dts[nSamples-1]);
+
+  t.samples = { n: nSamples, offset, size, dts, cts, sync };
+  return t;
+}
+
+/* esds 안의 DecoderSpecificInfo 를 꺼낸다 */
+function parseEsds(buf, p, end){
+  function len(){ let v = 0, b; do { b = buf[p++]; v = (v << 7) | (b & 127); } while(b & 128); return v; }
+  if(p >= end) return null;
+  if(buf[p] !== 0x03) return null;
+  p++; len();
+  p += 2;                       /* ES_ID */
+  const flags = buf[p++];
+  if(flags & 0x80) p += 2;
+  if(flags & 0x40) p += 1 + buf[p];
+  if(flags & 0x20) p += 2;
+  if(buf[p] !== 0x04) return null;
+  p++; len();
+  const objectType = buf[p];
+  p += 13;
+  if(buf[p] !== 0x05) return { objectType, dsi: null };
+  p++; const dl = len();
+  return { objectType, dsi: buf.slice(p, p + dl) };
+}
+
+/* 조각(fragmented) MP4 의 moof 를 읽어 샘플을 덧붙인다 */
+function parseMoof(buf, moofStart, moofBox, trex, tracks){
+  for(const traf of findAll(moofBox.kids, 'traf')){
+    const tfhd = findBox(traf.kids, 'tfhd');
+    if(!tfhd) continue;
+    let o = tfhd.start + tfhd.hdr;
+    const fl = (buf[o+1]<<16) | (buf[o+2]<<8) | buf[o+3];
+    o += 4;
+    const trackId = rdU32(buf, o); o += 4;
+    const tr = tracks.find(x => x.id === trackId);
+    const dflt = trex[trackId] || {};
+    let baseOffset = moofStart;
+    if(fl & 0x000001){ baseOffset = rdU64(buf, o); o += 8; }
+    if(fl & 0x000002){ o += 4; }
+    let dDur = dflt.dur || 0, dSize = dflt.size || 0, dFlags = dflt.flags || 0;
+    if(fl & 0x000008){ dDur = rdU32(buf, o); o += 4; }
+    if(fl & 0x000010){ dSize = rdU32(buf, o); o += 4; }
+    if(fl & 0x000020){ dFlags = rdU32(buf, o); o += 4; }
+    if(!tr) continue;
+
+    let baseTime = tr._fragTime || 0;
+    const tfdt = findBox(traf.kids, 'tfdt');
+    if(tfdt){
+      const to = tfdt.start + tfdt.hdr;
+      baseTime = buf[to] === 1 ? rdU64(buf, to + 4) : rdU32(buf, to + 4);
+    }
+    let cur = baseTime;
+    let dataPos = baseOffset;
+    let firstTrun = true;
+    for(const trun of findAll(traf.kids, 'trun')){
+      let q = trun.start + trun.hdr;
+      const tfl = (buf[q+1]<<16) | (buf[q+2]<<8) | buf[q+3];
+      const ver = buf[q];
+      q += 4;
+      const cnt = rdU32(buf, q); q += 4;
+      if(tfl & 0x000001){ dataPos = baseOffset + rdI32(buf, q); q += 4; }
+      else if(firstTrun && !(fl & 0x000001)) dataPos = moofStart;
+      let firstFlags = null;
+      if(tfl & 0x000004){ firstFlags = rdU32(buf, q); q += 4; }
+      for(let i=0;i<cnt;i++){
+        let dur = dDur, sz = dSize, sfl = dFlags, cto = 0;
+        if(tfl & 0x000100){ dur = rdU32(buf, q); q += 4; }
+        if(tfl & 0x000200){ sz = rdU32(buf, q); q += 4; }
+        if(tfl & 0x000400){ sfl = rdU32(buf, q); q += 4; }
+        else if(i === 0 && firstFlags !== null) sfl = firstFlags;
+        if(tfl & 0x000800){ cto = ver === 1 ? rdI32(buf, q) : rdU32(buf, q); q += 4; }
+        tr._frag.offset.push(dataPos);
+        tr._frag.size.push(sz);
+        tr._frag.dts.push(cur);
+        tr._frag.cts.push(cur + cto);
+        tr._frag.sync.push((sfl & 0x00010000) ? 0 : 1);
+        dataPos += sz; cur += dur;
+      }
+      firstTrun = false;
+    }
+    tr._fragTime = cur;
+  }
+}
+
+/* 파일 전체 해석 */
+async function parseContainer(src){
+  /* 최상위 박스를 헤더만 읽어 훑는다 */
+  const tops = [];
+  let p = 0;
+  while(p + 8 <= src.size){
+    const h = await src.raw(p, 16);
+    if(h.length < 8) break;
+    let size = rdU32(h, 0);
+    const type = typeAt(h, 4);
+    let hdr = 8;
+    if(size === 1){ size = rdU64(h, 8); hdr = 16; }
+    else if(size === 0) size = src.size - p;
+    if(size < hdr) break;
+    tops.push({ type, start: p, size, hdr });
+    p += size;
+    if(tops.length > 100000) break;
+  }
+  const ftyp = tops.find(b => b.type === 'ftyp');
+  let brand = '';
+  if(ftyp){ const b = await src.raw(ftyp.start + ftyp.hdr, 4); brand = typeAt(b, 0); }
+  const moovTop = tops.find(b => b.type === 'moov');
+  if(!moovTop) throw new Error('NOMOOV');
+  if(moovTop.size > 200 * 1048576) throw new Error('BIGMOOV');
+
+  const moovBuf = await src.raw(moovTop.start, moovTop.size);
+  const moov = walkBoxes(moovBuf, 0, moovBuf.length, 0)[0];
+  const info = { brand, faststart: null, fragmented: false, tracks: [], topBoxes: tops.map(b=>b.type) };
+  const mi = tops.findIndex(b=>b.type==='moov'), di = tops.findIndex(b=>b.type==='mdat');
+  if(mi >= 0 && di >= 0) info.faststart = mi < di;
+
+  const mvhd = findBox(moov.kids, 'mvhd');
+  if(mvhd){
+    const o = mvhd.start + mvhd.hdr, ver = moovBuf[o];
+    if(ver === 1){ info.timescale = rdU32(moovBuf, o + 20); info.duration = rdU64(moovBuf, o + 24); }
+    else { info.timescale = rdU32(moovBuf, o + 12); info.duration = rdU32(moovBuf, o + 16); }
+  }
+  info.tracks = findAll(moov.kids, 'trak').map(tk => parseTrak(moovBuf, tk));
+
+  /* 조각 MP4 */
+  const mvex = findBox(moov.kids, 'mvex');
+  const moofs = tops.filter(b => b.type === 'moof');
+  if(mvex && moofs.length){
+    info.fragmented = true;
+    const trex = {};
+    for(const tb of findAll(mvex.kids, 'trex')){
+      const o = tb.start + tb.hdr;
+      trex[rdU32(moovBuf, o + 4)] = { dur: rdU32(moovBuf, o + 12), size: rdU32(moovBuf, o + 16), flags: rdU32(moovBuf, o + 20) };
+    }
+    for(const t of info.tracks) t._frag = { offset: [], size: [], dts: [], cts: [], sync: [] };
+    for(const mf of moofs){
+      if(mf.size > 32 * 1048576) continue;
+      const mb = await src.raw(mf.start, mf.size);
+      const box = walkBoxes(mb, 0, mb.length, 0)[0];
+      if(box) parseMoof(mb, mf.start, box, trex, info.tracks);
+    }
+    for(const t of info.tracks){
+      const f = t._frag;
+      if(f && f.size.length){
+        t.samples = { n: f.size.length, offset: Float64Array.from(f.offset), size: Uint32Array.from(f.size),
+                      dts: Float64Array.from(f.dts), cts: Float64Array.from(f.cts), sync: Uint8Array.from(f.sync) };
+        /* 조각 MP4 의 끝 시각은 trun 의 샘플 길이를 누적한 값(_fragTime)이다.
+           마지막 두 샘플의 차이로 추정하면 샘플이 1개뿐일 때 0 이 되어 길이가 사라진다. */
+        const lastD = f.dts.length > 1 ? f.dts[f.dts.length-1] - f.dts[f.dts.length-2] : 0;
+        t.mediaEnd = (t._fragTime && t._fragTime > f.dts[f.dts.length-1]) ? t._fragTime : f.dts[f.dts.length-1] + lastD;
+        let mc = 0; for(const c of f.cts) if(c > mc) mc = c;
+        t.presEnd = mc + Math.max(0, t.mediaEnd - f.dts[f.dts.length-1]);
+        if(!t.duration) t.duration = t.mediaEnd;
+      }
+      delete t._frag;
+    }
+  }
+
+  info.video = info.tracks.find(t => t.handler === 'vide' && t.samples && t.samples.n) || null;
+  info.audio = info.tracks.find(t => t.handler === 'soun' && t.samples && t.samples.n) || null;
+  return info;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   3. MP4 조립 — 박스를 직접 써서 moov 를 앞에 두는(faststart) 파일을 만든다
+   ══════════════════════════════════════════════════════════════════════ */
+
+function bU8(...b){ return new Uint8Array(b); }
+function bU16(v){ const a = new Uint8Array(2); a[0]=(v>>8)&255; a[1]=v&255; return a; }
+function bU32(v){ const a = new Uint8Array(4); new DataView(a.buffer).setUint32(0, v >>> 0); return a; }
+function bI32(v){ const a = new Uint8Array(4); new DataView(a.buffer).setInt32(0, v|0); return a; }
+function bU64(v){ const a = new Uint8Array(8); const d = new DataView(a.buffer);
+  d.setUint32(0, Math.floor(v / 4294967296)); d.setUint32(4, v >>> 0); return a; }
+function bStr(s){ const a = new Uint8Array(s.length); for(let i=0;i<s.length;i++) a[i] = s.charCodeAt(i) & 255; return a; }
+function bZero(n){ return new Uint8Array(n); }
+function cat(list){
+  let n = 0; for(const x of list) n += x.length;
+  const out = new Uint8Array(n); let p = 0;
+  for(const x of list){ out.set(x, p); p += x.length; }
+  return out;
+}
+function mkBox(type, parts){
+  const body = cat(parts);
+  return cat([bU32(body.length + 8), bStr(type), body]);
+}
+function mkFull(type, ver, flags, parts){
+  return mkBox(type, [bU8(ver, (flags>>16)&255, (flags>>8)&255, flags&255), ...parts]);
+}
+
+const UNITY_MATRIX = [0x00010000,0,0, 0,0x00010000,0, 0,0,0x40000000];
+function matrixBytes(m){ return cat((m || UNITY_MATRIX).map(v => bI32(v))); }
+
+/* AAC 용 esds */
+function mkEsds(asc, avgBitrate){
+  const dlen = v => v < 128 ? bU8(v) : bU8(0x80|((v>>21)&127), 0x80|((v>>14)&127), 0x80|((v>>7)&127), v&127);
+  const dsi = asc ? cat([bU8(0x05), dlen(asc.length), asc]) : new Uint8Array(0);
+  const dcd = cat([bU8(0x40, 0x15), bU8(0,0,0), bU32(avgBitrate||128000), bU32(avgBitrate||128000), dsi]);
+  const dcdBox = cat([bU8(0x04), dlen(dcd.length), dcd]);
+  const sl = cat([bU8(0x06), dlen(1), bU8(0x02)]);
+  const es = cat([bU16(1), bU8(0), dcdBox, sl]);
+  return mkFull('esds', 0, 0, [cat([bU8(0x03), dlen(es.length), es])]);
+}
+function mkMp4aEntry(channels, sampleRate, asc, bitrate){
+  return mkBox('mp4a', [
+    bZero(6), bU16(1),
+    bU16(0), bU16(0), bZero(4),
+    bU16(channels), bU16(16), bU16(0), bU16(0),
+    bU32(Math.round(Math.min(sampleRate, 65535) * 65536)),
+    mkEsds(asc, bitrate)
+  ]);
+}
+function mkAvc1Entry(w, h, avcC, colrRaw){
+  const extra = [mkBox('avcC', [avcC])];
+  if(colrRaw) extra.push(colrRaw);
+  extra.push(mkBox('pasp', [bU32(1), bU32(1)]));
+  const name = new Uint8Array(32);
+  return mkBox('avc1', [
+    bZero(6), bU16(1),
+    bU16(0), bU16(0), bZero(12),
+    bU16(w), bU16(h),
+    bU32(0x00480000), bU32(0x00480000), bU32(0),
+    bU16(1), name, bU16(0x0018), bU16(0xFFFF),
+    ...extra
+  ]);
+}
+
+/* 샘플을 1초 단위 청크로 묶는다 (트랙끼리 시간순으로 번갈아 배치) */
+function makeChunks(tr, targetSec){
+  const ch = [];
+  let cur = null;
+  for(let i = 0; i < tr.n; i++){
+    const tsec = tr.dts[i] / tr.timescale;
+    if(!cur || tsec - cur.t0 >= targetSec){ cur = { t0: tsec, tr, first: i, count: 0, bytes: 0, offset: 0 }; ch.push(cur); }
+    cur.count++; cur.bytes += tr.size[i];
+  }
+  return ch;
+}
+function mkStsc(chunks){
+  const runs = [];
+  for(let i = 0; i < chunks.length; i++){
+    if(!runs.length || runs[runs.length-1].spc !== chunks[i].count) runs.push({ first: i + 1, spc: chunks[i].count });
+  }
+  const b = new Uint8Array(runs.length * 12);
+  const d = new DataView(b.buffer);
+  runs.forEach((r, i) => { d.setUint32(i*12, r.first); d.setUint32(i*12+4, r.spc); d.setUint32(i*12+8, 1); });
+  return mkFull('stsc', 0, 0, [bU32(runs.length), b]);
+}
+function mkStts(tr){
+  const runs = [];
+  for(let i = 0; i < tr.n; i++){
+    const d = tr.dur[i];
+    if(runs.length && runs[runs.length-1].d === d) runs[runs.length-1].c++;
+    else runs.push({ c: 1, d });
+  }
+  const b = new Uint8Array(runs.length * 8), dv = new DataView(b.buffer);
+  runs.forEach((r, i) => { dv.setUint32(i*8, r.c); dv.setUint32(i*8+4, r.d); });
+  return mkFull('stts', 0, 0, [bU32(runs.length), b]);
+}
+function mkCtts(tr){
+  let need = false;
+  for(let i = 0; i < tr.n; i++) if(tr.cto[i] !== 0){ need = true; break; }
+  if(!need) return null;
+  let neg = false;
+  for(let i = 0; i < tr.n; i++) if(tr.cto[i] < 0){ neg = true; break; }
+  const runs = [];
+  for(let i = 0; i < tr.n; i++){
+    const v = tr.cto[i];
+    if(runs.length && runs[runs.length-1].v === v) runs[runs.length-1].c++;
+    else runs.push({ c: 1, v });
+  }
+  const b = new Uint8Array(runs.length * 8), dv = new DataView(b.buffer);
+  runs.forEach((r, i) => { dv.setUint32(i*8, r.c); if(neg) dv.setInt32(i*8+4, r.v); else dv.setUint32(i*8+4, r.v); });
+  return mkFull('ctts', neg ? 1 : 0, 0, [bU32(runs.length), b]);
+}
+function mkStsz(tr){
+  const b = new Uint8Array(tr.n * 4), dv = new DataView(b.buffer);
+  for(let i = 0; i < tr.n; i++) dv.setUint32(i*4, tr.size[i]);
+  return mkFull('stsz', 0, 0, [bU32(0), bU32(tr.n), b]);
+}
+function mkStss(tr){
+  const idx = [];
+  for(let i = 0; i < tr.n; i++) if(tr.sync[i]) idx.push(i + 1);
+  if(idx.length === tr.n) return null;
+  const b = new Uint8Array(idx.length * 4), dv = new DataView(b.buffer);
+  idx.forEach((v, i) => dv.setUint32(i*4, v));
+  return mkFull('stss', 0, 0, [bU32(idx.length), b]);
+}
+function mkStco(chunks, use64){
+  const b = new Uint8Array(chunks.length * (use64 ? 8 : 4)), dv = new DataView(b.buffer);
+  chunks.forEach((c, i) => { if(use64) { dv.setUint32(i*8, Math.floor(c.offset/4294967296)); dv.setUint32(i*8+4, c.offset >>> 0); }
+                             else dv.setUint32(i*4, c.offset); });
+  return mkFull(use64 ? 'co64' : 'stco', 0, 0, [bU32(chunks.length), b]);
+}
+
+/*  tracks: [{ kind:'vide'|'soun', timescale, n, size[], dts[], dur[], cto[], sync[], parts[],
+              width,height,matrix,sampleEntry, elstMediaTime }]
+    반환: Blob (video/mp4) */
+function buildMP4(tracks, movieTimescale){
+  movieTimescale = movieTimescale || 1000;
+  const chunkLists = tracks.map(t => makeChunks(t, 1.0));
+  const all = [];
+  chunkLists.forEach(list => list.forEach(c => all.push(c)));
+  all.sort((a, b) => a.t0 - b.t0 || (a.tr.kind === 'vide' ? -1 : 1));
+
+  let totalBytes = 0;
+  for(const c of all) totalBytes += c.bytes;
+  const use64 = totalBytes > 3.4e9;
+
+  let maxDurSec = 0;
+  for(const t of tracks){
+    let d = 0; for(let i = 0; i < t.n; i++) d += t.dur[i];
+    t._mediaDur = d;
+    maxDurSec = Math.max(maxDurSec, d / t.timescale);
+  }
+
+  function buildMoov(){
+    const traks = tracks.map((t, ti) => {
+      const chunks = chunkLists[ti];
+      const stblParts = [ mkFull('stsd', 0, 0, [bU32(1), t.sampleEntry]), mkStts(t) ];
+      const stss = mkStss(t); if(stss) stblParts.push(stss);
+      const ctts = t.cto ? mkCtts(t) : null; if(ctts) stblParts.push(ctts);
+      stblParts.push(mkStsc(chunks), mkStsz(t), mkStco(chunks, use64));
+
+      const mediaHeader = t.kind === 'vide'
+        ? mkFull('vmhd', 0, 1, [bU16(0), bU16(0), bU16(0), bU16(0)])
+        : mkFull('smhd', 0, 0, [bU16(0), bU16(0)]);
+
+      const trakDurMovie = Math.round(t._mediaDur / t.timescale * movieTimescale);
+      const parts = [
+        mkFull('tkhd', 0, 3, [ bU32(0), bU32(0), bU32(ti + 1), bU32(0), bU32(trakDurMovie),
+          bZero(8), bU16(0), bU16(0), bU16(t.kind === 'soun' ? 0x0100 : 0), bU16(0),
+          matrixBytes(t.matrix),
+          bU32(Math.round((t.dispWidth || t.width || 0) * 65536)),
+          bU32(Math.round((t.dispHeight || t.height || 0) * 65536)) ])
+      ];
+      if(t.elstMediaTime || t.elstEmpty){
+        const ent = []; let cnt = 0;
+        if(t.elstEmpty){ ent.push(bU32(t.elstEmpty), bI32(-1), bU16(1), bU16(0)); cnt++; }
+        ent.push(bU32(trakDurMovie), bI32(t.elstMediaTime || 0), bU16(1), bU16(0)); cnt++;
+        parts.push(mkBox('edts', [ mkFull('elst', 0, 0, [ bU32(cnt), ...ent ]) ]));
+      }
+      parts.push(mkBox('mdia', [
+        mkFull('mdhd', 0, 0, [ bU32(0), bU32(0), bU32(t.timescale), bU32(t._mediaDur), bU16(0x55C4), bU16(0) ]),
+        mkFull('hdlr', 0, 0, [ bU32(0), bStr(t.kind === 'vide' ? 'vide' : 'soun'), bZero(12),
+          bStr(t.kind === 'vide' ? 'VideoHandler' : 'SoundHandler'), bU8(0) ]),
+        mkBox('minf', [
+          mediaHeader,
+          mkBox('dinf', [ mkFull('dref', 0, 0, [ bU32(1), mkFull('url ', 0, 1, []) ]) ]),
+          mkBox('stbl', stblParts)
+        ])
+      ]));
+      return mkBox('trak', parts);
+    });
+
+    return mkBox('moov', [
+      mkFull('mvhd', 0, 0, [ bU32(0), bU32(0), bU32(movieTimescale), bU32(Math.round(maxDurSec * movieTimescale)),
+        bU32(0x00010000), bU16(0x0100), bU16(0), bZero(8), matrixBytes(null), bZero(24), bU32(tracks.length + 1) ]),
+      ...traks
+    ]);
+  }
+
+  const ftyp = mkBox('ftyp', [ bStr('isom'), bU32(0x200), bStr('isom'), bStr('iso2'), bStr('avc1'), bStr('mp41') ]);
+  /* 1차: 길이만 알아내기 위해 오프셋 0 으로 조립 */
+  let moov = buildMoov();
+  const mdatHdr = totalBytes + 8 > 4294967295 ? 16 : 8;
+  const dataStart = ftyp.length + moov.length + mdatHdr;
+  let run = dataStart;
+  for(const c of all){ c.offset = run; run += c.bytes; }
+  /* 2차: 확정된 오프셋으로 다시 조립 (길이는 변하지 않는다) */
+  const moov2 = buildMoov();
+  if(moov2.length !== moov.length) throw new Error('MOOVLEN');
+  moov = moov2;
+
+  const mdatHead = mdatHdr === 8
+    ? cat([bU32(totalBytes + 8), bStr('mdat')])
+    : cat([bU32(1), bStr('mdat'), bU64(totalBytes + 16)]);
+
+  const blobParts = [ftyp, moov, mdatHead];
+  for(const c of all){
+    const t = c.tr;
+    for(let i = c.first; i < c.first + c.count; i++) blobParts.push(t.parts[i]);
+  }
+  return { blob: new Blob(blobParts, { type: 'video/mp4' }), size: dataStart + totalBytes, moovSize: moov.length };
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   4. 변환 파이프라인 — 풀고(decode) → 크기 맞추고 → 다시 담는다(encode)
+   ══════════════════════════════════════════════════════════════════════ */
+
+const VTS = 90000;                 /* 결과 영상 트랙의 시간 단위 */
+const KEY_INTERVAL = 2.0;          /* 키프레임 간격(초) — 되감기가 편하도록 */
+
+class Cancelled extends Error { constructor(){ super('CANCELLED'); this.name = 'Cancelled'; } }
+/* 큐가 빌 때까지 기다린다.
+   ※ setTimeout 으로 폴링하면 안 된다 — 탭이 뒤에 있으면 브라우저가 타이머를
+     1초로 늦춰 버려서 압축이 수십 배 느려진다. dequeue 이벤트를 쓰고,
+     그 이벤트가 없는 브라우저에서는 스로틀링되지 않는 MessageChannel 로 양보한다. */
+const HAS_DEQUEUE = typeof VideoEncoder !== 'undefined' && 'ondequeue' in VideoEncoder.prototype;
+const _mc = (typeof MessageChannel !== 'undefined') ? new MessageChannel() : null;
+const _mcQ = [];
+if(_mc) _mc.port1.onmessage = () => { const f = _mcQ.shift(); if(f) f(); };
+function macroTick(){
+  if(!_mc) return new Promise(r => setTimeout(r, 0));
+  return new Promise(r => { _mcQ.push(r); _mc.port2.postMessage(0); });
+}
+function onceDequeue(codec, ms){
+  return new Promise(res => {
+    let done = false;
+    const fin = () => { if(done) return; done = true; codec.removeEventListener('dequeue', fin); clearTimeout(tm); res(); };
+    codec.addEventListener('dequeue', fin);
+    const tm = setTimeout(fin, ms);
+  });
+}
+async function drainTo(codec, prop, max, signal){
+  let guard = 0;
+  while(codec[prop] > max){
+    if(signal && signal.stopped) throw new Cancelled();
+    await (HAS_DEQUEUE ? onceDequeue(codec, 120) : macroTick());
+    if(++guard > 500000) break;
+  }
+}
+
+/* 원본 표시 시각(초) — 편집 리스트를 반영한다 */
+function ptsOf(tr, i){ return (tr.samples.cts[i] - tr.elstShift) / tr.timescale; }
+function dtsSec(tr, i){ return (tr.samples.dts[i] - tr.elstShift) / tr.timescale; }
+
+/* 구간 [T0,T1) 에 필요한 영상 샘플 범위 (디코드는 키프레임부터) */
+function videoRange(v, T0, T1){
+  const n = v.samples.n;
+  let firstIdx = 0;
+  for(let i = 0; i < n; i++){ if(ptsOf(v, i) >= T0 - 1e-6){ firstIdx = i; break; } }
+  let keyIdx = 0;
+  for(let i = firstIdx; i >= 0; i--){ if(v.samples.sync[i]){ keyIdx = i; break; } }
+  let lastIdx = -1;
+  for(let i = 0; i < n; i++){ if(ptsOf(v, i) < T1 - 1e-6) lastIdx = i; }
+  if(lastIdx < firstIdx) lastIdx = firstIdx;
+  return { keyIdx, firstIdx, lastIdx };
+}
+
+/* 해상도 계산 — 짝수로 맞추고 세로 영상도 그대로 지원 */
+function targetSize(srcW, srcH, wantH){
+  if(!wantH || wantH < 0) return { w: srcW & ~1, h: srcH & ~1 };
+  const shortEdge = Math.min(srcW, srcH);
+  if(wantH >= shortEdge) return { w: srcW & ~1, h: srcH & ~1 };
+  const scale = wantH / shortEdge;
+  return { w: Math.max(2, Math.round(srcW * scale / 2) * 2), h: Math.max(2, Math.round(srcH * scale / 2) * 2) };
+}
+
+function levelForFrame(w, h, fps){
+  const mb = Math.ceil(w/16) * Math.ceil(h/16) * (fps || 30);
+  if(mb <= 40500 * 1.0 && w <= 720) return 0x1E;      /* 3.0 */
+  if(mb <= 108000) return 0x1F;                        /* 3.1 */
+  if(mb <= 245760) return 0x28;                        /* 4.0 */
+  if(mb <= 522240) return 0x2A;                        /* 4.2 */
+  if(mb <= 983040) return 0x33;                        /* 5.1 */
+  return 0x34;                                         /* 5.2 */
+}
+
+async function pickEncoderConfig(w, h, fps, bitrate){
+  const lvl = hex2(levelForFrame(w, h, fps));
+  const cands = ['avc1.6400' + lvl, 'avc1.4d40' + lvl, 'avc1.42e0' + lvl, 'avc1.42001f'];
+  for(const codec of cands){
+    const cfg = { codec, width: w, height: h, bitrate: Math.round(bitrate), framerate: fps || 30,
+                  bitrateMode: 'variable', latencyMode: 'quality', avc: { format: 'avc' } };
+    try {
+      const r = await VideoEncoder.isConfigSupported(cfg);
+      if(r && r.supported) return r.config || cfg;
+    } catch(e){}
+  }
+  return null;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   4. 이어 붙이기
+      ① canCopy() 로 「그대로 복사」가 되는지 본다
+      ② 되면 buildCopyPlan() — 샘플 바이트를 손대지 않고 시간축만 이어 붙임
+      ③ 안 되면 reencodeAll() — 전부 풀었다가 하나의 기준으로 다시 인코딩
+   ══════════════════════════════════════════════════════════════════════ */
+
+function u8eq(a, b){
+  if(a === b) return true;
+  if(!a || !b || a.length !== b.length) return false;
+  for(let i = 0; i < a.length; i++) if(a[i] !== b[i]) return false;
+  return true;
+}
+
+/* 구간 [T0,T1) 에 걸치는 소리 샘플 범위 */
+function audioRange(a, T0, T1){
+  const n = a.samples.n, ts = a.timescale, sh = a.elstShift;
+  const p = j => (a.samples.dts[j] - sh) / ts;
+  let j0 = -1, j1 = -1;
+  for(let j = 0; j < n; j++){
+    const s = p(j);
+    const e = (j + 1 < n) ? p(j+1) : s + 0.02;
+    if(e > T0 + 1e-6 && s < T1 - 1e-6){ if(j0 < 0) j0 = j; j1 = j; }
+  }
+  return { j0, j1 };
+}
+
+/* 트림을 반영한 클립의 실제 구간(초) */
+function clipRange(c){
+  const lo = Math.max(0, Math.min(c.dur - 0.03, c.t0 || 0));
+  const hi = Math.min(c.dur, Math.max(lo + 0.03, (c.t1 == null ? c.dur : c.t1)));
+  return { t0: lo, t1: hi };
+}
+function clipLen(c){ const r = clipRange(c); return r.t1 - r.t0; }
+function totalLen(list){ let s = 0; for(const c of list) s += clipLen(c); return s; }
+
+/* 「그대로 복사」에서 이 클립이 실제로 차지할 범위.
+   영상 데이터를 손대지 않으므로 시작을 임의 지점으로 잡을 수 없고,
+   그 앞의 키프레임부터 담게 된다 — 그래서 잘라낸 것보다 길어질 수 있다.
+   화면에 미리 그 길이를 보여 주려고 buildCopyPlan 과 같은 식을 쓴다. */
+function copySpan(c){
+  const v = c.info.video, sm = v.samples, ts = v.timescale;
+  const r = clipRange(c);
+  const vr = videoRange(v, r.t0, r.t1);
+  const i0 = vr.keyIdx, i1 = vr.lastIdx;
+  let endDts;
+  if(i1 + 1 < sm.n) endDts = sm.dts[i1 + 1];
+  else if(v.mediaEnd && v.mediaEnd > sm.dts[i1]) endDts = v.mediaEnd;
+  else endDts = sm.dts[i1] + (i1 > 0 ? (sm.dts[i1] - sm.dts[i1-1]) : ts / 30);
+  return { i0, i1, endDts, base: sm.dts[i0], len: Math.max(0.001, (endDts - sm.dts[i0]) / ts),
+           startAt: (sm.dts[i0] - v.elstShift) / ts };
+}
+function effLen(c, way){ return way === 'copy' ? copySpan(c).len : clipLen(c); }
+function totalLenFor(list, way){ let s = 0; for(const c of list) s += effLen(c, way); return s; }
+
+/* ── 「그대로 복사」 가능 여부 ──────────────────────────────────────────
+   영상 데이터를 손대지 않고 옮기려면 디코더가 하나의 연속된 스트림으로
+   읽을 수 있어야 한다. 해상도·프로파일(SPS/PPS)·회전이 하나라도 다르면
+   중간부터 화면이 깨지므로, 바이트 단위로 같은지까지 확인한다. */
+function canCopy(list, audioMode){
+  if(list.length < 1) return { ok: false, why: '영상이 없습니다' };
+  const fv = list[0].info.video;
+  if(!fv) return { ok: false, why: '영상 트랙이 없습니다' };
+  if(!(fv.format === 'avc1' || fv.format === 'avc3' || fv.format === 'hvc1' || fv.format === 'hev1'))
+    return { ok: false, why: '이 코덱은 그대로 옮기기가 확인되지 않아 다시 만듭니다' };
+  for(const c of list){
+    const v = c.info.video;
+    if(!v) return { ok: false, why: '영상 트랙이 없는 파일이 있습니다' };
+    if(v.format !== fv.format) return { ok: false, why: '영상 코덱이 서로 다릅니다' };
+    if(v.width !== fv.width || v.height !== fv.height) return { ok: false, why: '해상도가 서로 다릅니다' };
+    if((v.rotation || 0) !== (fv.rotation || 0)) return { ok: false, why: '영상 방향(회전)이 서로 다릅니다' };
+    if(!u8eq(v.description, fv.description)) return { ok: false, why: '인코딩 설정(프로파일)이 서로 다릅니다' };
+  }
+  if(audioMode === 'keep'){
+    const fa = list[0].info.audio;
+    for(const c of list){
+      const a = c.info.audio;
+      if(!!a !== !!fa) return { ok: false, why: '소리가 있는 영상과 없는 영상이 섞여 있습니다' };
+      if(!a) continue;
+      if(a.format !== fa.format) return { ok: false, why: '소리 코덱이 서로 다릅니다' };
+      if(a.timescale !== fa.timescale) return { ok: false, why: '소리 샘플레이트가 서로 다릅니다' };
+      if((a.channels || 2) !== (fa.channels || 2)) return { ok: false, why: '소리 채널 수가 서로 다릅니다' };
+      if(!u8eq(a.description, fa.description)) return { ok: false, why: '소리 인코딩 설정이 서로 다릅니다' };
+    }
+  }
+  return { ok: true, why: '' };
+}
+
+/* ── ① 그대로 복사 ───────────────────────────────────────────────────
+   시간축만 새로 쓴다. 누적 오차를 막으려고 초(실수)가 아니라
+   90000분의 1초(정수)로 더해 나간다. */
+function buildCopyPlan(list, audioMode){
+  const VOUT = 90000;
+  const v0 = list[0].info.video;
+  const vdts = [], vdur = [], vcto = [], vsize = [], vsync = [], vparts = [];
+  const bounds = [];
+  let tTicks = 0, vBytes = 0;
+
+  for(const c of list){
+    const v = c.info.video, ts = v.timescale, sm = v.samples;
+    const sp = copySpan(c);
+    const i0 = sp.i0, i1 = sp.i1, base = sp.base;
+    const clipTicks = Math.max(1, Math.round((sp.endDts - base) * VOUT / ts));
+    bounds.push({ start: tTicks, ticks: clipTicks, i0, i1 });
+
+    for(let i = i0; i <= i1; i++){
+      const d = tTicks + Math.round((sm.dts[i] - base) * VOUT / ts);
+      const p = tTicks + Math.round((sm.cts[i] - base) * VOUT / ts);
+      vdts.push(d); vcto.push(p - d);
+      vsize.push(sm.size[i]); vsync.push(sm.sync[i] ? 1 : 0);
+      vparts.push(c.src.file.slice(sm.offset[i], sm.offset[i] + sm.size[i]));
+      vBytes += sm.size[i];
+    }
+    tTicks += clipTicks;
+  }
+  const vn = vdts.length;
+  if(!vn) throw new Error('NOSAMPLES');
+  for(let k = 0; k < vn; k++){
+    const next = (k + 1 < vn) ? vdts[k+1] : tTicks;
+    vdur.push(Math.max(1, next - vdts[k]));
+  }
+  const vTrack = {
+    kind: 'vide', timescale: VOUT, n: vn,
+    size: Uint32Array.from(vsize), dts: Float64Array.from(vdts),
+    dur: Int32Array.from(vdur), cto: Int32Array.from(vcto), sync: Uint8Array.from(vsync),
+    parts: vparts, width: v0.width, height: v0.height,
+    dispWidth: v0.tkWidth || v0.width, dispHeight: v0.tkHeight || v0.height,
+    matrix: v0.matrix, sampleEntry: v0.sampleEntryRaw, bytes: vBytes
+  };
+
+  /* 소리 — 「앞 소리 끝에 이어서」가 아니라 매번 영상 타임라인의 절대 위치로 되돌린다.
+     그렇게 하지 않으면 영상 한 토막(예 33.367ms)과 소리 한 토막(21.333ms)이
+     딱 떨어지지 않아 한 개당 수십 ms 씩 밀리고, 10개를 붙이면 0.5초까지 벌어진다. */
+  let aTrack = null;
+  const a0 = list[0].info.audio;
+  if(audioMode === 'keep' && a0){
+    const aRate = a0.timescale;
+    const adts = [], adur = [], asize = [], aparts = [];
+    let aTicks = 0, aBytes = 0;
+    for(let k = 0; k < list.length; k++){
+      const c = list[k], a = c.info.audio, v = c.info.video, b = bounds[k];
+      const vStart = (v.samples.dts[b.i0] - v.elstShift) / v.timescale;
+      const vEnd = vStart + b.ticks / VOUT;
+      const { j0, j1 } = audioRange(a, vStart, vEnd);
+      if(j0 < 0) continue;
+      const want = Math.round(b.start / VOUT * aRate);
+      if(adts.length) adur[adur.length - 1] = Math.max(1, adur[adur.length - 1] + (want - aTicks));
+      aTicks = want;
+      for(let j = j0; j <= j1; j++){
+        adts.push(aTicks); asize.push(a.samples.size[j]);
+        aparts.push(c.src.file.slice(a.samples.offset[j], a.samples.offset[j] + a.samples.size[j]));
+        aBytes += a.samples.size[j];
+        const d = (j + 1 < a.samples.n) ? Math.max(1, Math.round(a.samples.dts[j+1] - a.samples.dts[j])) : 1024;
+        adur.push(d); aTicks += d;
+      }
+    }
+    if(adts.length){
+      const wantEnd = Math.round(tTicks / VOUT * aRate);
+      adur[adur.length - 1] = Math.max(1, adur[adur.length - 1] + (wantEnd - aTicks));
+      aTrack = {
+        kind: 'soun', timescale: aRate, n: adts.length,
+        size: Uint32Array.from(asize), dts: Float64Array.from(adts),
+        dur: Int32Array.from(adur), cto: null, sync: new Uint8Array(adts.length).fill(1),
+        parts: aparts, width: 0, height: 0, matrix: null,
+        sampleEntry: a0.sampleEntryRaw, bytes: aBytes
+      };
+    }
+  }
+  return { tracks: aTrack ? [vTrack, aTrack] : [vTrack], durSec: tTicks / VOUT,
+           outW: v0.width, outH: v0.height, rot: v0.rotation || 0 };
+}
+
+/* ── ② 다시 만들기: 영상 ─────────────────────────────────────────────
+   인코더는 하나만 만들어 처음부터 끝까지 쓴다. 클립마다 새로 만들면
+   SPS/PPS 가 달라져 결국 이어 붙이지 못한 것과 같아진다. */
+async function reencodeVideo(list, opt, signal, onProgress){
+  const { outW, outH, fps, bitrate, fit } = opt;
+  const encCfg = await pickEncoderConfig(outW, outH, fps, bitrate);
+  if(!encCfg) throw new Error('NOENC');
+
+  const chunks = [];
+  let encDesc = null, encError = null, encBytes = 0;
+  const encoder = new VideoEncoder({
+    output: (chunk, meta) => {
+      if(meta && meta.decoderConfig && meta.decoderConfig.description && !encDesc)
+        encDesc = new Uint8Array(meta.decoderConfig.description);
+      const data = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(data);
+      encBytes += data.length;
+      chunks.push({ data, ts: chunk.timestamp, dur: chunk.duration, key: chunk.type === 'key' });
+    },
+    error: e => { encError = e; }
+  });
+  encoder.configure(encCfg);
+
+  const canvas = new OffscreenCanvas(outW, outH);
+  const cctx = canvas.getContext('2d', { alpha: false });
+  const step = 1e6 / fps;
+
+  let keepGrid = null, lastKeyTs = -Infinity, forceKey = false;
+  let tBaseUs = 0, done = 0, kept = 0;
+  let total = 0;
+  for(const c of list){
+    const g = clipRange(c);
+    const r = videoRange(c.info.video, g.t0, g.t1);
+    total += r.lastIdx - r.keyIdx + 1;
+  }
+  total = Math.max(1, total);
+
+  for(const c of list){
+    const v = c.info.video, sm = v.samples;
+    const { t0, t1 } = clipRange(c);
+    const r = videoRange(v, t0, t1);
+    const rot = (((v.rotation || 0) % 360) + 360) % 360;
+    const fw = v.width, fh = v.height;
+    const sw = rot % 180 ? fh : fw, sh = rot % 180 ? fw : fh;
+    const sc = (fit === 'fill') ? Math.max(outW / sw, outH / sh) : Math.min(outW / sw, outH / sh);
+    const dw = sw * sc, dh = sh * sc;
+    const pad = (dw < outW - 0.5) || (dh < outH - 0.5);
+    forceKey = true;
+
+    let decError = null;
+    const decoder = new VideoDecoder({
+      output: frame => {
+        try {
+          const ts = frame.timestamp;
+          if(ts < -1000 || encError){ frame.close(); return; }
+          const outTs = tBaseUs + ts;
+          if(keepGrid === null) keepGrid = outTs;
+          if(outTs < keepGrid - 1){ frame.close(); return; }
+          do { keepGrid += step; } while(keepGrid <= outTs);
+
+          if(pad){ cctx.fillStyle = '#000'; cctx.fillRect(0, 0, outW, outH); }
+          cctx.save();
+          cctx.translate(outW / 2, outH / 2);
+          if(rot) cctx.rotate(rot * Math.PI / 180);
+          cctx.drawImage(frame, -fw * sc / 2, -fh * sc / 2, fw * sc, fh * sc);
+          cctx.restore();
+          frame.close();
+
+          const input = new VideoFrame(canvas, { timestamp: outTs, duration: Math.round(step) });
+          const key = forceKey || (lastKeyTs === -Infinity) || (outTs - lastKeyTs >= KEY_INTERVAL * 1e6);
+          if(key){ lastKeyTs = outTs; forceKey = false; }
+          encoder.encode(input, { keyFrame: key });
+          input.close();
+          kept++;
+        } catch(e){ encError = e; try { frame.close(); } catch(_){} }
+      },
+      error: e => { decError = e; }
+    });
+
+    const decCfg = { codec: v.codec, codedWidth: fw, codedHeight: fh };
+    if(v.description) decCfg.description = v.description;
+    let sup = null;
+    try { sup = await VideoDecoder.isConfigSupported(decCfg); } catch(e){}
+    if(!sup || !sup.supported){ try { encoder.close(); } catch(e){} throw new Error('NODEC:' + (v.codec || v.format) + ':' + c.name); }
+    decoder.configure(decCfg);
+
+    for(let i = r.keyIdx; i <= r.lastIdx; i++){
+      if(signal.stopped) throw new Cancelled();
+      if(decError) throw decError;
+      if(encError) throw encError;
+      await drainTo(decoder, 'decodeQueueSize', 10, signal);
+      await drainTo(encoder, 'encodeQueueSize', 10, signal);
+      const bytes = await c.src.read(sm.offset[i], sm.size[i]);
+      decoder.decode(new EncodedVideoChunk({
+        type: sm.sync[i] ? 'key' : 'delta',
+        timestamp: Math.round((ptsOf(v, i) - t0) * 1e6),
+        data: bytes
+      }));
+      done++;
+      if(onProgress && (done % 6 === 0)) onProgress(done / total);
+    }
+    await decoder.flush();
+    try { decoder.close(); } catch(e){}
+    tBaseUs += Math.round((t1 - t0) * 1e6);
+  }
+
+  await encoder.flush();
+  try { encoder.close(); } catch(e){}
+  if(encError) throw encError;
+  if(!chunks.length) throw new Error('NOFRAMES');
+  if(!encDesc) throw new Error('NODESC');
+  if(onProgress) onProgress(1);
+
+  const N = chunks.length;
+  const ctsT = new Float64Array(N);
+  for(let i = 0; i < N; i++) ctsT[i] = Math.round(chunks[i].ts * VTS / 1e6);
+  let mono = true;
+  for(let i = 1; i < N; i++) if(ctsT[i] < ctsT[i-1]){ mono = false; break; }
+  const dtsT = mono ? ctsT.slice() : Float64Array.from(Array.from(ctsT).sort((a,b)=>a-b));
+  for(let i = 1; i < N; i++) if(dtsT[i] <= dtsT[i-1]) dtsT[i] = dtsT[i-1] + 1;
+
+  const size = new Uint32Array(N), dur = new Int32Array(N), cto = new Int32Array(N), sync = new Uint8Array(N);
+  const parts = new Array(N);
+  let bytes = 0;
+  for(let i = 0; i < N; i++){
+    parts[i] = chunks[i].data; size[i] = chunks[i].data.length; bytes += size[i];
+    sync[i] = chunks[i].key ? 1 : 0;
+    cto[i] = Math.round(ctsT[i] - dtsT[i]);
+  }
+  for(let i = 0; i < N - 1; i++) dur[i] = Math.max(1, dtsT[i+1] - dtsT[i]);
+  dur[N-1] = N > 1 ? dur[N-2] : Math.max(1, Math.round(VTS / fps));
+
+  return {
+    kind: 'vide', timescale: VTS, n: N, size, dts: dtsT, dur, cto, sync, parts,
+    width: outW, height: outH, dispWidth: outW, dispHeight: outH,
+    matrix: null, sampleEntry: mkAvc1Entry(outW, outH, encDesc, null), bytes, framesOut: kept
+  };
+}
+
+/* ── ② 다시 만들기: 소리 ─────────────────────────────────────────────
+   클립마다 표본 속도·채널 수가 달라도 하나로 맞춰 이어 붙인다.
+   소리가 없는 클립은 그 길이만큼 무음으로 채운다. */
+function mixPlanes(planes, nCh, outCh, n){
+  if(nCh === outCh) return planes.slice(0, outCh);
+  if(outCh === 2) return nCh === 1 ? [planes[0], planes[0]] : [planes[0], planes[1]];
+  const m = new Float32Array(n);
+  for(let i = 0; i < n; i++){ let s = 0; for(let c = 0; c < nCh; c++) s += planes[c][i]; m[i] = s / nCh; }
+  return [m];
+}
+
+async function reencodeAudio(list, opt, signal, starts, onProgress){
+  const rate = opt.aRate, ch = opt.aCh;
+  const eCfg = { codec: 'mp4a.40.2', sampleRate: rate, numberOfChannels: ch, bitrate: opt.aBitrate };
+  const eSup = await AudioEncoder.isConfigSupported(eCfg).catch(()=>null);
+  if(!eSup || !eSup.supported) throw new Error('NOAUDENC');
+
+  const chunks = [];
+  let desc = null, err = null;
+  const encoder = new AudioEncoder({
+    output: (chunk, meta) => {
+      if(meta && meta.decoderConfig && meta.decoderConfig.description && !desc)
+        desc = new Uint8Array(meta.decoderConfig.description);
+      const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d);
+      chunks.push({ data: d, dur: chunk.duration });
+    },
+    error: e => { err = e; }
+  });
+  encoder.configure(eCfg);
+
+  let outFrames = 0;                       /* 지금까지 인코더에 넣은 샘플 수 */
+  const BLK = 8192;
+  const emit = planes => {
+    const n = planes[0].length;
+    if(!n) return;
+    const buf = new Float32Array(n * ch);
+    for(let c = 0; c < ch; c++) buf.set(planes[c], c * n);
+    encoder.encode(new AudioData({
+      format: 'f32-planar', sampleRate: rate, numberOfFrames: n, numberOfChannels: ch,
+      timestamp: Math.round(outFrames / rate * 1e6), data: buf
+    }));
+    outFrames += n;
+  };
+  const silence = async n => {
+    while(n > 0){
+      if(signal.stopped) throw new Cancelled();
+      if(err) throw err;
+      const k = Math.min(BLK, n);
+      emit(Array.from({ length: ch }, () => new Float32Array(k)));
+      n -= k;
+      await drainTo(encoder, 'encodeQueueSize', 12, signal);
+    }
+  };
+
+  for(let idx = 0; idx < list.length; idx++){
+    const c = list[idx], a = c.info.audio;
+    const want = Math.round(starts[idx] * rate);
+    if(want > outFrames) await silence(want - outFrames);
+    const len = clipLen(c);
+    const endWant = Math.round((starts[idx] + len) * rate);
+
+    if(!a || !a.codec || !(a.codec.startsWith('mp4a') || a.codec === 'opus')){
+      await silence(Math.max(0, endWant - outFrames));
+      if(onProgress) onProgress((idx + 1) / list.length);
+      continue;
+    }
+
+    /* 디코드 → (채널 맞춤) → (표본 속도 맞춤) → 인코더로.
+       리샘플은 블록 경계에서 끊기지 않도록 직전 샘플 하나(tail)와 위상(phase)을 넘긴다. */
+    const srcRate = Math.round(a.sampleRate) || rate;
+    const ratio = srcRate / rate;
+    let phase = 0, pend = Array.from({ length: ch }, () => []), pendN = 0;
+    let decErr = null;
+
+    const flushPend = force => {
+      while(pendN >= BLK || (force && pendN > 0)){
+        const take = Math.min(BLK, pendN);
+        const out = Array.from({ length: ch }, () => new Float32Array(take));
+        for(let c2 = 0; c2 < ch; c2++){
+          let need = take, w = 0;
+          while(need > 0){
+            const head = pend[c2][0];
+            if(head.length <= need){ out[c2].set(head, w); w += head.length; need -= head.length; pend[c2].shift(); }
+            else { out[c2].set(head.subarray(0, need), w); pend[c2][0] = head.subarray(need); w += need; need = 0; }
+          }
+        }
+        pendN -= take;
+        emit(out);
+      }
+    };
+
+    const decoder = new AudioDecoder({
+      output: data => {
+        try {
+          if(err || decErr){ data.close(); return; }
+          const n = data.numberOfFrames, nc = data.numberOfChannels;
+          const planes = [];
+          for(let p = 0; p < nc; p++){
+            const arr = new Float32Array(n);
+            data.copyTo(arr, { planeIndex: p, format: 'f32-planar' });
+            planes.push(arr);
+          }
+          data.close();
+          const mixed = mixPlanes(planes, nc, ch, n);
+          if(srcRate === rate){
+            for(let c2 = 0; c2 < ch; c2++) pend[c2].push(mixed[c2]);
+            pendN += n;
+          } else {
+            /* 선형 보간 리샘플 — 블록이 끊겨도 위상(phase)을 이어받아 속도가 밀리지 않게 한다 */
+            const cnt = Math.max(0, Math.ceil((n - phase) / ratio));
+            const out = Array.from({ length: ch }, () => new Float32Array(cnt));
+            let endPh = phase;
+            for(let c2 = 0; c2 < ch; c2++){
+              const s = mixed[c2];
+              let ph = phase;
+              for(let k = 0; k < cnt; k++){
+                const i = Math.floor(ph), f = ph - i;
+                const y0 = s[i];
+                const y1 = (i + 1 < n) ? s[i+1] : s[n-1];
+                out[c2][k] = y0 + (y1 - y0) * f;
+                ph += ratio;
+              }
+              endPh = ph;
+            }
+            phase = endPh - n;
+            for(let c2 = 0; c2 < ch; c2++) pend[c2].push(out[c2]);
+            pendN += cnt;
+          }
+          flushPend(false);
+        } catch(e){ decErr = e; try { data.close(); } catch(_){} }
+      },
+      error: e => { decErr = e; }
+    });
+    const dCfg = { codec: a.codec, sampleRate: srcRate, numberOfChannels: a.channels || 2 };
+    if(a.description) dCfg.description = a.description;
+    const dSup = await AudioDecoder.isConfigSupported(dCfg).catch(()=>null);
+    if(!dSup || !dSup.supported){
+      await silence(Math.max(0, endWant - outFrames));
+      if(onProgress) onProgress((idx + 1) / list.length);
+      continue;
+    }
+    decoder.configure(dCfg);
+
+    const { t0, t1 } = clipRange(c);
+    const { j0, j1 } = audioRange(a, t0, t1);
+    if(j0 >= 0){
+      for(let j = j0; j <= j1; j++){
+        if(signal.stopped) throw new Cancelled();
+        if(err) throw err;
+        if(decErr) break;
+        await drainTo(decoder, 'decodeQueueSize', 16, signal);
+        await drainTo(encoder, 'encodeQueueSize', 16, signal);
+        const bytes = await c.src.read(a.samples.offset[j], a.samples.size[j]);
+        decoder.decode(new EncodedAudioChunk({
+          type: 'key',
+          timestamp: Math.round(((a.samples.dts[j] - a.elstShift) / a.timescale - t0) * 1e6),
+          data: bytes
+        }));
+      }
+      try { await decoder.flush(); } catch(e){}
+    }
+    try { decoder.close(); } catch(e){}
+    flushPend(true);
+    /* 소리가 영상보다 짧게 끝났으면 그만큼 무음을 채워 다음 클립이 제자리에서 시작하게 한다 */
+    if(outFrames < endWant) await silence(endWant - outFrames);
+    if(onProgress) onProgress((idx + 1) / list.length);
+  }
+
+  await encoder.flush();
+  try { encoder.close(); } catch(e){}
+  if(err) throw err;
+  if(!chunks.length) return null;
+
+  const N = chunks.length;
+  const size = new Uint32Array(N), dts = new Float64Array(N), dur = new Int32Array(N), sync = new Uint8Array(N);
+  const parts = new Array(N);
+  let bytes = 0, cum = 0;
+  for(let i = 0; i < N; i++){
+    parts[i] = chunks[i].data; size[i] = chunks[i].data.length; bytes += size[i]; sync[i] = 1;
+    dts[i] = cum;
+    dur[i] = Math.max(1, chunks[i].dur ? Math.round(chunks[i].dur * rate / 1e6) : 1024);
+    cum += dur[i];
+  }
+  return { kind: 'soun', timescale: rate, n: N, size, dts, dur, cto: null, sync, parts,
+           matrix: null, width: 0, height: 0, sampleEntry: mkMp4aEntry(ch, rate, desc, opt.aBitrate), bytes };
+}
+
+/* ── 실행 ── */
+async function runMerge(list, opt, signal, onStage){
+  const t0 = performance.now();
+  if(opt.way === 'copy'){
+    onStage('그대로 이어 붙이는 중...', 0.35);
+    const p = buildCopyPlan(list, opt.audioMode);
+    onStage('파일 만드는 중...', 0.8);
+    const out = buildMP4(p.tracks, 1000);
+    return { blob: out.blob, size: out.size, durSec: p.durSec, outW: p.outW, outH: p.outH,
+             rot: p.rot, way: 'copy', ms: performance.now() - t0,
+             hasAudio: p.tracks.length > 1 };
+  }
+
+  const starts = [];
+  { let t = 0; for(const c of list){ starts.push(t); t += clipLen(c); } }
+  const wantAudio = opt.audioMode === 'keep' && list.some(c => c.info.audio);
+  const vShare = wantAudio ? 0.88 : 1;
+
+  const vTrack = await reencodeVideo(list, opt, signal, p => onStage('영상 다시 만드는 중...', p * vShare));
+  let aTrack = null, audioFailed = '';
+  if(wantAudio){
+    try {
+      aTrack = await reencodeAudio(list, opt, signal, starts, p => onStage('소리 맞추는 중...', vShare + p * (1 - vShare)));
+    } catch(e){
+      if(e instanceof Cancelled) throw e;
+      audioFailed = String(e && e.message || e);
+    }
+  }
+  onStage('파일 만드는 중...', 0.99);
+  const tracks = aTrack ? [vTrack, aTrack] : [vTrack];
+  const out = buildMP4(tracks, 1000);
+  let dur = 0;
+  for(let i = 0; i < vTrack.n; i++) dur += vTrack.dur[i];
+  return { blob: out.blob, size: out.size, durSec: dur / vTrack.timescale,
+           outW: opt.outW, outH: opt.outH, rot: 0, way: 'reenc', ms: performance.now() - t0,
+           hasAudio: !!aTrack, audioFailed, frames: vTrack.framesOut };
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   5. 화면
+   ══════════════════════════════════════════════════════════════════════ */
+
+const HAS_WC = typeof VideoEncoder !== 'undefined' && typeof VideoDecoder !== 'undefined' &&
+               typeof OffscreenCanvas !== 'undefined' && typeof EncodedVideoChunk !== 'undefined';
+const HAS_AENC = typeof AudioEncoder !== 'undefined' && typeof AudioDecoder !== 'undefined' &&
+                 typeof AudioData !== 'undefined';
+
+const QUALITY_BPP = { high: 0.105, std: 0.068, low: 0.042 };
+const CODEC_NAME = { avc1:'H.264', avc3:'H.264', hvc1:'H.265', hev1:'H.265', av01:'AV1', vp09:'VP9', mp4v:'MPEG-4' };
+
+let CLIPS = [];
+let seq = 0;
+let mode = 'auto', resSel = 0, fitSel = 'fit', qSel = 'std', audSel = 'keep';
+let OUTURL = null, runSignal = null, running = false;
+
+function fmtSec(s){ return (Math.round(s * 10) / 10).toFixed(1); }
+
+/* ── 파일 읽기 ───────────────────────────────────────────────────── */
+const BADEXT = ['webm','mkv','avi','wmv','flv','ts','mpg','mpeg','3gp','ogv','rmvb','asf'];
+
+async function makeThumb(file){
+  return new Promise(resolve => {
+    let done = false;
+    const v = document.createElement('video');
+    const url = URL.createObjectURL(file);
+    const fin = out => { if(done) return; done = true; try{ v.removeAttribute('src'); v.load(); }catch(e){} URL.revokeObjectURL(url); resolve(out); };
+    const tm = setTimeout(() => fin(null), 8000);
+    v.muted = true; v.playsInline = true; v.preload = 'metadata';
+    v.addEventListener('loadeddata', () => {
+      try { v.currentTime = Math.min(0.25, (v.duration || 1) * 0.05); } catch(e){ fin(null); }
+    });
+    v.addEventListener('seeked', () => {
+      try {
+        const w = v.videoWidth, h = v.videoHeight;
+        if(!w || !h){ clearTimeout(tm); return fin(null); }
+        const cw = 208, chh = 132;
+        const cv = document.createElement('canvas');
+        cv.width = cw; cv.height = chh;
+        const cx = cv.getContext('2d');
+        cx.fillStyle = '#000'; cx.fillRect(0, 0, cw, chh);
+        const sc = Math.min(cw / w, chh / h);
+        cx.drawImage(v, (cw - w*sc)/2, (chh - h*sc)/2, w*sc, h*sc);
+        clearTimeout(tm);
+        fin(cv.toDataURL('image/jpeg', 0.72));
+      } catch(e){ clearTimeout(tm); fin(null); }
+    });
+    v.addEventListener('error', () => { clearTimeout(tm); fin(null); });
+    v.src = url;
+  });
+}
+
+async function addFiles(files){
+  if(running){ toast('작업이 진행 중입니다. 먼저 중지하세요.'); return; }
+  const arr = Array.from(files || []).filter(f => f && f.size);
+  if(!arr.length) return;
+  $('#drop').classList.add('small');
+  $('#drop .t1').textContent = '읽는 중...';
+  const added = [], failed = [];
+  for(const file of arr){
+    const name = file.name || 'video.mp4';
+    const ext = (name.split('.').pop() || '').toLowerCase();
+    if(BADEXT.includes(ext)){ failed.push(name + ' (' + ext.toUpperCase() + ' 형식은 읽지 못합니다)'); continue; }
+    const src = new Src(file);
+    let info = null;
+    try { info = await parseContainer(src); }
+    catch(err){ failed.push(name + ' (' + (String(err && err.message || err) === 'NOMOOV' ? '영상 정보를 찾지 못함' : '해석 실패') + ')'); continue; }
+    const v = info.video;
+    if(!v){ failed.push(name + ' (영상 트랙 없음)'); continue; }
+    const end = (v.presEnd || v.mediaEnd || v.duration);
+    let dur = (end - v.elstShift) / v.timescale;
+    /* 녹화가 끊긴 파일 — 표에는 있는데 실제 바이트가 없는 샘플은 버린다 */
+    const sm = v.samples;
+    let lastOk = sm.n - 1;
+    while(lastOk >= 0 && sm.offset[lastOk] + sm.size[lastOk] > src.size) lastOk--;
+    let truncated = false;
+    if(lastOk < sm.n - 1 && lastOk > 0){
+      let e2 = 0;
+      for(let i = 0; i <= lastOk; i++) if(sm.cts[i] > e2) e2 = sm.cts[i];
+      dur = Math.min(dur, Math.max(0.1, (e2 - v.elstShift) / v.timescale));
+      truncated = true;
+    } else if(lastOk <= 0){ failed.push(name + ' (영상 데이터가 없음)'); continue; }
+    if(!isFinite(dur) || dur <= 0.05){ failed.push(name + ' (길이를 알아내지 못함)'); continue; }
+
+    const rot = (((v.rotation || 0) % 360) + 360) % 360;
+    const c = {
+      id: ++seq, file, name, src, info, dur,
+      w: v.width, h: v.height,
+      dw: rot % 180 ? v.height : v.width, dh: rot % 180 ? v.width : v.height,
+      rot, fps: Math.min(240, Math.max(1, sm.n / dur)),
+      codec: CODEC_NAME[v.format] || v.format || '?',
+      hasAudio: !!info.audio, truncated,
+      t0: 0, t1: dur, thumb: null, showTrim: false
+    };
+    CLIPS.push(c);
+    added.push(c);
+  }
+  $('#drop .t1').textContent = CLIPS.length ? '영상 더 넣기' : '이어 붙일 영상을 여기에 끌어다 놓으세요';
+  if(!CLIPS.length) $('#drop').classList.remove('small');
+  render();
+  if(failed.length) note('#listNote', 'bad', '<b>넣지 못한 파일</b><br>' + failed.map(f => '· ' + esc(f)).join('<br>'));
+  else note('#listNote', '', '');
+  /* 썸네일은 목록을 먼저 보여 준 뒤 하나씩 채운다 */
+  for(const c of added){
+    c.thumb = await makeThumb(c.file);
+    const el = document.querySelector('.clip[data-id="' + c.id + '"] .thumb');
+    if(el) el.innerHTML = c.thumb ? '<img alt="" src="' + c.thumb + '">' : '<span class="ld">🎬</span>';
+  }
+}
+
+function esc(s){ return String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+
+/* ── 목록 그리기 ─────────────────────────────────────────────────── */
+function render(){
+  const ul = $('#clips');
+  if(!CLIPS.length){
+    ['#listCard','#planCard','#optCard','#estCard','#runCard'].forEach(s => $(s).classList.add('hide'));
+    ul.innerHTML = '';
+    return;
+  }
+  ['#listCard','#planCard','#runCard'].forEach(s => $(s).classList.remove('hide'));
+  const way = decidePlan().way;
+  ul.innerHTML = CLIPS.map((c, i) => {
+    const r = clipRange(c);
+    const trimmed = (r.t0 > 0.01 || r.t1 < c.dur - 0.01);
+    const bits = [
+      fmtTime(effLen(c, way)) + (trimmed ? ' <span class="warnt">(잘라냄)</span>' : ''),
+      c.dw + '×' + c.dh, c.codec,
+      c.hasAudio ? '소리 있음' : '<span class="warnt">소리 없음</span>',
+      fmtBytes(c.file.size)
+    ];
+    if(c.rot) bits.push(c.rot + '° 회전');
+    if(c.truncated) bits.push('<span class="badt">끊긴 파일</span>');
+    return '<li class="clip" data-id="' + c.id + '">' +
+      '<span class="idx">' + (i+1) + '</span>' +
+      '<div class="thumb">' + (c.thumb ? '<img alt="" src="' + c.thumb + '">' : '<span class="ld">···</span>') + '</div>' +
+      '<div class="meta">' +
+        '<div class="nm" title="' + esc(c.name) + '">' + esc(c.name) + '</div>' +
+        '<div class="sub">' + bits.join(' · ') + '</div>' +
+      '</div>' +
+      '<div class="handle" data-act="drag" title="끌어서 순서 바꾸기">≡</div>' +
+      '<div class="ops">' +
+        '<button type="button" data-act="up" ' + (i === 0 ? 'disabled' : '') + ' aria-label="위로 옮기기">▲</button>' +
+        '<button type="button" data-act="down" ' + (i === CLIPS.length-1 ? 'disabled' : '') + ' aria-label="아래로 옮기기">▼</button>' +
+        '<button type="button" data-act="trim" class="' + (c.showTrim ? 'on' : '') + '">구간 자르기</button>' +
+        '<button type="button" data-act="rm" class="rm">삭제</button>' +
+      '</div>' +
+      (c.showTrim ?
+        '<div class="trim">' +
+          '<span>시작</span><input type="number" data-act="t0" min="0" max="' + fmtSec(c.dur) + '" step="0.1" value="' + fmtSec(r.t0) + '" aria-label="시작 시각(초)">' +
+          '<span>끝</span><input type="number" data-act="t1" min="0" max="' + fmtSec(c.dur) + '" step="0.1" value="' + fmtSec(r.t1) + '" aria-label="끝 시각(초)">' +
+          '<span>초 · 전체 <b>' + fmtSec(c.dur) + '</b>초</span>' +
+          '<span class="sp"></span>' +
+          '<button type="button" data-act="tall" style="border:1px solid var(--line);background:var(--card);color:var(--muted);' +
+            'font:inherit;font-size:12px;font-weight:800;height:42px;padding:0 14px;border-radius:10px;cursor:pointer">전체</button>' +
+        '</div>' : '') +
+    '</li>';
+  }).join('');
+
+  $('#clipCount').textContent = CLIPS.length + '개';
+  $('#sN').textContent = CLIPS.length + '개';
+  $('#sDur').textContent = fmtTime(totalLenFor(CLIPS, way));
+  let sz = 0; for(const c of CLIPS) sz += c.file.size;
+  $('#sSize').textContent = fmtBytes(sz);
+  const o = outSize();
+  $('#sRes').textContent = o.w + '×' + o.h;
+  updatePlan();
+}
+
+/* ── 계획 ────────────────────────────────────────────────────────── */
+function outSize(){
+  if(!CLIPS.length) return { w: 0, h: 0 };
+  let bw = 0, bh = 0, ba = -1;
+  for(const c of CLIPS){ const a = c.dw * c.dh; if(a > ba){ ba = a; bw = c.dw; bh = c.dh; } }
+  return targetSize(bw, bh, resSel);
+}
+function outFps(){
+  let f = 0;
+  for(const c of CLIPS) f = Math.max(f, c.fps);
+  return Math.min(60, Math.max(10, Math.round(f)));
+}
+function audioSetup(){
+  const rates = new Set(), chs = [];
+  for(const c of CLIPS) if(c.info.audio){ rates.add(Math.round(c.info.audio.sampleRate)); chs.push(Math.min(2, c.info.audio.channels || 2)); }
+  let rate = 48000;
+  if(rates.size === 1){ const r = Array.from(rates)[0]; if(r === 44100 || r === 48000) rate = r; }
+  return { aRate: rate, aCh: Math.max(1, Math.max.apply(null, chs.length ? chs : [2])), aBitrate: 128000 };
+}
+function decidePlan(){
+  if(!CLIPS.length) return { way: 'reenc', why: '' };
+  if(mode === 'reenc') return { way: 'reenc', why: '「항상 다시 만들기」를 고르셨습니다' };
+  const r = canCopy(CLIPS, audSel);
+  return r.ok ? { way: 'copy', why: '' } : { way: 'reenc', why: r.why };
+}
+function updatePlan(){
+  const p = decidePlan();
+  const box = $('#planBox');
+  const warns = [];
+  if(p.way === 'copy'){
+    box.classList.add('fast');
+    $('#planIcon').textContent = '✓';
+    $('#planTitle').textContent = '그대로 이어 붙이기 (무손실)';
+    $('#planDesc').textContent = '모든 영상의 해상도·코덱·설정이 같습니다. 다시 인코딩하지 않고 옮겨 담기만 하므로 화질이 전혀 떨어지지 않고 몇 초면 끝납니다.';
+    const req = totalLen(CLIPS), act = totalLenFor(CLIPS, 'copy');
+    if(act - req > 0.12)
+      warns.push('구간을 잘라낸 영상이 있습니다. 이 방식에서는 <b>시작점이 가까운 키프레임</b>(보통 1~2초 간격)으로 옮겨져서, 고른 구간 합계 ' +
+        fmtTime(req) + ' 가 아니라 <b>' + fmtTime(act) + '</b> 가 됩니다. 정확히 그 지점에서 잘라야 하면 「항상 다시 만들기」를 고르세요.');
+    if(audSel === 'none') warns.push('소리를 전부 끄는 설정이라 소리 트랙 없이 묶습니다.');
+  } else {
+    box.classList.remove('fast');
+    $('#planIcon').textContent = '⟳';
+    $('#planTitle').textContent = '다시 만들기 (하나의 기준으로 통일)';
+    $('#planDesc').textContent = p.why ? (p.why + '. 그래서 전부 풀었다가 같은 설정으로 다시 인코딩합니다.')
+                                       : '전부 풀었다가 같은 설정으로 다시 인코딩합니다.';
+    if(!HAS_WC) warns.push('<b>이 브라우저는 영상을 다시 만들지 못합니다.</b> 크롬·엣지 최신 버전에서 열거나, 모든 영상을 같은 기기·같은 설정으로 찍은 것으로 맞춰 「그대로 이어 붙이기」가 되게 해 주세요.');
+    else if(audSel === 'keep' && CLIPS.some(c => c.info.audio) && !HAS_AENC)
+      warns.push('이 브라우저는 소리를 다시 만들지 못해 <b>결과가 무음</b>이 됩니다.');
+  }
+  note('#planNote', warns.length ? 'warn' : '', warns.length ? warns.map(w => '· ' + w).join('<br>') : '');
+  $('#optCard').classList.toggle('hide', p.way !== 'reenc');
+  $('#optWhen').textContent = p.way === 'reenc' ? '' : '다시 만들 때만 적용';
+  estimate(p);
+}
+
+/* ── 예상 ────────────────────────────────────────────────────────── */
+function rangeBytes(tr, T0, T1, isVideo){
+  if(!tr || !tr.samples) return 0;
+  let b = 0;
+  if(isVideo){
+    const r = videoRange(tr, T0, T1);
+    for(let i = r.keyIdx; i <= r.lastIdx; i++) b += tr.samples.size[i];
+  } else {
+    const r = audioRange(tr, T0, T1);
+    if(r.j0 < 0) return 0;
+    for(let j = r.j0; j <= r.j1; j++) b += tr.samples.size[j];
+  }
+  return b;
+}
+function estimate(p){
+  if(!CLIPS.length){ $('#estCard').classList.add('hide'); return; }
+  $('#estCard').classList.remove('hide');
+  const dur = totalLenFor(CLIPS, p.way);
+  const o = outSize();
+  $('#eDur').textContent = fmtTime(dur);
+  let size = 0;
+  if(p.way === 'copy'){
+    for(const c of CLIPS){
+      const r = clipRange(c);
+      size += rangeBytes(c.info.video, r.t0, r.t1, true);
+      if(audSel === 'keep') size += rangeBytes(c.info.audio, r.t0, r.t1, false);
+    }
+    size *= 1.01;
+    $('#eRes').textContent = o.w + '×' + o.h;
+    $('#eSize').textContent = fmtBytes(size);
+    $('#eSize').className = 'good';
+    note('#estNote', 'good', '<b>화질 손실 없음.</b> 원본 데이터를 그대로 옮기므로 예상 용량은 원본 합계와 거의 같습니다.');
+  } else {
+    const fps = outFps();
+    const vbps = o.w * o.h * fps * QUALITY_BPP[qSel];
+    const wantA = audSel === 'keep' && CLIPS.some(c => c.info.audio) && HAS_AENC;
+    const abps = wantA ? audioSetup().aBitrate : 0;
+    size = (vbps + abps) * dur / 8 * 1.02;
+    $('#eRes').textContent = o.w + '×' + o.h + ' · ' + fps + 'fps';
+    $('#eSize').textContent = '약 ' + fmtBytes(size);
+    $('#eSize').className = '';
+    let src = 0; for(const c of CLIPS) src += c.file.size;
+    note('#estNote', 'info', '예상 용량은 <b>어림값</b>입니다. 장면에 따라 실제 결과가 오갈 수 있습니다. (원본 합계 ' + fmtBytes(src) + ')');
+  }
+}
+
+/* ── 목록 조작 ───────────────────────────────────────────────────── */
+function idxOf(id){ return CLIPS.findIndex(c => c.id === id); }
+function move(i, j){
+  if(i < 0 || j < 0 || i >= CLIPS.length || j >= CLIPS.length || i === j) return;
+  const [x] = CLIPS.splice(i, 1);
+  CLIPS.splice(j, 0, x);
+  render();
+}
+function wireList(){
+  $('#clips').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-act]');
+    if(!btn) return;
+    const li = e.target.closest('.clip');
+    const id = +li.dataset.id, i = idxOf(id), c = CLIPS[i];
+    const act = btn.dataset.act;
+    if(act === 'up') move(i, i-1);
+    else if(act === 'down') move(i, i+1);
+    else if(act === 'rm'){ CLIPS.splice(i, 1); if(!CLIPS.length){ $('#drop').classList.remove('small'); $('#drop .t1').textContent = '이어 붙일 영상을 여기에 끌어다 놓으세요'; } render(); }
+    else if(act === 'trim'){ c.showTrim = !c.showTrim; render(); }
+    else if(act === 'tall'){ c.t0 = 0; c.t1 = c.dur; render(); }
+  });
+  $('#clips').addEventListener('change', e => {
+    const inp = e.target.closest('input[data-act]');
+    if(!inp) return;
+    const li = e.target.closest('.clip');
+    const c = CLIPS[idxOf(+li.dataset.id)];
+    let v = parseFloat(inp.value);
+    if(!isFinite(v)) v = inp.dataset.act === 't0' ? 0 : c.dur;
+    v = Math.max(0, Math.min(c.dur, v));
+    if(inp.dataset.act === 't0') c.t0 = Math.min(v, c.dur - 0.1);
+    else c.t1 = Math.max(v, (c.t0 || 0) + 0.1);
+    render();
+  });
+
+  /* 끌어서 순서 바꾸기 — 모바일에서도 되도록 포인터 이벤트로 직접 구현 */
+  let dragId = 0, dragEl = null, overEl = null;
+  const clear = () => {
+    if(dragEl) dragEl.classList.remove('drag');
+    if(overEl) overEl.classList.remove('over');
+    dragEl = null; overEl = null; dragId = 0;
+  };
+  $('#clips').addEventListener('pointerdown', e => {
+    const h = e.target.closest('[data-act="drag"]');
+    if(!h) return;
+    const li = h.closest('.clip');
+    dragId = +li.dataset.id; dragEl = li; li.classList.add('drag');
+    h.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  $('#clips').addEventListener('pointermove', e => {
+    if(!dragId) return;
+    e.preventDefault();
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const li = el && el.closest ? el.closest('.clip') : null;
+    if(overEl && overEl !== li) overEl.classList.remove('over');
+    if(li && li !== dragEl){ li.classList.add('over'); overEl = li; }
+    else overEl = null;
+  });
+  const drop = () => {
+    if(!dragId) return;
+    if(overEl){
+      const from = idxOf(dragId), to = idxOf(+overEl.dataset.id);
+      clear();
+      move(from, to);
+      return;
+    }
+    clear();
+  };
+  $('#clips').addEventListener('pointerup', drop);
+  $('#clips').addEventListener('pointercancel', clear);
+}
+
+/* ── 세그먼트 ────────────────────────────────────────────────────── */
+function segWire(sel, attr, fn){
+  $$(sel + ' button').forEach(b => b.addEventListener('click', () => {
+    if(b.disabled) return;
+    $$(sel + ' button').forEach(x => x.classList.toggle('on', x === b));
+    fn(b.dataset[attr]);
+  }));
+}
+
+/* ── 실행 ────────────────────────────────────────────────────────── */
+function setProg(msg, p){
+  $('#progArea').classList.remove('hide');
+  $('#progText').textContent = msg;
+  const pct = Math.max(0, Math.min(100, Math.round(p * 100)));
+  $('#progPct').textContent = pct + '%';
+  $('#barFill').style.width = pct + '%';
+}
+function codecMessage(e){
+  const m = String(e && e.message || e);
+  if(m.startsWith('NODEC:')) return '<b>이 브라우저가 풀지 못하는 영상이 있습니다.</b> (' + esc(m.slice(6)) + ') 크롬·엣지 최신 버전에서 다시 시도해 보세요.';
+  if(m === 'NOENC') return '<b>이 브라우저에서 영상을 만들 수 없습니다.</b> 크롬·엣지 최신 버전을 사용해 주세요.';
+  if(m === 'NOAUDENC') return '<b>이 브라우저는 소리를 다시 만들지 못합니다.</b> 소리를 끄고 다시 시도하거나 크롬·엣지를 사용해 주세요.';
+  if(m === 'NOFRAMES' || m === 'NODESC') return '<b>결과를 만들지 못했습니다.</b> 영상이 너무 짧거나 구조가 특이할 수 있습니다.';
+  if(m === 'MOOVLEN') return '<b>파일 조립에 실패했습니다.</b> 영상 수를 줄여 다시 시도해 주세요.';
+  return '<b>처리 중 문제가 생겼습니다.</b> (' + esc(m) + ')';
+}
+
+async function go(){
+  if(running || !CLIPS.length) return;
+  const p = decidePlan();
+  if(p.way === 'reenc' && !HAS_WC){
+    note('#runNote', 'bad', '<b>이 브라우저는 영상을 다시 만들지 못합니다.</b> 크롬·엣지 최신 버전에서 열어 주세요.');
+    return;
+  }
+  running = true;
+  runSignal = { stopped: false };
+  $('#goBtn').classList.add('hide'); $('#stopBtn').classList.remove('hide');
+  $('#outCard').classList.add('hide');
+  $('#barFill').classList.remove('done');
+  note('#runNote', '', '');
+  setProg('준비 중...', 0);
+
+  const o = outSize(), fps = outFps(), a = audioSetup();
+  const opt = {
+    way: p.way, outW: o.w, outH: o.h, fps,
+    bitrate: Math.max(150000, Math.round(o.w * o.h * fps * QUALITY_BPP[qSel])),
+    fit: fitSel, audioMode: audSel,
+    aRate: a.aRate, aCh: a.aCh, aBitrate: a.aBitrate
+  };
+  try {
+    const res = await runMerge(CLIPS, opt, runSignal, (msg, pr) => setProg(msg, pr));
+    setProg('완료', 1);
+    $('#barFill').classList.add('done');
+    showResult(res);
+  } catch(err){
+    if(err instanceof Cancelled) note('#runNote', 'warn', '중지했습니다.');
+    else { console.error(err); note('#runNote', 'bad', codecMessage(err)); }
+    $('#progArea').classList.add('hide');
+  } finally {
+    running = false;
+    $('#goBtn').classList.remove('hide'); $('#stopBtn').classList.add('hide');
+  }
+}
+
+function showResult(res){
+  if(OUTURL){ URL.revokeObjectURL(OUTURL); OUTURL = null; }
+  OUTURL = URL.createObjectURL(res.blob);
+  $('#outCard').classList.remove('hide');
+  $('#outVideo').src = OUTURL;
+  $('#outWay').textContent = res.way === 'copy' ? '무손실' : '다시 만듦';
+  $('#oSize').textContent = fmtBytes(res.size);
+  $('#oDur').textContent = fmtTime(res.durSec);
+  const dw = res.rot % 180 ? res.outH : res.outW, dh = res.rot % 180 ? res.outW : res.outH;
+  $('#oRes').textContent = dw + '×' + dh;
+  $('#oTime').textContent = (res.ms < 1000 ? Math.round(res.ms) + 'ms' : (res.ms/1000).toFixed(1) + '초');
+  const base = (CLIPS[0] && CLIPS[0].name || 'video').replace(/\.[^.]+$/, '');
+  const fn = (base + '_합침.mp4').replace(/[\\/:*?"<>|]/g, '_');
+  $('#outName').value = fn;
+  $('#dlBtn').href = OUTURL; $('#dlBtn').download = fn;
+  const msgs = [];
+  if(res.way === 'copy') msgs.push('<b>화질 손실 없이</b> 이어 붙였습니다. 원본 데이터를 그대로 옮겨 담았습니다.');
+  else msgs.push('영상 ' + CLIPS.length + '개를 하나의 기준(' + $('#oRes').textContent + ')으로 다시 만들었습니다.');
+  if(res.audioFailed) msgs.push('<b>소리를 다시 만들지 못해 무음으로 저장했습니다.</b> (' + esc(res.audioFailed) + ')');
+  else if(!res.hasAudio) msgs.push('소리 트랙 없이 저장했습니다.');
+  msgs.push('<b>내려받아 직접 재생해 확인하세요.</b> 특히 이어지는 지점의 소리와 화면을 살펴보세요.');
+  note('#outNote', res.audioFailed ? 'warn' : 'good', msgs.map(m => '· ' + m).join('<br>'));
+  $('#outCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ── 부팅 ────────────────────────────────────────────────────────── */
+function wireDrop(){
+  const d = $('#drop');
+  d.addEventListener('click', () => $('#file').click());
+  d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('over'); });
+  d.addEventListener('dragleave', () => d.classList.remove('over'));
+  d.addEventListener('drop', e => {
+    e.preventDefault(); d.classList.remove('over');
+    if(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+  });
+  window.addEventListener('dragover', e => e.preventDefault());
+  window.addEventListener('drop', e => e.preventDefault());
+  $('#file').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+}
+
+function boot(){
+  wireDrop();
+  wireList();
+  segWire('#modeSeg', 'm', v => { mode = v; render(); });
+  segWire('#resSeg', 'r', v => { resSel = +v; render(); });
+  segWire('#fitSeg', 'f', v => { fitSel = v; render(); });
+  segWire('#qSeg', 'q', v => { qSel = v; render(); });
+  segWire('#audSeg', 'a', v => { audSel = v; render(); });
+  $('#addBtn').addEventListener('click', () => $('#file').click());
+  $('#sortNameBtn').addEventListener('click', () => {
+    CLIPS.sort((a, b) => a.name.localeCompare(b.name, 'ko', { numeric: true, sensitivity: 'base' }));
+    render(); toast('파일 이름순으로 정렬했습니다');
+  });
+  $('#clearBtn').addEventListener('click', () => {
+    if(running){ toast('작업이 진행 중입니다.'); return; }
+    CLIPS = [];
+    if(OUTURL){ URL.revokeObjectURL(OUTURL); OUTURL = null; }
+    $('#outCard').classList.add('hide');
+    $('#drop').classList.remove('small');
+    $('#drop .t1').textContent = '이어 붙일 영상을 여기에 끌어다 놓으세요';
+    note('#listNote', '', ''); note('#runNote', '', '');
+    render();
+  });
+  $('#goBtn').addEventListener('click', go);
+  $('#stopBtn').addEventListener('click', () => { if(runSignal) runSignal.stopped = true; });
+  $('#againBtn').addEventListener('click', () => {
+    $('#outCard').classList.add('hide');
+    $('#planCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('#outName').addEventListener('input', () => {
+    let v = $('#outName').value.trim() || '합친영상.mp4';
+    if(!/\.mp4$/i.test(v)) v += '.mp4';
+    $('#dlBtn').download = v;
+  });
+
+  if(!HAS_WC){
+    $('#unsupported').classList.remove('hide');
+    $('#unsupported').innerHTML = '<b>이 브라우저는 영상을 다시 만들지 못합니다.</b> 해상도·설정이 모두 같은 영상끼리는 그대로 이어 붙일 수 있지만, 섞여 있으면 처리할 수 없습니다. <b>크롬 또는 엣지 최신 버전</b>에서 열어 주세요.';
+  }
+}
+document.addEventListener('DOMContentLoaded', boot);
+</script>
+</body>
+</html>

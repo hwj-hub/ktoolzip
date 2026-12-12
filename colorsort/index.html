@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="컬러소트! 물통을 옮겨 같은 색끼리 모으는 심심풀이 퍼즐. 한 판 1~3분!">
+<title>컬러소트! - 물 붓기 퍼즐</title>
+<link rel="canonical" href="https://ktoolzip.com/colorsort/">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; touch-action:manipulation; }
+  html, body { height:100%; }
+  body {
+    background:#171430;
+    color:#ece9fb;
+    font-family:-apple-system, BlinkMacSystemFont, "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", sans-serif;
+    user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent;
+    overflow:hidden;
+  }
+  #wrap {
+    height:100vh; height:100dvh;
+    max-width:520px; margin:0 auto;
+    display:flex; flex-direction:column;
+    padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+    gap:8px;
+  }
+  /* 구형 iOS 등 dvh 미지원 브라우저: 주소창에 하단이 가려지지 않도록 */
+  @supports not (height: 100dvh) {
+    #wrap { height:100%; }
+
+  header { flex:none; display:flex; align-items:center; gap:8px; }
+  h1 { font-size:20px; font-weight:800; letter-spacing:-0.5px; }
+  h1 .dot { color:#b78bff; }
+  .stats { display:flex; gap:11px; margin-left:auto; text-align:center; }
+  .stats .stat { font-size:10px; color:#948dbd; line-height:1.3; }
+  .stats b { display:block; font-size:15px; color:#fff; font-variant-numeric:tabular-nums; }
+  .btns { display:flex; gap:6px; }
+  button {
+    font-family:inherit; border:none; border-radius:10px; cursor:pointer;
+    background:#332c5c; color:#e6e0ff; font-size:13px; font-weight:700;
+    padding:8px 10px;
+  }
+  button:active { transform:scale(0.96); }
+  button:disabled { opacity:0.35; cursor:default; }
+
+  #tubesWrap { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  #tubes {
+    display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:center;
+    align-content:center; gap:22px 14px;
+    padding-top:26px; /* ✓ 표시·선택 들어올림이 잘리지 않도록 여유 공간 */
+  }
+  @media (max-width:520px) { #tubes { max-width:300px; } } /* 모바일: 4+3 두 줄 배치 */
+
+  .tube {
+    width:54px; height:180px;
+    border:3px solid #4a4380; border-top:none;
+    border-radius:6px 6px 26px 26px;
+    background:rgba(255,255,255,0.045);
+    position:relative; cursor:pointer;
+    transition:transform .16s, border-color .16s, box-shadow .16s;
+  }
+  .tube::before { /* 입구 테두리 */
+    content:""; position:absolute; left:-6px; right:-6px; top:-3px; height:6px;
+    background:#4a4380; border-radius:4px;
+    transition:background .16s;
+  }
+  .tube.sel { transform:translateY(-14px); border-color:#b78bff; box-shadow:0 10px 24px rgba(120,90,255,.25); }
+  .tube.sel::before { background:#b78bff; }
+  .tube.done { border-color:#3ddc84; }
+  .tube.done::before { background:#3ddc84; }
+  .tube.shake { animation:shake .3s; }
+  @keyframes shake {
+    0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-5px); } 75%{ transform:translateX(5px); }
+  }
+
+  .seg {
+    position:absolute; left:3px; right:3px; height:calc(25% - 3px);
+    border-radius:5px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:15px; color:rgba(255,255,255,0.5);
+  }
+  .seg:first-child { border-radius:5px 5px 20px 20px; } /* 맨 아래 칸 */
+  .seg.new { animation:drop .22s ease-out; }
+  @keyframes drop {
+    from { transform:translateY(-16px) scaleY(0.75); opacity:0.4; }
+    to   { transform:translateY(0)     scaleY(1);    opacity:1; }
+  }
+  .tube .check {
+    position:absolute; top:-26px; left:0; right:0; text-align:center;
+    font-size:15px; color:#3ddc84; font-weight:800;
+    opacity:0; transition:opacity .25s;
+    pointer-events:none; /* 투명 상태에서 옆줄 물통의 터치를 가로채지 않도록 */
+  }
+  .tube.done .check { opacity:1; }
+
+  #help { flex:none; font-size:11.5px; color:#8b84b3; text-align:center; line-height:1.45; }
+
+  /* 낮은 화면(가로 모드 폰, 작은 기기 등): 공간 확보 */
+  @media (max-height:620px) {
+    #help { display:none; }
+    .tube { height:132px; width:46px; }
+    #tubes { gap:18px 10px; }
+  }
+
+  /* 종료 오버레이 */
+  #overlay {
+    position:fixed; inset:0; z-index:10;
+    background:rgba(12,9,28,0.8); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+    display:flex; padding:16px;
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+    opacity:0; pointer-events:none; transition:opacity .25s;
+  }
+  #overlay.show { opacity:1; pointer-events:auto; }
+  .panel {
+    background:#251f47; border:1px solid #3f3775; border-radius:18px;
+    padding:22px 20px; width:100%; max-width:340px; text-align:center;
+    box-shadow:0 18px 60px rgba(0,0,0,.5);
+    margin:auto; /* 공간이 모자라면 스크롤, 남으면 중앙 정렬 */
+  }
+  .panel h2 { font-size:22px; margin-bottom:12px; }
+  .panel .row { display:flex; justify-content:space-between; font-size:14px; color:#b3abdd; padding:5px 6px; }
+  .panel .row b { color:#fff; font-variant-numeric:tabular-nums; }
+  .panel .record { color:#ffc145; font-weight:800; font-size:13px; margin-top:4px; }
+  .panel .bigbtn {
+    width:100%; margin-top:12px; padding:14px;
+    font-size:17px; font-weight:800; border-radius:12px;
+  }
+  #retryBtn { background:linear-gradient(135deg,#8d5dff,#c45dff); color:#fff; }
+  #undoBtn2 { background:#39325f; color:#e6e0ff; }
+</style>
+<style id="kz-home-style">.kz-home{max-width:1100px;margin:0 auto;padding:10px 16px 0;display:flex;gap:10px;align-items:baseline;font-size:13px;line-height:1.4;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif}.kz-home a{color:inherit;opacity:.72;text-decoration:none;font-weight:700}.kz-home a:hover,.kz-home a:focus-visible{opacity:1;text-decoration:underline}.kz-home span{color:inherit;opacity:.42}</style>
+</head>
+<body>
+<div class="kz-home"><a href="/">🏠 ktoolzip 홈</a><span>무료 웹 도구 모음</span></div>
+<div id="wrap">
+
+  
+  
+  
+
+  <header>
+    <h1>컬러소트<span class="dot">!</span></h1>
+    <div class="stats">
+      <div class="stat">이동<b id="moves">0</b></div>
+      <div class="stat">시간<b id="time">0:00</b></div>
+      <div class="stat">최소 이동<b id="best">-</b></div>
+    </div>
+    <div class="btns">
+      <button id="soundBtn" aria-label="소리 켜기/끄기">🔊</button>
+      <button id="undoBtn" aria-label="되돌리기">↩</button>
+      <button id="newBtn">새 퍼즐</button>
+    </div>
+  </header>
+
+  <div id="tubesWrap"><div id="tubes"></div></div>
+
+  <p id="help">물통을 눌러 선택한 뒤 다른 물통을 누르면 부어요.<br><b>같은 색 위</b>나 <b>빈 물통</b>에만 부을 수 있어요. 모든 색을 한 통씩 모으면 클리어!</p>
+
+</div>
+
+<!-- 종료 오버레이 (클리어 / 막힘) -->
+<div id="overlay">
+  <div class="panel">
+    <h2 id="overTitle">클리어! 🎉</h2>
+    <div class="row"><span>이동 수</span><b id="overMoves">0</b></div>
+    <div class="row"><span>걸린 시간</span><b id="overTime">0:00</b></div>
+    <div class="row"><span>최고 기록(최소 이동)</span><b id="overBest">-</b></div>
+    <div class="record" id="overRecord" hidden>🏆 신기록 달성!</div>
+
+    
+    
+    
+
+    <button class="bigbtn" id="undoBtn2">한 수 되돌리기 ↩</button>
+    <button class="bigbtn" id="retryBtn">다시 하기 ↻</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+(function(){
+
+/* ---------- 상수 ---------- */
+var NCOLORS = 5, CAP = 4, NTUBES = NCOLORS + 2;
+var PALETTE = [
+  { color:'#ff5d73', glyph:'●' },
+  { color:'#ffc145', glyph:'▲' },
+  { color:'#3ddc84', glyph:'■' },
+  { color:'#4cc3ff', glyph:'◆' },
+  { color:'#b78bff', glyph:'★' }
+];
+
+/* ---------- 상태 ---------- */
+var tubes = [];        // tubes[i] = [바닥…꼭대기] 색 번호 배열
+var sel = -1;          // 선택된 물통 index
+var moves = 0;
+var undoStack = [];
+var finished = false;
+var startTime = null, timerId = null, elapsedText = '0:00';
+var overlayTimer = null;   // 결과 창 예약 타이머 (새 퍼즐/되돌리기 시 취소)
+var finishedAt = null;     // 판이 끝난 시각 — 되돌리기 시 멈춘 시간 보정용
+var best = 0;
+var lastPour = null;   // {tube, count} — 방금 부어진 칸에 등장 애니메이션
+
+var $ = function(id){ return document.getElementById(id); };
+
+/* ---------- 저장 ---------- */
+function loadNum(key){ try { return +localStorage.getItem(key) || 0; } catch(e){ return 0; } }
+function save(key, v){ try { localStorage.setItem(key, v); } catch(e){} }
+
+/* ---------- 사운드 (외부 파일 없이 WebAudio 합성) ---------- */
+var audioCtx = null;
+var muted = loadNum('colorsort_muted') === 1;
+function ensureAudio(){
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
+  }
+  if (audioCtx && audioCtx.state !== 'running' && audioCtx.resume) {
+    try { audioCtx.resume(); } catch(e){}
+  }
+}
+function beep(freq, dur, type, vol, delay){
+  if (muted || !audioCtx) return;
+  try {
+    var t = audioCtx.currentTime + (delay || 0);
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.05, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur);
+  } catch(e){}
+}
+function soundSelect(){ beep(520, 0.06, 'triangle', 0.04); }
+function soundPour(n){ for (var i = 0; i < Math.min(n, 4); i++) beep(300 + i * 90, 0.07, 'sine', 0.05, i * 0.06); }
+function soundDud(){ beep(120, 0.09, 'sawtooth', 0.04); }
+function soundDone(){ beep(660, 0.1, 'triangle', 0.05); beep(880, 0.14, 'triangle', 0.05, 0.09); }
+function soundWin(){ [523, 659, 784, 1047, 1319].forEach(function(f, i){ beep(f, 0.16, 'triangle', 0.06, i * 0.11); }); }
+function soundStuck(){ beep(240, 0.2, 'sawtooth', 0.05); beep(160, 0.3, 'sawtooth', 0.05, 0.18); }
+
+/* ---------- 퍼즐 규칙 ---------- */
+function topGroup(t){ // 꼭대기의 같은 색 묶음 크기
+  if (!t.length) return 0;
+  var c = t[t.length - 1], n = 1;
+  for (var i = t.length - 2; i >= 0 && t[i] === c; i--) n++;
+  return n;
+}
+function isMono(t){
+  for (var i = 1; i < t.length; i++) if (t[i] !== t[0]) return false;
+  return true;
+}
+function isComplete(t){ return t.length === CAP && isMono(t); }
+function isSolvedState(ts){
+  for (var i = 0; i < ts.length; i++)
+    if (ts[i].length !== 0 && !isComplete(ts[i])) return false;
+  return true;
+}
+function canPour(ts, a, b){
+  if (a === b) return false;
+  var A = ts[a], B = ts[b];
+  if (!A.length || B.length >= CAP) return false;
+  if (B.length && B[B.length - 1] !== A[A.length - 1]) return false;
+  return true;
+}
+/* '의미 있는' 이동: 완성된 통에서 퍼내기, 단색 통→빈 통(제자리걸음)은 제외 */
+function isUseful(ts, a, b){
+  if (!canPour(ts, a, b)) return false;
+  if (isComplete(ts[a])) return false;
+  if (!ts[b].length && isMono(ts[a])) return false;
+  return true;
+}
+function doPourOn(ts, a, b){ // ts를 직접 수정, 옮긴 칸 수 반환
+  var A = ts[a], B = ts[b];
+  var k = Math.min(topGroup(A), CAP - B.length);
+  for (var i = 0; i < k; i++) B.push(A.pop());
+  return k;
+}
+function hasUsefulMove(ts){
+  for (var a = 0; a < ts.length; a++)
+    for (var b = 0; b < ts.length; b++)
+      if (isUseful(ts, a, b)) return true;
+  return false;
+}
+function cloneTubes(ts){ return ts.map(function(t){ return t.slice(); }); }
+
+/* ---------- 풀 수 있는 퍼즐 생성 (풀이기 검증) ---------- */
+function serialize(ts){
+  return ts.map(function(t){ return t.join(','); }).sort().join('|');
+}
+function solvable(start){
+  var stack = [start];
+  var seen = {}; seen[serialize(start)] = true;
+  var nodes = 0;
+  while (stack.length) {
+    if (++nodes > 60000) return false; // 탐색 상한 — 초과 시 다른 퍼즐로 재생성
+    var cur = stack.pop();
+    if (isSolvedState(cur)) return true;
+    for (var a = 0; a < cur.length; a++) {
+      for (var b = 0; b < cur.length; b++) {
+        if (!isUseful(cur, a, b)) continue;
+        var next = cloneTubes(cur);
+        doPourOn(next, a, b);
+        var key = serialize(next);
+        if (!seen[key]) { seen[key] = true; stack.push(next); }
+      }
+    }
+  }
+  return false;
+}
+function generatePuzzle(){
+  for (var attempt = 0; attempt < 50; attempt++) {
+    var units = [];
+    for (var c = 0; c < NCOLORS; c++) for (var i = 0; i < CAP; i++) units.push(c);
+    for (i = units.length - 1; i > 0; i--) { // 셔플
+      var j = (Math.random() * (i + 1)) | 0;
+      var tmp = units[i]; units[i] = units[j]; units[j] = tmp;
+    }
+    var ts = [];
+    for (var t = 0; t < NCOLORS; t++) ts.push(units.slice(t * CAP, t * CAP + CAP));
+    for (t = NCOLORS; t < NTUBES; t++) ts.push([]);
+    var boring = ts.some(function(tb){ return tb.length && isMono(tb); });
+    if (boring || isSolvedState(ts)) continue;
+    if (solvable(ts)) return ts;
+  }
+  return ts; // 사실상 도달 불가한 안전망
+}
+
+/* ---------- 게임 흐름 ---------- */
+function newGame(){
+  tubes = generatePuzzle();
+  sel = -1; moves = 0; undoStack = []; finished = false; lastPour = null;
+  if (timerId) { clearInterval(timerId); timerId = null; }
+  if (overlayTimer) { clearTimeout(overlayTimer); overlayTimer = null; }
+  startTime = null; finishedAt = null; elapsedText = '0:00';
+  $('overlay').classList.remove('show');
+  updateHud(); renderAll();
+}
+function fmtTime(ms){
+  var s = Math.floor(ms / 1000);
+  return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+}
+function tickTime(){
+  if (startTime && !finished) {
+    elapsedText = fmtTime(Date.now() - startTime);
+    $('time').textContent = elapsedText;
+  }
+}
+function updateHud(){
+  $('moves').textContent = moves;
+  $('time').textContent = elapsedText;
+  $('best').textContent = best > 0 ? best : '-';
+  $('undoBtn').disabled = undoStack.length === 0 || finished;
+}
+function tryPour(a, b){
+  if (!canPour(tubes, a, b)) return false;
+  undoStack.push({ tubes: cloneTubes(tubes), moves: moves });
+  var k = doPourOn(tubes, a, b);
+  moves++;
+  lastPour = { tube: b, count: k };
+  if (!startTime) { startTime = Date.now(); timerId = setInterval(tickTime, 500); }
+  if (isComplete(tubes[b])) soundDone(); else soundPour(k);
+  updateHud(); renderAll();
+  checkEnd();
+  return true;
+}
+function checkEnd(){
+  var win = isSolvedState(tubes);
+  if (!win && hasUsefulMove(tubes)) return;
+  // 종료 확정: 표시 시간을 지금 시각으로 최종 갱신한 뒤 멈춤
+  if (startTime) { elapsedText = fmtTime(Date.now() - startTime); $('time').textContent = elapsedText; }
+  finished = true;
+  finishedAt = Date.now();
+  if (win) {
+    var newRecord = best === 0 || moves < best;
+    if (newRecord) { best = moves; save('colorsort_best', best); }
+    updateHud();
+    soundWin();
+    overlayTimer = setTimeout(function(){ showOverlay(true, newRecord); }, 600);
+  } else {
+    updateHud();
+    soundStuck();
+    overlayTimer = setTimeout(function(){ showOverlay(false, false); }, 500);
+  }
+}
+
+
+
+/* 종료 화면 광고는 오버레이가 처음 뜰 때 삽입 —
+   숨겨진 레이어에 광고가 미리 로드되는 것을 막기 위함 */
+var overAdLoaded = false;
+function loadOverAd(){ return; }
+
+function showOverlay(win, newRecord){
+  loadOverAd();
+  $('overTitle').textContent = win ? '클리어! 🎉' : '막혔어요 😵';
+  $('overMoves').textContent = moves;
+  $('overTime').textContent = elapsedText;
+  $('overBest').textContent = best > 0 ? best : '-';
+  $('overRecord').hidden = !(win && newRecord);
+  $('undoBtn2').style.display = win ? 'none' : 'block';
+  $('overlay').classList.add('show');
+}
+function undo(){
+  if (overlayTimer) { clearTimeout(overlayTimer); overlayTimer = null; }
+  if (!undoStack.length) { $('overlay').classList.remove('show'); return; }
+  var prev = undoStack.pop();
+  tubes = prev.tubes; moves = prev.moves;
+  // 막힘 창을 보고 있던 시간은 플레이 시간에서 제외
+  if (finished && startTime && finishedAt) startTime += Date.now() - finishedAt;
+  finishedAt = null;
+  sel = -1; lastPour = null; finished = false;
+  $('overlay').classList.remove('show');
+  updateHud(); renderAll();
+}
+
+/* ---------- 렌더링 ---------- */
+function renderAll(){
+  var root = $('tubes');
+  root.textContent = '';
+  for (var i = 0; i < NTUBES; i++) {
+    var tube = document.createElement('div');
+    tube.className = 'tube';
+    if (i === sel) tube.className += ' sel';
+    if (isComplete(tubes[i])) tube.className += ' done';
+    tube.setAttribute('data-i', i);
+    for (var s = 0; s < tubes[i].length; s++) {
+      var c = tubes[i][s];
+      var seg = document.createElement('div');
+      seg.className = 'seg';
+      if (lastPour && lastPour.tube === i && s >= tubes[i].length - lastPour.count) seg.className += ' new';
+      seg.style.background = PALETTE[c].color;
+      seg.style.bottom = 'calc(' + (s * 25) + '% + 3px)';
+      seg.textContent = PALETTE[c].glyph; // 색약 지원용 모양 표시
+      tube.appendChild(seg);
+    }
+    var check = document.createElement('div');
+    check.className = 'check';
+    check.textContent = '✓';
+    tube.appendChild(check);
+    root.appendChild(tube);
+  }
+  lastPour = null;
+}
+function shakeTube(i){
+  var el = $('tubes').children[i];
+  if (!el) return;
+  el.classList.remove('shake');
+  void el.offsetWidth; // 애니메이션 재시작
+  el.classList.add('shake');
+}
+
+/* ---------- 입력 ---------- */
+$('tubes').addEventListener('click', function(e){
+  ensureAudio();
+  if (finished) return;
+  var el = e.target;
+  while (el && el !== this && !el.getAttribute('data-i')) el = el.parentNode;
+  if (!el || el === this) return;
+  var i = +el.getAttribute('data-i');
+  if (sel === -1) {
+    if (tubes[i].length && !isComplete(tubes[i])) { sel = i; soundSelect(); renderAll(); }
+    else shakeTube(i);
+  } else if (sel === i) {
+    sel = -1; renderAll();
+  } else if (canPour(tubes, sel, i)) {
+    var from = sel; sel = -1;
+    tryPour(from, i);
+  } else if (tubes[i].length && !isComplete(tubes[i])) {
+    sel = i; soundSelect(); renderAll(); // 부을 수 없으면 선택 교체
+  } else {
+    soundDud(); shakeTube(i);
+  }
+});
+
+$('newBtn').addEventListener('click', function(){ ensureAudio(); newGame(); });
+$('retryBtn').addEventListener('click', function(){ ensureAudio(); newGame(); });
+$('undoBtn').addEventListener('click', function(){ ensureAudio(); undo(); });
+$('undoBtn2').addEventListener('click', function(){ ensureAudio(); undo(); });
+$('soundBtn').addEventListener('click', function(){
+  muted = !muted;
+  save('colorsort_muted', muted ? 1 : 0);
+  this.textContent = muted ? '🔇' : '🔊';
+  if (!muted) { ensureAudio(); beep(660, 0.08, 'triangle', 0.05); }
+});
+if (muted) $('soundBtn').textContent = '🔇';
+
+/* ---------- 시작 ---------- */
+best = loadNum('colorsort_best');
+newGame();
+
+})();
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="차빼주세요! 앞차를 밀어 빨간 내 차를 주차장 밖으로. 2분 동안 몇 판이나 뺄 수 있을까?">
+<meta name="theme-color" content="#0d1018">
+<meta property="og:type" content="website">
+<meta property="og:title" content="차빼주세요! - 주차장 탈출 퍼즐">
+<meta property="og:description" content="앞차를 밀어서 빨간 내 차를 출구로! 2분 한 판 주차 퍼즐">
+<title>차빼주세요! - 주차장 탈출 퍼즐</title>
+<link rel="canonical" href="https://ktoolzip.com/carout/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%9A%97%3C/text%3E%3C/svg%3E">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; }
+  body {
+    background:#0d1018;
+    color:#e9eef7;
+    font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
+    user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent;
+    overscroll-behavior:none;
+    overflow:hidden;
+  }
+
+  #app {
+    height:100vh; height:100dvh;
+    display:flex; flex-direction:column; align-items:center;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  @supports not (height: 100dvh) { #app { height:100%; } }
+
+  
+  #adTop {
+    flex:0 0 50px; width:320px; max-width:100%; height:50px;
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
+  }
+  #adTop.ph::after {
+    content:"광고 영역 (320×50)";
+    width:320px; height:50px; line-height:48px; text-align:center;
+    font-size:11px; color:#3d4759;
+    border:1px dashed #242d3f; border-radius:6px;
+  }
+  #adTop.gone { display:none; }
+
+  /* 헤더(HUD) */
+  #hud {
+    flex:0 0 44px; height:44px; width:100%; max-width:520px;
+    padding:0 12px; display:flex; align-items:center; gap:9px;
+  }
+  #hTime { display:flex; align-items:center; gap:6px; flex:0 0 auto; }
+  #tbar { width:56px; height:8px; border-radius:99px; background:#1b2231; overflow:hidden; }
+  #tbar i { display:block; height:100%; width:100%; background:#4fd6ff; border-radius:99px; transition:width .18s linear; }
+  #tnum { font-size:12px; font-weight:800; font-variant-numeric:tabular-nums; min-width:22px; color:#a9b8cf; }
+  #hTime.warn #tbar i { background:#ff6b5e; }
+  #hTime.warn #tnum { color:#ff9a90; }
+
+  #score { flex:1 1 auto; text-align:center; font-size:21px; font-weight:900; font-variant-numeric:tabular-nums; letter-spacing:.5px; }
+
+  #btnSnd {
+    flex:0 0 auto; width:34px; height:34px; border-radius:10px; border:1px solid #263043;
+    background:#161d2b; color:#9fb0c9; font-size:15px; cursor:pointer; line-height:1;
+  }
+  #btnSnd.off { color:#4d596e; }
+
+  /* 스테이지 / 이동 수 줄 */
+  #info {
+    flex:0 0 24px; height:24px; width:100%; max-width:520px; padding:0 14px;
+    display:flex; align-items:center; justify-content:space-between;
+    font-size:12.5px; color:#8ea0ba; font-variant-numeric:tabular-nums;
+  }
+  #info b { color:#e9eef7; font-weight:800; }
+  #iStage b { color:#ffd166; }
+  #iMove.perfect > b { color:#3ddc97; }
+
+  /* 보드 */
+  #stage { flex:1 1 auto; width:100%; min-height:0; display:flex; align-items:center; justify-content:center; padding:2px 6px; }
+  #cv { touch-action:none; display:block; }
+
+  /* 아래 버튼 */
+  #ctrl {
+    flex:0 0 46px; height:46px; display:flex; align-items:center; justify-content:center; gap:10px;
+  }
+  .mini {
+    height:36px; padding:0 15px; border-radius:11px; border:1px solid #2a3348;
+    background:#1a2231; color:#c2cfe2; font-size:13.5px; font-weight:700;
+    font-family:inherit; cursor:pointer; line-height:1;
+  }
+  .mini:active { transform:translateY(1px); }
+  .mini[disabled] { opacity:.4; }
+
+  #foot {
+    flex:0 0 22px; height:22px; display:flex; align-items:center; justify-content:center;
+    font-size:11.5px; color:#5d6b83; letter-spacing:.2px;
+  }
+
+  /* 오버레이(시작/결과) */
+  #overlay {
+    position:fixed; inset:0; z-index:20; display:none;
+    align-items:flex-start; justify-content:center;
+    padding:14px; overflow:auto;
+    background:rgba(8,11,18,.86);
+    -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  }
+  #overlay.show { display:flex; }
+  .card {
+    width:100%; max-width:352px; margin:auto;
+    background:#151a27; border:1px solid #242d3f; border-radius:18px;
+    padding:18px 16px; text-align:center; overflow:hidden;
+    box-shadow:0 18px 44px rgba(0,0,0,.5);
+  }
+  .ttl { font-size:29px; font-weight:900; letter-spacing:-.5px; }
+  .ttl span { color:#ff6b5e; }
+  .sub { margin-top:6px; font-size:13px; color:#8ea0ba; line-height:1.6; }
+
+  .demo { margin:13px 0 2px; }
+  .demo svg { width:100%; max-width:262px; height:auto; display:block; margin:0 auto; }
+
+  .rules { margin:12px 0 4px; text-align:left; font-size:13px; color:#b6c4d8; line-height:1.85; }
+  .rules b { color:#fff; }
+  .rules .g { color:#3ddc97; }
+  .rules .y { color:#ffd166; }
+
+  .big { font-size:44px; font-weight:900; line-height:1.1; font-variant-numeric:tabular-nums; }
+  .lbl { font-size:12px; color:#7f8ea6; margin-top:2px; }
+  .newbest { display:inline-block; margin-top:8px; padding:4px 10px; border-radius:99px;
+             background:linear-gradient(180deg,#ffd76a,#f6b93b); color:#3a2a00; font-size:12px; font-weight:900; }
+  .stats { margin-top:12px; display:flex; flex-direction:column; gap:5px; font-size:13px; color:#9fb0c9; }
+  .stats div { display:flex; justify-content:space-between; padding:0 4px; }
+  .stats b { color:#e9eef7; font-variant-numeric:tabular-nums; }
+  .hr { height:1px; background:#242d3f; margin:14px 0; }
+
+  .btn {
+    display:block; width:100%; height:52px; border:0; border-radius:14px;
+    font-size:17px; font-weight:900; cursor:pointer; font-family:inherit;
+    background:linear-gradient(180deg,#ffd76a,#f4b52e); color:#3a2a00;
+    box-shadow:0 6px 18px rgba(244,181,46,.22);
+  }
+  .btn:active { transform:translateY(1px); }
+  .btn.ghost {
+    margin-top:9px; height:44px; font-size:14px; font-weight:700;
+    background:#1c2334; color:#b8c6da; border:1px solid #2a3348; box-shadow:none;
+  }
+
+  /* 가로 모드(세로가 짧을 때) — 보드에 높이를 더 준다 */
+  @media (orientation:landscape) and (max-height:500px) {
+    #foot { display:none; }
+    #hud { flex:0 0 36px; height:36px; }
+    #info { flex:0 0 20px; height:20px; }
+    #ctrl { flex:0 0 40px; height:40px; }
+  }
+  /* 가로에서는 결과 카드를 2단으로 — 광고를 오른쪽에 두어 "다시 하기"가 화면 안에 들어온다 */
+  @media (orientation:landscape) and (max-height:540px) and (min-width:640px) {
+    #cardOver { max-width:672px; padding-right:330px; position:relative; }
+    #cardOver .hr { margin:10px 0; }
+  }
+  /* 가로에서 시작 카드가 한 화면에 들어오도록 조금씩 줄인다 */
+  @media (orientation:landscape) and (max-height:540px) {
+    #cardStart .ttl { font-size:24px; }
+    #cardStart .demo { margin:8px 0 0; }
+    #cardStart .demo svg { max-width:196px; }
+    #cardStart .rules { font-size:12px; line-height:1.62; margin:8px 0 2px; }
+    #cardStart .hr { margin:8px 0; }
+  }
+  @media (max-width:349px) { .card { padding:14px 8px; } }
+  /* 세로가 짧은 화면(568px 등)에서 결과 카드가 덜 밀리도록 */
+  @media (max-height:640px) {
+    .card { padding:12px 10px; }
+    .big { font-size:34px; }
+    .stats { font-size:12px; gap:3px; }
+    .hr { margin:10px 0; }
+    .btn { height:46px; font-size:16px; }
+    .btn.ghost { height:38px; margin-top:6px; }
+    .rules { line-height:1.7; margin:8px 0 2px; }
+    .demo { margin:9px 0 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition:none !important; animation:none !important; }
+  }
+</style>
+<style id="kz-home-style">.kz-home{max-width:1100px;margin:0 auto;padding:10px 16px 0;display:flex;gap:10px;align-items:baseline;font-size:13px;line-height:1.4;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif}.kz-home a{color:inherit;opacity:.72;text-decoration:none;font-weight:700}.kz-home a:hover,.kz-home a:focus-visible{opacity:1;text-decoration:underline}.kz-home span{color:inherit;opacity:.42}</style>
+</head>
+<body>
+<div class="kz-home"><a href="/">🏠 ktoolzip 홈</a><span>무료 웹 도구 모음</span></div>
+<div id="app">
+
+  
+  
+
+  <header id="hud">
+    <div id="hTime"><div id="tbar"><i></i></div><span id="tnum">120</span></div>
+    <div id="score">0</div>
+    <button id="btnSnd" type="button" aria-label="소리 켜기/끄기">♪</button>
+  </header>
+
+  <div id="info">
+    <span id="iStage">스테이지 <b>1</b></span>
+    <span id="iMove">이동 <b>0</b> <span style="color:#5d6b83">/ 최소 <b id="iMin" style="color:#8ea0ba">0</b></span></span>
+  </div>
+
+  <main id="stage"><canvas id="cv"></canvas></main>
+
+  <div id="ctrl">
+    <button class="mini" id="btnUndo" type="button">↩ 되돌리기</button>
+    <button class="mini" id="btnReset" type="button">↻ 처음부터</button>
+  </div>
+
+  <footer id="foot">빨간 차를 오른쪽 출구로!</footer>
+</div>
+
+<div id="overlay" class="show">
+  <!-- 시작 화면 -->
+  <div class="card" id="cardStart">
+    <div class="ttl">차<span>빼주세요</span>!</div>
+    <div class="sub">앞차를 밀어서 <b style="color:#fff">빨간 내 차</b>를 밖으로</div>
+
+    <div class="demo">
+      <svg viewBox="0 0 262 66" role="img" aria-label="빨간 차가 오른쪽 출구로 빠져나가는 그림">
+        <rect x="1" y="1" width="212" height="64" rx="9" fill="#171d2b" stroke="#2f3a4f" stroke-width="2"/>
+        <rect x="9" y="9" width="48" height="48" rx="5" fill="#1e2637"/>
+        <rect x="61" y="9" width="48" height="48" rx="5" fill="#1e2637"/>
+        <rect x="113" y="9" width="48" height="48" rx="5" fill="#1e2637"/>
+        <rect x="165" y="9" width="48" height="48" rx="5" fill="#1e2637"/>
+        <!-- 앞을 막은 차 -->
+        <g opacity=".95">
+          <rect x="118" y="14" width="38" height="38" rx="7" fill="#4a86e8"/>
+          <rect x="125" y="21" width="24" height="14" rx="4" fill="#1b2740" opacity=".75"/>
+        </g>
+        <!-- 내 차 -->
+        <g>
+          <rect x="13" y="15" width="90" height="36" rx="8" fill="#ff5a4e"/>
+          <rect x="34" y="21" width="34" height="15" rx="4" fill="#5c1a16" opacity=".65"/>
+          <circle cx="94" cy="27" r="3.4" fill="#ffe9a8"/>
+          <circle cx="94" cy="39" r="3.4" fill="#ffe9a8"/>
+        </g>
+        <!-- 출구 -->
+        <path d="M225 33 h20 M239 25 l8 8 l-8 8" fill="none" stroke="#3ddc97" stroke-width="5"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div class="rules">
+      • 차를 <b>손가락으로 밀어서</b> 움직여요. 앞뒤로만 가고 <b>회전은 안 돼요</b>.<br>
+      • <span class="g">오른쪽 출구</span>로 빨간 차를 빼내면 클리어!<br>
+      • <b>최소 이동 수</b>로 빼내면 <span class="y">퍼펙트 보너스</span>.<br>
+      • 클리어할 때마다 <b>시간이 조금 늘어나요</b>.<br>
+      • <b id="rTime">120</b>초 안에 최대한 많이 빼내면 승리.
+    </div>
+    <div class="hr"></div>
+    <div class="lbl" style="margin-bottom:10px">최고 기록 <b id="startBest" style="color:#ffd166">0</b></div>
+    <button class="btn" id="btnStart" type="button">시작하기</button>
+  </div>
+
+  <!-- 결과 화면 -->
+  <div class="card" id="cardOver" style="display:none">
+    <div class="lbl" id="overWhy">시간 종료!</div>
+    <div class="big" id="overScore">0</div>
+    <div class="lbl">점수</div>
+    <div id="overBest" class="lbl" style="margin-top:8px">최고 기록 0</div>
+    <div id="overNew" class="newbest" style="display:none">🎉 신기록!</div>
+    <div class="stats" id="overStats"></div>
+    <div class="hr"></div>
+
+    
+    
+
+    <button class="btn" id="btnAgain" type="button">다시 하기</button>
+    <button class="btn ghost" id="btnRules" type="button">규칙 다시 보기</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =========================================================
+   차빼주세요! — 주차장 탈출 퍼즐 (단일 파일)
+   =========================================================
+   0. 설정
+   ========================================================= */
+var CFG = {
+  AD_TOP: '',   /* 상단 배너 320×50 */
+  AD_END: '',   /* 종료 화면 300×250 */
+
+  N: 6,                 /* 주차장 6×6 */
+  TIME: 120,            /* 한 판 제한시간(초) */
+  TIME_MAX: 180,        /* 보너스로 늘어날 수 있는 상한 */
+  STAGE_MAX: 20,        /* 하드캡 — 여기까지 다 빼면 그 판은 끝 */
+  PT_BASE: 60,          /* 클리어 기본 점수 */
+  PT_PER_MIN: 25,       /* 최소 이동 수 1당 가산 */
+  PERFECT_MUL: 1.6,     /* 최소 이동으로 클리어 시 배율 */
+  ADD_BASE: 5,          /* 클리어 시 추가 시간(초) */
+  ADD_PERFECT: 3,       /* 퍼펙트면 추가 시간 더 */
+  END_BONUS: 20         /* 20스테이지 완주 시 남은 1초당 점수 */
+};
+var KEY_BEST = 'carout_best_v1', KEY_SND = 'carout_snd_v1';
+
+/* 스테이지별 난이도(최소 이동 수 구간) */
+var PLAN = [[3,4],[5,6],[5,6],[7,8],[7,8],[9,10],[9,10],[11,12],[11,13],[13,15],[14,17],[15,99]];
+
+var A12 = '0123456789ab';
+var A36 = '0123456789abcdefghijklmnopqrstuvwxyz';
+
+/* 퍼즐 풀 — _gen/make_puzzles.py 가 뽑은 문자열.
+   퍼즐 하나 = <최소 이동 수 1자(36진)> + 차량마다 2자.
+   차량 2자 v = hor*72 + (len-2)*36 + fix*6 + pos  (0~143, 12진 2자리)
+   0번 차량이 항상 빨간 내 차(가로, 출구행, 길이 2). */
+var POOL = [
+  'c725866268a22100849040a6002','8710439101356a9248831','a72815090021aa88a6668280426','7708333a7069992115888228a','9734238326416b828962a90','972812a166a2228643733','h70216357b96018840941','77000092891198468648a886a',
+  '57064001a6109878442691804','771049676475082276159b7','d720464365714b331a716','7702aa90041b8b23933','a72671461518026318a082849','c709948146400677628222a8962','d72324910b66621645327','b716a830447312a7a13636009',
+  'i71961402176051928678292783','570037a6993241109667827','570a9973382938a2188391227','87016217a76000a641888428367','g717a06834362302a1898','5701468837a7689128092180006','h716a7993101759880300b20a','c724349265821608a0a0204',
+  '3726a30761078223693b38628','7716476962752b8045948','67006117693042a6aa8812888','971772863b618991a108122','a7026a6188790b36863898104','c7024421610660964331a272287','4712498040681487a88642a27','d710114b3b920030646227756',
+  '77039b3177864b9910057','67033b2b841993991187a','772808314781607226a8a30','b7264b386221614573036','67004b86248120a980657','d7148510a29270210641416b966','6708163a977878a66604017','c70b704928a0676b126181284',
+  'a71161064b65718302153','8717a47042a2110830089028709','c708288a9128646032a676124','a701450177612049662570a8a','c7017b3a681048763062879','470128228098a6a84060464','b70669087a703848a57511a63','37006b72aa912092482626800',
+  'b71812ab866508326177691047a','i72288614679150b3267809','a70121a6881642933796a00628a','a714706b35176b9139204','47293b0088819270210067a','4700622486258993941','8701a84b600910964180341','77017b8930933422a286a',
+  '572802119087a13682730066462','e711a8667847817649128762214','k719343066a3017032a862883','g701806277681621a690441','57216b13067847678276404877a','a70922482b7334706272277','a70119033b8776966180a632722','m70a8611103162026001a2884',
+  'i703306621781416a5864b7','a710a0114b990283397224863','3731a418a06145702696300','4719984780330892893b122','a71097831869310b22217','57061038a7917392712009367','87093426910395918b8','j7284574986149776600151',
+  '7714917102702663993212a7a24','9723284a7222836641416b900','a71a7321600101a84212864','d70207a128a8284040956606762','3700967839964031800881262','9722128531a3664163110','7713217397a191327211063','97097a6b228b60093226a2a',
+  '47128040a02a7b36322888a99','c706909648791188ab2002911','37093960a12b9a92133','e7221a6b807236319261004','a726436b957b313622230','d70910367787a8a3920885683','e7067891493a88309006a866117','6706299116648872a89607722',
+  '77206208a228457017749','9717618819862861a5801268a22','370002793410a61183369','6711a53863093682709211843','h70674889610063261269b0','97012930468812a486a00','e716910312284281a8aa78660','47130138984861728809319',
+  '973863803307a166467122a2782','4701aa91711b6840627762180','77102a882b96a39931017','c716677488427646861022104b9','97022b84159391803990064','571099118977a27848a3082','77238844327a93116648667','7728477361987311004649928',
+  '37384a830b18728990664b9','6709206487a2a0a3311b8','a70867793480611892a00220328','772202749521480678a0002','970a9623388b266392a2141','97069138a611839637a26b3','5707669b3788a920628112288','l70b60396262890186922818a12',
+  'e702916790a77b92614031190','47024961290462a816aa9','g71a732666482468810222a','d700363402a7a81477786','b7027b7407a78640309822a06','8700680998241b6006259','c72212631971a9063848638','e7208511a3286686163668414',
+  'd7016392800437920261161','f721a647a8704780800219184','c708a41a98681271a0362','a724361640367831621b9307938','97061b711772283998a336458','671921369842206b92832b6','671b896a7514627b290','5729930611428a83793b3',
+  'k711058006387998a3309188223','870b1860017246a2a0328889322','7706a7749618a586717226381','67011a7696103b96693842257','9710ab866600247046a7763','8700a1927a6246900671422','670b266b8411809698662','67066129333b8485890',
+  '570211239847933172628','a71328689069814920984002228','3719731044318647a2427','3707a42624899966089','h72841437a900641686271a02','e73044284198a91768756','a720709a92a212731161364','5707a7764276906b91118833314',
+  '570b8b196866a611828037793','g70411a62990658338a81','570b697181a202a77522891','67078200052140911460658','771631790a7562466808802827a','b708a5890110409b2b726','4709328189689126109876a2233','471936021b202796604886827',
+  'c70827a1163046156398418','37133a78330226a6428b86891','5706a3319122864880a8a911722','772b622912883096467992a78','d708241248818207a27860061','7701893400a886604a6b2','b70b3b8a64704260662','970006223396411788a8827',
+  '771b6322700221891b2','871660a102147236402b9','3737a691036888493330a2730','b70b2176641882a7a0360396a62','670936a0961a8861a00288a84','7701179b00069b677611a638a','h72685006381332841ab60056','87018918100b741b369',
+  '470192911390622270088172003','8704841996284396428060300','a702ab16a0664b733621828','b7047606220b233892a7a87','670166a062a42878900481004','j7062068a1aa703201722280011','i708369937867142200860961','67096764762b1897a642a6a0460',
+  '77164849948063310892830','37000826a161106a6b91887','57288b3036390567a8a98','7706690429980b8638359','67039180093229804282442','8718217226778640991b88433','57000687a1209b26a6318038986','87237692493021004582219',
+  '77167823227a8938609170088','67087621a18844209680406','971398299631800231028','771560677b3988802638aa9','67033142006182811398a52','6718064918a1a7a0018770268','971770610302903990a648218','d70b0b7236769181200628a',
+  '37158434732679009218693','8706462120627472100092904','a71b3477ab6926a311306','c72a886b2217630161064b8','9717a780a3121906304561468','d7260661a8aa8148093105708','8701a183933584100918a','a71777a06b62a31108389478163',
+  'c718a1a692210938166771857','570067748288122882404111600','6719189201752283078b1','5707669668a1810888628128183','d72a764b90a28001602b251','d72686479b67781625784328a1a','97243698a915804226649','a721ab626843728229831',
+  '870482106686413800062882759','5709928b992a7b200112233','d70400a2a991864b8007a04','g701661861aa6112880207900','970843382b8270966989012','57000165211a6b9812748','77182528a980618310487','672199622909384692702b7',
+  'd7327801467088912591664','370616648243311147a6a0993','871212a3200275393861810','971926a4759764301836022','77000128704621a7669188a8164','a72817a610384081a308a56','9711667907820523180142889','d70625733064220181a22',
+  '570b87a846941647686620627','a70210933837814112a467a89','670890a616764460314796a12','5712899b267a86439312a89','37162604309479689862832','c72873859a8660221108393','3738a16586a1311661a762390','972295249078a77146a0216',
+  'a72b232881621786496618a867a','9701803998882092a28866400','47033645209991148066258','87260140a52106901270449638a','a71060a462902b914046483','5717a210024972788a664806186','e7307497720148a6032566268','770a8119189176400b20439',
+  '871473306b9621452280a6401','i702911180a2716885282a60004','67250b9811908047a909656','c71768486261a906943221863','77088820a17407960776303','6701311880a608a6a6628336247','a702876978418b72182008a2692','b70216684601282622768048909',
+  'b70508a0049046211430a','f70422409927a56b70033','k729784490086612214769357','9700362068683b91181207a','5711a3921037a3010171363','b727757b068878a61000264791a','a7237211a2601873310846063','970b92906824199048718006409',
+  '770767a1a210091978404180a','77089b667b309936918032700','670766204b76499818a220683','b701286298262009923b9096467','c703312226a2a1981680693','d713169621a06281826b6','h707929620360421764b96a','c720a1a02088a009126504358',
+  '570966a9017b6420364092a22','b708a79147746110627332129','b706a46a912648203672a09','771027a99b210189339','j70121406861a18682328212663','472647a27b9848286620006','i70064063592381990419b7','871786327877ab3173310016009',
+  'g702a10422464493322280687','6704029a71a33222717660a','c70b212226498878a06293327','47006413347938339886a','a7058411823768a82880a26','9717793b966180402578798','7720436b26892222676b95887','57004b8b2127a631869391006',
+  '672168904a867648701210828','87193301022281839991a','a7018582262b26800778a26200a','4703999938a22586611','b7097006a2ab20a128918','i71091a309310276929b618','770a706232103811a268a5811','970333940596ab800788293',
+  '8702a28939986891882760061','a713288867a102148666416','f7081922860121a97032179','i7000b8b1217816641006332a28','a729780918a4914080251','f719347b630037a822a09','971b628976422092ab2626a','57331126892071480571923b9',
+  'h71010a588346b9603321','770397891580052672082178a','d702a8306b842866264007a0318','9708342877917282a6193','h73b8762606192884634130','470b8680664a9393321b212','470b79940a760b233','l70a88493881081571733',
+  '672789852378a1a28028026','d7039882a699318b27a40','d7066b9a6682204915648','871913003501a7a681827','772788130378a21681a615826','87128623099b76483032a067722','57117306a888303932813','57316b340642703a9b6778a',
+  '37237590a03434964210027','d7046b26a7622889078042911','5721464576033b9978477','671a9136317316790218026','a71b3b90676200446221428','a731a5742667679208710848a','c7102b69317a9b20009102a','87093664922408117776a8728',
+  '5701704a9962712910920828a88','a7018904133398826b263','370410082b939336317','871315079b3396067b80428','473843092567a8a970438','f707691126818b78104645127','97187621a3076a86421800627','a72109328035377012a0721',
+  '6719380521843608a96','b70646204a6b91858666069b1','a72137a02492191006468','671481462060a0498b96457','4709987788461118a28096663','a7128b69989094822100264062a','57053924842972176040a2800','8728a64840801976ab6221a62',
+  'c7064b90a130048760468916a','b7160462a80a91388866a0224','b7079b611132a1a21606692','a710604b302142168186226','a711877019388030ab2108a','8731a20840626422887080430','87017002193674279872759','a71817691308a18645722671a69',
+  '3708a82a81193990990','g7011a7288a8816822661000a84','f722213b38a56760a928898','970766ab19778b76193282a00','b71b746b3767a6004136a8a01','37200937804522897396a8a','471a682988a7a0127869318','e716751b3611393301786',
+  '671481002812104b727601664','47014630a176a068a49280412','671b99252003258671739','973166608b832642a402886','5710a0368217a1877069214','6709087b1226647890464','g713248930a106984b97714','6726778217a046416028708',
+  'c723143273616645922861a','a708a005292130a1133698856','g701a8a41006481238776291804','j72218443008a57760a49','a702242642a00289967180988','c70931233397a2a891867146121','77336694104627928817689b326','d71182782106986320009592493',
+  'a723858220306b66a1a249313','8713168882179578464048a3960','b71882376b12704012a60217846','c701362837604b800470a11','97063b206804129008a17','3710a93044827965902','h70b06792008a791a87126926','a7113b76a472a062804026483',
+  '670486111669389226a7728','87088b116a61828226a2400','9709306b3b7767a172104','a707697b0129187b96a640019','a7006418627031a0081a9','c71b3142206b90177180392','g70036186112a140947636a7a83','971b30626a60118630414',
+  '6718ab277211763b71079','f70178939786323406a28','7706717129104002052490928','97004b76812480653922721','6709676b2897a63861221802a','7729910072a3228228978','d7164a8b984393366571082','670526a77336361498a1796',
+  'i70b983132257660a921711','9721a241621036428388796','c728a503162288014496077','g703914331200895879179367','572438a0086b33728221626','970063958b21079170412008a','97219b0777a630287b9261021','9712422591993091017012703',
+  '571827ab66a64090678621702','d70b0686a64b7622912240600','470096a2212066833589318','57387321977289936402a','871628622998a641467841977','570281719390088620364426a67','8724920978a5832140a5261','p70b62a19067a402403278116',
+  'h70678912200027b2472ab62261','971936a2822820617b7317824','7701719b811003922282a91','b7252148a4920670a60570833','b736a280860322a1116b6b2','j7114788993172210395700','97000178a042811640a84a791','f7028841426918a331a677869',
+  '570761280192406987a5688','7706722828800a60a848a6369','372b222a7596980270206','9712a06770368831489277a0118','b70265014b3287861044689','9718800b22a09679102222864','k70499017048120118a2752','e723932136168500783b8',
+  'b7012002981681906036a93','9700028031264996206888448','470b8664078b239999303','87109931899322910b68982','67093b211907ab6030978','b706247b92006b3037a12','870b8b1182876646199526604','972312116a838b95784676404',
+  'a71622a6a240664688822002877','c71a858b89310178239','772067a938131b9192108042768','k7004b9b31260879617817627','d71326a09932910b61700b2','8706496b15204769089991828','8706976867a8364888141271862','57337a9045631b768422462',
+  'j7093b07a7600486a61b76812','97327616414113816002a0224','c71476a048360b862027a2a81','670412417270a0664886279','d7238612086281422b3321689','971300a1782578488768a','77018007a4139626427038882','37139896379033067284317',
+  'a733713698411611a5600','a73165776b3a840b7068a2004','l70208996148312040a16762a90','b7016112603a7610086b3887a','7718893908380136602a917','f7180482a7a99106489316087','47258a893216804090236','f704881761687127a04906a2a',
+  'l701a766712b6b06918610026','c720802108a57a886b0631a66','e716481101830881686222476','d705899061ab0797711628a','c7219b9846828667714025164','d70062a4086781a93817a03','8726084498a685157640262','870827aa7644688213306',
+  '37398271330b991b3336487','f7277843693573019b7','7703992128a1452031a97','6716aa7644660868982847a6603','4703387b216091178006a8a617a','h72508430a81a0a08146128','b70212a79178909930487b21127','j700664170440192ab7817a',
+  'o7006b7410464592479821627','c7064a86a03596691091711','g70b1b906402363a703172687','5704788338a6a820a116691','371807789b2186962870064','870b7b23350181606567a','6702418393392994122282a','6716a7a93098710897803833017',
+  '67060920422990a8867288a42','c702a184139b827927a33b2','o718a96136028842288204702','571b97961678799820193842809','87033b7192a6681699340','773967a1603643824492712','870563318b397b97a9221','b70671721a909642a00128361',
+  '870646a09b7402833822a7866','870a9108a888369420493270a','370934233480a069952','f70639989112a0381487a9077','b70870618041682118a52a6646a','672820a92b836a76a223384','9707839880399228a83581191','87006b21857895111031664',
+  '57091417a8a048200990a6488','d701821097a8733b9b2635660','8718a2750a9b01731601a','b71181066641653820288772821','772612616a8020a081a588a21','871b3694304760a263089186306','771066a478222332477308792','b708912a9332a4681100687',
+  '3704856970043390321','57132567ab921b33996','973336941578a840700631a','i7384b736773357011940','870330639406a8228b82a93','a7016840982b912b6610026','c72870190337869098422261a67','b70b964a66a46668379900429',
+  'c700a11b948280662331477','j70b20a2ab82262991100287618','h7131891706107763288614b322','87164220a6ab2a68a8891','f701123696248066433b981','473376a0488240a284002932a','7702a9233b2a91712b8','6728a137907641633218430',
+  'k7159832293616914a6180186','i700989873318987a1384625600','g71b897837a0160502a0313','c70680a6a6100127682b9642318','570a903216764888127868a12','d701689618396120314792886','57089816a33a91261b367871763','9710683227626467814b929',
+  'a72528a7707029958101449','871913952308a142720181a','4703997274248935903','b710a630148761369b8840406','8708361a9806627b713111763','a7091a9416a00b22a39','971239247890602806a8200','3721032930799588a39782260',
+  'c728460229819147726b9920366','87327166404872a42968908','7700386a96021668392b817','b72101a568422b66900383263','c71b3061704569214895102','57017b860398279413392','j70690611261828621a871304','l70b02612249176b600691a67',
+  'b700687762147b1107a892a04','h70281722066226331a142011','a71b79304472202b1066a8a84','471586a670039a88a6217b2','k7261518614637657843019','d71017714596427860618832262','970182429939804b1068822','7710266931a776a1079172458',
+  'd726031a910841a5681b608','8719333178a2910826a0930b7','b7066a720276062b289332a17','l70b31457a6b9185100636861','a707822992a6233b2281189','i71b330144791567a8620','870990900921a18872841','87098197a563384b76690',
+  '4709842522848003339','b70849848000a922612891433','6718461a697228848938a6a','7717a32b210b939691893','7739627596487788133162408','c71517692608443012648','5721a648a033729695227000a','b7116b31856b6067a3113',
+  'a7104476a0176628306138a0a88','e70092a7a8792111778330682','7720a03519764b9081928','571b306984380278a3064627a','372611604312a81271952203789','3708a116a06007a09b6188216','d706318425200970a1a616a8a','9721a14305197088a805778',
+  '771925988020627482153','67332072a99401a81938628','571633078b322b9610a6a046828','e71640a21570216a814b90683'
+];
+
+var CARC = ['#4a86e8', '#3ea87a', '#c98a2a', '#8b6ee0', '#3fa9b8', '#c76fa0', '#7b8698', '#b5663f', '#5f7fd8', '#4fa06b'];
+var RED = '#ff5a4e', GREEN = '#3ddc97', GOLD = '#ffd166';
+var FONT = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+var RM = false;
+try { RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+function $(id) { return document.getElementById(id); }
+function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+function irnd(n) { return Math.floor(Math.random() * n); }
+
+/* =========================================================
+   1. 저장소 (쓰기 막힌 브라우저에서도 판이 굴러가게 메모리 폴백)
+   ========================================================= */
+var store = (function () {
+  var mem = {}, ok = true;
+  try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); } catch (e) { ok = false; }
+  return {
+    get: function (k, d) {
+      if (ok) { try { var v = localStorage.getItem(k); if (v !== null) return v; } catch (e) {} }
+      return (k in mem) ? mem[k] : d;
+    },
+    set: function (k, v) {
+      mem[k] = String(v);
+      if (ok) { try { localStorage.setItem(k, String(v)); } catch (e) { ok = false; } }
+    }
+  };
+})();
+
+/* =========================================================
+   2. 효과음 (WebAudio 합성 — 외부 파일 없음)
+   ========================================================= */
+var Snd = (function () {
+  var ac = null, on = store.get(KEY_SND, '1') === '1';
+  function ctx() {
+    if (!ac) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try { ac = new AC(); } catch (e) { return null; }
+    }
+    if (ac.state === 'suspended') { try { ac.resume(); } catch (e) {} }
+    return ac;
+  }
+  function beep(freq, dur, type, vol, delay, slide) {
+    if (!on) return;
+    var c = ctx(); if (!c) return;
+    var t0 = c.currentTime + (delay || 0);
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(60, slide), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.16, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  }
+  return {
+    unlock: function () { ctx(); },
+    isOn: function () { return on; },
+    toggle: function () { on = !on; store.set(KEY_SND, on ? '1' : '0'); if (on) beep(880, 0.08, 'triangle', 0.12); return on; },
+    grab: function () { beep(300, 0.035, 'sine', 0.05); },
+    slide: function (d) { beep(210 + Math.min(d, 4) * 22, 0.09, 'triangle', 0.09, 0, 150); },
+    lock: function () { beep(130, 0.1, 'sawtooth', 0.06, 0, 90); },
+    undo: function () { beep(420, 0.07, 'sine', 0.1, 0, 300); },
+    out: function () { beep(330, 0.13, 'triangle', 0.13); beep(660, 0.18, 'sine', 0.11, 0.06); },
+    clear: function (perfect) {
+      [523, 659, 784, 1046].forEach(function (f, i) { beep(f, 0.17, 'triangle', 0.14, i * 0.075); });
+      if (perfect) [1318, 1568, 2093].forEach(function (f, i) { beep(f, 0.12, 'sine', 0.1, 0.32 + i * 0.07); });
+    },
+    tick: function () { beep(880, 0.04, 'square', 0.05); },
+    over: function () { beep(440, 0.16, 'triangle', 0.14); beep(330, 0.2, 'triangle', 0.13, 0.14); beep(220, 0.3, 'triangle', 0.12, 0.3); }
+  };
+})();
+
+/* =========================================================
+   3. 퍼즐 (풀에서 꺼내 상하 뒤집기까지)
+   ========================================================= */
+var N = CFG.N;
+
+/* 최소 이동 수별로 나눠 담아 둔다 */
+var byMin = {}, minList = [];
+(function () {
+  for (var i = 0; i < POOL.length; i++) {
+    var m = A36.indexOf(POOL[i].charAt(0));
+    if (!byMin[m]) { byMin[m] = []; minList.push(m); }
+    byMin[m].push(POOL[i]);
+  }
+  minList.sort(function (a, b) { return a - b; });
+})();
+
+var usedPuz = {};       /* 페이지를 여는 동안 같은 퍼즐이 다시 안 나오게 */
+
+function pickPuzzle(stage) {
+  var plan = PLAN[Math.min(stage, PLAN.length) - 1];
+  var lo = plan[0], hi = plan[1], pass, i, m, arr, j, cand;
+  /* 구간 안 → 못 찾으면 구간을 넓히고 → 그래도 없으면 재사용 허용 */
+  for (pass = 0; pass < 3; pass++) {
+    cand = [];
+    for (i = 0; i < minList.length; i++) {
+      m = minList[i];
+      if (m < lo - pass * 3 || m > hi + pass * 3) continue;
+      arr = byMin[m];
+      for (j = 0; j < arr.length; j++) if (pass >= 2 || !usedPuz[arr[j]]) cand.push(arr[j]);
+    }
+    if (cand.length) { var s = cand[irnd(cand.length)]; usedPuz[s] = 1; return s; }
+  }
+  return POOL[irnd(POOL.length)];
+}
+
+/* 차량 상태 — 배열 여러 개로 나눠 둔다(GC 부담 없이 매 프레임 읽기 위함) */
+var nv = 0;
+var vHor = [], vFix = [], vLen = [], vPos = [], vPosF = [], vCol = [], vSnap = [];
+var exitRow = 2, curMin = 0, moves = 0, undoStack = [], startPos = [];
+
+function loadPuzzle(s) {
+  var m = A36.indexOf(s.charAt(0));
+  var flip = Math.random() < 0.5;
+  nv = (s.length - 1) / 2;
+  vHor.length = vFix.length = vLen.length = vPos.length = vPosF.length = vCol.length = vSnap.length = 0;
+
+  /* 색은 판마다 섞어서 같은 배치라도 다르게 보이게 */
+  var pal = CARC.slice();
+  for (var k = pal.length - 1; k > 0; k--) { var t = irnd(k + 1), tmp = pal[k]; pal[k] = pal[t]; pal[t] = tmp; }
+
+  for (var i = 0; i < nv; i++) {
+    var v = A12.indexOf(s.charAt(1 + i * 2)) * 12 + A12.indexOf(s.charAt(2 + i * 2));
+    var h = v >= 72 ? 1 : 0; v %= 72;
+    var L = 2 + Math.floor(v / 36); v %= 36;
+    var f = Math.floor(v / 6), p = v % 6;
+    if (flip) {                          /* 위아래 뒤집기 — 난이도는 그대로, 그림만 달라진다 */
+      if (h) f = N - 1 - f;
+      else p = N - L - p;
+    }
+    vHor.push(h); vFix.push(f); vLen.push(L); vPos.push(p); vPosF.push(p); vSnap.push(-1);
+    vCol.push(i === 0 ? RED : pal[(i - 1) % pal.length]);
+  }
+  exitRow = vFix[0];
+  /* 풀에 저장된 값은 "길이 뚫릴 때까지"의 수 — 마지막에 내 차를 빼내는 드래그 1번을 더한 것이
+     실제 최소 드래그 수다. (거리 d>=1 인 최적 경로의 마지막 수는 절대 내 차일 수 없다:
+     내 차가 마지막에 움직였다면 그 직전 상태에서 이미 길이 뚫려 있었다는 뜻이라 모순.) */
+  curMin = m + 1;
+  moves = 0;
+  undoStack.length = 0;
+  startPos = vPos.slice();
+}
+
+/* 점유 격자 — 빈 칸은 -1 */
+var occ = new Int8Array(N * N);
+function buildOcc() {
+  occ.fill(-1);
+  for (var i = 0; i < nv; i++) {
+    var p = vPos[i], L = vLen[i], f = vFix[i];
+    if (p > N - L) continue;                     /* 출구로 빠져나간 내 차 */
+    if (vHor[i]) { for (var k = 0; k < L; k++) occ[f * N + p + k] = i; }
+    else { for (var k2 = 0; k2 < L; k2++) occ[(p + k2) * N + f] = i; }
+  }
+}
+
+/* i번 차가 갈 수 있는 앞뒤 한계 */
+function limits(i) {
+  var p = vPos[i], L = vLen[i], f = vFix[i], h = vHor[i], lo = p, hi = p, q, c;
+  for (q = p - 1; q >= 0; q--) { c = h ? f * N + q : q * N + f; if (occ[c] >= 0) break; lo = q; }
+  for (q = p + 1; q + L <= N; q++) { c = h ? f * N + q + L - 1 : (q + L - 1) * N + f; if (occ[c] >= 0) break; hi = q; }
+  if (i === 0 && hi === N - L) hi = N;           /* 길이 뚫렸으면 벽 밖까지 */
+  return { lo: lo, hi: hi };
+}
+function exitOpen() {
+  var p = vPos[0];
+  for (var x = p + vLen[0]; x < N; x++) if (occ[exitRow * N + x] >= 0) return false;
+  return true;
+}
+
+/* =========================================================
+   4. 판 진행
+   ========================================================= */
+var state = 'ready';          /* ready | play | clear | over */
+var timeLeft = CFG.TIME, score = 0, stage = 1, cleared = 0, perfects = 0;
+var best = parseInt(store.get(KEY_BEST, '0'), 10) || 0;
+var seq = null;               /* 클리어 연출 */
+var introT = 0, shakeI = -1, shakeT = 0;
+var hudCache = '';
+
+function newRound() {
+  score = 0; stage = 1; cleared = 0; perfects = 0;
+  timeLeft = CFG.TIME;
+  seq = null;
+  state = 'play';
+  newStage();
+  $('overlay').classList.remove('show');
+  updateHud(true);
+  startLoop();
+}
+
+function newStage() {
+  loadPuzzle(pickPuzzle(stage));
+  buildOcc();
+  introT = RM ? 0 : 0.34;
+  relayout();
+  updateHud(true);
+}
+
+function pushUndo() {
+  if (undoStack.length > 300) undoStack.shift();
+  undoStack.push(vPos.slice());
+}
+
+function doUndo() {
+  if (state !== 'play' || !undoStack.length) return;
+  var p = undoStack.pop();
+  for (var i = 0; i < nv; i++) { vPos[i] = p[i]; vPosF[i] = p[i]; }
+  moves = Math.max(0, moves - 1);
+  buildOcc();
+  drag = null; activePid = null;
+  Snd.undo();
+  updateHud(true);
+}
+
+function doReset() {
+  if (state !== 'play' || !undoStack.length) return;
+  var p = startPos;
+  for (var i = 0; i < nv; i++) { vPos[i] = p[i]; vPosF[i] = p[i]; }
+  moves = 0;
+  undoStack.length = 0;
+  buildOcc();
+  drag = null; activePid = null;
+  Snd.undo();
+  updateHud(true);
+}
+
+/* 내 차가 출구를 넘어갔다 — 클리어 연출 시작 */
+function startClear() {
+  var perfect = moves <= curMin;
+  var pts = Math.round((CFG.PT_BASE + curMin * CFG.PT_PER_MIN) * (perfect ? CFG.PERFECT_MUL : 1));
+  var add = CFG.ADD_BASE + Math.min(9, Math.round(curMin * 0.7)) + (perfect ? CFG.ADD_PERFECT : 0);
+
+  score += pts;
+  cleared++;
+  if (perfect) perfects++;
+  timeLeft = Math.min(CFG.TIME_MAX, timeLeft + add);
+
+  state = 'clear';
+  seq = { t: 0, perfect: perfect, pts: pts, add: add };
+  Snd.out();
+  updateHud(true);
+}
+
+function nextStage() {
+  if (stage >= CFG.STAGE_MAX) { endRound('all'); return; }
+  stage++;
+  state = 'play';
+  seq = null;
+  newStage();
+}
+
+function endRound(why) {
+  if (state === 'over') return;
+  state = 'over';
+  drag = null; activePid = null;
+
+  var bonus = 0;
+  if (why === 'all') { bonus = Math.floor(timeLeft) * CFG.END_BONUS; score += bonus; }
+
+  var isNew = score > best;
+  if (isNew) { best = score; store.set(KEY_BEST, best); }
+
+  $('overWhy').textContent = why === 'all' ? '전부 클리어!' : '시간 종료!';
+  $('overScore').textContent = String(score);
+  $('overBest').textContent = '최고 기록 ' + best;
+  $('overNew').style.display = isNew ? '' : 'none';
+
+  var html = '<div><span>빼낸 차</span><b>' + cleared + '대</b></div>' +
+             '<div><span>퍼펙트</span><b>' + perfects + '회</b></div>' +
+             '<div><span>도달 스테이지</span><b>' + stage + '</b></div>';
+  if (bonus) html += '<div><span>남은 시간 보너스</span><b>+' + bonus + '</b></div>';
+  $('overStats').innerHTML = html;
+
+  $('cardStart').style.display = 'none';
+  $('cardOver').style.display = '';
+  $('overlay').classList.add('show');
+  loadEndAd();
+  if (why === 'all') Snd.clear(true); else Snd.over();
+  updateHud(true);
+  stopLoop();
+}
+
+/* =========================================================
+   5. 입력 (드래그로 밀기)
+   ========================================================= */
+var cv = $('cv'), ctx = cv.getContext('2d');
+var cell = 40, PADC = 0.18, EXITC = 0.78;      /* 칸 크기, 벽 여백/출구 폭(칸 단위) */
+var bx = 0, by = 0, cvW = 0, cvH = 0;
+var drag = null, activePid = null;
+
+function pointerCell(e) {
+  var r = cv.getBoundingClientRect();
+  return { x: (e.clientX - r.left - bx) / cell, y: (e.clientY - r.top - by) / cell };
+}
+
+function hitTest(cx, cy) {
+  for (var i = 0; i < nv; i++) {
+    var p = vPosF[i], L = vLen[i], f = vFix[i];
+    var x0 = vHor[i] ? p : f, y0 = vHor[i] ? f : p;
+    var w = vHor[i] ? L : 1, h = vHor[i] ? 1 : L;
+    if (cx >= x0 - 0.12 && cx <= x0 + w + 0.12 && cy >= y0 - 0.12 && cy <= y0 + h + 0.12) return i;
+  }
+  return -1;
+}
+
+function onDown(e) {
+  if (state !== 'play' || activePid !== null) return;
+  var c = pointerCell(e);
+  var i = hitTest(c.x, c.y);
+  if (i < 0) return;
+  activePid = e.pointerId;
+  try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  buildOcc();
+  var lm = limits(i);
+  drag = { i: i, sx: c.x, sy: c.y, start: vPos[i], lo: lm.lo, hi: lm.hi };
+  if (lm.lo === lm.hi) { shakeI = i; shakeT = 0.26; Snd.lock(); }   /* 꼼짝 못 하는 차 */
+  else Snd.grab();
+  if (e.cancelable) e.preventDefault();
+}
+
+function onMove(e) {
+  if (e.pointerId !== activePid || !drag) return;
+  var c = pointerCell(e);
+  var d = vHor[drag.i] ? (c.x - drag.sx) : (c.y - drag.sy);
+  vPosF[drag.i] = clamp(drag.start + d, drag.lo, drag.hi);
+  if (e.cancelable) e.preventDefault();
+}
+
+function onUp(e) {
+  if (e.pointerId !== activePid) return;
+  activePid = null;
+  try { cv.releasePointerCapture(e.pointerId); } catch (err) {}
+  if (!drag) return;
+  var i = drag.i, snap = clamp(Math.round(vPosF[i]), drag.lo, drag.hi);
+  var from = drag.start;
+  drag = null;
+
+  if (snap === from) { vSnap[i] = from; return; }      /* 제자리 — 스르륵 되돌림 */
+
+  pushUndo();
+  vPos[i] = snap;
+  moves++;
+  buildOcc();
+  Snd.slide(Math.abs(snap - from));
+
+  if (i === 0 && snap >= N - 1) {                      /* 반 칸 이상 나갔으면 탈출 */
+    vPos[0] = N; vPosF[0] = Math.max(vPosF[0], N - 1);
+    vSnap[0] = -1;
+    startClear();
+    return;
+  }
+  vSnap[i] = snap;
+  updateHud(true);
+}
+
+function onCancel(e) {
+  if (e.pointerId !== activePid) return;
+  if (drag) { vSnap[drag.i] = drag.start; }
+  drag = null; activePid = null;
+  try { cv.releasePointerCapture(e.pointerId); } catch (err) {}
+}
+
+cv.addEventListener('pointerdown', onDown);
+cv.addEventListener('pointermove', onMove);
+cv.addEventListener('pointerup', onUp);
+cv.addEventListener('pointercancel', onCancel);
+cv.addEventListener('lostpointercapture', onCancel);
+cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+/* 포인터 캡처가 안 되는 환경에서 캔버스 밖에서 손을 떼면 입력이 물린다 — 창 단위 안전망.
+   캡처가 되는 경우엔 캔버스 쪽이 먼저 처리해 activePid가 이미 null이라 여기서는 아무 일도 안 한다. */
+window.addEventListener('pointerup', onUp);
+window.addEventListener('pointercancel', onCancel);
+
+/* =========================================================
+   6. 레이아웃 / 그리기
+   ========================================================= */
+function roundRect(c, x, y, w, h, r) {
+  if (w < 0) w = 0; if (h < 0) h = 0;
+  var m = Math.min(w, h) / 2; if (r > m) r = m; if (r < 0) r = 0;
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.lineTo(x + w - r, y); c.arcTo(x + w, y, x + w, y + r, r);
+  c.lineTo(x + w, y + h - r); c.arcTo(x + w, y + h, x + w - r, y + h, r);
+  c.lineTo(x + r, y + h); c.arcTo(x, y + h, x, y + h - r, r);
+  c.lineTo(x, y + r); c.arcTo(x, y, x + r, y, r);
+  c.closePath();
+}
+
+function relayout() {
+  var st = $('stage'), r = st.getBoundingClientRect();
+  var availW = Math.max(60, r.width - 6), availH = Math.max(60, r.height - 4);
+  var wCells = N + PADC * 2 + EXITC, hCells = N + PADC * 2;
+  var c = Math.floor(Math.min(availW / wCells, availH / hCells));
+  if (!isFinite(c) || c < 16) c = 16;
+  if (c > 72) c = 72;                            /* 큰 화면에서 보드만 커지는 것 방지 */
+  cell = c;
+  cvW = Math.round(cell * wCells); cvH = Math.round(cell * hCells);
+  bx = Math.round(cell * PADC); by = Math.round(cell * PADC);
+  /* 드래그 중에 화면이 바뀌면 잡고 있던 좌표 기준이 어긋난다 — 그 드래그는 없던 일로 */
+  if (drag) { vPosF[drag.i] = drag.start; vSnap[drag.i] = -1; drag = null; activePid = null; }
+  var dpr = Math.min(window.devicePixelRatio || 1, 3);
+  cv.style.width = cvW + 'px';
+  cv.style.height = cvH + 'px';
+  cv.width = Math.round(cvW * dpr);
+  cv.height = Math.round(cvH * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw();
+}
+
+var reT = 0;
+function schedRelayout() {
+  if (reT) clearTimeout(reT);
+  reT = setTimeout(function () { reT = 0; relayout(); }, 80);
+}
+window.addEventListener('resize', schedRelayout);
+window.addEventListener('orientationchange', schedRelayout);
+
+/* 차 한 대 */
+function drawCar(i, alpha) {
+  var p = vPosF[i], L = vLen[i], f = vFix[i], h = vHor[i];
+  var gx = h ? p : f, gy = h ? f : p;
+  var gw = h ? L : 1, gh = h ? 1 : L;
+  var pad = Math.max(2, cell * 0.075);
+  var x = bx + gx * cell + pad, y = by + gy * cell + pad;
+  var w = gw * cell - pad * 2, hh = gh * cell - pad * 2;
+  var rr = Math.min(w, hh) * 0.26;
+  var lift = (drag && drag.i === i) ? cell * 0.03 : 0;
+
+  if (shakeI === i && shakeT > 0) {
+    var s = Math.sin(shakeT * 52) * cell * 0.05 * (shakeT / 0.26);
+    if (h) y += s; else x += s;
+  }
+
+  ctx.save();
+  if (alpha !== undefined) ctx.globalAlpha = Math.max(0, alpha);
+
+  /* 그림자 */
+  roundRect(ctx, x + lift * 0.6, y + Math.max(2.5, cell * 0.06) + lift, w, hh, rr);
+  ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.fill();
+
+  /* 몸통 */
+  var col = vCol[i];
+  var g = h ? ctx.createLinearGradient(0, y, 0, y + hh) : ctx.createLinearGradient(x, 0, x + w, 0);
+  g.addColorStop(0, shade(col, 1.16));
+  g.addColorStop(0.55, col);
+  g.addColorStop(1, shade(col, 0.78));
+  roundRect(ctx, x - lift, y - lift, w + lift * 2, hh + lift * 2, rr);
+  ctx.fillStyle = g; ctx.fill();
+
+  /* 운전석·짐칸 — 앞쪽(가로차는 오른쪽, 세로차는 아래쪽)에 운전석이 온다 */
+  function band(a0, a1, col) {
+    var px, py, pw, ph;
+    if (h) { px = x + w * a0; pw = w * (a1 - a0); py = y + hh * 0.17; ph = hh * 0.66; }
+    else { py = y + hh * a0; ph = hh * (a1 - a0); px = x + w * 0.17; pw = w * 0.66; }
+    ctx.fillStyle = col;
+    roundRect(ctx, px, py, pw, ph, Math.min(pw, ph) * 0.32); ctx.fill();
+  }
+  if (L > 2) { band(0.13, 0.52, 'rgba(255,255,255,.11)'); band(0.60, 0.86, 'rgba(9,14,26,.45)'); }
+  else band(0.32, 0.68, 'rgba(9,14,26,.45)');
+
+  /* 앞 라이트 (가로차는 오른쪽, 세로차는 아래쪽을 향한다) */
+  var lr = Math.max(1.4, cell * 0.045);
+  ctx.fillStyle = i === 0 ? '#fff3c4' : 'rgba(255,246,214,.75)';
+  if (h) {
+    dot(x + w - lr * 1.8, y + hh * 0.26, lr); dot(x + w - lr * 1.8, y + hh * 0.74, lr);
+  } else {
+    dot(x + w * 0.26, y + hh - lr * 1.8, lr); dot(x + w * 0.74, y + hh - lr * 1.8, lr);
+  }
+
+  /* 내 차 표시 */
+  if (i === 0) {
+    ctx.strokeStyle = 'rgba(255,255,255,.85)';
+    ctx.lineWidth = Math.max(1.4, cell * 0.045);
+    roundRect(ctx, x + 1, y + 1, w - 2, hh - 2, rr - 1); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function dot(cx, cy, r) { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); }
+
+/* 색 밝기 조절 */
+function shade(hex, k) {
+  var n = parseInt(hex.slice(1), 16);
+  var r = clamp(Math.round((n >> 16) * k), 0, 255);
+  var g = clamp(Math.round(((n >> 8) & 255) * k), 0, 255);
+  var b = clamp(Math.round((n & 255) * k), 0, 255);
+  return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+
+function draw() {
+  var i, x, y;
+  ctx.clearRect(0, 0, cvW, cvH);
+
+  /* 바닥 */
+  roundRect(ctx, 0, 0, cvW, cvH, Math.max(8, cell * 0.22));
+  ctx.fillStyle = '#171d2b'; ctx.fill();
+
+  var open = (state === 'play' || state === 'clear') && nv > 0 && exitOpen();
+
+  /* 주차 칸 */
+  for (y = 0; y < N; y++) for (x = 0; x < N; x++) {
+    roundRect(ctx, bx + x * cell + 1.5, by + y * cell + 1.5, cell - 3, cell - 3, Math.max(3, cell * 0.09));
+    ctx.fillStyle = (y === exitRow) ? '#212b3e' : '#1e2637';
+    ctx.fill();
+  }
+
+  /* 출구 차선 */
+  var ex = bx + N * cell, ey = by + exitRow * cell;
+  ctx.save();
+  ctx.fillStyle = open ? 'rgba(61,220,151,.18)' : 'rgba(120,140,170,.09)';
+  ctx.fillRect(ex, ey + 2, cvW - ex, cell - 4);
+  ctx.strokeStyle = open ? GREEN : '#3d4a61';
+  ctx.lineWidth = Math.max(2, cell * 0.07);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  var ax = ex + (cvW - ex) * 0.42, ay = ey + cell / 2, as = cell * 0.17;
+  ctx.beginPath();
+  ctx.moveTo(ax - as, ay - as); ctx.lineTo(ax + as * 0.5, ay); ctx.lineTo(ax - as, ay + as);
+  ctx.stroke();
+  ctx.restore();
+
+  /* 주차장 벽 — 출구 행만 뚫려 있다 */
+  ctx.save();
+  ctx.strokeStyle = '#3a465e';
+  ctx.lineWidth = Math.max(2, cell * 0.075);
+  var lw = ctx.lineWidth, x0 = bx - lw / 2, y0 = by - lw / 2;
+  var x1 = bx + N * cell + lw / 2, y1 = by + N * cell + lw / 2;
+  ctx.beginPath();
+  ctx.moveTo(x0, y0); ctx.lineTo(x1, y0);                       /* 위 */
+  ctx.moveTo(x0, y1); ctx.lineTo(x1, y1);                       /* 아래 */
+  ctx.moveTo(x0, y0); ctx.lineTo(x0, y1);                       /* 왼쪽 */
+  ctx.moveTo(x1, y0); ctx.lineTo(x1, ey);                       /* 오른쪽 위 */
+  ctx.moveTo(x1, ey + cell); ctx.lineTo(x1, y1);                /* 오른쪽 아래 */
+  ctx.stroke();
+  ctx.restore();
+
+  /* 차 */
+  var sc = introT > 0 ? 1 - introT * 0.06 : 1;
+  ctx.save();
+  if (sc !== 1) {
+    ctx.translate(cvW / 2, cvH / 2); ctx.scale(sc, sc); ctx.translate(-cvW / 2, -cvH / 2);
+    ctx.globalAlpha = clamp(1 - introT * 1.6, 0.15, 1);
+  }
+  for (i = nv - 1; i >= 1; i--) drawCar(i);
+  if (nv > 0) {
+    var a = 1;
+    if (vPosF[0] > N - vLen[0]) a = clamp(1 - (vPosF[0] - (N - vLen[0])) / 1.6, 0, 1);
+    drawCar(0, a);
+  }
+  ctx.restore();
+
+  /* 클리어 배너 */
+  if (seq) {
+    var t = seq.t;
+    if (t > 0.42) {
+      var k = clamp((t - 0.42) / 0.18, 0, 1);
+      ctx.save();
+      ctx.globalAlpha = clamp(1 - (t - 1.1) / 0.25, 0, 1);
+      ctx.translate(cvW / 2, cvH * 0.46);
+      ctx.scale(0.7 + k * 0.3, 0.7 + k * 0.3);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 12;
+      ctx.fillStyle = seq.perfect ? GOLD : '#ffffff';
+      ctx.font = '900 ' + Math.round(cell * 0.82) + 'px ' + FONT;
+      ctx.fillText(seq.perfect ? '퍼펙트!' : '빠져나왔다!', 0, 0);
+      ctx.font = '900 ' + Math.round(cell * 0.42) + 'px ' + FONT;
+      ctx.fillStyle = '#e9eef7';
+      ctx.fillText('+' + seq.pts + '점  ·  +' + seq.add + '초', 0, cell * 0.72);
+      ctx.restore();
+    }
+  }
+}
+
+/* =========================================================
+   7. HUD / 루프
+   ========================================================= */
+function updateHud(force) {
+  var t = Math.ceil(timeLeft - 0.0001); if (t < 0) t = 0;
+  var key = t + '|' + score + '|' + stage + '|' + moves + '|' + curMin;
+  if (!force && hudCache === key) return;
+  hudCache = key;
+  $('tnum').textContent = String(t);
+  $('tbar').firstElementChild.style.width = clamp(timeLeft / CFG.TIME, 0, 1) * 100 + '%';
+  var ht = $('hTime');
+  if (timeLeft <= 10 && state !== 'over') ht.classList.add('warn'); else ht.classList.remove('warn');
+  $('score').textContent = String(score);
+  $('iStage').innerHTML = '스테이지 <b>' + stage + '</b>';
+  $('iMove').innerHTML = '이동 <b>' + moves + '</b> <span style="color:#5d6b83">/ 최소 <b id="iMin" style="color:#8ea0ba">' + curMin + '</b></span>';
+  $('iMove').className = (moves <= curMin) ? 'perfect' : '';
+  $('btnUndo').disabled = !undoStack.length || state !== 'play';
+  $('btnReset').disabled = !undoStack.length || state !== 'play';
+}
+
+var rafId = 0, lastT = 0, paused = false, tickAt = 99;
+function startLoop() { if (rafId) return; lastT = (window.performance || Date).now(); rafId = requestAnimationFrame(frame); }
+function stopLoop() { if (rafId) cancelAnimationFrame(rafId); rafId = 0; }
+
+/* 한 프레임분 진행 — rAF와 분리해 두어야 ?dev=1 자동점검에서 손으로 돌릴 수 있다 */
+function step(dt) {
+  if (state === 'play' && !paused) {
+    timeLeft -= dt;
+    if (timeLeft <= 10.5 && timeLeft > 0) {
+      var s = Math.ceil(timeLeft);
+      if (s !== tickAt) { tickAt = s; Snd.tick(); }
+    }
+    if (timeLeft <= 0) { timeLeft = 0; endRound('time'); return; }
+  }
+
+  /* 클리어 연출: 차가 빠져나가고 → 배너 → 다음 판 */
+  if (state === 'clear' && seq) {
+    seq.t += dt;
+    vPosF[0] += dt * 9.5;
+    if (seq.t > 0.42 && !seq.snd) { seq.snd = 1; Snd.clear(seq.perfect); }
+    if (seq.t > 1.35) { nextStage(); }
+  }
+
+  /* 스르륵 붙기 */
+  for (var i = 0; i < nv; i++) {
+    if (vSnap[i] < 0) continue;
+    var d = vSnap[i] - vPosF[i];
+    if (Math.abs(d) < 0.012) { vPosF[i] = vSnap[i]; vSnap[i] = -1; }
+    else vPosF[i] += d * Math.min(1, dt * 22);
+  }
+  if (introT > 0) { introT -= dt * 2.6; if (introT < 0) introT = 0; }
+  if (shakeT > 0) { shakeT -= dt; if (shakeT <= 0) { shakeT = 0; shakeI = -1; } }
+
+}
+
+function frame(now) {
+  rafId = requestAnimationFrame(frame);
+  var dt = (now - lastT) / 1000; lastT = now;
+  if (!(dt > 0)) dt = 0; else if (dt > 0.12) dt = 0.12;
+  step(dt);
+  draw();
+  updateHud();
+}
+
+/* 탭이 가려지면 시간 정지. window blur는 쓰지 않는다 —
+   광고 iframe이 포커스를 가져갈 때 오작동하기 때문. */
+document.addEventListener('visibilitychange', function () {
+  paused = !!document.hidden;
+  lastT = (window.performance || Date).now();
+  if (!paused && (state === 'play' || state === 'clear')) startLoop();
+});
+
+/* =========================================================
+   8. 버튼
+   ========================================================= */
+function showStartCard() {
+  $('startBest').textContent = String(best);
+  $('cardOver').style.display = 'none';
+  $('cardStart').style.display = '';
+  $('overlay').classList.add('show');
+}
+$('btnStart').addEventListener('click', function () { Snd.unlock(); resetEndAd(); newRound(); });
+$('btnAgain').addEventListener('click', function () { Snd.unlock(); resetEndAd(); newRound(); });
+$('btnRules').addEventListener('click', function () { showStartCard(); });
+$('btnUndo').addEventListener('click', doUndo);
+$('btnReset').addEventListener('click', doReset);
+$('btnSnd').addEventListener('click', function () {
+  var on = Snd.toggle();
+  this.classList.toggle('off', !on);
+  this.textContent = on ? '♪' : '🔇';
+});
+
+
+function isPlaceholder(id) { return !id || id.indexOf('DAN-XXXX') === 0; }
+
+var adScriptEl = null;
+function adScript() { return; }
+function makeIns(unit, w, h) { return; }
+/* 실패 콜백 — 상단 배너는 자리(50px)를 그대로 두어 보드가 위로 튀지 않게 한다.
+   판 도중에 보드가 움직이면 드래그 좌표가 통째로 밀린다. */
+
+function initTopAd() { return; }
+var endAdInjected = false;
+function loadEndAd() { return; }
+function resetEndAd() { return; }
+
+/* =========================================================
+   10. 시작
+   ========================================================= */
+function boot() {
+  $('rTime').textContent = String(CFG.TIME);
+  $('startBest').textContent = String(best);
+  var bs = $('btnSnd');
+  bs.classList.toggle('off', !Snd.isOn());
+  bs.textContent = Snd.isOn() ? '♪' : '🔇';
+
+  loadPuzzle(pickPuzzle(2));      /* 시작 화면 뒤에 깔아 둘 판 */
+  buildOcc();
+  relayout();
+  updateHud(true);
+  initTopAd();
+
+  /* 모바일 주소창/광고가 자리를 잡은 뒤 한 번 더 재계산 */
+  window.addEventListener('load', schedRelayout);
+  setTimeout(relayout, 350);
+  setTimeout(relayout, 1200);
+
+  if (location.search.indexOf('dev=1') >= 0) devHarness();
+}
+
+/* =========================================================
+   11. ?dev=1 — 퍼즐 풀 전수검사 (프로덕션 로드에서는 실행 안 됨)
+   ========================================================= */
+function devHarness() {
+  /* 게임과 같은 규칙으로 다시 푸는 BFS 솔버 */
+  function solveMin(hor, fix, len, pos) {
+    var n = hor.length, POW = [1], i;
+    for (i = 1; i <= n; i++) POW[i] = POW[i - 1] * 6;
+    var o = new Int8Array(36), p = new Int8Array(n);
+    function nb(key, out) {
+      var k = key, i, q, c;
+      for (i = 0; i < n; i++) { p[i] = k % 6; k = (k - p[i]) / 6; }
+      o.fill(-1);
+      for (i = 0; i < n; i++) {
+        if (hor[i]) { for (q = 0; q < len[i]; q++) o[fix[i] * 6 + p[i] + q] = i; }
+        else { for (q = 0; q < len[i]; q++) o[(p[i] + q) * 6 + fix[i]] = i; }
+      }
+      out.length = 0;
+      for (i = 0; i < n; i++) {
+        for (q = p[i] - 1; q >= 0; q--) { c = hor[i] ? fix[i] * 6 + q : q * 6 + fix[i]; if (o[c] >= 0) break; out.push(key + (q - p[i]) * POW[i]); }
+        for (q = p[i] + 1; q + len[i] <= 6; q++) { c = hor[i] ? fix[i] * 6 + q + len[i] - 1 : (q + len[i] - 1) * 6 + fix[i]; if (o[c] >= 0) break; out.push(key + (q - p[i]) * POW[i]); }
+      }
+      var win = 1;
+      for (q = p[0] + len[0]; q < 6; q++) if (o[fix[0] * 6 + q] >= 0) { win = 0; break; }
+      return win;
+    }
+    var start = 0;
+    for (i = n - 1; i >= 0; i--) start = start * 6 + pos[i];
+    var seen = new Map(), cur = [start], out = [], d = 0, nx, j, k2;
+    seen.set(start, 0);
+    while (cur.length) {
+      nx = [];
+      for (j = 0; j < cur.length; j++) {
+        if (nb(cur[j], out)) return d;
+        for (k2 = 0; k2 < out.length; k2++) if (!seen.has(out[k2])) { seen.set(out[k2], d + 1); nx.push(out[k2]); }
+      }
+      d++; cur = nx;
+      if (seen.size > 400000) return -2;
+    }
+    return -1;
+  }
+
+  var t0 = (window.performance || Date).now();
+  var bad = 0, dist = {}, i, j;
+  for (i = 0; i < POOL.length; i++) {
+    var s = POOL[i], m = A36.indexOf(s.charAt(0)), n = (s.length - 1) / 2;
+    var hor = [], fix = [], len = [], pos = [], grid = new Int8Array(36), err = '';
+    for (j = 0; j < n; j++) {
+      var v = A12.indexOf(s.charAt(1 + j * 2)) * 12 + A12.indexOf(s.charAt(2 + j * 2));
+      var h = v >= 72 ? 1 : 0; v %= 72;
+      var L = 2 + Math.floor(v / 36); v %= 36;
+      hor.push(h); len.push(L); fix.push(Math.floor(v / 6)); pos.push(v % 6);
+      if (pos[j] + L > 6) err = '범위 밖';
+      for (var k = 0; k < L; k++) {
+        var c = h ? fix[j] * 6 + pos[j] + k : (pos[j] + k) * 6 + fix[j];
+        if (grid[c]) err = '겹침'; grid[c] = 1;
+      }
+    }
+    if (!(hor[0] === 1 && len[0] === 2)) err = '내 차 규격 아님';
+    var got = solveMin(hor, fix, len, pos);      /* 길 뚫는 데까지의 수 — 게임 표시값은 +1 */
+    if (got !== m) err = '최소 이동 ' + got + ' != ' + m;
+    if (err) { bad++; if (bad < 6) console.error('[carout] 퍼즐 ' + i + ' (' + s + '): ' + err); }
+    dist[m] = (dist[m] || 0) + 1;
+  }
+  var line = [];
+  Object.keys(dist).sort(function (a, b) { return a - b; }).forEach(function (k) { line.push(k + '수:' + dist[k]); });
+  console.log('[carout] 퍼즐 ' + POOL.length + '개 전수검사 ' +
+              ((window.performance || Date).now() - t0).toFixed(0) + 'ms — 오류 ' + bad + '개');
+  console.log('[carout] 난이도 분포 ' + line.join(', '));
+
+  /* ?dev=1&go=1 — 바로 시작(스크린샷/자동검사용) */
+  if (location.search.indexOf('go=1') >= 0) setTimeout(function () { $('btnStart').click(); }, 30);
+
+  window.__co = {
+    st: function () {
+      return { state: state, stage: stage, time: Math.round(timeLeft * 10) / 10, score: score,
+               moves: moves, min: curMin, cleared: cleared, perfects: perfects,
+               exitRow: exitRow, open: exitOpen(), pos: vPos.slice(),
+               hor: vHor.slice(), fix: vFix.slice(), len: vLen.slice() };
+    },
+    setTime: function (t) { timeLeft = t; hudCache = ''; },
+    /* rAF 없이 시간을 돌린다(헤드리스 자동점검용) */
+    tick: function (sec, dt) {
+      dt = dt || 0.05;
+      for (var t = 0; t < sec; t += dt) step(dt);
+      draw(); updateHud(true);
+      return state;
+    },
+    /* 지금 판을 최소 경로로 자동 클리어 — 종료 흐름 점검용 */
+    autoSolve: function () {
+      var guard = 0;
+      while (state === 'play' && guard++ < 40) {
+        if (!step()) return false;
+      }
+      return true;
+      function step() {
+        var i, lm, save, d;
+        buildOcc();
+        var cur = solveMin(vHor, vFix, vLen, vPos);
+        if (cur === 0) {                        /* 그냥 나가면 된다 */
+          pushUndo(); vPos[0] = N; moves++; buildOcc(); startClear(); return true;
+        }
+        for (i = 0; i < nv; i++) {
+          buildOcc(); lm = limits(i); save = vPos[i];
+          for (d = lm.lo; d <= Math.min(lm.hi, N - vLen[i]); d++) {
+            if (d === save) continue;
+            vPos[i] = d; buildOcc();
+            if (solveMin(vHor, vFix, vLen, vPos) === cur - 1) {
+              vPos[i] = save; buildOcc();
+              pushUndo(); vPos[i] = d; vPosF[i] = d; moves++; buildOcc(); updateHud(true);
+              return true;
+            }
+          }
+          vPos[i] = save;
+        }
+        buildOcc();
+        return false;
+      }
+    }
+  };
+}
+
+boot();
+</script>
+</body>
+</html>

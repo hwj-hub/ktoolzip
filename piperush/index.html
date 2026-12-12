@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="파이프러시! 칸을 톡톡 돌려 물길을 잇는 1분 퍼즐. 시간이 끝나기 전에 몇 스테이지까지 갈 수 있을까?">
+<meta name="theme-color" content="#0b111c">
+<title>파이프러시! - 물길 잇기 퍼즐</title>
+<link rel="canonical" href="https://ktoolzip.com/piperush/">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; }
+  body {
+    background:#0b111c;
+    color:#e7eef8;
+    font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
+    user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent;
+    overscroll-behavior:none;
+    overflow:hidden;
+  }
+
+  #app {
+    height:100vh; height:100dvh;
+    display:flex; flex-direction:column; align-items:center;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  @supports not (height: 100dvh) { #app { height:100%; } }
+
+  
+  #adTop {
+    flex:0 0 50px; width:320px; max-width:100%; height:50px;
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
+  }
+  #adTop.ph::after {
+    content:"광고 영역 (320×50)";
+    width:320px; height:50px; line-height:48px; text-align:center;
+    font-size:11px; color:#3a4457;
+    border:1px dashed #222b3a; border-radius:6px;
+  }
+  #adTop.gone { display:none; }
+
+  /* 헤더(HUD) */
+  #hud {
+    flex:0 0 46px; height:46px; width:100%; max-width:430px;
+    padding:0 12px; display:flex; align-items:center; gap:8px;
+  }
+  #hTime { display:flex; align-items:center; gap:6px; flex:0 0 auto; }
+  #tbar { width:54px; height:8px; border-radius:99px; background:#1a2231; overflow:hidden; }
+  #tbar i { display:block; height:100%; width:100%; background:#4fd6ff; border-radius:99px; transition:width .12s linear; }
+  #tnum { font-size:12px; font-weight:800; font-variant-numeric:tabular-nums; min-width:20px; }
+  #hTime.warn #tbar i { background:#ff6b5e; }
+  #hTime.warn #tnum { color:#ff8b80; }
+
+  #hStage { flex:1 1 auto; text-align:center; line-height:1.15; }
+  #hStage b { display:block; font-size:13px; font-weight:800; letter-spacing:-.2px; }
+  #hStage span { display:block; font-size:10px; color:#66748c; }
+
+  #hScore { flex:0 0 auto; text-align:right; line-height:1.15; margin-right:2px; }
+  #hScore b { display:block; font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; color:#ffd166; }
+  #hScore span { display:block; font-size:10px; color:#66748c; }
+
+  #btnSound {
+    flex:0 0 auto; width:32px; height:32px; border-radius:9px;
+    background:#141c2a; border:1px solid #212b3d; color:#7f8ea6;
+    font-size:14px; cursor:pointer;
+  }
+  #btnSound.off { color:#3d4757; }
+
+  /* 보드 */
+  #stage { flex:1 1 auto; display:flex; align-items:center; justify-content:center; width:100%; }
+  #cv { display:block; touch-action:manipulation; }
+
+  /* 하단 안내 / 토스트 */
+  #hint {
+    flex:0 0 32px; height:32px; width:100%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; color:#6b7a92; font-weight:600;
+    transition:color .2s, transform .2s;
+  }
+  #hint.pop { color:#7de3ff; transform:scale(1.12); }
+  #hint.good { color:#ffd166; transform:scale(1.12); }
+
+  /* 저높이(가로 모드) 대응 */
+  body.low #hud { flex-basis:36px; height:36px; }
+  body.low #hint { display:none; }
+
+  /* 결과 오버레이 */
+  #over {
+    position:fixed; inset:0; z-index:20;
+    background:rgba(7,11,19,.9);
+    -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+    display:none; align-items:center; justify-content:center;
+    padding:14px calc(14px + env(safe-area-inset-left)) calc(14px + env(safe-area-inset-bottom));
+  }
+  #over.show { display:flex; }
+  #card {
+    width:100%; max-width:340px; max-height:100%;
+    background:#111a28; border:1px solid #202c3f; border-radius:18px;
+    padding:18px 16px 16px; text-align:center;
+    overflow:auto; -webkit-overflow-scrolling:touch;
+    animation:pop .22s ease-out;
+  }
+  @keyframes pop { from { transform:scale(.92); opacity:0; } to { transform:none; opacity:1; } }
+  #ovTitle { font-size:20px; font-weight:900; letter-spacing:-.4px; }
+  #ovSub { margin-top:4px; font-size:12px; color:#7688a0; }
+  #ovScore { margin:12px 0 2px; font-size:42px; font-weight:900; color:#ffd166; font-variant-numeric:tabular-nums; line-height:1; }
+  #ovScoreCap { font-size:11px; color:#66748c; }
+  #ovStats {
+    margin:12px 0 0; display:flex; gap:8px;
+  }
+  #ovStats div {
+    flex:1 1 0; background:#0d1522; border:1px solid #1c2637; border-radius:11px; padding:8px 4px;
+  }
+  #ovStats b { display:block; font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; }
+  #ovStats span { display:block; margin-top:2px; font-size:10px; color:#66748c; }
+  /* ▲ 광고 영역 2 끝 ▲ */
+
+  #btnAgain {
+    margin-top:14px; width:100%; height:52px;
+    background:linear-gradient(180deg,#3fc9ff,#1c9fe0); color:#04121c;
+    border:0; border-radius:13px; font-size:17px; font-weight:900;
+    letter-spacing:-.3px; cursor:pointer;
+  }
+  #btnAgain:active { transform:translateY(1px); filter:brightness(1.08); }
+
+  /* 낮은 화면에서는 결과창을 압축 */
+  body.tight #card { padding:14px 14px 12px; }
+  body.tight #ovScore { font-size:34px; margin-top:8px; }
+  body.tight #btnAgain { height:46px; margin-top:10px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #card { animation:none; }
+    #hint { transition:none; }
+    #tbar i { transition:none; }
+  }
+</style>
+<style id="kz-home-style">.kz-home{max-width:1100px;margin:0 auto;padding:10px 16px 0;display:flex;gap:10px;align-items:baseline;font-size:13px;line-height:1.4;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif}.kz-home a{color:inherit;opacity:.72;text-decoration:none;font-weight:700}.kz-home a:hover,.kz-home a:focus-visible{opacity:1;text-decoration:underline}.kz-home span{color:inherit;opacity:.42}</style>
+</head>
+<body>
+<div class="kz-home"><a href="/">🏠 ktoolzip 홈</a><span>무료 웹 도구 모음</span></div>
+
+<div id="app">
+
+  
+  
+  
+
+  <div id="hud">
+    <div id="hTime"><div id="tbar"><i id="tfill"></i></div><span id="tnum">50</span></div>
+    <div id="hStage"><b id="stgNum">스테이지 1</b><span id="stgBest">최고 &ndash;</span></div>
+    <div id="hScore"><b id="scoreNum">0</b><span>점수</span></div>
+    <button id="btnSound" aria-label="소리 켜기/끄기">&#9834;</button>
+  </div>
+
+  <div id="stage"><canvas id="cv"></canvas></div>
+
+  <div id="hint">아무 칸이나 눌러 시작!</div>
+</div>
+
+<div id="over" role="dialog" aria-modal="true">
+  <div id="card">
+    <div id="ovTitle">시간 종료!</div>
+    <div id="ovSub">물길이 여기까지 이어졌어요</div>
+    <div id="ovScore">0</div>
+    <div id="ovScoreCap">점수</div>
+    <div id="ovStats">
+      <div><b id="ovStage">1</b><span>도달 스테이지</span></div>
+      <div><b id="ovBest">0</b><span>최고 점수</span></div>
+      <div><b id="ovPerf">0</b><span>완벽 클리어</span></div>
+    </div>
+
+    
+    
+    
+
+    <button id="btnAgain">다시 하기</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   1. 설정
+   ========================================================= */
+var CFG = {
+  /* ▼▼▼ 광고단위 ID — 이 두 줄만 바꾸면 실제 광고가 붙습니다 ▼▼▼ */
+  AD_TOP: '',   /* 상단 배너 320×50 */
+  AD_END: '',   /* 종료 화면 300×250 */
+  /* ▲▲▲ 여기까지 ▲▲▲ */
+
+  /* 클리어 보상은 "그 판을 푸는 데 걸리는 시간"보다 조금씩 모자라게, 게다가
+     판이 갈수록 지수적으로 줄어든다. 그래야 잘하는 사람도 시계에 따라잡혀
+     한 판이 1~3분에 끝난다. (시뮬레이션: 초보 1분14초 / 보통 1분48초 / 숙련 2분43초)
+     최소 회전 수 실측 — 4×4≈21, 5×5≈31, 6×6≈45, 7×7≈62 */
+  TIME_START: 50,      // 시작 시간(초)
+  TIME_CAP:   50,      // 시간 상한(남는 시간을 무한히 쌓지 못하게)
+  GAIN_K:     0.62,    // 보상 기본 = 칸수 × K
+  GAIN_MAX:   16,      // 보상 상한 — 큰 판이라고 무한정 주지 않는다
+  GAIN_DECAY: 0.94,    // 스테이지마다 곱해지는 감쇠(지수)
+  GAIN_MIN:   7,
+  QUICK_BONUS: 2,      // 최소 회전 +2 이내로 풀면 추가 시간
+
+  ROT_MS:     130,     // 회전 애니메이션
+  LIT_MS:     170,     // 물 차오르는 페이드
+  CLEAR_MS:   620,     // 클리어 연출
+  ENTER_MS:   240,     // 다음 판 등장
+
+  BEST_KEY:   'piperush_best_v1'
+};
+
+/* 스테이지별 판 크기(정사각). 9판부터는 7×7 고정 */
+var SIZES = [4, 5, 5, 6, 6, 6, 7, 7];
+function sizeOf(stage) { return stage <= SIZES.length ? SIZES[stage - 1] : 7; }
+
+var N = 1, E = 2, S = 4, W = 8;
+var DX  = [0, 1, 0, -1];
+var DY  = [-1, 0, 1, 0];
+var BIT = [N, E, S, W];
+var OPP = [S, W, N, E];
+
+function $(id) { return document.getElementById(id); }
+function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+function nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+
+var REDUCE = false;
+try { REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+/* =========================================================
+   2. 퍼즐 생성 (무작위 Prim 신장 트리)
+   -----------------------------------------------------------
+   모든 칸을 잇는 트리를 만들면 관 끝 개수는 항상 2×(칸수-1)이다.
+   따라서 "물이 전 칸에 닿았다" = "남는 관 끝이 하나도 없다" 가 성립하고,
+   승리 판정을 물 채우기(BFS) 하나로 끝낼 수 있다.  (사이클을 넣으면 깨짐)
+   ========================================================= */
+function rotM(m, r) {
+  r = ((r % 4) + 4) % 4;
+  for (var i = 0; i < r; i++) m = ((m << 1) | (m >> 3)) & 15;
+  return m;
+}
+function popcount(m) { return (m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1) + ((m >> 3) & 1); }
+
+/* 모양별 회전 주기: 십자는 1, 직선은 2, 나머지는 4 */
+function period(m) {
+  if (m === 15) return 1;
+  if (m === 5 || m === 10) return 2;
+  return 4;
+}
+/* 지금 회전값에서 정답 방향까지 필요한 최소 시계방향 회전 수 */
+function costOf(m, rot) {
+  var p = period(m), best = 9, k;
+  for (k = 0; k < 4; k++) if ((rot + k) % 4 % p === 0) { if (k < best) best = k; }
+  return best === 9 ? 0 : best;
+}
+
+function genPuzzle(n) {
+  var cells = n * n, i, d;
+  var mask = new Array(cells), inTree = new Array(cells);
+  for (i = 0; i < cells; i++) { mask[i] = 0; inTree[i] = false; }
+
+  var frontier = [];
+  function push(c) {
+    var x = c % n, y = (c / n) | 0;
+    for (var k = 0; k < 4; k++) {
+      var nx = x + DX[k], ny = y + DY[k];
+      if (nx < 0 || ny < 0 || nx >= n || ny >= n) continue;
+      var nb = ny * n + nx;
+      if (inTree[nb]) continue;
+      frontier.push(c * 4 + k);          // from*4 + 방향
+    }
+  }
+
+  var start = (Math.random() * cells) | 0;
+  inTree[start] = true; push(start);
+  while (frontier.length) {
+    var k2 = (Math.random() * frontier.length) | 0;
+    var f = frontier[k2];
+    frontier[k2] = frontier[frontier.length - 1]; frontier.pop();
+    var from = (f / 4) | 0; d = f % 4;
+    var tx = (from % n) + DX[d], ty = ((from / n) | 0) + DY[d];
+    var to = ty * n + tx;
+    if (inTree[to]) continue;
+    inTree[to] = true;
+    mask[from] |= BIT[d];
+    mask[to]   |= OPP[d];
+    push(to);
+  }
+
+  /* 물탱크: 가지가 2개 이상인 칸 중 무작위(없으면 아무 칸) */
+  var cand = [];
+  for (i = 0; i < cells; i++) if (popcount(mask[i]) >= 2) cand.push(i);
+  var src = cand.length ? cand[(Math.random() * cand.length) | 0] : 0;
+
+  return { n: n, cells: cells, sol: mask, src: src };
+}
+
+/* =========================================================
+   3. 게임 상태
+   ========================================================= */
+var cv  = $('cv');
+var ctx = cv.getContext('2d');
+
+var puz = null;          // {n, cells, sol, src}
+var rot = [];            // 칸별 회전값(0~3)
+var ang = [];            // 화면에 그려지는 각도(라디안)
+var angFrom = [], angTo = [], angT0 = [];
+var litT = [], litV = [];// 물 도달(목표/현재)
+var depth = [];          // 클리어 연출용 BFS 깊이
+
+var stageNo = 1, score = 0, shownScore = 0;
+var timeLeft = CFG.TIME_START;
+var taps = 0, par = 0, perfects = 0;
+var running = false, started = false, over = false;
+var clearT0 = 0, enterT0 = 0;
+var lastT = 0, flowT = 0;
+var muted = false;
+var best = 0;
+try { best = parseInt(localStorage.getItem(CFG.BEST_KEY) || '0', 10) || 0; } catch (e) {}
+
+/* =========================================================
+   4. 사운드 (WebAudio 합성 — 외부 파일 없음)
+   ========================================================= */
+var actx = null;
+function audio() {
+  if (actx) return actx;
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) actx = new AC();
+  } catch (e) { actx = null; }
+  return actx;
+}
+function beep(freq, dur, type, vol, delay) {
+  if (muted) return;
+  var a = audio(); if (!a) return;
+  try {
+    if (a.state === 'suspended') a.resume();
+    var t = a.currentTime + (delay || 0);
+    var o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.05, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  } catch (e) {}
+}
+function sfxRot()  { beep(320, .05, 'square', .028); }
+function sfxFlow(p){ beep(520 + p * 620, .12, 'triangle', .05); }
+function sfxDry()  { beep(220, .09, 'sine', .03); }
+function sfxClear(){ [523, 659, 784, 1047].forEach(function (f, i) { beep(f, .16, 'triangle', .055, i * .07); }); }
+function sfxPerf() { [784, 988, 1319, 1568].forEach(function (f, i) { beep(f, .14, 'sine', .05, i * .06); }); }
+function sfxTick() { beep(1180, .04, 'square', .026); }
+function sfxOver() { [440, 349, 262].forEach(function (f, i) { beep(f, .26, 'sawtooth', .04, i * .13); }); }
+function sfxRecord(){ [523, 659, 784, 1047, 1319, 1568].forEach(function (f, i) { beep(f, .18, 'triangle', .055, i * .09); }); }
+function vibe(p) { if (REDUCE) return; try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+/* =========================================================
+   5. 물 채우기 / 승리 판정
+   ========================================================= */
+function logical(i) { return rotM(puz.sol[i], rot[i]); }
+
+function flood(wantDepth) {
+  var n = puz.n, cells = puz.cells;
+  var seen = new Uint8Array(cells), dep = wantDepth ? new Int16Array(cells) : null;
+  var q = [puz.src], head = 0, cnt = 1;
+  seen[puz.src] = 1;
+  while (head < q.length) {
+    var c = q[head++], m = logical(c);
+    var x = c % n, y = (c / n) | 0;
+    for (var d = 0; d < 4; d++) {
+      if (!(m & BIT[d])) continue;
+      var nx = x + DX[d], ny = y + DY[d];
+      if (nx < 0 || ny < 0 || nx >= n || ny >= n) continue;
+      var nb = ny * n + nx;
+      if (seen[nb]) continue;
+      if (!(logical(nb) & OPP[d])) continue;
+      seen[nb] = 1; cnt++;
+      if (dep) dep[nb] = dep[c] + 1;
+      q.push(nb);
+    }
+  }
+  return { seen: seen, cnt: cnt, dep: dep };
+}
+
+function applyLit(res) {
+  for (var i = 0; i < puz.cells; i++) litT[i] = res.seen[i] ? 1 : 0;
+}
+
+/* =========================================================
+   6. 스테이지 준비
+   ========================================================= */
+function newStage(stage) {
+  var n = sizeOf(stage), i, guard = 0;
+  puz = genPuzzle(n);
+  rot = new Array(puz.cells);
+
+  /* 섞기 — 이미 풀린 상태면 다시 섞는다 */
+  do {
+    for (i = 0; i < puz.cells; i++) rot[i] = (Math.random() * 4) | 0;
+    guard++;
+  } while (guard < 30 && flood(false).cnt === puz.cells);
+  if (flood(false).cnt === puz.cells) {           // 극단적 예외 방어
+    for (i = 0; i < puz.cells; i++) if (period(puz.sol[i]) === 4) { rot[i] = (rot[i] + 1) % 4; break; }
+  }
+
+  par = 0;
+  ang = []; angFrom = []; angTo = []; angT0 = []; litT = []; litV = [];
+  for (i = 0; i < puz.cells; i++) {
+    par += costOf(puz.sol[i], rot[i]);
+    ang[i] = angFrom[i] = angTo[i] = rot[i] * Math.PI / 2;
+    angT0[i] = -1;
+    litT[i] = 0; litV[i] = 0;
+  }
+  taps = 0;
+  applyLit(flood(false));
+  for (i = 0; i < puz.cells; i++) litV[i] = litT[i];   // 첫 프레임은 페이드 없이
+
+  clearT0 = 0;
+  enterT0 = nowMs();
+  layout();
+  updateHud();
+}
+
+/* =========================================================
+   7. 입력
+   ========================================================= */
+var geo = { cell: 40, pad: 8, ox: 0, oy: 0 };
+
+function tapAt(cx, cy) {
+  if (over || !puz || clearT0) return;
+  var r = cv.getBoundingClientRect();
+  var x = cx - r.left - geo.pad, y = cy - r.top - geo.pad;
+  var col = Math.floor(x / geo.cell), row = Math.floor(y / geo.cell);
+  if (col < 0 || row < 0 || col >= puz.n || row >= puz.n) return;
+
+  if (!started) { started = true; running = true; lastT = nowMs(); hint('물이 모든 칸에 닿으면 클리어!'); }
+
+  var i = row * puz.n + col;
+  rot[i] = (rot[i] + 1) % 4;
+  taps++;
+
+  angFrom[i] = ang[i];
+  angTo[i]   = angTo[i] + Math.PI / 2;
+  angT0[i]   = nowMs();
+
+  var before = 0, k;
+  for (k = 0; k < puz.cells; k++) before += litT[k];
+  var res = flood(false);
+  applyLit(res);
+
+  if (res.cnt === puz.cells) { stageClear(); return; }
+  if (res.cnt > before) { sfxFlow(res.cnt / puz.cells); vibe(8); }
+  else if (res.cnt < before) sfxDry();
+  else sfxRot();
+}
+
+cv.addEventListener('pointerdown', function (ev) {
+  ev.preventDefault();
+  audio();                                     // 첫 터치에서 오디오 잠금 해제
+  tapAt(ev.clientX, ev.clientY);
+}, { passive: false });
+cv.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+
+$('btnSound').addEventListener('click', function () {
+  muted = !muted;
+  this.classList.toggle('off', muted);
+  this.style.opacity = muted ? '.45' : '1';
+  if (!muted) { audio(); beep(880, .07, 'sine', .04); }
+});
+$('btnAgain').addEventListener('click', function () { restart(); });
+
+/* 탭이 도중에 화면 밖으로 나가면 시간이 새지 않도록 */
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden) running = false;
+  else if (started && !over) { lastT = nowMs(); running = true; }
+});
+
+/* =========================================================
+   8. 스테이지 클리어 / 게임 오버
+   ========================================================= */
+function hint(text, cls) {
+  var h = $('hint');
+  h.textContent = text;
+  h.className = cls || '';
+  if (cls) setTimeout(function () { h.className = ''; }, 700);
+}
+
+var stageTimer = 0;
+function stageClear() {
+  var full = flood(true);
+  depth = full.dep;
+  clearT0 = nowMs();
+
+  var cells = puz.cells;
+  var eff   = Math.max(0, par * 2 - taps) * 5;
+  var base  = 120 + 30 * (stageNo - 1);
+  var perfect = taps <= par;
+  score += base + eff + (perfect ? 60 : 0);
+  if (perfect) perfects++;
+
+  var gain = Math.round(Math.min(CFG.GAIN_MAX, cells * CFG.GAIN_K) *
+                        Math.pow(CFG.GAIN_DECAY, stageNo - 1));
+  gain = clamp(gain, CFG.GAIN_MIN, CFG.GAIN_MAX);
+  if (taps <= par + 2) gain += CFG.QUICK_BONUS;
+  timeLeft = Math.min(CFG.TIME_CAP, timeLeft + gain);
+
+  if (perfect) { sfxPerf(); hint('완벽! +' + gain + '초', 'good'); vibe([12, 40, 18]); }
+  else { sfxClear(); hint('클리어! +' + gain + '초', 'pop'); vibe(18); }
+
+  updateHud();
+  clearTimeout(stageTimer);
+  stageTimer = setTimeout(function () {
+    if (over) return;
+    stageNo++;
+    newStage(stageNo);
+  }, REDUCE ? 220 : CFG.CLEAR_MS);
+}
+
+function gameOver() {
+  if (over) return;
+  over = true; running = false;
+  timeLeft = 0;
+  updateHud();
+
+  var rec = score > best;
+  if (rec) { best = score; try { localStorage.setItem(CFG.BEST_KEY, String(best)); } catch (e) {} }
+
+  $('ovTitle').textContent = rec ? '신기록!' : '시간 종료!';
+  $('ovSub').textContent = rec ? '최고 기록을 갈아치웠어요' :
+    (stageNo >= 8 ? '물길 장인이시군요' : '한 판 더 가볼까요?');
+  $('ovScore').textContent = score;
+  $('ovStage').textContent = stageNo;
+  $('ovBest').textContent  = best;
+  $('ovPerf').textContent  = perfects;
+  $('over').classList.add('show');
+  loadEndAd();
+  if (rec) sfxRecord(); else sfxOver();
+  vibe(rec ? [20, 60, 20, 60, 30] : 40);
+}
+
+function restart() {
+  clearTimeout(stageTimer);
+  $('over').classList.remove('show');
+  resetEndAd();
+  over = false; started = false; running = false; tickSec = -1; clearT0 = 0;
+  stageNo = 1; score = 0; shownScore = 0; perfects = 0;
+  timeLeft = CFG.TIME_START;
+  newStage(1);
+  hint('아무 칸이나 눌러 시작!');
+}
+
+/* =========================================================
+   9. 레이아웃
+   ========================================================= */
+var adTopVisible = true;
+function safeBottom() {
+  try { return parseFloat(getComputedStyle($('app')).paddingBottom) || 0; } catch (e) { return 0; }
+}
+function layout() {
+  if (!puz) return;
+  /* 크기는 레이아웃 뷰포트로 잰다 — visualViewport 는 핀치 줌 때 같이 줄어서
+     확대하면 보드가 오히려 작아진다 */
+  var de = document.documentElement;
+  var vw = window.innerWidth || de.clientWidth;
+  var vh = window.innerHeight || de.clientHeight;   // 일부 웹뷰가 초기에 0을 준다
+  var low = vh < 430;
+  document.body.classList.toggle('low', low);
+  document.body.classList.toggle('tight', vh < 640);
+
+  var adH  = adTopVisible ? 50 : 0;
+  var hudH = low ? 36 : 46;
+  var hintH = low ? 0 : 32;
+  var availH = vh - adH - hudH - hintH - 12 - safeBottom();
+  var availW = vw - 20;
+
+  var side = Math.max(120, Math.min(availW, availH, 460));
+  /* 관 끝 둥근 마개가 판 밖으로 삐져나오므로 여백(pad)까지 포함해 크기를 맞춘다 */
+  var cell = Math.floor(side / puz.n);
+  var pad  = Math.max(4, Math.round(cell * 0.14));
+  if (cell * puz.n + pad * 2 > side) cell = Math.floor((side - pad * 2) / puz.n);
+  var px   = cell * puz.n + pad * 2;
+
+  geo.cell = cell; geo.pad = pad;
+
+  var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  cv.style.width = px + 'px';
+  cv.style.height = px + 'px';
+  cv.width  = Math.round(px * dpr);
+  cv.height = Math.round(px * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  geo.px = px;
+}
+function relayout() { layout(); }
+window.addEventListener('resize', relayout);
+window.addEventListener('orientationchange', function () { setTimeout(relayout, 220); });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', relayout);
+
+/* =========================================================
+   10. 렌더
+   ========================================================= */
+var COL_DIM  = [44, 58, 82];
+var COL_LIT  = [79, 214, 255];
+var COL_SRC  = [255, 209, 102];
+
+function mix(a, b, t) {
+  return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * t) + ',' +
+                  Math.round(a[1] + (b[1] - a[1]) * t) + ',' +
+                  Math.round(a[2] + (b[2] - a[2]) * t) + ')';
+}
+function rrect(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
+function render(now) {
+  if (!puz) return;
+  var n = puz.n, cell = geo.cell, pad = geo.pad, px = geo.px;
+  var i, x, y;
+
+  ctx.clearRect(0, 0, px, px);
+
+  /* 판 배경 */
+  ctx.fillStyle = '#0f1725';
+  rrect(ctx, 0.5, 0.5, px - 1, px - 1, Math.max(8, cell * 0.22));
+  ctx.fill();
+  ctx.strokeStyle = '#1b2536'; ctx.lineWidth = 1; ctx.stroke();
+
+  /* 등장 애니메이션 */
+  var ent = 1;
+  if (enterT0 && !REDUCE) {
+    ent = clamp((now - enterT0) / CFG.ENTER_MS, 0, 1);
+    ent = 1 - Math.pow(1 - ent, 3);
+    if (ent >= 1) enterT0 = 0;
+  } else enterT0 = 0;
+
+  ctx.save();
+  if (ent < 1) {
+    ctx.globalAlpha = ent;
+    ctx.translate(px / 2, px / 2);
+    ctx.scale(0.9 + 0.1 * ent, 0.9 + 0.1 * ent);
+    ctx.translate(-px / 2, -px / 2);
+  }
+
+  /* 칸 바탕 */
+  ctx.fillStyle = '#131d2d';
+  for (y = 0; y < n; y++) for (x = 0; x < n; x++) {
+    rrect(ctx, pad + x * cell + 1.5, pad + y * cell + 1.5, cell - 3, cell - 3, Math.max(3, cell * 0.14));
+    ctx.fill();
+  }
+
+  /* 클리어 물결 */
+  var wave = -1;
+  if (clearT0) {
+    var el = now - clearT0;
+    wave = el / 42;                            // 깊이 한 칸당 42ms
+  }
+
+  var lw = Math.max(3, cell * 0.2);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  for (i = 0; i < puz.cells; i++) {
+    x = i % n; y = (i / n) | 0;
+    var cx = pad + x * cell + cell / 2;
+    var cy = pad + y * cell + cell / 2;
+    var m  = puz.sol[i];
+    var lit = litV[i];
+
+    var boost = 0;
+    if (wave >= 0) {
+      var d = wave - depth[i];
+      if (d > 0 && d < 9) boost = Math.sin(clamp(d / 9, 0, 1) * Math.PI) * 0.9;
+    }
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(ang[i]);
+
+    /* 물빛 번짐(그림자 대신 굵은 반투명 선 — 모바일에서 훨씬 가볍다) */
+    if (lit > 0.02) {
+      ctx.strokeStyle = 'rgba(79,214,255,' + (0.15 * lit + boost * 0.3).toFixed(3) + ')';
+      ctx.lineWidth = lw * 2.1;
+      strokeArms(m, cell, i === puz.src);
+    }
+
+    ctx.strokeStyle = mix(COL_DIM, COL_LIT, lit);
+    if (boost > 0) ctx.strokeStyle = mix(COL_LIT, [235, 252, 255], boost);
+    ctx.lineWidth = lw;
+    strokeArms(m, cell, i === puz.src);
+
+    /* 흐르는 물 표시 */
+    if (lit > 0.55 && !REDUCE) {
+      ctx.strokeStyle = 'rgba(226,250,255,' + (0.5 * lit).toFixed(3) + ')';
+      ctx.lineWidth = lw * 0.32;
+      ctx.setLineDash([lw * 0.5, lw * 1.7]);
+      ctx.lineDashOffset = -flowT * cell * 0.9;
+      strokeArms(m, cell, i === puz.src);
+      ctx.setLineDash([]);
+    }
+
+    /* 막다른 끝 = 물이 나오는 마개 */
+    if (popcount(m) === 1 && i !== puz.src) {
+      ctx.fillStyle = mix(COL_DIM, COL_LIT, lit);
+      ctx.beginPath();
+      ctx.arc(0, 0, cell * 0.17, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    /* 물탱크 */
+    if (i === puz.src) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.fillStyle = 'rgba(255,209,102,.16)';
+      ctx.beginPath(); ctx.arc(0, 0, cell * 0.34, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = mix(COL_SRC, [255, 246, 214], boost);
+      rrect(ctx, -cell * 0.2, -cell * 0.2, cell * 0.4, cell * 0.4, cell * 0.11);
+      ctx.fill();
+      ctx.fillStyle = '#0b111c';
+      ctx.beginPath(); ctx.arc(0, 0, cell * 0.075, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+
+/* 중심에서 각 방향 칸 경계까지 뻗는 관 */
+function strokeArms(m, cell, isSrc) {
+  var L = cell / 2 + 0.6;
+  ctx.beginPath();
+  if (m & N) { ctx.moveTo(0, 0); ctx.lineTo(0, -L); }
+  if (m & E) { ctx.moveTo(0, 0); ctx.lineTo(L, 0); }
+  if (m & S) { ctx.moveTo(0, 0); ctx.lineTo(0, L); }
+  if (m & W) { ctx.moveTo(0, 0); ctx.lineTo(-L, 0); }
+  ctx.stroke();
+}
+
+/* =========================================================
+   11. HUD
+   ========================================================= */
+var lastSec = -1, lastBarPct = -1;
+function updateHud() {
+  var sec = Math.max(0, Math.ceil(timeLeft));
+  if (sec !== lastSec) { $('tnum').textContent = sec; lastSec = sec; }
+  var pct = Math.round(clamp(timeLeft / CFG.TIME_CAP, 0, 1) * 100);
+  if (pct !== lastBarPct) { $('tfill').style.width = pct + '%'; lastBarPct = pct; }
+  $('hTime').classList.toggle('warn', timeLeft <= 10);
+  $('stgNum').textContent = '스테이지 ' + stageNo;
+  $('stgBest').textContent = best ? '최고 ' + best : '최고 –';
+  $('scoreNum').textContent = Math.round(shownScore);
+}
+
+/* =========================================================
+   12. 메인 루프
+   ========================================================= */
+var tickSec = -1, lastVW = 0, lastVH = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  var dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 0;
+  lastT = now;
+  flowT += dt;
+
+  /* 뷰포트가 바뀌면 다시 잰다. resize 이벤트만 믿으면 주소창 접힘·
+     초기 렌더 시점 경합에서 보드가 작게 굳는 일이 생긴다 */
+  var de = document.documentElement;
+  var vwNow = window.innerWidth || de.clientWidth, vhNow = window.innerHeight || de.clientHeight;
+  if (vwNow !== lastVW || vhNow !== lastVH) {
+    lastVW = vwNow; lastVH = vhNow;
+    layout();
+  }
+
+  if (running && !over && !clearT0) {
+    timeLeft -= dt;
+    var s = Math.ceil(timeLeft);
+    if (timeLeft <= 5.5 && s !== tickSec && s > 0) { tickSec = s; sfxTick(); }
+    if (timeLeft <= 0) { timeLeft = 0; gameOver(); }
+  }
+
+  /* 회전 트윈 */
+  var i;
+  for (i = 0; i < (puz ? puz.cells : 0); i++) {
+    if (angT0[i] < 0) continue;
+    var p = REDUCE ? 1 : clamp((now - angT0[i]) / CFG.ROT_MS, 0, 1);
+    var e = 1 - Math.pow(1 - p, 3);
+    ang[i] = angFrom[i] + (angTo[i] - angFrom[i]) * e;
+    if (p >= 1) { ang[i] = angTo[i]; angT0[i] = -1; }
+  }
+  /* 물 페이드 */
+  var k = REDUCE ? 1 : (1 - Math.pow(0.001, dt / (CFG.LIT_MS / 1000)));
+  for (i = 0; i < (puz ? puz.cells : 0); i++) {
+    if (litV[i] !== litT[i]) {
+      litV[i] += (litT[i] - litV[i]) * k;
+      if (Math.abs(litT[i] - litV[i]) < 0.004) litV[i] = litT[i];
+    }
+  }
+  /* 점수 카운트업 */
+  if (Math.abs(score - shownScore) > 0.5) {
+    shownScore += (score - shownScore) * 0.16;
+    if (Math.abs(score - shownScore) < 0.6) shownScore = score;
+  } else shownScore = score;
+
+  if (clearT0 && now - clearT0 > CFG.CLEAR_MS + 200) clearT0 = 0;
+
+  updateHud();
+  render(now);
+}
+
+
+function isPlaceholder(id) { return !id || id.indexOf('DAN-XXXX') === 0; }
+
+var adScriptEl = null;
+function adScript() { return; }
+function makeIns(unit, w, h) { return; }
+/* 광고 실패 콜백 — 상단 배너는 높이(50px)를 유지한다.
+   판이 진행 중에 보드가 위로 튀면 탭 좌표가 통째로 밀리기 때문. */
+
+function initTopAd() { return; }
+var endAdInjected = false;
+function loadEndAd() { return; }
+function resetEndAd() { return; }
+
+/* =========================================================
+   14. 개발 하네스 (?dev=1) — 생성기 검증
+   ========================================================= */
+function devHarness() {
+  var s, t, bad = 0, pars = [], t0, times = [];
+  for (s = 1; s <= 12; s++) {
+    for (t = 0; t < 60; t++) {
+      t0 = nowMs();
+      var n = sizeOf(s), p = genPuzzle(n);
+      times.push(nowMs() - t0);
+      /* 트리 검증: 간선 수 = 칸수-1, 상호 연결, 정답 상태에서 전 칸 도달 */
+      var edges = 0, i, d, ok = true;
+      for (i = 0; i < p.cells; i++) edges += popcount(p.sol[i]);
+      if (edges !== 2 * (p.cells - 1)) { ok = false; }
+      puz = p; rot = new Array(p.cells);
+      for (i = 0; i < p.cells; i++) rot[i] = 0;
+      if (flood(false).cnt !== p.cells) ok = false;
+      /* 상호성 검증 */
+      for (i = 0; i < p.cells && ok; i++) {
+        var x = i % n, y = (i / n) | 0;
+        for (d = 0; d < 4; d++) {
+          if (!(p.sol[i] & BIT[d])) continue;
+          var nx = x + DX[d], ny = y + DY[d];
+          if (nx < 0 || ny < 0 || nx >= n || ny >= n) { ok = false; break; }
+          if (!(p.sol[ny * n + nx] & OPP[d])) { ok = false; break; }
+        }
+      }
+      if (!ok) bad++;
+      /* 섞은 뒤 par */
+      var pr = 0;
+      for (i = 0; i < p.cells; i++) { rot[i] = (Math.random() * 4) | 0; pr += costOf(p.sol[i], rot[i]); }
+      pars.push(pr);
+    }
+  }
+  times.sort(function (a, b) { return a - b; });
+  pars.sort(function (a, b) { return a - b; });
+  console.log('[dev] 판 ' + times.length + '개 생성, 결함 ' + bad +
+    ' / 생성 p50 ' + times[(times.length * .5) | 0].toFixed(2) + 'ms' +
+    ' p99 ' + times[(times.length * .99) | 0].toFixed(2) + 'ms' +
+    ' / 최소회전 p50 ' + pars[(pars.length * .5) | 0] +
+    ' p95 ' + pars[(pars.length * .95) | 0]);
+  return bad;
+}
+
+/* =========================================================
+   15. 시작
+   ========================================================= */
+initTopAd();
+newStage(1);
+requestAnimationFrame(function (t) { lastT = t; requestAnimationFrame(loop); });
+if (location.search.indexOf('dev=1') >= 0) setTimeout(devHarness, 300);
+</script>
+</body>
+</html>

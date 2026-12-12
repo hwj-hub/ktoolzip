@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6e64">
+<title>가구 배치 시뮬레이션 — 방 크기 넣고 가구 끌어 놓는 평면도 (통로 폭·겹침 표시 · 무료)</title>
+<link rel="canonical" href="https://ktoolzip.com/furniture_layout/">
+<meta name="description" content="방 가로·세로(cm)를 넣고 침대·옷장·소파·책상 등 가구 60여 종을 끌어다 놓아 보는 무료 가구 배치 시뮬레이션. 벽·가구까지 남은 거리(통로 폭)를 cm로 보여 주고, 겹침·문 열림 공간·방 밖을 알려 줘요. ㄱ자 방, 돌리기·벽에 붙기, 배치안 여러 개 저장, 평면도 그림(PNG) 저장·인쇄·링크 공유까지. 가입·설치 없이 휴대폰에서도 돼요.">
+<meta property="og:title" content="가구 배치 시뮬레이션 — 방 크기 넣고 가구 끌어 놓기">
+<meta property="og:description" content="이사·방 정리 전에 cm 단위 평면도로 미리 놓아 보기. 통로 폭·겹침·문 열림 표시, 그림 저장·링크 공유. 무료.">
+<meta property="og:type" content="website">
+<!-- 링크 미리보기 그림: 스크래퍼는 절대 주소만 읽으므로 배포 주소로 적는다. 그림은 make_thumbnail.py 가 만든 og-image.png(1200×630) -->
+<meta property="og:image" content="https://ktoolzip.com/furniture_layout/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="가구 배치 시뮬레이션 — 퀸 침대·옷장·화장대를 놓은 안방 평면도와 통로 폭 표시">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f6e64'/%3E%3Crect x='16' y='16' width='68' height='68' fill='%23f7f2e9' stroke='%23fff' stroke-width='5'/%3E%3Crect x='24' y='22' width='30' height='40' rx='3' fill='%23c4d6ee' stroke='%2347423b' stroke-width='2.5'/%3E%3Crect x='60' y='58' width='18' height='20' fill='%23e8dcc6' stroke='%2347423b' stroke-width='2.5'/%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  color-scheme:light dark;
+  --bg:#f3f1ec; --card:#fff; --card2:#f8f6f2; --fg:#1b1a17; --muted:#5f5a52; --line:#e4dfd6;
+  --accent:#0f6e64; --accent2:#13897b; --afg:#fff;
+  --ok:#0f766e; --okbg:#e6f3f1; --warn:#b45309; --warnbg:#fef4e6; --danger:#c81e1e; --dangerbg:#fdecec;
+  --info:#475569; --infobg:#eef1f6;
+  --shadow:0 1px 2px rgba(30,20,10,.06),0 8px 24px -14px rgba(30,20,10,.34);
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){
+ :root{
+  --bg:#0f0e0c; --card:#1a1815; --card2:#14130f; --fg:#f2eee7; --muted:#b5ada0; --line:#332f28;
+  --accent:#5fd4c1; --accent2:#2dd4bf; --afg:#04211d;
+  --ok:#34d399; --okbg:#0f2a22; --warn:#fbbf24; --warnbg:#2a2110; --danger:#f87171; --dangerbg:#2c1414;
+  --info:#c3ccd8; --infobg:#1f242e;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -16px rgba(0,0,0,.8);
+ }
+}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px calc(70px + env(safe-area-inset-bottom))}
+.hide{display:none !important}
+.nw{white-space:nowrap}
+/* PC 옆 칸 — 저장 카드 바로 위 320×50 (좁은 화면에서는 숨긴다) */
+@media (max-width:979px){}
+@media (min-width:980px){
+body.anch .wrap{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+body.anch #toast{bottom:calc(118px + env(safe-area-inset-bottom))}
+
+
+#doneCard{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.res{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--card2)}
+.res .ri{flex:0 0 auto;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:26px;
+  background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.res b{display:block;font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.4}
+.res span{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.dmsg{margin:10px 0 0;font-size:13.5px;font-weight:600;line-height:1.7;color:var(--muted)}
+.dmsg b{color:var(--fg)}
+
+/* ── 인앱 브라우저 안내 띠 ── 앱 안 WebView 는 파일을 내려받지 못한다 */
+.iabar{display:none;align-items:center;gap:10px;margin:10px 0 0;padding:11px 12px;border-radius:12px;
+  background:var(--warnbg);border:1px solid color-mix(in srgb,var(--warn) 34%,transparent);line-height:1.5}
+body.inapp .iabar{display:flex}
+.iabar .ia-t{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--fg)}
+.iabar .ia-t small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.iabar .ia-go{flex:0 0 auto;font:inherit;font-size:12.5px;font-weight:800;color:#fff;border:0;border-radius:999px;
+  padding:9px 14px;min-height:38px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+@media (prefers-color-scheme:dark){.iabar .ia-go{color:var(--afg)}}
+.iabar .ia-x{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;
+  color:var(--muted);font:inherit;font-size:12px;line-height:1;cursor:pointer}
+/* ── 앱 안에서 열었을 때 막는 창 ── 토스트(z-index 99)보다는 아래에 둔다 */
+.iamodal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;
+  background:rgba(8,14,20,.72);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+body.ia-lock{overflow:hidden}
+body.ia-lock .iamodal{display:flex}
+body.ia-lock .wrap{pointer-events:none}
+.iasheet{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  width:100%;max-width:420px;max-height:92vh;overflow:auto;padding:22px 18px 16px;text-align:center}
+.iasheet .iaic{font-size:34px;line-height:1;margin-bottom:10px}
+.iasheet h2{font-size:17.5px;font-weight:800;letter-spacing:-.02em;margin:0 0 10px;line-height:1.45;text-wrap:balance}
+.iap{font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.7;margin:0 0 14px}
+.iap b{color:var(--fg);font-weight:800}
+.iasteps{text-align:left;margin:0 0 16px;padding:12px 14px 12px 32px;border-radius:12px;background:var(--card2);
+  font-size:13px;font-weight:600;color:var(--muted);line-height:1.7}
+.iasteps li+li{margin-top:5px}
+.iasteps b{color:var(--fg);font-weight:800}
+.iabtn{display:block;width:100%;font:inherit;font-size:15px;font-weight:800;color:#fff;border:0;border-radius:12px;
+  padding:14px;min-height:52px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.iabtn{color:var(--afg)}}
+.iafine{margin:12px 0 0;font-size:12px;font-weight:600;color:var(--muted);line-height:1.6}
+.iafine button{font:inherit;font-size:12px;font-weight:700;color:var(--muted);background:none;border:0;padding:6px 8px;
+  text-decoration:underline;cursor:pointer;min-height:36px}
+.dwarn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);font-size:12.5px;font-weight:700;line-height:1.6}
+.dwarn button{font:inherit;font-size:12.5px;font-weight:800;color:var(--accent);background:none;border:0;padding:9px 2px;margin:-9px 0;
+  text-decoration:underline;cursor:pointer}
+header{text-align:center;padding:10px 0 0}
+.logo{display:inline-flex;align-items:center;gap:9px;font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0}
+.logo .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+.logo .ico svg{width:26px;height:26px}
+.tag{font-size:14px;font-weight:600;color:var(--muted);margin:6px 0 0;text-wrap:balance}
+.tag b{color:var(--fg)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.badge{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--okbg);color:var(--ok);border:1px solid transparent}
+.badge.gray{background:var(--card2);color:var(--muted);border-color:var(--line)}
+@media (max-width:599px){.badges{display:none}}
+
+/* ── 두 칸 배치 · 넓은 화면에서 저장·방 모양·목록을 옆에 붙인다 ── */
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}
+@media (min-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr) 400px;align-items:start}
+  .side{position:sticky;top:8px;max-height:100vh;overflow:auto;padding-bottom:10px;scrollbar-width:thin}
+}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-top:14px}
+.card h2{font-size:12px;font-weight:800;color:var(--muted);margin:0 0 12px;letter-spacing:.07em;
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 .opt{font-size:10.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;letter-spacing:.02em}
+
+/* ── 폼 ── */
+.row{margin-top:14px}
+.row:first-of-type{margin-top:0}
+.lab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:800;margin-bottom:7px}
+.lab .hint{font-weight:500;color:var(--muted);font-size:12px;text-align:right}
+.lab>span:first-child{flex:0 0 auto}
+select{font:inherit;font-size:16px;color:var(--fg);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:42px}
+select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.seg{display:flex;gap:5px;flex-wrap:wrap}
+.seg button{flex:1 1 0;border:1px solid var(--line);background:var(--card2);color:var(--muted);font:inherit;
+  font-size:13.5px;font-weight:800;padding:8px 6px;border-radius:10px;cursor:pointer;min-height:46px;transition:.15s;min-width:0}
+.seg button:hover{border-color:var(--accent)}
+.seg button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.seg button .s{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:1px;line-height:1.35}
+.seg button.on .s{color:var(--accent)}
+.fine{font-size:12px;font-weight:600;color:var(--muted);line-height:1.65;margin:9px 0 0}
+.fine b{color:var(--fg)}
+.mini{border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:13px;font-weight:700;
+  padding:8px 14px;border-radius:999px;cursor:pointer;min-height:42px;transition:.15s}
+.mini:hover{border-color:var(--accent)}
+.btn{flex:1 1 130px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-size:14px;font-weight:800;
+  padding:11px 12px;border-radius:12px;cursor:pointer;min-height:48px;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.pri{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.btn.pri{color:var(--afg)}}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions .btn.pri{flex-basis:100%}
+
+/* ── 안내 ── */
+#guide h3.wh{font-size:15.5px;font-weight:800;margin:22px 0 8px;letter-spacing:-.01em}
+#guide h3.wh span{font-size:12px;font-weight:700;color:var(--muted);margin-left:6px}
+#guide .gp{font-size:14px;font-weight:500;line-height:1.85;margin:8px 0 0}
+#guide .gp b{font-weight:800}
+.tbw{overflow-x:auto;margin:0 -2px;-webkit-overflow-scrolling:touch}
+table.kt{width:100%;min-width:460px;border-collapse:collapse;font-size:13px;line-height:1.6}
+table.kt th,table.kt td{border:1px solid var(--line);padding:8px 9px;vertical-align:middle;text-align:left}
+table.kt th{background:var(--card2);font-weight:800;white-space:nowrap}
+table.kt td b{font-weight:800}
+table.kt td.k{font-weight:800;white-space:nowrap}
+.steps{list-style:none;margin:0;padding:0;counter-reset:st}
+.steps li{position:relative;padding-left:32px;margin-bottom:12px;font-size:14px;font-weight:600;line-height:1.7;counter-increment:st}
+.steps li:last-child{margin-bottom:0}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;
+  font-size:12px;font-weight:800;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.steps li b{font-weight:800}
+.steps li .d{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+details{border-top:1px solid var(--line);padding:12px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;padding:10px 0;margin:-10px 0}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋ ";color:var(--accent);font-weight:800}
+details[open] summary::before{content:"－ "}
+details p{margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.8}
+details p b{color:var(--fg)}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-height:1.8}
+footer b{color:var(--fg)}
+footer a{color:inherit;display:inline-block;padding:3px 0}
+/* ══ 주의 문구 ══ */
+.nbx{border:1px solid var(--warn);border-radius:14px;background:var(--warnbg);padding:14px 15px;margin-top:14px}
+.nbx-h{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;color:var(--warn);margin:0 0 10px}
+.nbx-h .ic{flex:0 0 auto;font-size:14px}
+.nbx ul{list-style:none;margin:0;padding:0}
+.nbx li{position:relative;padding-left:12px;margin-bottom:7px;font-size:12px;font-weight:600;line-height:1.68;color:var(--warn)}
+.nbx li:last-child{margin-bottom:0}
+.nbx li::before{content:"·";position:absolute;left:1px;top:-1px;font-weight:800}
+.nbx li b{font-weight:800}
+.nbx .nbx-f{margin:11px 0 0;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--warn) 32%,transparent);
+  font-size:12px;font-weight:700;line-height:1.72;color:var(--warn)}
+.nbx .nbx-f b{font-weight:800}
+#toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#1d1912;color:#fff;font-size:13.5px;font-weight:700;line-height:1.5;
+  padding:10px 16px;border-radius:14px;width:max-content;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){#toast{background:#efe9dd;color:#1d1912}}
+@media (max-width:430px){
+  .num input{width:60px}
+  .roombar{gap:5px}
+  .tag .t2{display:none}
+  .ctrls button{min-height:48px}
+  .lab{flex-direction:column;align-items:stretch;gap:2px}
+  .lab .hint{text-align:left}
+  .card{padding:14px}
+  #stage{padding:10px 8px}
+  .wrap{padding-left:10px;padding-right:10px}
+  .tag{font-size:13px}
+  .logo{font-size:20px}
+}
+
+
+/* ══ 평면도 카드 ══ */
+#stage{padding:12px}
+.roombar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.roombar .rname{flex:1 1 120px;min-width:0;font:inherit;font-size:16px;font-weight:800;color:var(--fg);background:var(--card2);
+  border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-height:42px}
+.roombar .dims{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+.num{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:var(--muted)}
+.num input{font:inherit;font-size:16px;font-weight:800;color:var(--fg);background:var(--card2);border:1px solid var(--line);border-radius:10px;
+  padding:6px 4px;min-height:42px;width:68px;text-align:center;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.num input::-webkit-outer-spin-button,.num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.roombar .xx{font-weight:800;color:var(--muted)}
+.roombar .u{font-size:12.5px;font-weight:700;color:var(--muted)}
+.roombar .area{flex:0 1 auto;margin-left:auto;font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.roombar .area b{color:var(--fg)}
+/* 평면도는 어두운 화면에서도 종이처럼 밝게 */
+.planw{position:relative;border-radius:12px;overflow:hidden;background:#fdfcf9;border:1px solid var(--line);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#plan{display:block;width:100%;height:340px}
+#plan g.it{cursor:grab}
+#plan.drag g.it{cursor:grabbing}
+.planw .ptip{position:absolute;left:8px;bottom:8px;font-size:11.5px;font-weight:700;color:#6d6358;background:rgba(253,252,249,.88);
+  border-radius:8px;padding:3px 8px;pointer-events:none}
+/* 고른 가구 */
+.selbar{margin:8px 0 0;padding:10px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.selbar.none{font-size:13.5px;font-weight:700;color:var(--muted);line-height:1.6;text-align:center;padding:10px 12px}
+.selbar.none b{color:var(--fg)}
+.selbar.none button{margin:8px auto 0;display:inline-flex}
+.sb1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sb1 .snm{flex:1 1 130px;min-width:0;font:inherit;font-size:16px;font-weight:800;color:var(--fg);background:var(--card);border:1px solid var(--line);
+  border-radius:10px;padding:7px 10px;min-height:42px}
+.sb1 .num input{background:var(--card)}
+@media (max-width:600px){.sb1 .snm{flex-basis:100%}}
+.sb2{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.sb2 button,.sb3 button{border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:12px;font-weight:800;border-radius:10px;
+  min-height:46px;padding:4px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2}
+.sb2 button i{font-style:normal;font-size:16px;line-height:1.1}
+.sb2 button:hover,.sb3 button:hover{border-color:var(--accent)}
+.sb2 button.del{color:var(--danger)}
+.sb3{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.sb3 .nudge{display:grid;grid-template-columns:repeat(4,44px);gap:5px}
+.sb3 .nudge button{min-height:42px;font-size:16px}
+.sb3 .gapt{flex:1 1 150px;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.55}
+.sb3 .gapt b{color:var(--fg);font-variant-numeric:tabular-nums}
+.sb3 .gapt .low{color:var(--warn)}
+/* 상태 줄 */
+.stat{margin:8px 0 0;min-height:42px;padding:10px 12px;border-radius:12px;background:var(--card2);font-size:13.5px;font-weight:700;line-height:1.55;text-align:center}
+.stat b{font-weight:800}
+.stat.ok{background:var(--okbg);color:var(--ok)}
+.stat.bad{background:var(--dangerbg);color:var(--danger)}
+.stat.warn{background:var(--warnbg);color:var(--warn)}
+.ctrls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0 0}
+.ctrls button{border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-size:11.5px;font-weight:800;border-radius:12px;
+  min-height:52px;padding:5px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.25;transition:.15s}
+.ctrls button i{font-style:normal;font-size:18px;line-height:1.1}
+.ctrls button:hover:not(:disabled){border-color:var(--accent)}
+.ctrls button:disabled{opacity:.4;cursor:default}
+.ctrls button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+/* 묻는 띠 — 창으로 막지 않는다 */
+.cfm{margin:10px 0 0;padding:11px 12px;border-radius:12px;background:var(--warnbg);
+  border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);font-size:13.5px;font-weight:700;line-height:1.55}
+.cfm .cb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cfm .cb button{flex:1 1 90px;font:inherit;font-size:13.5px;font-weight:800;border-radius:10px;min-height:44px;cursor:pointer;
+  border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.cfm .cb button.go{background:var(--warn);border-color:var(--warn);color:#fff}
+@media (prefers-color-scheme:dark){.cfm .cb button.go{color:#201400}}
+
+/* ══ 가구 넣기 ══ */
+.cats{display:flex;flex-wrap:wrap;gap:5px}
+.cats button{flex:1 1 auto;border:1px solid var(--line);background:var(--card2);color:var(--muted);font:inherit;font-size:13px;font-weight:800;
+  border-radius:999px;min-height:40px;padding:6px 12px;cursor:pointer}
+.cats button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin-top:10px}
+.items button{border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;border-radius:12px;min-height:84px;padding:6px 4px 7px;
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;transition:.15s}
+.items button:hover{border-color:var(--accent)}
+.items button svg{width:64px;height:40px;display:block;margin-bottom:auto;flex:0 0 auto}
+.items button b{font-size:12.5px;font-weight:800;line-height:1.3}
+.items button small{font-size:11px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.custom{margin-top:12px;border-top:1px solid var(--line);padding:12px 0 0}
+.cform{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.cform .cn{flex:1 1 150px;min-width:0;font:inherit;font-size:16px;color:var(--fg);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:42px}
+.cform .btn{flex:1 1 100%}
+@media (min-width:600px){.cform .btn{flex:0 0 auto}}
+
+/* ══ 옆 칸 ══ */
+.side{display:flex;flex-direction:column}
+@media (max-width:979px){#roomCard{order:1}#listCard{order:2}#saveCard{order:3}#doneCard{order:4}}
+.dsteps{margin:10px 0 0;padding:0 0 0 18px;font-size:13px;font-weight:600;color:var(--muted);line-height:1.75}
+.dsteps b{color:var(--fg)}
+.cutrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.rinfo{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--card2);font-size:13px;font-weight:700;line-height:1.7;color:var(--muted)}
+.rinfo b{color:var(--fg)}
+.slotrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.slotrow input{flex:1 1 160px;min-width:0;font:inherit;font-size:16px;color:var(--fg);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+.slotrow .btn{flex:0 0 auto}
+.slots{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.slot{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card2)}
+.slot .sn{flex:1 1 auto;min-width:0;font-size:13px;font-weight:800;line-height:1.35}
+.slot .sn small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+.slot button{flex:0 0 auto;font:inherit;font-size:12.5px;font-weight:800;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:9px;min-height:40px;padding:4px 10px;cursor:pointer}
+.slot button.del{color:var(--danger)}
+.slot button.del.sure{background:var(--danger);border-color:var(--danger);color:#fff}
+.ilist{display:flex;flex-direction:column;gap:4px;max-height:320px;overflow:auto;padding:2px}
+@media (min-width:980px){.ilist{max-height:calc(100vh - 560px);min-height:120px}}
+.ilist button{display:flex;align-items:center;gap:8px;width:100%;font:inherit;text-align:left;border:1px solid transparent;background:var(--card2);color:var(--fg);
+  border-radius:10px;padding:6px 10px;min-height:42px;cursor:pointer}
+.ilist button:hover{border-color:var(--accent)}
+.ilist button.cur{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.ilist .sw{flex:0 0 auto;width:16px;height:16px;border-radius:4px;border:1px solid #8a8073}
+.ilist .nm{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ilist .sz{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.ilist .fl{flex:0 0 auto;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px}
+.ilist .fl.bad{background:var(--dangerbg);color:var(--danger)}
+.ilist .fl.door{background:var(--warnbg);color:var(--warn)}
+.ilist .emp{font-size:12.5px;font-weight:600;color:var(--muted);padding:10px 8px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:9px 0 0;font-size:11.5px;font-weight:700;color:var(--muted)}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
+
+/* 인쇄 — 평면도 그림만 한 장에 */
+#printArea{display:none}
+@media print{
+  @page{margin:10mm}
+  body{background:#fff}
+  body>*:not(#printArea){display:none !important}
+  #printArea{display:block}
+  #printArea img{display:block;width:100%;height:auto;max-height:270mm;object-fit:contain}
+}
+.xx{font-weight:800;color:var(--muted)}
+.u{font-size:12.5px;font-weight:700;color:var(--muted)}
+</style>
+<style id="kz-home-style">.kz-home{max-width:1100px;margin:0 auto;padding:10px 16px 0;display:flex;gap:10px;align-items:baseline;font-size:13px;line-height:1.4;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif}.kz-home a{color:inherit;opacity:.72;text-decoration:none;font-weight:700}.kz-home a:hover,.kz-home a:focus-visible{opacity:1;text-decoration:underline}.kz-home span{color:inherit;opacity:.42}</style>
+</head>
+<body>
+<div class="kz-home"><a href="/">🏠 ktoolzip 홈</a><span>무료 웹 도구 모음</span></div>
+<div class="wrap">
+
+
+
+
+<div class="iabar" id="iabar">
+  <div class="ia-t"><span id="iaMsg">앱 안에서 열려서 평면도 그림 저장이 안 될 수 있어요.</span>
+    <small id="iaSub">배치하기 전에 옮기면 다시 놓지 않아도 됩니다.</small></div>
+  <button class="ia-go" id="iaGo" type="button">크롬에서 열기</button>
+  <button class="ia-x" id="iaX" type="button" aria-label="안내 닫기">✕</button>
+</div>
+
+<header>
+  <h1 class="logo"><span class="ico"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="3" y="3" width="20" height="20" fill="#f7f2e9" stroke="#fff" stroke-width="1.6"/><rect x="5" y="4.5" width="8" height="11" rx="1" fill="#c4d6ee" stroke="#47423b" stroke-width=".9"/><rect x="5.8" y="5.4" width="6.4" height="2.4" rx=".8" fill="#fff"/><rect x="16" y="14.5" width="5.5" height="7" fill="#e8dcc6" stroke="#47423b" stroke-width=".9"/><path d="M13.5 19.5h2" stroke="#e07a12" stroke-width="1.2"/></svg></span><span>가구 배치 시뮬레이션</span></h1>
+  <p class="tag"><b>방 크기를 넣고 가구를 끌어다 놓아 보는 평면도</b><span class="t2"> · <span class="nw">이사·방 정리 전에</span> · <span class="nw">통로 폭까지 cm로</span></span></p>
+  <div class="badges">
+    <span class="badge">● 가구 60여 종 기본 크기</span>
+    <span class="badge gray">벽·가구까지 남은 거리</span>
+    <span class="badge gray">겹침 · 문 열림 경고</span>
+    <span class="badge gray">무료 · 설치 없음</span>
+  </div>
+</header>
+
+<div class="layout">
+<main id="main">
+  <!-- 평면도 -->
+  <section class="card" id="stage" aria-label="평면도">
+    <div class="roombar">
+      <input class="rname" id="rName" maxlength="16" aria-label="방 이름" placeholder="방 이름">
+      <span class="dims">
+        <label class="num">가로<input id="rW" type="number" inputmode="numeric" min="100" max="3000" step="1" aria-label="방 가로(cm)"></label>
+        <span class="xx">×</span>
+        <label class="num">세로<input id="rH" type="number" inputmode="numeric" min="100" max="3000" step="1" aria-label="방 세로(cm)"></label>
+        <span class="u">cm</span>
+      </span>
+      <span class="area" id="rArea"></span>
+    </div>
+    <div class="planw" id="planw">
+      <svg id="plan" role="img" aria-label="방 평면도 — 가구를 눌러 고르고 끌어서 옮기세요"></svg>
+      <span class="ptip" id="ptip">모눈 한 칸 = 50cm</span>
+    </div>
+    <div class="selbar none" id="selBar"></div>
+    <div class="stat" id="stat" role="status" aria-live="polite"></div>
+    <div class="ctrls">
+      <button type="button" id="bUndo"><i>↶</i>되돌리기</button>
+      <button type="button" id="bRedo"><i>↷</i>다시 하기</button>
+      <button type="button" id="bSnap" aria-pressed="true"><i>🧲</i>벽에 붙기</button>
+      <button type="button" id="bDims" aria-pressed="true"><i>📏</i>거리 표시</button>
+      <button type="button" id="bLabels" aria-pressed="true"><i>🏷️</i>이름 표시</button>
+    </div>
+    <div class="legend" aria-hidden="true">
+      <span><i style="background:#2a74b8"></i>남은 거리 60cm 이상</span>
+      <span><i style="background:#e07a12"></i>60cm 미만(빠듯)</span>
+      <span><i style="background:#d83a3a"></i>겹침 · 방 밖</span>
+      <span><i style="background:#e2821b;height:0;border-top:3px dashed #e2821b"></i>문 열리는 자리</span>
+    </div>
+  </section>
+
+  <!-- 가구 넣기 -->
+  <section class="card" id="addCard">
+    <h2><span>가구 넣기</span><span class="opt">누르면 빈자리에 놓여요</span></h2>
+    <div class="cats" id="cats" role="group" aria-label="가구 종류"></div>
+    <div class="items" id="items"></div>
+    <details class="custom" id="customBox">
+      <summary>목록에 없는 가구 · 크기를 직접 넣어 만들기</summary>
+      <div class="cform">
+        <input class="cn" id="cName" maxlength="16" placeholder="이름 (예: 운동 기구)" aria-label="가구 이름">
+        <label class="num">가로<input id="cW" type="number" inputmode="numeric" min="5" max="1500" value="100" aria-label="가로(cm)"></label>
+        <label class="num">세로<input id="cD" type="number" inputmode="numeric" min="5" max="1500" value="50" aria-label="세로(cm)"></label>
+        <button class="btn pri" id="cAdd" type="button">＋ 넣기</button>
+      </div>
+      <p class="fine">고른 가구도 아래 <b>가로·세로</b> 칸에 숫자를 넣으면 우리 집 제품 크기로 바뀌어요.</p>
+    </details>
+  </section>
+</main>
+
+<aside id="side" class="side">
+  
+  
+  <!-- 저장 완료 카드 — 그림을 저장하면 펼친다 -->
+  <section class="card hide" id="doneCard">
+    <h2><span>저장 완료</span><button class="mini" id="doneHide" type="button">닫기</button></h2>
+    <div class="res"><span class="ri">🖼️</span><div><b id="doneMsg"></b><span id="doneSub"></span></div></div>
+    <ul class="dsteps" id="doneSteps"></ul>
+    <p class="dwarn hide" id="doneInapp">저장된 그림이 안 보이나요? 앱 안 브라우저는 내려받기가 막혀 있습니다.
+      <button type="button" id="doneGo">다른 브라우저로 열기</button></p>
+    
+  </section>
+
+  <section class="card" id="saveCard">
+    <h2><span>저장 · 공유</span><span class="opt">자동 저장됨</span></h2>
+    <div class="actions" style="margin-top:0">
+      <button class="btn pri" id="bPng" type="button">🖼️ 평면도 그림 저장 (PNG)</button>
+      <button class="btn" id="bPrint" type="button">🖨️ 인쇄</button>
+      <button class="btn" id="bLink" type="button">🔗 링크 복사</button>
+    </div>
+    <div class="slotrow">
+      <input id="slotName" maxlength="20" placeholder="배치안 이름 (예: 침대 창가 쪽)" aria-label="배치안 이름">
+      <button class="btn" id="bSlot" type="button">💾 이 배치 저장</button>
+    </div>
+    <div class="slots" id="slotList"></div>
+    <p class="fine">놓는 대로 이 브라우저에 <b>자동 저장</b>돼요. 여러 안을 비교하려면 <b>「이 배치 저장」</b>으로 남겨 두고 불러오세요. <b>링크</b>를 보내면 받은 사람이 같은 배치를 열어 고쳐 볼 수 있어요.</p>
+  </section>
+
+  <section class="card" id="roomCard">
+    <h2><span>방 모양 · 예시</span></h2>
+    <div class="row">
+      <span class="lab"><span>예시 방 불러오기</span><span class="hint">불러온 뒤 크기를 우리 집에 맞게</span></span>
+      <div class="seg" id="exSeg">
+        <button type="button" data-v="master">안방<span class="s">퀸 침대</span></button>
+        <button type="button" data-v="oneroom">원룸<span class="s">ㄱ자</span></button>
+        <button type="button" data-v="kids">아이 방<span class="s">책상·책장</span></button>
+        <button type="button" data-v="living">거실<span class="s">소파·TV</span></button>
+      </div>
+    </div>
+    <div class="row">
+      <span class="lab"><span>방 모양</span><span class="hint">욕실·현관이 파고든 방은 ㄱ자로</span></span>
+      <div class="seg" id="shapeSeg">
+        <button type="button" data-v="rect">▭ 네모</button>
+        <button type="button" data-v="L">ㄱ자<span class="s">한 귀퉁이 빼기</span></button>
+      </div>
+    </div>
+    <div class="row hide" id="cutRow">
+      <span class="lab"><span>빼는 귀퉁이</span></span>
+      <div class="seg" id="cutSeg">
+        <button type="button" data-v="tl">↖ 왼쪽 위</button><button type="button" data-v="tr">↗ 오른쪽 위</button>
+        <button type="button" data-v="bl">↙ 왼쪽 아래</button><button type="button" data-v="br">↘ 오른쪽 아래</button>
+      </div>
+      <div class="cutrow">
+        <label class="num">뺄 가로<input id="cutW" type="number" inputmode="numeric" min="20" max="2970" aria-label="빼는 귀퉁이 가로(cm)"></label>
+        <label class="num">뺄 세로<input id="cutH" type="number" inputmode="numeric" min="20" max="2970" aria-label="빼는 귀퉁이 세로(cm)"></label>
+        <span class="u" style="font-size:12.5px;font-weight:700;color:var(--muted)">cm</span>
+      </div>
+    </div>
+    <p class="rinfo" id="rInfo"></p>
+  </section>
+
+  <section class="card" id="listCard">
+    <h2><span>놓은 가구</span><span class="opt" id="cnt">0개</span></h2>
+    <div class="ilist" id="ilist"></div>
+    <div class="actions"><button class="btn" id="bClear" type="button">🧹 가구 모두 빼기</button></div>
+    <div class="cfm hide" id="cfmClear"></div>
+  </section>
+</aside>
+</div>
+
+<section class="card" id="guide">
+  <h2><span>가구 배치, 이렇게 해 보세요</span></h2>
+  <p class="gp" style="margin-top:0"><b>가구 배치 시뮬레이션</b>은 방의 가로·세로를 cm로 넣고, 침대·옷장·소파·책상 같은 가구를 <b>실제 크기 비율 그대로</b> 평면도 위에 놓아 보는 도구예요. 가구를 고르면 <b>벽이나 다른 가구까지 몇 cm가 남는지</b> 바로 보여 줘서, 침대 옆으로 사람이 지나갈 수 있는지, 옷장 문을 열 자리가 있는지 이사 전에 미리 확인할 수 있어요.</p>
+
+  <h3 class="wh">쓰는 순서</h3>
+  <ol class="steps">
+    <li><b>방 크기 넣기</b> — 평면도 위 <b>가로·세로</b> 칸에 벽에서 벽까지 잰 길이를 cm로 넣어요. 욕실이나 현관이 파고든 방은 「방 모양 → ㄱ자」를 고르고 빠지는 귀퉁이 크기를 넣어요.<span class="d">아파트 평면도에 적힌 치수는 보통 mm라서 10으로 나누면 cm예요(3600 → 360).</span></li>
+    <li><b>가구 넣기</b> — 「가구 넣기」에서 종류를 고르고 가구를 누르면 빈자리에 놓여요. 우리 집 제품과 크기가 다르면 고른 뒤 가로·세로 숫자를 고치세요.</li>
+    <li><b>옮기고 돌리기</b> — 가구를 끌어 옮기고, 앞쪽 <b>둥근 손잡이</b>를 돌리거나 「⟳ 오른쪽」으로 90°씩 돌려요. 「🧲 벽에 붙기」가 켜져 있으면 벽과 다른 가구 모서리에 착 붙어요.<span class="d">PC에서는 방향키로 1cm(Shift는 10cm)씩, R로 90° 돌리기, Delete로 빼기가 돼요.</span></li>
+    <li><b>남은 거리 보기</b> — 가구를 고르면 네 방향으로 벽·가구까지 남은 거리가 cm로 떠요. <b>주황색</b>은 60cm보다 좁아 사람이 지나가기 빠듯하다는 뜻이에요.</li>
+    <li><b>저장·공유</b> — 놓는 대로 자동 저장되고, 「💾 이 배치 저장」으로 여러 안을 남겨 비교할 수 있어요. 평면도 그림(PNG)·인쇄·링크로 가족과 나눠 보세요.</li>
+  </ol>
+
+  <h3 class="wh">흔히 쓰는 가구 크기 <span>이 도구의 기본 크기 · cm</span></h3>
+  <div class="tbw"><table class="kt">
+    <tr><th>종류</th><th>가로 × 세로</th><th>알아 둘 점</th></tr>
+    <tr><td class="k">싱글 침대</td><td>100 × 200</td><td rowspan="6">매트리스 크기예요. <b>침대 프레임은 5~20cm 더 커서</b> 살 제품의 「외경」 크기를 넣는 게 정확해요. 업체마다 같은 이름이라도 크기가 조금씩 달라요.</td></tr>
+    <tr><td class="k">슈퍼싱글</td><td>110 × 200</td></tr>
+    <tr><td class="k">더블</td><td>140 × 200</td></tr>
+    <tr><td class="k">퀸</td><td>150 × 200</td></tr>
+    <tr><td class="k">킹</td><td>160 × 200</td></tr>
+    <tr><td class="k">라지킹</td><td>180 × 200</td></tr>
+    <tr><td class="k">옷장 · 장롱</td><td>90·120·180·240 × 60</td><td>깊이는 보통 55~60cm예요. 여닫이문이면 앞쪽에 <b>문 폭만큼</b> 빈 공간이 더 필요해요.</td></tr>
+    <tr><td class="k">소파</td><td>2인 160 × 85 · 3인 210 × 90</td><td>등받이·팔걸이까지 포함한 크기예요. 카우치형은 한쪽이 150cm 넘게 길어져요.</td></tr>
+    <tr><td class="k">식탁</td><td>2인 80 × 70 · 4인 120 × 80 · 6인 180 × 90</td><td>의자를 넣고 빼는 자리까지 생각해야 해요(아래 표).</td></tr>
+    <tr><td class="k">책상</td><td>120 × 60 · 140 × 70 · 160 × 80</td><td>모니터를 두 대 쓰면 깊이 70cm 이상이 편해요.</td></tr>
+    <tr><td class="k">냉장고</td><td>일반 70 × 75 · 양문형 91 × 92</td><td>뒤쪽·옆쪽에 열이 빠질 틈(설명서 기준)이 필요하고, 문을 열 자리도 봐야 해요.</td></tr>
+    <tr><td class="k">세탁기 · 건조기</td><td>60 × 65</td><td>호스·배수 때문에 벽에서 조금 떨어져요. 드럼은 앞쪽에 문 열 자리가 필요해요.</td></tr>
+  </table></div>
+
+  <h3 class="wh">통로 · 간격은 얼마나? <span>흔히 권하는 값</span></h3>
+  <div class="tbw"><table class="kt">
+    <tr><th>자리</th><th>남겨 두면 좋은 폭</th><th>이유</th></tr>
+    <tr><td class="k">사람이 지나가는 통로</td><td><b>60cm 이상</b> (편하게는 75~90cm)</td><td>어깨 폭에 팔 흔드는 여유를 더한 폭이에요.</td></tr>
+    <tr><td class="k">침대 옆(내려오는 쪽)</td><td><b>50~60cm 이상</b></td><td>앉았다 일어나고 이불을 정리할 자리예요.</td></tr>
+    <tr><td class="k">옷장 · 서랍장 앞</td><td><b>70~90cm</b></td><td>문을 열거나 서랍을 빼고 그 앞에 서야 해요.</td></tr>
+    <tr><td class="k">책상 의자 뒤</td><td><b>70~90cm</b></td><td>의자를 뒤로 빼고 앉았다 일어날 자리예요.</td></tr>
+    <tr><td class="k">식탁 의자 뒤</td><td><b>75cm</b> · 뒤로 사람이 지나가면 <b>90~110cm</b></td><td>앉은 사람 뒤로 지나갈 수 있는지가 기준이에요.</td></tr>
+    <tr><td class="k">소파 ↔ 거실 테이블</td><td><b>30~45cm</b></td><td>다리를 넣고 손이 닿는 거리예요.</td></tr>
+    <tr><td class="k">TV ↔ 소파</td><td>화면 대각선의 <b>1.5~2.5배</b></td><td>65인치(약 165cm)면 대략 2.5~4m예요. 해상도·취향에 따라 달라요.</td></tr>
+    <tr><td class="k">냉장고 앞</td><td><b>90cm 안팎</b></td><td>문을 연 채 그 앞에 서서 꺼낼 자리예요.</td></tr>
+  </table></div>
+  <p class="fine">위 값은 인테리어에서 흔히 권하는 범위예요. 정해진 법 기준이 아니고 몸집·생활 습관에 따라 달라요. 이 도구는 고른 가구에서 벽·가구까지 남은 거리를 보여 주고, <b>60cm보다 좁으면 주황색</b>으로 표시해요.</p>
+
+  <h3 class="wh">방 크기 재는 법</h3>
+  <ol class="steps">
+    <li><b>바닥 높이에서 벽 끝에서 끝까지</b> — 줄자를 바닥에 붙여 재요. 걸레받이(벽 아래 몰딩)가 있으면 그 두께만큼 빼고 생각하세요.</li>
+    <li><b>문 · 창문 위치</b> — 문이 벽 모서리에서 몇 cm 떨어져 있는지, 문 폭과 어느 쪽으로 열리는지 적어 두면 「문」 가구로 그대로 옮길 수 있어요.</li>
+    <li><b>튀어나온 곳</b> — 기둥, 붙박이장, 에어컨 배관, 창문 아래 턱처럼 가구를 못 붙이는 자리는 「기둥」·「붙박이장」·「직접 만들기」로 놓아 두세요.</li>
+    <li><b>평수로만 알 때</b> — 1평은 약 3.3㎡예요. 아파트 「전용 84㎡(약 25평)」는 집 전체 넓이라서 방 하나 크기는 아니에요. 분양 평면도에 적힌 방 치수(mm)를 쓰세요.</li>
+  </ol>
+
+  <details>
+    <summary>빨간색·주황색 테두리는 무슨 뜻인가요?</summary>
+    <p><b>빨간 테두리</b>는 다른 가구와 겹쳤거나 방 밖으로 나간 가구예요. <b>주황 점선</b>은 문이 열리는 자리(문 안쪽 부채꼴 공간)를 가구가 막고 있다는 뜻이에요. 러그는 가구 밑에 깔리는 것이라 겹쳐도 되고, 의자는 책상·식탁 밑으로 들어가도 겹침으로 보지 않아요.</p>
+  </details>
+  <details>
+    <summary>휴대폰에서 가구를 옮기기 어려워요.</summary>
+    <p>가구를 손가락으로 누른 채 끌면 옮겨져요. 작은 가구는 눌러 고른 뒤 아래 <b>← ↑ ↓ →</b> 단추로 5cm씩 옮기면 정확해요. 화면을 내리려면 평면도 바깥이나 가구가 없는 바닥을 밀어 주세요.</p>
+  </details>
+  <details>
+    <summary>문은 어떻게 놓나요?</summary>
+    <p>「문·창·벽」에서 문(90·80)을 넣고 벽 쪽으로 끌면 벽에 붙어요. 문 그림의 <b>점선 부채꼴</b>이 문이 열리는 자리예요. 「⟳ 오른쪽」으로 어느 벽에 붙일지 돌리고, 「⇋ 뒤집기」로 경첩을 왼쪽·오른쪽으로 바꿔요. 창문과 미닫이문은 벽 두께 위에 얹혀요.</p>
+  </details>
+  <details>
+    <summary>배치안을 여러 개 비교하고 싶어요.</summary>
+    <p>지금 배치를 「💾 이 배치 저장」으로 이름 붙여 남기고, 가구를 바꿔 다시 저장하세요. 저장한 안은 「불러오기」로 언제든 다시 열 수 있어요. 이 브라우저 안에만 남으니 다른 기기에서 보려면 「🔗 링크 복사」를 쓰세요.</p>
+  </details>
+  <details>
+    <summary>링크로 보내면 어디에 저장되나요?</summary>
+    <p>어디에도 저장되지 않아요. 방 크기와 가구 위치를 주소 # 뒤에 글자로 담은 것이라, 링크를 받은 사람의 브라우저가 그 글자를 읽어 같은 배치를 그려요. 링크를 연 사람이 고쳐도 보낸 사람 배치는 바뀌지 않아요.</p>
+  </details>
+  <details>
+    <summary>높이(3D)도 볼 수 있나요?</summary>
+    <p>아니요. 위에서 내려다본 평면도만 그려요. 창문 아래에 높은 가구를 두어도 되는지, 천장까지 닿는지는 가구 높이와 창문 높이를 따로 확인해 주세요.</p>
+  </details>
+</section>
+
+<div class="nbx">
+  <div class="nbx-h"><span class="ic">📌</span>알아 두세요</div>
+  <ul>
+    <li>가구 기본 크기는 흔히 파는 제품의 대표 크기예요. 실제 제품은 프레임·손잡이·다리까지 더 클 수 있으니 <b>살 제품의 크기를 넣어</b> 확인하세요.</li>
+    <li>통로·간격 값은 인테리어에서 흔히 권하는 범위이며 법적 기준이 아니에요. 벽 두께·걸레받이·콘센트·배관 위치는 그려지지 않아요.</li>
+    <li>가구를 들여놓을 때는 <b>현관문·복도·엘리베이터 폭</b>도 함께 확인하세요. 이 도구는 방 안 배치만 봐요.</li>
+    <li>배치와 저장한 안은 이 브라우저에만 남고 어디로도 보내지 않아요.</li>
+  </ul>
+  <p class="nbx-f">이 도구는 <b>있는 그대로 제공되며</b>, 결과를 써서 생긴 일(가구 구매·시공 등)에 대해 <b>제작자와 운영자는 법적 책임을 지지 않습니다.</b> 중요한 결정 전에는 실제 치수를 다시 재 보세요.</p>
+</div>
+<footer>
+  <b>가구 배치 시뮬레이션</b> · 가구 배치 · 방 가구 배치 · 가구배치 프로그램 · 평면도 그리기 · 원룸 가구 배치 · 안방 침대 배치 · 거실 소파 배치 · 이사 가구 배치<br>
+  함께 보면 좋은 도구: <a href="https://ktoolzip.com/moving_checklist/" target="_blank" rel="noopener">이사 준비 체크리스트</a> · <a href="https://ktoolzip.com/compass/" target="_blank" rel="noopener">나침반</a> · <a href="https://ktoolzip.com/acquisition_tax/" target="_blank" rel="noopener">취득세 계산기</a> · <a href="https://ktoolzip.com/loan_calculator/" target="_blank" rel="noopener">대출 이자 계산기</a> · <a href="https://ktoolzip.com/label_print/" target="_blank" rel="noopener">라벨지 인쇄</a><br>
+  평면도와 거리 계산은 이 도구가 바로 그리고 셈합니다(2026년 12월) · 가구 60여 종 · ㄱ자 방<br>
+  배치는 어디에도 전송되지 않으며, 페이지를 연 뒤에는 인터넷 없이도 동작합니다 · 외부 라이브러리 없음
+</footer>
+</div>
+
+<!-- 인쇄할 때만 보이는 평면도 그림 -->
+<div id="printArea" aria-hidden="true"></div>
+
+<!-- 앱 안 브라우저 — 배치하기 전에 브라우저를 옮기게 한다 -->
+<div class="iamodal" id="iaModal" role="dialog" aria-modal="true" aria-labelledby="iaTitle">
+  <div class="iasheet">
+    <div class="iaic">📱</div>
+    <h2 id="iaTitle">앱 안에서는 평면도 그림이 저장되지 않습니다</h2>
+    <p class="iap" id="iaDesc"></p>
+    <ol class="iasteps" id="iaSteps"></ol>
+    <button class="iabtn" id="iaGo2" type="button">크롬에서 열기</button>
+    <p class="iafine"><button type="button" id="iaStay">저장은 안 해도 돼요 · 그냥 볼게요</button></p>
+  </div>
+</div>
+
+
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ════════════════════════════════════════════════════════════
+   가구 배치 시뮬레이션 — 라이브러리 없이 순수 JS
+   방(네모·ㄱ자, cm) · 가구 60여 종 기본 크기 · 끌기·돌리기·벽에 붙기 ·
+   벽·가구까지 남은 거리 · 겹침·문 열림·방 밖 경고 · 되돌리기 · 배치안 저장 ·
+   평면도 PNG 저장·인쇄 · 링크 공유(주소 # 뒤에 담기)
+   배치는 이 브라우저 밖으로 보내지 않는다
+   ════════════════════════════════════════════════════════════ */
+const $ = id => document.getElementById(id);
+let toastT = 0;
+function toast(msg, ms) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2600);
+}
+const coarse = () => window.matchMedia('(pointer:coarse)').matches;
+
+/* ── 기억 — 이 브라우저에만(localStorage, furniture_layout. 로 시작). 고른 설정·두던 판 ── */
+const KP = 'furniture_layout.';
+const lsGet = k => { try { return localStorage.getItem(KP + k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(KP + k, v); } catch (e) { /* 사생활 보호 창 등 — 기억만 못 한다 */ } };
+const lsDel = k => { try { localStorage.removeItem(KP + k); } catch (e) { /* 무시 */ } };
+
+/* ── 복사 — 앱 안 브라우저처럼 clipboard 가 막힌 곳은 고른 글을 execCommand 로 ── */
+function fallbackCopy(s, done) {
+  const ta = document.createElement('textarea');
+  ta.value = s; ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  ta.remove();
+  if (ok) done(); else toast('복사가 막혀 있어요. 길게 눌러 직접 복사해 주세요.', 3600);
+}
+function copyText(s, msg) {
+  const done = () => toast(msg, 3200);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) { navigator.clipboard.writeText(s).then(done, () => fallbackCopy(s, done)); return; }
+  } catch (e) { /* 아래로 */ }
+  fallbackCopy(s, done);
+}
+/* 받침 따라 조사 — 「나이트를 f3으로」 */
+const JONG = { 0: 21, 1: 8, 2: 0, 3: 16, 4: 0, 5: 0, 6: 1, 7: 8, 8: 8, 9: 0 };
+function hasJong(w) {
+  const ch = String(w).slice(-1);
+  if (/[0-9]/.test(ch)) return JONG[ch];
+  const c = ch.charCodeAt(0) - 0xAC00;
+  return c >= 0 && c <= 11171 ? c % 28 : 0;
+}
+const eul = w => w + (hasJong(w) ? '을' : '를');
+const ro = w => { const j = hasJong(w); return w + (j && j !== 8 ? '으로' : '로'); };
+const iga = w => w + (hasJong(w) ? '이' : '가');
+
+/* ════════════════════════════════════════════════════════════
+   가구 목록 · 방 · 모양 계산(돌린 직사각형 겹침 · 방 안/밖 · 남은 거리)
+   · 단위는 모두 cm. 방 왼쪽 위 모서리가 (0,0), x 는 오른쪽, y 는 아래쪽
+   · 가구 x·y 는 가운데, w 는 가로(돌리기 전), d 는 깊이, r 은 시계 방향 각도
+   · 돌리기 전 「위쪽」이 가구의 등(벽에 붙는 쪽)이다 — 침대 머리·소파 등받이·옷장 뒤판
+   ════════════════════════════════════════════════════════════ */
+const CATS = [
+  { k: 'bed', nm: '침실' }, { k: 'store', nm: '수납' }, { k: 'living', nm: '거실' },
+  { k: 'kitchen', nm: '주방·식탁' }, { k: 'study', nm: '공부·업무' }, { k: 'appl', nm: '가전·욕실' }, { k: 'fix', nm: '문·창·벽' }
+];
+/* 크기는 흔히 파는 제품의 대표 크기(매트리스·몸체 기준). 실제 제품은 프레임·손잡이만큼 더 클 수 있다 */
+const CATALOG = [
+  ['bed_s', 'bed', '싱글 침대', 100, 200, 'bed'], ['bed_ss', 'bed', '슈퍼싱글 침대', 110, 200, 'bed'], ['bed_d', 'bed', '더블 침대', 140, 200, 'bed'], ['bed_q', 'bed', '퀸 침대', 150, 200, 'bed'],
+  ['bed_k', 'bed', '킹 침대', 160, 200, 'bed'], ['bed_lk', 'bed', '라지킹 침대', 180, 200, 'bed'], ['bed_bunk', 'bed', '2층 침대', 105, 205, 'bed'],
+  ['bed_baby', 'bed', '아기 침대', 70, 120, 'bed'], ['night', 'bed', '협탁', 45, 40, 'drawer'], ['vanity', 'bed', '화장대', 80, 40, 'desk'],
+  ['ward_90', 'store', '옷장(90)', 90, 60, 'ward'], ['ward_120', 'store', '옷장(120)', 120, 60, 'ward'], ['ward_180', 'store', '장롱(180)', 180, 60, 'ward'],
+  ['ward_240', 'store', '장롱(240)', 240, 60, 'ward'], ['drawer', 'store', '서랍장', 80, 45, 'drawer'], ['hanger', 'store', '행거', 120, 45, 'hanger'],
+  ['shelf', 'store', '책장', 80, 30, 'shelf'], ['cabinet', 'store', '수납장', 60, 40, 'drawer'], ['shoe', 'store', '신발장', 90, 35, 'ward'],
+  ['sofa1', 'living', '1인 소파', 85, 85, 'sofa'], ['sofa2', 'living', '2인 소파', 160, 85, 'sofa'], ['sofa3', 'living', '3인 소파', 210, 90, 'sofa'],
+  ['sofa4', 'living', '4인 소파', 260, 95, 'sofa'], ['ctable', 'living', '거실 테이블', 100, 50, 'table'], ['tvstand', 'living', 'TV장', 180, 40, 'tv'],
+  ['rug', 'living', '러그', 160, 230, 'rug'], ['massage', 'living', '안마의자', 85, 150, 'sofa'], ['piano', 'living', '피아노', 150, 60, 'piano'], ['plant', 'living', '화분', 40, 40, 'plant'],
+  ['dt2', 'kitchen', '2인 식탁', 80, 70, 'table'], ['dt4', 'kitchen', '4인 식탁', 120, 80, 'table'], ['dt6', 'kitchen', '6인 식탁', 180, 90, 'table'],
+  ['chair', 'kitchen', '의자', 45, 50, 'chair'], ['fridge', 'kitchen', '냉장고', 70, 75, 'fridge'], ['fridge2', 'kitchen', '양문형 냉장고', 91, 92, 'fridge2'],
+  ['kimchi', 'kitchen', '김치냉장고', 70, 80, 'fridge'], ['sink', 'kitchen', '싱크대', 180, 60, 'kitchen'], ['island', 'kitchen', '아일랜드 식탁', 150, 70, 'table'],
+  ['desk120', 'study', '책상(120)', 120, 60, 'desk'], ['desk140', 'study', '책상(140)', 140, 70, 'desk'], ['desk160', 'study', '책상(160)', 160, 80, 'desk'],
+  ['pchair', 'study', '사무용 의자', 60, 60, 'chair'], ['bookshelf', 'study', '책장(120)', 120, 30, 'shelf'], ['ldesk', 'study', '독서실 책상', 90, 60, 'desk'],
+  ['washer', 'appl', '세탁기', 60, 65, 'washer'], ['dryer', 'appl', '건조기', 60, 65, 'washer'], ['ac', 'appl', '스탠드 에어컨', 40, 40, 'ac'],
+  ['purifier', 'appl', '공기청정기', 35, 35, 'ac'], ['toilet', 'appl', '변기', 40, 70, 'toilet'], ['basin', 'appl', '세면대', 50, 45, 'basin'],
+  ['bathtub', 'appl', '욕조', 150, 75, 'bathtub'], ['styler', 'appl', '의류 관리기', 45, 60, 'ward'],
+  ['door90', 'fix', '문(90)', 90, 90, 'door'], ['door80', 'fix', '문(80)', 80, 80, 'door'], ['slide', 'fix', '미닫이문', 120, 12, 'slide'],
+  ['win120', 'fix', '창문(120)', 120, 12, 'window'], ['win200', 'fix', '창문(200)', 200, 12, 'window'], ['pillar', 'fix', '기둥', 40, 40, 'pillar'],
+  ['builtin', 'fix', '붙박이장', 120, 60, 'ward'], ['wall', 'fix', '가벽', 120, 12, 'pillar']
+];
+const TYPES = {};
+for (const [k, cat, nm, w, d, draw] of CATALOG) TYPES[k] = { k, cat, nm, w, d, draw };
+TYPES.custom = { k: 'custom', cat: 'custom', nm: '직접 만든 가구', w: 100, d: 50, draw: 'box' };
+/* 그리는 모양별 바탕색 · 겹쳐도 되는지 */
+const LOOK = {
+  bed: '#dbe7f5', drawer: '#f1e4cf', desk: '#efe2cc', ward: '#e8dcc6', hanger: '#efe9dc', shelf: '#e9dcc4', sofa: '#e5dcef', table: '#f1e2c8',
+  tv: '#e3e1dc', rug: '#f3ead8', piano: '#e1ddd8', plant: '#d9ecd6', chair: '#efe1cd', fridge: '#e4edf2', fridge2: '#e4edf2', kitchen: '#e6e9ec',
+  washer: '#e8eef2', ac: '#eef2f4', toilet: '#f3f6f8', basin: '#f3f6f8', bathtub: '#e9f2f7', door: '#ffffff', slide: '#ffffff', window: '#d9ecfb',
+  pillar: '#b9b4ab', box: '#ece6dc'
+};
+/* 벽 두께(그림) — 방 치수는 벽 안쪽(안목) 기준이라 벽은 바깥으로 그린다. 창문·미닫이문은 이 벽 띠 위에 얹는다 */
+const WALL = 12;
+const isRug = it => TYPES[it.t] && TYPES[it.t].draw === 'rug';
+const isWin = it => TYPES[it.t] && (TYPES[it.t].draw === 'window' || TYPES[it.t].draw === 'slide');   /* 벽 띠 위의 것 — 겹침·방 밖 검사에서 뺀다 */
+const isDoor = it => TYPES[it.t] && TYPES[it.t].draw === 'door';
+const isChair = it => TYPES[it.t] && TYPES[it.t].draw === 'chair';
+const isTableLike = it => TYPES[it.t] && (TYPES[it.t].draw === 'table' || TYPES[it.t].draw === 'desk');
+
+/* ── 방 ── shape: rect | L (한 귀퉁이 빼기: cut.c = tl·tr·bl·br) */
+function roomPoly(R) {
+  const W = R.w, H = R.h;
+  if (R.shape !== 'L' || !R.cut) return [[0, 0], [W, 0], [W, H], [0, H]];
+  const cw = Math.min(R.cut.w, W - 30), ch = Math.min(R.cut.h, H - 30);
+  switch (R.cut.c) {
+    case 'tl': return [[cw, 0], [W, 0], [W, H], [0, H], [0, ch], [cw, ch]];
+    case 'bl': return [[0, 0], [W, 0], [W, H], [cw, H], [cw, H - ch], [0, H - ch]];
+    case 'br': return [[0, 0], [W, 0], [W, H - ch], [W - cw, H - ch], [W - cw, H], [0, H]];
+    default: return [[0, 0], [W - cw, 0], [W - cw, ch], [W, ch], [W, H], [0, H]];
+  }
+}
+function cutRect(R) {
+  if (R.shape !== 'L' || !R.cut) return null;
+  const W = R.w, H = R.h, cw = Math.min(R.cut.w, W - 30), ch = Math.min(R.cut.h, H - 30);
+  const x = R.cut.c === 'tl' || R.cut.c === 'bl' ? 0 : W - cw, y = R.cut.c === 'tl' || R.cut.c === 'tr' ? 0 : H - ch;
+  return { l: x, t: y, r: x + cw, b: y + ch };
+}
+function polyArea(P) { let a = 0; for (let i = 0; i < P.length; i++) { const [x1, y1] = P[i], [x2, y2] = P[(i + 1) % P.length]; a += x1 * y2 - x2 * y1; } return Math.abs(a) / 2; }
+function inPoly(P, x, y) {
+  let c = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const [xi, yi] = P[i], [xj, yj] = P[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+/* 점이 테두리 위(오차 tol)인가 */
+function onEdge(P, x, y, tol) {
+  for (let i = 0; i < P.length; i++) {
+    const [x1, y1] = P[i], [x2, y2] = P[(i + 1) % P.length];
+    if (x1 === x2 && Math.abs(x - x1) <= tol && y >= Math.min(y1, y2) - tol && y <= Math.max(y1, y2) + tol) return true;
+    if (y1 === y2 && Math.abs(y - y1) <= tol && x >= Math.min(x1, x2) - tol && x <= Math.max(x1, x2) + tol) return true;
+  }
+  return false;
+}
+
+/* ── 가구 모양 ── */
+function corners(it) {
+  const a = it.r * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), hw = it.w / 2, hd = it.d / 2;
+  return [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([u, v]) => [it.x + u * c - v * s, it.y + u * s + v * c]);
+}
+function aabb(it) {
+  const a = it.r * Math.PI / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
+  const hw = (it.w * c + it.d * s) / 2, hd = (it.w * s + it.d * c) / 2;
+  return { l: it.x - hw, r: it.x + hw, t: it.y - hd, b: it.y + hd, hw, hd };
+}
+/* 돌린 직사각형 둘이 겹치나(분리축). 맞닿기만 한 것(0.5cm 안)은 겹침이 아니다 */
+function overlapQ(A, B) {
+  const axes = [];
+  for (const P of [A, B]) for (let i = 0; i < 2; i++) { const [x1, y1] = P[i], [x2, y2] = P[i + 1]; const L = Math.hypot(x2 - x1, y2 - y1) || 1; axes.push([(x2 - x1) / L, (y2 - y1) / L]); }
+  for (const [ax, ay] of axes) {
+    let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+    for (const [x, y] of A) { const p = x * ax + y * ay; a0 = Math.min(a0, p); a1 = Math.max(a1, p); }
+    for (const [x, y] of B) { const p = x * ax + y * ay; b0 = Math.min(b0, p); b1 = Math.max(b1, p); }
+    if (a1 <= b0 + 0.5 || b1 <= a0 + 0.5) return false;
+  }
+  return true;
+}
+const rectQ = r => [[r.l, r.t], [r.r, r.t], [r.r, r.b], [r.l, r.b]];
+
+/* 문제 찾기 — 겹침(문 열림 공간 포함) · 방 밖 */
+function problems(S) {
+  const P = roomPoly(S.room), cut = cutRect(S.room), out = new Map();
+  const add = (id, why) => { if (!out.has(id)) out.set(id, []); if (!out.get(id).includes(why)) out.get(id).push(why); };
+  const Q = S.items.map(corners);
+  S.items.forEach((it, i) => {
+    if (isWin(it)) return;
+    const inside = Q[i].every(([x, y]) => inPoly(P, x, y) || onEdge(P, x, y, 0.6)) && !(cut && overlapQ(Q[i], rectQ(cut)));
+    if (!inside) add(it.id, 'out');
+  });
+  for (let i = 0; i < S.items.length; i++) for (let j = i + 1; j < S.items.length; j++) {
+    const a = S.items[i], b = S.items[j];
+    if (isRug(a) || isRug(b) || isWin(a) || isWin(b)) continue;
+    if ((isChair(a) && isTableLike(b)) || (isChair(b) && isTableLike(a))) continue;   /* 의자는 책상·식탁 밑으로 들어가도 된다 */
+    if (!overlapQ(Q[i], Q[j])) continue;
+    const why = isDoor(a) || isDoor(b) ? 'door' : 'hit';
+    add(a.id, why); add(b.id, why);
+  }
+  return out;
+}
+
+/* 고른 가구에서 네 방향으로 벽·다른 가구까지 남은 거리(cm). 러그·창문은 막지 않는다 */
+function gaps(S, it) {
+  const A = aabb(it), P = roomPoly(S.room), res = {};
+  const others = S.items.filter(o => o !== it && !isRug(o) && !isWin(o)).map(aabb);
+  const segs = [];
+  for (let i = 0; i < P.length; i++) { const [x1, y1] = P[i], [x2, y2] = P[(i + 1) % P.length]; segs.push({ x1: Math.min(x1, x2), x2: Math.max(x1, x2), y1: Math.min(y1, y2), y2: Math.max(y1, y2) }); }
+  const ov = (a0, a1, b0, b1) => Math.min(a1, b1) - Math.max(a0, b0) > 0.5;
+  /* 오른쪽 */
+  let best = Infinity, by = null;
+  for (const s of segs) if (s.x1 === s.x2 && s.x1 >= A.r - 0.5 && ov(A.t, A.b, s.y1, s.y2)) { const d = s.x1 - A.r; if (d < best) { best = d; by = 'wall'; } }
+  for (const o of others) if (o.l >= A.r - 0.5 && ov(A.t, A.b, o.t, o.b)) { const d = o.l - A.r; if (d < best) { best = d; by = 'item'; } }
+  res.right = { d: best, by };
+  best = Infinity; by = null;
+  for (const s of segs) if (s.x1 === s.x2 && s.x1 <= A.l + 0.5 && ov(A.t, A.b, s.y1, s.y2)) { const d = A.l - s.x1; if (d < best) { best = d; by = 'wall'; } }
+  for (const o of others) if (o.r <= A.l + 0.5 && ov(A.t, A.b, o.t, o.b)) { const d = A.l - o.r; if (d < best) { best = d; by = 'item'; } }
+  res.left = { d: best, by };
+  best = Infinity; by = null;
+  for (const s of segs) if (s.y1 === s.y2 && s.y1 <= A.t + 0.5 && ov(A.l, A.r, s.x1, s.x2)) { const d = A.t - s.y1; if (d < best) { best = d; by = 'wall'; } }
+  for (const o of others) if (o.b <= A.t + 0.5 && ov(A.l, A.r, o.l, o.r)) { const d = A.t - o.b; if (d < best) { best = d; by = 'item'; } }
+  res.up = { d: best, by };
+  best = Infinity; by = null;
+  for (const s of segs) if (s.y1 === s.y2 && s.y1 >= A.b - 0.5 && ov(A.l, A.r, s.x1, s.x2)) { const d = s.y1 - A.b; if (d < best) { best = d; by = 'wall'; } }
+  for (const o of others) if (o.t >= A.b - 0.5 && ov(A.l, A.r, o.l, o.r)) { const d = o.t - A.b; if (d < best) { best = d; by = 'item'; } }
+  res.down = { d: best, by };
+  for (const k in res) if (res[k].d < 0) res[k].d = 0;
+  return res;
+}
+
+/* 끌기 붙이기 — 가장자리가 벽·다른 가구 가장자리에 th(cm) 안으로 오면 맞붙인다. 창문은 가운데 줄을 벽에 맞춘다 */
+function snapPos(S, it, x, y, th, grid) {
+  const A = aabb(Object.assign({}, it, { x, y }));
+  const P = roomPoly(S.room);
+  const vx = [], vy = [];
+  for (const [px, py] of P) { vx.push(px); vy.push(py); }
+  for (const o of S.items) { if (o === it || isWin(o)) continue; const B = aabb(o); vx.push(B.l, B.r); vy.push(B.t, B.b); }
+  let bx = null, bdx = th + 1, byy = null, bdy = th + 1;
+  const g = grid || 1;
+  if (isWin(it)) {
+    /* 창문·미닫이문 — 가운데 줄을 가까운 벽 띠 가운데(벽 선에서 바깥으로 WALL/2)에 맞추고, 그 벽 길이 안에 머물게 한다 */
+    const horiz = A.hw >= A.hd;
+    let best = null, bd = Infinity;
+    for (let i = 0; i < P.length; i++) {
+      const [x1, y1] = P[i], [x2, y2] = P[(i + 1) % P.length];
+      if (horiz && y1 === y2) {
+        const lo = Math.min(x1, x2), hi = Math.max(x1, x2);
+        if (x < lo - A.hw || x > hi + A.hw) continue;
+        const t = y1 + (inPoly(P, (lo + hi) / 2, y1 + 1) ? -1 : 1) * WALL / 2, d = Math.abs(y - t);
+        if (d < bd) { bd = d; best = [t, lo, hi]; }
+      } else if (!horiz && x1 === x2) {
+        const lo = Math.min(y1, y2), hi = Math.max(y1, y2);
+        if (y < lo - A.hd || y > hi + A.hd) continue;
+        const t = x1 + (inPoly(P, x1 + 1, (lo + hi) / 2) ? -1 : 1) * WALL / 2, d = Math.abs(x - t);
+        if (d < bd) { bd = d; best = [t, lo, hi]; }
+      }
+    }
+    if (best && bd <= Math.max(th * 3, 30)) {
+      const [t, lo, hi] = best, half = horiz ? A.hw : A.hd;
+      const along = hi - lo >= 2 * half ? Math.min(hi - half, Math.max(lo + half, horiz ? x : y)) : (lo + hi) / 2;
+      const a = Math.round(along / g) * g;
+      return horiz ? [Math.round(a * 10) / 10, t] : [t, Math.round(a * 10) / 10];
+    }
+  }
+  for (const t of vx) {
+    let d = Math.abs(A.l - t); if (d < bdx) { bdx = d; bx = t + A.hw; }
+    d = Math.abs(A.r - t); if (d < bdx) { bdx = d; bx = t - A.hw; }
+  }
+  for (const t of vy) {
+    let d = Math.abs(A.t - t); if (d < bdy) { bdy = d; byy = t + A.hd; }
+    d = Math.abs(A.b - t); if (d < bdy) { bdy = d; byy = t - A.hd; }
+  }
+  const rx = bx != null && bdx <= th ? bx : Math.round((x - A.hw) / g) * g + A.hw;
+  const ry = byy != null && bdy <= th ? byy : Math.round((y - A.hd) / g) * g + A.hd;
+  return [Math.round(rx * 10) / 10, Math.round(ry * 10) / 10];
+}
+
+/* ── 예시 방 ── 같은 꼴: {room, items:[[종류, x, y, r]]} */
+const EXAMPLES = {
+  master: { nm: '안방(퀸 침대)', room: { name: '안방', w: 360, h: 330, shape: 'rect' }, items: [
+    ['bed_q', 180, 100, 0], ['night', 77.5, 20, 0], ['night', 282.5, 20, 0], ['ward_180', 270, 300, 180], ['vanity', 20, 150, 270],
+    ['door90', 55, 285, 180], ['win200', 366, 165, 90]] },
+  oneroom: { nm: '원룸(욕실 빼고 ㄱ자)', room: { name: '원룸', w: 330, h: 560, shape: 'L', cut: { c: 'bl', w: 140, h: 200 } }, items: [
+    ['bed_ss', 55, 100, 0], ['desk120', 300, 80, 90], ['pchair', 240, 80, 90], ['ward_120', 300, 250, 90], ['fridge', 292.5, 345, 90],
+    ['sink', 300, 470, 90], ['dt2', 75, 280, 0], ['chair', 75, 235, 0], ['chair', 75, 325, 180], ['door90', 195, 515, 180], ['win120', 200, -6, 0]] },
+  kids: { nm: '아이 방', room: { name: '아이 방', w: 270, h: 300, shape: 'rect' }, items: [
+    ['bed_ss', 55, 100, 0], ['desk120', 210, 30, 0], ['pchair', 210, 85, 180], ['shelf', 255, 140, 90], ['ward_120', 210, 270, 180],
+    ['door80', 45, 260, 180], ['win120', 200, -6, 0]] },
+  living: { nm: '거실', room: { name: '거실', w: 500, h: 400, shape: 'rect' }, items: [
+    ['rug', 250, 250, 90], ['tvstand', 250, 20, 0], ['sofa3', 250, 355, 180], ['ctable', 250, 255, 0], ['sofa1', 42.5, 230, 270],
+    ['plant', 20, 20, 0], ['ac', 480, 20, 0], ['door90', 455, 300, 90], ['win200', -6, 200, 90]] }
+};
+
+/* ════════════════════════════════════════════════════════════
+   평면도 그리기 — SVG 글자 하나로 만든다(화면과 PNG 저장이 같은 그림)
+   · 좌표는 cm 그대로(viewBox), 선 굵기·글자 크기는 화면 픽셀 기준으로 s(1cm 당 px)로 나눠 맞춘다
+   · 평면도는 어두운 화면에서도 종이처럼 밝게 그린다 — 인쇄·저장한 그림과 같게
+   ════════════════════════════════════════════════════════════ */
+const PC = {
+  paper: '#fdfcf9', floor: '#f7f2e9', grid: '#e9e0d1', wall: '#47423b', line: '#6d6358', ink: '#2a2621', muted: '#8a8073',
+  sel: '#0f6e64', bad: '#d83a3a', door: '#e2821b', gapOk: '#2a74b8', gapLow: '#e07a12', win: '#5b90c8'
+};
+const FONT = '-apple-system,BlinkMacSystemFont,&quot;Malgun Gothic&quot;,&quot;Apple SD Gothic Neo&quot;,&quot;Noto Sans KR&quot;,sans-serif';
+const nn = v => Math.round(v * 100) / 100;
+const escX = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+/* 글자 폭 어림 — 한글은 글자 크기만큼, 나머지는 0.6 */
+function textW(str, f) { let w = 0; for (const ch of String(str)) w += /[ᄀ-ᇿ㄰-㆏가-힣]/.test(ch) ? f : f * 0.6; return w; }
+const itemName = it => it.nm || (TYPES[it.t] || TYPES.custom).nm;
+const sizeText = it => Math.round(it.w) + '×' + Math.round(it.d);
+
+/* 가장자리 여백(cm) — 벽 + 치수 글자 자리. 화면 폭 avail(px) 안에 방 전체가 들어가게 s 와 같이 푼다 */
+function planFit(R, availW, availH) {
+  const padPx = 34;
+  const solve = (len, A) => { const M = (WALL + padPx * len / A) / Math.max(0.2, 1 - 2 * padPx / A); return { M, s: A / (len + 2 * M) }; };
+  const a = solve(R.w, availW), b = availH ? solve(R.h, availH) : null;
+  const f = b && b.s < a.s ? b : a;
+  return { s: f.s, M: f.M };
+}
+
+/* 가구 한 개(제자리 좌표: 가운데가 0,0 · 위쪽이 등) */
+function itemBody(it, s) {
+  const T = TYPES[it.t] || TYPES.custom, k = T.draw, w = it.w, d = it.d, hw = w / 2, hd = d / 2;
+  const sw = nn(1.2 / s), th = nn(0.8 / s), L = PC.line;
+  const fill = LOOK[k] || LOOK.box;
+  const R = (x, y, ww, hh, f, rx, extra) => '<rect x="' + nn(x) + '" y="' + nn(y) + '" width="' + nn(Math.max(0, ww)) + '" height="' + nn(Math.max(0, hh)) + '"' +
+    (rx ? ' rx="' + nn(rx) + '"' : '') + ' fill="' + f + '" stroke="' + L + '" stroke-width="' + sw + '"' + (extra || '') + '/>';
+  const Ln = (x1, y1, x2, y2, c, wd, extra) => '<line x1="' + nn(x1) + '" y1="' + nn(y1) + '" x2="' + nn(x2) + '" y2="' + nn(y2) + '" stroke="' + (c || L) + '" stroke-width="' + (wd || th) + '"' + (extra || '') + '/>';
+  const C = (cx, cy, r, f, extra) => '<circle cx="' + nn(cx) + '" cy="' + nn(cy) + '" r="' + nn(r) + '" fill="' + f + '" stroke="' + L + '" stroke-width="' + th + '"' + (extra || '') + '/>';
+  let g = '';
+  switch (k) {
+    case 'bed': {
+      g += R(-hw, -hd, w, d, fill, 3);
+      const hb = Math.min(8, d * 0.05);
+      g += R(-hw, -hd, w, hb, '#b8a587');
+      const py = -hd + hb + 5, ph = Math.min(30, d * 0.15);
+      if (w >= 130) { const pw = (w - 30) / 2; g += R(-hw + 10, py, pw, ph, '#fff', 6) + R(hw - 10 - pw, py, pw, ph, '#fff', 6); }
+      else g += R(-w * 0.32, py, w * 0.64, ph, '#fff', 6);
+      const by = py + ph + 8;
+      g += R(-hw + 2, by, w - 4, hd - by - 2, '#c4d6ee', 3);
+      g += Ln(-hw + 2, by + 18, hw - 2, by + 18);
+      if (it.t === 'bed_bunk') g += Ln(hw - 14, -hd + hb, hw - 14, hd, L, th, ' stroke-dasharray="' + nn(4 / s) + '"');
+      break;
+    }
+    case 'ward': {
+      g += R(-hw, -hd, w, d, fill, 1);
+      g += Ln(-hw + 4, 0, hw - 4, 0, L, sw);
+      for (let x = -hw + 12; x < hw - 6; x += 12) g += Ln(x - 4, -hd * 0.55, x + 4, hd * 0.55);
+      g += Ln(-hw, hd - 3, hw, hd - 3);
+      break;
+    }
+    case 'hanger': {
+      g += R(-hw, -hd, w, d, fill, 2, ' stroke-dasharray="' + nn(5 / s) + '"');
+      g += Ln(-hw + 4, 0, hw - 4, 0, L, sw);
+      for (let x = -hw + 12; x < hw - 6; x += 12) g += Ln(x - 4, -hd * 0.55, x + 4, hd * 0.55);
+      break;
+    }
+    case 'drawer': {
+      g += R(-hw, -hd, w, d, fill, 1);
+      g += Ln(-hw, hd - 4, hw, hd - 4);
+      g += Ln(-w * 0.12, hd - 1.5, w * 0.12, hd - 1.5, L, sw);
+      break;
+    }
+    case 'desk': {
+      g += R(-hw, -hd, w, d, fill, 2);
+      g += Ln(-hw + 3, -hd + 4, hw - 3, -hd + 4);
+      break;
+    }
+    case 'shelf': {
+      g += R(-hw, -hd, w, d, fill, 1);
+      const n = Math.max(1, Math.round(w / 40));
+      for (let i = 1; i < n; i++) g += Ln(-hw + w * i / n, -hd, -hw + w * i / n, hd);
+      break;
+    }
+    case 'sofa': {
+      const bk = Math.min(22, d * 0.26), am = Math.min(16, w * 0.13);
+      g += R(-hw, -hd, w, d, fill, 6);
+      g += R(-hw, -hd, w, bk, '#cfc2e0', 5);
+      g += R(-hw, -hd, am, d, '#cfc2e0', 5) + R(hw - am, -hd, am, d, '#cfc2e0', 5);
+      const sw2 = w - 2 * am, n = Math.max(1, Math.round(sw2 / 62));
+      for (let i = 1; i < n; i++) g += Ln(-hw + am + sw2 * i / n, -hd + bk, -hw + am + sw2 * i / n, hd - 2);
+      break;
+    }
+    case 'table': g += R(-hw, -hd, w, d, fill, Math.min(8, d * 0.12)); break;
+    case 'tv': {
+      g += R(-hw, -hd, w, d, fill, 1);
+      g += R(-w * 0.36, -hd + 4, w * 0.72, 4, '#2e2b27');
+      break;
+    }
+    case 'rug': {
+      g += R(-hw, -hd, w, d, fill, 4, ' fill-opacity=".85"');
+      g += '<rect x="' + nn(-hw + 7) + '" y="' + nn(-hd + 7) + '" width="' + nn(w - 14) + '" height="' + nn(d - 14) + '" fill="none" stroke="#c9b48e" stroke-width="' + sw + '" stroke-dasharray="' + nn(6 / s) + '"/>';
+      break;
+    }
+    case 'piano': {
+      g += R(-hw, -hd, w, d, fill, 2);
+      const ky = hd - Math.min(18, d * 0.3);
+      g += R(-hw + 4, ky, w - 8, hd - ky - 1, '#fff');
+      for (let x = -hw + 8; x < hw - 6; x += 5.5) g += Ln(x, ky, x, ky + (hd - ky) * 0.6, '#3a3631', 1.6);
+      break;
+    }
+    case 'plant': {
+      const r = Math.min(w, d) / 2;
+      g += '<rect x="' + nn(-hw) + '" y="' + nn(-hd) + '" width="' + nn(w) + '" height="' + nn(d) + '" fill="none"/>';
+      g += C(0, 0, r * 0.62, '#c9a27a');
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; g += C(Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5, r * 0.42, '#8fc48a', ' fill-opacity=".9"'); }
+      g += C(0, 0, r * 0.3, '#6fae6a');
+      break;
+    }
+    case 'chair': {
+      g += R(-hw + 2, -hd + 2, w - 4, d - 4, fill, 5);
+      g += R(-hw + 2, -hd + 2, w - 4, Math.min(9, d * 0.2), '#d9c3a2', 4);
+      break;
+    }
+    case 'fridge': case 'fridge2': {
+      g += R(-hw, -hd, w, d, fill, 2);
+      g += Ln(-hw, hd - 5, hw, hd - 5, L, sw);
+      if (k === 'fridge2') g += Ln(0, hd - 5, 0, hd, L, sw);
+      break;
+    }
+    case 'kitchen': {
+      g += R(-hw, -hd, w, d, fill, 1);
+      const bw = Math.min(70, w * 0.34), bx = -hw + w * 0.08;
+      g += R(bx, -hd + d * 0.18, bw, d * 0.62, '#fff', 8);
+      const cr = Math.min(12, d * 0.17), cx = hw - Math.min(48, w * 0.26);
+      g += C(cx - cr * 1.25, -d * 0.12, cr, 'none') + C(cx + cr * 1.25, -d * 0.12, cr, 'none') + C(cx, d * 0.2, cr * 0.8, 'none');
+      break;
+    }
+    case 'washer': {
+      g += R(-hw, -hd, w, d, fill, 4);
+      g += C(0, d * 0.06, Math.min(w, d) * 0.33, '#fff');
+      g += C(0, d * 0.06, Math.min(w, d) * 0.22, 'none');
+      break;
+    }
+    case 'ac': {
+      g += R(-hw, -hd, w, d, fill, Math.min(w, d) * 0.25);
+      for (let i = 1; i < 4; i++) g += Ln(-hw * 0.6, -hd + d * i / 4, hw * 0.6, -hd + d * i / 4);
+      break;
+    }
+    case 'toilet': {
+      g += '<rect x="' + nn(-hw) + '" y="' + nn(-hd) + '" width="' + nn(w) + '" height="' + nn(d) + '" fill="none"/>';
+      g += R(-hw, -hd, w, d * 0.27, fill, 3);
+      g += '<ellipse cx="0" cy="' + nn(d * 0.12) + '" rx="' + nn(w * 0.43) + '" ry="' + nn(d * 0.36) + '" fill="' + fill + '" stroke="' + L + '" stroke-width="' + sw + '"/>';
+      g += '<ellipse cx="0" cy="' + nn(d * 0.14) + '" rx="' + nn(w * 0.28) + '" ry="' + nn(d * 0.24) + '" fill="#fff" stroke="' + L + '" stroke-width="' + th + '"/>';
+      break;
+    }
+    case 'basin': {
+      g += R(-hw, -hd, w, d, fill, 3);
+      g += '<ellipse cx="0" cy="' + nn(d * 0.06) + '" rx="' + nn(w * 0.34) + '" ry="' + nn(d * 0.3) + '" fill="#fff" stroke="' + L + '" stroke-width="' + th + '"/>';
+      break;
+    }
+    case 'bathtub': {
+      g += R(-hw, -hd, w, d, fill, 4);
+      g += R(-hw + 8, -hd + 8, w - 16, d - 16, '#fff', Math.min(26, d * 0.35));
+      break;
+    }
+    case 'door': {
+      /* 경첩은 왼쪽 위(등 쪽). 닫히면 위쪽 선을 따라 벽에 붙고, 열면 방 안쪽으로 w 만큼 돈다 */
+      g += '<rect x="' + nn(-hw) + '" y="' + nn(-hd - WALL) + '" width="' + nn(w) + '" height="' + nn(WALL + 0.4) + '" fill="' + PC.floor + '"/>';
+      g += Ln(-hw, -hd - WALL, -hw, -hd, PC.wall, sw) + Ln(hw, -hd - WALL, hw, -hd, PC.wall, sw);
+      g += '<path d="M' + nn(hw) + ' ' + nn(-hd) + 'A' + nn(w) + ' ' + nn(w) + ' 0 0 1 ' + nn(-hw) + ' ' + nn(-hd + w) + '" fill="none" stroke="' + PC.muted + '" stroke-width="' + th + '" stroke-dasharray="' + nn(5 / s) + ' ' + nn(4 / s) + '"/>';
+      g += R(-hw, -hd, Math.max(3.5, 3 / s), w, '#fff');
+      break;
+    }
+    case 'slide': {
+      g += '<rect x="' + nn(-hw) + '" y="' + nn(-hd) + '" width="' + nn(w) + '" height="' + nn(d) + '" fill="' + PC.floor + '"/>';
+      const pw = w / 2 + 4;
+      g += R(-hw, -2.5, pw, 3.4, '#fff') + R(hw - pw, -0.9, pw, 3.4, '#fff');
+      break;
+    }
+    case 'window': {
+      g += '<rect x="' + nn(-hw) + '" y="' + nn(-hd) + '" width="' + nn(w) + '" height="' + nn(d) + '" fill="#fff" stroke="' + PC.wall + '" stroke-width="' + sw + '"/>';
+      g += Ln(-hw, -d * 0.12, hw, -d * 0.12, PC.win, sw) + Ln(-hw, d * 0.18, hw, d * 0.18, PC.win, sw);
+      break;
+    }
+    case 'pillar': {
+      g += R(-hw, -hd, w, d, '#9b9387', 0);
+      g += Ln(-hw, -hd, hw, hd, '#7c756a', th) + Ln(-hw, hd, hw, -hd, '#7c756a', th);
+      break;
+    }
+    default: g += R(-hw, -hd, w, d, fill, 2);
+  }
+  return g;
+}
+function itemTf(it) { return 'translate(' + nn(it.x) + ' ' + nn(it.y) + ') rotate(' + nn(it.r) + ')' + (it.f ? ' scale(-1 1)' : ''); }
+
+/* 이름 — 돌려도 글자는 바로 서게. 가구 안에 들어가는 만큼만(안 들어가면 크기 줄을 빼고, 그래도 안 되면 생략) */
+function labelSVG(it, s, fs) {
+  fs = fs || 1;
+  const T = TYPES[it.t] || TYPES.custom;
+  if (T.draw === 'door' || T.draw === 'window' || T.draw === 'slide') return '';
+  const A = aabb(it), bw = (A.r - A.l) * s, bh = (A.b - A.t) * s;
+  const name = itemName(it), size = sizeText(it);
+  let f1 = 12 * fs;
+  while (f1 > 8 * fs && textW(name, f1) > bw - 6) f1 -= 0.5;
+  if (textW(name, f1) > bw - 2 || bh < f1 + 3) return '';
+  const f2 = Math.min(10.5 * fs, f1 - 0.5), two = bh >= f1 + f2 + 8 && textW(size, f2) <= bw - 4;
+  const halo = ' paint-order="stroke" stroke="#fffdf8" stroke-width="' + nn(3 * fs / s) + '" stroke-linejoin="round"';
+  const cy = two ? it.y - (f2 + 1) / 2 / s : it.y;
+  let g = '<text x="' + nn(it.x) + '" y="' + nn(cy) + '" font-size="' + nn(f1 / s) + '" font-weight="700" fill="' + PC.ink + '" text-anchor="middle" dominant-baseline="central"' + halo + '>' + escX(name) + '</text>';
+  if (two) g += '<text x="' + nn(it.x) + '" y="' + nn(cy + (f1 / 2 + f2 / 2 + 2) / s) + '" font-size="' + nn(f2 / s) + '" font-weight="600" fill="' + PC.muted + '" text-anchor="middle" dominant-baseline="central"' + halo + '>' + size + '</text>';
+  return g;
+}
+
+/* 벽 치수 — 네모 방은 위·왼쪽, ㄱ자 방은 벽마다 */
+function wallDims(R, s, fs) {
+  fs = fs || 1;
+  const P = roomPoly(R), out = [];
+  const idx = R.shape === 'L' && R.cut ? P.map((_, i) => i) : [0, 3];
+  const off = WALL + 15 * fs / s, tk = 4 * fs / s, f = 11 * fs / s, F = 11 * fs;
+  for (const i of idx) {
+    const [x1, y1] = P[i], [x2, y2] = P[(i + 1) % P.length];
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    if (len < 1) continue;
+    let nx = 0, ny = 0;
+    if (y1 === y2) ny = inPoly(P, (x1 + x2) / 2, y1 + 1) ? -1 : 1; else nx = inPoly(P, x1 + 1, (y1 + y2) / 2) ? -1 : 1;
+    const ax = x1 + nx * off, ay = y1 + ny * off, bx = x2 + nx * off, by = y2 + ny * off;
+    let g = '<line x1="' + nn(ax) + '" y1="' + nn(ay) + '" x2="' + nn(bx) + '" y2="' + nn(by) + '" stroke="' + PC.muted + '" stroke-width="' + nn(0.9 / s) + '"/>';
+    g += '<line x1="' + nn(ax - nx * tk) + '" y1="' + nn(ay - ny * tk) + '" x2="' + nn(ax + nx * tk) + '" y2="' + nn(ay + ny * tk) + '" stroke="' + PC.muted + '" stroke-width="' + nn(0.9 / s) + '"/>';
+    g += '<line x1="' + nn(bx - nx * tk) + '" y1="' + nn(by - ny * tk) + '" x2="' + nn(bx + nx * tk) + '" y2="' + nn(by + ny * tk) + '" stroke="' + PC.muted + '" stroke-width="' + nn(0.9 / s) + '"/>';
+    const mx = (ax + bx) / 2, my = (ay + by) / 2, lab = Math.round(len) + 'cm', lw = (textW(lab, F) + 8 * fs) / s;
+    if (len * s < textW(lab, F) + 6) { out.push(g); continue; }
+    const rot = nx ? ' transform="rotate(-90 ' + nn(mx) + ' ' + nn(my) + ')"' : '';
+    g += '<g' + rot + '><rect x="' + nn(mx - lw / 2) + '" y="' + nn(my - f * 0.75) + '" width="' + nn(lw) + '" height="' + nn(f * 1.5) + '" fill="' + PC.paper + '"/>' +
+      '<text x="' + nn(mx) + '" y="' + nn(my) + '" font-size="' + nn(f) + '" font-weight="700" fill="' + PC.muted + '" text-anchor="middle" dominant-baseline="central">' + lab + '</text></g>';
+    out.push(g);
+  }
+  return out.join('');
+}
+
+/* 고른 가구에서 벽·가구까지 남은 거리 — 60cm 아래는 주황(사람이 지나가기 빠듯) */
+function gapSVG(S, it, s) {
+  if (isWin(it)) return '';
+  const A = aabb(it), G = gaps(S, it), cx = (A.l + A.r) / 2, cy = (A.t + A.b) / 2;
+  const seg = { right: [A.r, cy, 1, 0], left: [A.l, cy, -1, 0], down: [cx, A.b, 0, 1], up: [cx, A.t, 0, -1] };
+  let g = '';
+  for (const k in seg) {
+    const v = G[k];
+    if (!v.by || !isFinite(v.d) || v.d < 1) continue;
+    const [x0, y0, dx, dy] = seg[k], x1 = x0 + dx * v.d, y1 = y0 + dy * v.d;
+    const col = v.d < 60 ? PC.gapLow : PC.gapOk, w = nn(1.4 / s), tk = 4 / s;
+    g += '<line x1="' + nn(x0) + '" y1="' + nn(y0) + '" x2="' + nn(x1) + '" y2="' + nn(y1) + '" stroke="' + col + '" stroke-width="' + w + '"/>';
+    g += '<line x1="' + nn(x1 - dy * tk) + '" y1="' + nn(y1 - dx * tk) + '" x2="' + nn(x1 + dy * tk) + '" y2="' + nn(y1 + dx * tk) + '" stroke="' + col + '" stroke-width="' + w + '"/>';
+    const lab = Math.round(v.d) + '', f = 11 / s, lw = (textW(lab, 11) + 10) / s, lh = 16 / s;
+    if (v.d * s < 14) continue;
+    /* 글자는 선 옆에 — 선 한가운데는 돌리기 손잡이와 겹칠 수 있다 */
+    const mx = (x0 + x1) / 2 + (dy ? lw / 2 + 16 / s : 0), my = (y0 + y1) / 2 - (dx ? lh / 2 + 4 / s : 0);
+    g += '<rect x="' + nn(mx - lw / 2) + '" y="' + nn(my - lh / 2) + '" width="' + nn(lw) + '" height="' + nn(lh) + '" rx="' + nn(lh / 2) + '" fill="' + col + '"/>' +
+      '<text x="' + nn(mx) + '" y="' + nn(my) + '" font-size="' + nn(f) + '" font-weight="800" fill="#fff" text-anchor="middle" dominant-baseline="central">' + lab + '</text>';
+  }
+  return g;
+}
+
+/* 평면도 전체. o = { s, M, sel, dims, labels, probs, exp, fs(글자 배율) } */
+function planSVG(S, o) {
+  const R = S.room, P = roomPoly(R), s = o.s, M = o.M;
+  const vb = [-M, -M, R.w + 2 * M, R.h + 2 * M];
+  const pts = P.map(p => nn(p[0]) + ',' + nn(p[1])).join(' ');
+  const out = [];
+  out.push('<defs><clipPath id="flc"><polygon points="' + pts + '"/></clipPath></defs>');
+  out.push('<rect x="' + nn(vb[0]) + '" y="' + nn(vb[1]) + '" width="' + nn(vb[2]) + '" height="' + nn(vb[3]) + '" fill="' + PC.paper + '"/>');
+  out.push('<polygon points="' + pts + '" fill="none" stroke="' + PC.wall + '" stroke-width="' + WALL * 2 + '" stroke-linejoin="miter"/>');
+  out.push('<polygon points="' + pts + '" fill="' + PC.floor + '" data-floor="1"/>');
+  let gl = '';
+  for (let x = 50; x < R.w; x += 50) gl += 'M' + x + ' 0V' + R.h;
+  for (let y = 50; y < R.h; y += 50) gl += 'M0 ' + y + 'H' + R.w;
+  if (gl) out.push('<path d="' + gl + '" stroke="' + PC.grid + '" stroke-width="' + nn(1 / s) + '" clip-path="url(#flc)" pointer-events="none"/>');
+  out.push(wallDims(R, s, o.fs));
+  /* 그리는 순서: 러그 → 문·창 → 나머지(놓은 순서). 위에 그린 것이 눌린다 */
+  const rank = it => isRug(it) ? 0 : isDoor(it) || isWin(it) ? 1 : 2;
+  const order = S.items.slice().sort((a, b) => rank(a) - rank(b) || S.items.indexOf(a) - S.items.indexOf(b));
+  for (const it of order) {
+    out.push('<g class="it" data-id="' + it.id + '" transform="' + itemTf(it) + '">' + itemBody(it, s) +
+      (o.exp ? '' : '<rect x="' + nn(-it.w / 2) + '" y="' + nn(-it.d / 2) + '" width="' + nn(it.w) + '" height="' + nn(it.d) + '" fill="none" pointer-events="all"/>') + '</g>');
+  }
+  if (o.labels) out.push('<g pointer-events="none">' + order.map(it => labelSVG(it, s, o.fs)).join('') + '</g>');
+  if (o.probs && !o.exp) {
+    let g = '';
+    for (const it of S.items) {
+      const why = o.probs.get(it.id);
+      if (!why) continue;
+      const door = why.every(w => w === 'door');
+      g += '<polygon points="' + corners(it).map(p => nn(p[0]) + ',' + nn(p[1])).join(' ') + '" fill="' + (door ? 'rgba(226,130,27,.10)' : 'rgba(216,58,58,.12)') + '" stroke="' + (door ? PC.door : PC.bad) +
+        '" stroke-width="' + nn(2.2 / s) + '"' + (door ? ' stroke-dasharray="' + nn(6 / s) + ' ' + nn(4 / s) + '"' : '') + '/>';
+    }
+    out.push('<g pointer-events="none">' + g + '</g>');
+  }
+  if (o.sel && !o.exp) {
+    const it = S.items.find(x => x.id === o.sel);
+    if (it) {
+      if (o.dims) out.push('<g pointer-events="none">' + gapSVG(S, it, s) + '</g>');
+      const hr = 13 / s, hy = it.d / 2 + 30 / s;
+      out.push('<g transform="' + itemTf(Object.assign({}, it, { f: 0 })) + '">' +
+        '<rect x="' + nn(-it.w / 2 - 3 / s) + '" y="' + nn(-it.d / 2 - 3 / s) + '" width="' + nn(it.w + 6 / s) + '" height="' + nn(it.d + 6 / s) + '" fill="none" stroke="' + PC.sel + '" stroke-width="' + nn(2 / s) + '" stroke-dasharray="' + nn(6 / s) + ' ' + nn(3 / s) + '" pointer-events="none"/>' +
+        '<line x1="0" y1="' + nn(it.d / 2 + 3 / s) + '" x2="0" y2="' + nn(hy - hr) + '" stroke="' + PC.sel + '" stroke-width="' + nn(1.5 / s) + '" pointer-events="none"/>' +
+        '<g data-h="rot" style="cursor:grab"><circle cx="0" cy="' + nn(hy) + '" r="' + nn(hr + 6 / s) + '" fill="none" pointer-events="all"/>' +
+        '<circle cx="0" cy="' + nn(hy) + '" r="' + nn(hr) + '" fill="' + PC.sel + '" stroke="#fff" stroke-width="' + nn(2 / s) + '"/>' +
+        '<path d="' + rotIcon(0, hy, hr * 0.55, s) + '" fill="none" stroke="#fff" stroke-width="' + nn(1.8 / s) + '" stroke-linecap="round" stroke-linejoin="round"/></g></g>');
+    }
+  }
+  return { vb, body: '<g font-family="' + FONT + '">' + out.join('') + '</g>' };
+}
+/* 돌리기 손잡이 안의 둥근 화살표 */
+function rotIcon(cx, cy, r, s) {
+  const a0 = -Math.PI * 0.15, a1 = Math.PI * 1.35;
+  const p = a => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+  const [x0, y0] = p(a0), [x1, y1] = p(a1), h = 3.2 / s;
+  return 'M' + nn(x0) + ' ' + nn(y0) + 'A' + nn(r) + ' ' + nn(r) + ' 0 1 1 ' + nn(x1) + ' ' + nn(y1) +
+    'M' + nn(x0 - h) + ' ' + nn(y0 - h * 0.3) + 'L' + nn(x0) + ' ' + nn(y0) + 'L' + nn(x0 + h * 0.5) + ' ' + nn(y0 - h);
+}
+
+/* ════════════════════════════════════════════════════════════
+   저장 · 인쇄 · 링크
+   · 링크는 배치 전체를 주소 # 뒤에 글자로 담는다(서버에 저장하지 않는다)
+   · PNG 는 화면과 같은 SVG 를 그림으로 그린 뒤 제목·가구 목록을 붙인다
+   ════════════════════════════════════════════════════════════ */
+function b64uEnc(str) {
+  const b = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < b.length; i++) bin += String.fromCharCode(b[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function b64uDec(t) {
+  t = String(t).replace(/-/g, '+').replace(/_/g, '/');
+  while (t.length % 4) t += '=';
+  const bin = atob(t), b = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(b);
+}
+const r1 = v => Math.round(v * 10) / 10;
+const clampN = (v, lo, hi, def) => { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def; };
+
+/* 짧게 담기 — 기본 크기·이름이면 빼고 적는다 */
+function packLayout(S) {
+  const R = S.room, o = { v: 1, n: R.name || '', w: R.w, h: R.h };
+  if (R.shape === 'L' && R.cut) o.c = [R.cut.c, R.cut.w, R.cut.h];
+  o.i = S.items.map(it => {
+    const T = TYPES[it.t] || TYPES.custom;
+    const a = [it.t, r1(it.x), r1(it.y), r1(it.r), it.w === T.w ? 0 : r1(it.w), it.d === T.d ? 0 : r1(it.d), it.nm && it.nm !== T.nm ? it.nm : '', it.f ? 1 : 0];
+    while (a.length > 4 && !a[a.length - 1]) a.pop();
+    return a;
+  });
+  return b64uEnc(JSON.stringify(o));
+}
+function cleanRoom(R) {
+  const w = Math.round(clampN(R.w, 100, 3000, 360)), h = Math.round(clampN(R.h, 100, 3000, 330));
+  const out = { name: String(R.name || '').slice(0, 16), w, h, shape: 'rect' };
+  if (R.shape === 'L' && R.cut && ['tl', 'tr', 'bl', 'br'].includes(R.cut.c)) {
+    out.shape = 'L';
+    out.cut = { c: R.cut.c, w: Math.round(clampN(R.cut.w, 20, w - 30, Math.round(w / 3))), h: Math.round(clampN(R.cut.h, 20, h - 30, Math.round(h / 3))) };
+  }
+  return out;
+}
+function cleanItem(a, id) {
+  const t = TYPES[a.t] ? a.t : 'custom', T = TYPES[t];
+  const it = { id, t, x: r1(clampN(a.x, -1000, 4000, 100)), y: r1(clampN(a.y, -1000, 4000, 100)), r: ((Math.round(clampN(a.r, -3600, 3600, 0) * 10) / 10) % 360 + 360) % 360,
+    w: r1(clampN(a.w || T.w, 5, 1500, T.w)), d: r1(clampN(a.d || T.d, 5, 1500, T.d)), f: a.f ? 1 : 0 };
+  const nm = String(a.nm || '').slice(0, 20);
+  if (nm && nm !== T.nm) it.nm = nm;
+  if (t === 'custom' && !it.nm) it.nm = T.nm;
+  return it;
+}
+function unpackLayout(str) {
+  try {
+    const o = JSON.parse(b64uDec(str));
+    if (!o || o.v !== 1 || !Array.isArray(o.i)) return null;
+    const room = cleanRoom({ name: o.n, w: o.w, h: o.h, shape: o.c ? 'L' : 'rect', cut: o.c ? { c: o.c[0], w: o.c[1], h: o.c[2] } : null });
+    const items = o.i.slice(0, 300).map((a, k) => Array.isArray(a) ? cleanItem({ t: a[0], x: a[1], y: a[2], r: a[3], w: a[4], d: a[5], nm: a[6], f: a[7] }, k + 1) : null).filter(Boolean);
+    return { room, items };
+  } catch (e) { return null; }
+}
+function fromExample(key) {
+  const E = EXAMPLES[key];
+  return { room: cleanRoom(E.room), items: E.items.map((a, k) => cleanItem({ t: a[0], x: a[1], y: a[2], r: a[3] }, k + 1)) };
+}
+
+/* 넓이 — ㎡ 와 평(1평 = 3.305785㎡) */
+function roomArea(R) { const m2 = polyArea(roomPoly(R)) / 10000; return { m2, py: m2 / 3.305785 }; }
+const fmt1 = v => (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '');
+/* 바닥 차지 — 러그·문·창은 빼고 가구 바닥 면적을 더한다(겹친 곳은 두 번 센다) */
+function occupancy(S) {
+  const A = polyArea(roomPoly(S.room));
+  let a = 0;
+  for (const it of S.items) if (!isRug(it) && !isWin(it) && !isDoor(it)) a += it.w * it.d;
+  return A ? a / A : 0;
+}
+const listable = it => !isWin(it) && !isDoor(it);
+
+function loadImg(src) {
+  return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('img')); im.src = src; });
+}
+/* 평면도 그림(캔버스) — 위에 제목, 아래에 가구 목록 */
+async function planCanvas(S) {
+  const R = S.room, big = Math.max(R.w, R.h);
+  const s = Math.min(4, Math.max(1.2, 1500 / big)), fs = 1.6, M = WALL + 30 * fs / s;
+  const pl = planSVG(S, { s, M, labels: true, exp: true, fs });
+  const pw = Math.round(pl.vb[2] * s), ph = Math.round(pl.vb[3] * s);
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + pw + '" height="' + ph + '" viewBox="' + pl.vb.map(nn).join(' ') + '">' + pl.body + '</svg>';
+  const img = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+  const pad = 44, W = Math.max(pw + pad * 2, 1100);
+  const list = S.items.filter(listable);
+  const cols = W >= 1500 ? 4 : 3, rowH = 36, rows = Math.ceil(list.length / cols);
+  const headH = 124, listH = list.length ? 64 + rows * rowH : 0, footH = 64;
+  const H = headH + ph + listH + footH;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  const F = '"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  x.fillStyle = PC.paper; x.fillRect(0, 0, W, H);
+  x.fillStyle = PC.ink; x.textBaseline = 'alphabetic';
+  x.font = '800 38px ' + F;
+  x.fillText((R.name || '우리 방') + ' 가구 배치', pad, 62);
+  const ar = roomArea(R);
+  x.font = '600 21px ' + F; x.fillStyle = PC.muted;
+  x.fillText('가로 ' + R.w + 'cm × 세로 ' + R.h + 'cm' + (R.shape === 'L' ? ' (ㄱ자)' : '') + ' · 넓이 ' + fmt1(ar.m2) + '㎡ (약 ' + fmt1(ar.py) + '평) · 가구 ' + list.length + '개', pad, 98);
+  x.drawImage(img, Math.round((W - pw) / 2), headH);
+  let y = headH + ph;
+  if (list.length) {
+    y += 22;
+    x.strokeStyle = '#e3dccf'; x.lineWidth = 2; x.beginPath(); x.moveTo(pad, y); x.lineTo(W - pad, y); x.stroke();
+    y += 36;
+    x.font = '800 22px ' + F; x.fillStyle = PC.ink; x.fillText('놓은 가구', pad, y - 2);
+    const cw = (W - pad * 2) / cols;
+    list.forEach((it, i) => {
+      const cx = pad + (i % cols) * cw, cy = y + 10 + Math.floor(i / cols) * rowH + 22;
+      x.fillStyle = LOOK[(TYPES[it.t] || TYPES.custom).draw] || LOOK.box; x.strokeStyle = PC.line; x.lineWidth = 1.5;
+      x.fillRect(cx, cy - 15, 18, 18); x.strokeRect(cx, cy - 15, 18, 18);
+      x.font = '700 19px ' + F; x.fillStyle = PC.ink;
+      let nm = itemName(it);
+      const room = cw - 30 - 120;
+      while (nm.length > 2 && x.measureText(nm).width > room) nm = nm.slice(0, -2) + '…';
+      x.fillText(nm, cx + 28, cy);
+      const nw = x.measureText(nm).width;
+      x.font = '600 17px ' + F; x.fillStyle = PC.muted;
+      x.fillText(sizeText(it) + 'cm', cx + 28 + nw + 8, cy);
+    });
+    y += 10 + rows * rowH;
+  }
+  x.font = '600 17px ' + F; x.fillStyle = PC.muted;
+  const d = new Date(), ds = d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.';
+  x.fillText('가구 배치 시뮬레이션 · ktoolzip.com/furniture_layout · 가구 크기는 넣은 값 기준이며 실제 제품과 다를 수 있어요', pad, H - 26);
+  x.textAlign = 'right'; x.fillText(ds, W - pad, H - 26); x.textAlign = 'left';
+  return cv;
+}
+const toBlob = cv => new Promise(res => cv.toBlob(b => res(b), 'image/png'));
+function fileBase(S) { return '가구배치_' + ((S.room.name || '방').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 20) || '방'); }
+
+/* 내려받기 — 앱 안 브라우저는 data: 주소로 */
+function download(blob, name) {
+  if (IA.on) return downloadInApp(blob, name);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return true;
+}
+
+/* ════════════════════════════════════════════════════════════
+   인앱 브라우저 (네이버·카카오톡 앱 안에서 열었을 때)
+
+   앱 안 화면은 OS 가 주는 WebView 인데 내려받기 기능이 없다. blob: 주소를 넘기면
+   아무 일도 일어나지 않고 끝난다(카카오 공식 안내: a[download] 는 안드로이드만,
+   iOS 는 data: 주소 방식). 서버가 없는 도구라 응답 헤더로 내려줄 수도 없다.
+     ① 저장은 blob: 대신 data: 주소로 시도한다
+     ② 시작하기 전에 창을 띄워 브라우저를 옮기게 한다 — 다 만들고 나서 옮기면
+        처음부터 다시 만들어야 한다(자동 저장도 그 앱 안에만 남는다)
+     ③ 아이폰은 사파리를 강제로 열 수 없어 주소 복사 + 메뉴 안내로 간다
+   ════════════════════════════════════════════════════════════ */
+const UA = navigator.userAgent || '';
+const IA = {
+  naver: /NAVER\(inapp/i.test(UA),
+  kakao: /KAKAOTALK/i.test(UA),
+  line: /\bLine\//i.test(UA),
+  ios: /iPhone|iPad|iPod/i.test(UA),
+  android: /Android/i.test(UA)
+};
+IA.on = IA.naver || IA.kakao || IA.line ||
+  /Instagram|FBAN|FBAV|FB_IAB|DaumApps|everytimeApp|band\/|KAKAOSTORY/i.test(UA) ||
+  (IA.android && /;\s*wv\)/i.test(UA));   /* 안드로이드 WebView 표시 */
+
+/* 다른 브라우저로 넘기기. 앱마다 길이 달라 순서대로 고른다 */
+function externalUrl() {
+  const url = location.href;
+  if (IA.kakao) return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+  if (IA.line) return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'openExternalBrowser=1';
+  /* 안드로이드는 크롬을 직접 연다. 크롬이 없으면 fallback 주소로 되돌아온다 */
+  if (IA.android) return 'intent://' + url.replace(/^https?:\/\//i, '') +
+    '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+  return '';          /* 아이폰은 사파리를 강제로 열 수 없다 */
+}
+function copyAddr(guide) {
+  const url = location.href;
+  const done = () => toast(guide ? '주소를 복사했습니다. 사파리를 열고 붙여 넣거나, 오른쪽 아래 메뉴에서 「다른 브라우저로 열기」를 누르세요.' : '주소를 복사했습니다.', 5200);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, () => fallbackCopy(url, done)); return; }
+  } catch (e) { /* 아래로 */ }
+  fallbackCopy(url, done);
+}
+/* 앱 안에서는 blob: 이 통하지 않아 data: 주소로 바꿔 넘긴다.
+   data: 는 문자열이라 너무 크면 앱이 통째로 거부한다 — 큰 그림이 10MB 를 넘을 수 있어 상한을 둔다 */
+function downloadInApp(blob, name) {
+  const how = () => '위쪽 「' + $('iaGo').textContent + '」를 눌러 주세요.';
+  if (blob.size > 10 * 1024 * 1024) { toast('앱 안에서는 10MB가 넘는 파일을 저장할 수 없습니다. ' + how(), 6400); return false; }
+  const go = href => {
+    const a = document.createElement('a');
+    a.href = href; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  const fr = new FileReader();
+  fr.onload = () => { try { go(fr.result); } catch (e) { /* 안내로 넘어간다 */ } };
+  fr.onerror = () => toast('앱 안에서는 저장이 막혀 있습니다. ' + how(), 5200);
+  fr.readAsDataURL(blob);
+  return true;
+}
+/* 앱 안에서 열렸으면 만들기를 막고 창을 띄운다.
+   띠만 띄워 두면 다 만든 뒤에야 저장이 안 되는 걸 알게 되는데,
+   배치안은 그 앱 안에만 남아서 브라우저를 옮기는 순간 처음부터 다시 배치해야 한다 */
+function initInApp() {
+  if (!IA.on) return;
+  const app = IA.naver ? '네이버 앱' : IA.kakao ? '카카오톡' : IA.line ? '라인' : '앱';
+  const copyOnly = IA.ios && !IA.kakao && !IA.line;   /* 아이폰은 사파리를 강제로 열 수 없다 */
+  /* 카카오·라인은 앱의 자체 통로(kakaotalk:// · openExternalBrowser)로 기본 브라우저가 열린다.
+     크롬을 콕 집어 여는 것은 안드로이드 intent:// 뿐이라 단추 문구와 순서를 나눈다 */
+  const chromeIntent = IA.android && !IA.kakao && !IA.line;
+
+  document.body.classList.add('inapp');
+  $('iaMsg').textContent = app + ' 안에서는 파일 저장이 안 됩니다.';
+  $('doneInapp').classList.remove('hide');
+
+  $('iaDesc').innerHTML = '<b>' + app + '</b> 안에서 열렸습니다. 이 화면에서는 ' +
+    '<b>배치한 평면도를 그림(PNG)으로 받기 어렵습니다.</b> 가구를 다 놓아도 저장이 안 될 수 있으니 ' +
+    '<b>배치하기 전에</b> 브라우저를 옮겨 주세요. 인쇄 창도 대개 뜨지 않습니다.';
+  const steps = copyOnly
+    ? ['아래 <b>주소 복사</b>를 누르세요.',
+       '오른쪽 아래 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르거나, <b>사파리</b> 주소창에 붙여 넣으세요.']
+    : chromeIntent
+      ? ['아래 <b>크롬에서 열기</b>를 누르세요.',
+         '크롬이 없으면 오른쪽 위 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.']
+      : ['아래 <b>다른 브라우저로 열기</b>를 누르세요.',
+         '열리지 않으면 ' + (IA.ios ? '화면의' : '오른쪽 위') + ' <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.'];
+  $('iaSteps').innerHTML = steps.map(s => '<li>' + s + '</li>').join('');
+  const label = copyOnly ? '주소 복사' : chromeIntent ? '크롬에서 열기' : '다른 브라우저로 열기';
+  $('iaGo').textContent = label;
+  $('iaGo2').textContent = label;
+  $('doneGo').textContent = label;
+  $('iaSub').textContent = copyOnly
+    ? '사파리에 붙여 넣거나, 오른쪽 아래 메뉴에서 「다른 브라우저로 열기」를 누르세요.'
+    : '평면도를 저장하려면 브라우저를 옮겨 주세요.';
+
+  /* 윗머리 띠를 ✕ 로 닫았으면 새로 고쳐도 띠는 다시 띄우지 않는다(막는 창은 열 때마다 뜬다) */
+  let hidden = false;
+  try { hidden = sessionStorage.getItem('furniture_layout.iahide') === '1'; } catch (e) { /* 무시 */ }
+  if (hidden) document.body.classList.remove('inapp');
+  lockInApp(true);
+}
+/* 창이 떠 있는 동안에는 뒤쪽 배치판을 아예 만지지 못하게 한다 */
+function lockInApp(on) {
+  document.body.classList.toggle('ia-lock', on);
+  const w = document.querySelector('.wrap');
+  if (on) w.setAttribute('inert', ''); else w.removeAttribute('inert');
+  if (!on) $('iaModal').blur();
+}
+/* 아이폰에서 주소를 복사했으면 창 안에서 바로 알려 준다 — 토스트는 창 위에 잠깐 떴다 사라진다 */
+function iaCopied() {
+  $('iaDesc').innerHTML = '주소를 <b>복사했습니다.</b> 이제 <b>사파리</b>를 열고 주소창에 붙여 넣으세요.';
+  $('iaSteps').innerHTML = '<li>홈 화면에서 <b>사파리</b>를 엽니다.</li>' +
+    '<li>주소창을 길게 눌러 <b>붙여넣기</b> 하세요.</li>' +
+    '<li>또는 이 화면 오른쪽 아래 <b>메뉴</b> → 「다른 브라우저로 열기」.</li>';
+}
+
+
+const AD = { /* ktoolzip: 이 사이트에는 광고 코드를 넣지 않습니다. */
+  started: true, off: true, pc: false, closed: true, popup: false, overlay: false, ready: false,
+  units: {},
+  init(){}, put(){}, show(){}, showSide(){}, done(){}, hideDone(){}, load(){}, sync(){},
+  onScreen(){ return false; } };
+/* 오버형을 내려 두는 카드 — 평면도·가구 넣기·저장·방 모양·목록·저장 완료 */
+const WORK_CARDS = ['stage', 'addCard', 'saveCard', 'roomCard', 'listCard', 'doneCard'];
+
+/* ════════════════════════════════════════════════════════════
+   화면 — 고르기 · 끌기 · 돌리기 · 크기 고치기 · 되돌리기 · 저장
+   ════════════════════════════════════════════════════════════ */
+const SITE = 'https://ktoolzip.com/furniture_layout/';
+const OPT = { snap: true, dims: true, labels: true };
+let S = null;              /* 지금 배치 { room, items } */
+let SEL = null;            /* 고른 가구 id */
+let NID = 1, CAT = 'bed';
+let UNDO = [], REDO = [];
+let VIEW = { s: 1, M: 40 };
+let PROBS = new Map();
+let DRAG = null, lastTap = { id: 0, t: 0 }, nudgeT = 0, nudgeId = 0, rafP = 0, busy = false, baseH = 0, lastW = 0;
+
+const snapState = () => JSON.stringify(S);
+function pushUndo(prev) { UNDO.push(prev || snapState()); if (UNDO.length > 80) UNDO.shift(); REDO = []; }
+function setNid() { NID = S.items.reduce((m, i) => Math.max(m, i.id), 0) + 1; }
+function restore(str) { S = JSON.parse(str); setNid(); if (SEL && !S.items.some(i => i.id === SEL)) SEL = null; }
+function undo() { if (!UNDO.length) return; REDO.push(snapState()); restore(UNDO.pop()); changed(); toast('한 단계 되돌렸어요', 1400); }
+function redo() { if (!REDO.length) return; UNDO.push(snapState()); restore(REDO.pop()); changed(); toast('다시 했어요', 1400); }
+const cur = () => S.items.find(i => i.id === SEL) || null;
+const byId = id => S.items.find(i => i.id === id) || null;
+/* 조사 — 「옷장(90)을」 처럼 괄호 앞 낱말로 받침을 본다 */
+const josaBase = w => String(w).replace(/\s*\([^)]*\)\s*$/, '');
+const eulJ = w => hasJong(josaBase(w)) ? '을' : '를';
+const eulN = w => w + eulJ(w);
+const roJ = w => { const j = hasJong(josaBase(w)); return j && j !== 8 ? '으로' : '로'; };
+const onScreen = el => { const r = el.getBoundingClientRect(); return r.bottom > 40 && r.top < window.innerHeight - 40; };
+
+function persist() { lsSet('cur', JSON.stringify(S)); }
+function changed(light) { persist(); render(light); }
+function schedule() { if (rafP) return; rafP = requestAnimationFrame(() => { rafP = 0; render(true); }); }
+
+/* ── 그리기 ── */
+function drawPlan() {
+  const svg = $('plan'), W = $('planw').clientWidth || 340;
+  const pc = window.innerWidth >= 980;
+  if (!baseH) baseH = Math.max(window.innerHeight, 480);
+  const maxH = pc ? Math.max(380, window.innerHeight - 250) : Math.max(260, Math.round(baseH * 0.62));
+  const f = planFit(S.room, W, maxH);
+  VIEW = f;
+  const pl = planSVG(S, { s: f.s, M: f.M, sel: SEL, dims: OPT.dims, labels: OPT.labels, probs: PROBS });
+  svg.setAttribute('viewBox', pl.vb.map(nn).join(' '));
+  svg.style.height = Math.round(pl.vb[3] * f.s) + 'px';
+  svg.innerHTML = pl.body;
+}
+function render(light) {
+  PROBS = problems(S);
+  drawPlan();
+  renderSel();
+  renderStat();
+  if (!light) { renderList(); syncRoomUI(); }
+  syncCtrls();
+}
+function names(list) {
+  const u = [];
+  for (const it of list) { const n = itemName(it); if (!u.includes(n)) u.push(n); }
+  return escX(u.slice(0, 3).join(', ') + (u.length > 3 ? ' 외 ' + (u.length - 3) + '개' : ''));
+}
+function renderStat() {
+  const el = $('stat');
+  if (!S.items.length) { el.className = 'stat'; el.innerHTML = '빈 방이에요. 아래 <b>가구 넣기</b>에서 가구를 골라 보세요.'; return; }
+  const hits = [], outs = [], doors = [];
+  for (const it of S.items) {
+    const w = PROBS.get(it.id);
+    if (!w) continue;
+    if (w.includes('hit')) hits.push(it);
+    if (w.includes('out')) outs.push(it);
+    if (w.includes('door') && !isDoor(it)) doors.push(it);
+  }
+  const parts = [];
+  if (hits.length) parts.push('겹친 가구 <b>' + names(hits) + '</b>');
+  if (outs.length) parts.push('방 밖으로 나간 가구 <b>' + names(outs) + '</b>');
+  if (doors.length) parts.push('문 열리는 자리를 막은 가구 <b>' + names(doors) + '</b>');
+  if (parts.length) { el.className = 'stat ' + (hits.length || outs.length ? 'bad' : 'warn'); el.innerHTML = '⚠ ' + parts.join(' · '); return; }
+  el.className = 'stat ok';
+  el.innerHTML = '가구 <b>' + S.items.filter(listable).length + '개</b> · 바닥의 <b>' + Math.round(occupancy(S) * 100) + '%</b> 차지 · 겹치는 곳 없음 ✓';
+}
+
+/* ── 고른 가구 띠 ── 칸을 쓰는 중에 다시 만들면 글자가 날아가서, 고른 가구가 바뀔 때만 새로 만든다 */
+let selKey = '';
+function renderSel() {
+  const box = $('selBar'), it = cur();
+  if (!it) {
+    const k = 'none' + (S.items.length ? 1 : 0);
+    if (selKey !== k) {
+      box.className = 'selbar none';
+      box.innerHTML = (S.items.length ? '가구를 <b>누르면</b> 크기·각도를 바꿀 수 있어요. 끌어서 옮기고, 앞쪽 <b>둥근 손잡이</b>로 돌려요.'
+        : '아직 가구가 없어요. 아래 <b>가구 넣기</b>에서 골라 보세요.') + '<br><button class="mini" type="button" data-a="goAdd">＋ 가구 넣기</button>';
+      selKey = k;
+    }
+    return;
+  }
+  if (selKey !== 'it' + it.id) {
+    box.className = 'selbar';
+    box.innerHTML = '<div class="sb1"><input class="snm" id="sNm" maxlength="16" aria-label="가구 이름">' +
+      '<label class="num">가로<input id="sW" type="number" inputmode="decimal" min="5" max="1500" step="1" aria-label="가로(cm)"></label><span class="xx">×</span>' +
+      '<label class="num">세로<input id="sD" type="number" inputmode="decimal" min="5" max="1500" step="1" aria-label="세로(cm)"></label><span class="u">cm</span></div>' +
+      '<div class="sb2">' +
+      '<button type="button" data-a="rl" aria-label="왼쪽으로 90° 돌리기"><i>⟲</i>왼쪽</button><button type="button" data-a="rr" aria-label="오른쪽으로 90° 돌리기"><i>⟳</i>오른쪽</button>' +
+      '<button type="button" data-a="flip"><i>⇋</i>뒤집기</button><button type="button" data-a="dup"><i>⧉</i>복제</button>' +
+      '<button type="button" data-a="del" class="del"><i>🗑</i>빼기</button></div>' +
+      '<div class="sb3"><div class="nudge" role="group" aria-label="5cm씩 옮기기">' +
+      '<button type="button" data-a="mL" aria-label="왼쪽으로 5cm">←</button><button type="button" data-a="mU" aria-label="위로 5cm">↑</button>' +
+      '<button type="button" data-a="mD" aria-label="아래로 5cm">↓</button><button type="button" data-a="mR" aria-label="오른쪽으로 5cm">→</button></div>' +
+      '<span class="gapt" id="gapT"></span></div>';
+    selKey = 'it' + it.id;
+  }
+  const ae = document.activeElement;
+  const setV = (id, v) => { const el = $(id); if (el && el !== ae) el.value = v; };
+  setV('sNm', itemName(it)); setV('sW', Math.round(it.w * 10) / 10); setV('sD', Math.round(it.d * 10) / 10);
+  const gt = $('gapT');
+  if (isWin(it)) { gt.innerHTML = '<b>' + escX(itemName(it)) + '</b>은 벽 위에 얹혀요. 벽 가까이 끌면 붙어요.'; return; }
+  const G = gaps(S, it), f = v => !v.by || !isFinite(v.d) ? '–' : Math.round(v.d);
+  const cell = (ar, v) => { const t = f(v); return ar + ' <b' + (typeof t === 'number' && t > 0 && t < 60 ? ' class="low"' : '') + '>' + t + '</b>'; };
+  gt.innerHTML = '각도 <b>' + Math.round(it.r) + '°</b> · 남은 거리(cm) ' + cell('←', G.left) + ' ' + cell('→', G.right) + ' ' + cell('↑', G.up) + ' ' + cell('↓', G.down);
+}
+
+function renderList() {
+  const L = $('ilist');
+  $('cnt').textContent = S.items.filter(listable).length + '개';
+  if (!S.items.length) { L.innerHTML = '<div class="emp">아직 놓은 가구가 없어요.</div>'; return; }
+  L.innerHTML = S.items.map(it => {
+    const w = PROBS.get(it.id) || [];
+    const fl = w.includes('hit') ? '<span class="fl bad">겹침</span>' : w.includes('out') ? '<span class="fl bad">방 밖</span>' : w.includes('door') ? '<span class="fl door">문 자리</span>' : '';
+    const col = LOOK[(TYPES[it.t] || TYPES.custom).draw] || LOOK.box;
+    return '<button type="button" data-id="' + it.id + '"' + (it.id === SEL ? ' class="cur"' : '') + '><span class="sw" style="background:' + col + '"></span>' +
+      '<span class="nm">' + escX(itemName(it)) + '</span><span class="sz">' + sizeText(it) + '</span>' + fl + '</button>';
+  }).join('');
+}
+function syncRoomUI() {
+  const R = S.room, ae = document.activeElement;
+  const setV = (id, v) => { const el = $(id); if (el !== ae) el.value = v; };
+  setV('rName', R.name); setV('rW', R.w); setV('rH', R.h);
+  const ar = roomArea(R);
+  $('rArea').innerHTML = '<b>' + fmt1(ar.m2) + '㎡</b> · ' + fmt1(ar.py) + '평';
+  document.querySelectorAll('#shapeSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === R.shape));
+  $('cutRow').classList.toggle('hide', R.shape !== 'L');
+  if (R.shape === 'L' && R.cut) {
+    document.querySelectorAll('#cutSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === R.cut.c));
+    setV('cutW', R.cut.w); setV('cutH', R.cut.h);
+  }
+  const occ = Math.round(occupancy(S) * 100);
+  $('rInfo').innerHTML = '가로 <b>' + R.w + 'cm</b> × 세로 <b>' + R.h + 'cm</b>' + (R.shape === 'L' && R.cut ? ' (귀퉁이 ' + R.cut.w + '×' + R.cut.h + 'cm 뺌)' : '') +
+    ' · 넓이 <b>' + fmt1(ar.m2) + '㎡</b>, 약 <b>' + fmt1(ar.py) + '평</b><br>가구가 바닥의 <b>' + occ + '%</b>를 차지해요. ' +
+    '흔히 바닥의 3분의 1(약 33%) 안팎이 알맞다고 해요' + (occ <= 33 ? ' — 지금은 여유가 있는 편이에요.' : occ <= 45 ? ' — 조금 빽빽한 편이니 통로 폭을 확인해 보세요.' : ' — 절반 가까이 차서 답답하게 느껴질 수 있어요.');
+}
+function syncCtrls() {
+  $('bUndo').disabled = !UNDO.length;
+  $('bRedo').disabled = !REDO.length;
+  $('bSnap').setAttribute('aria-pressed', String(OPT.snap));
+  $('bDims').setAttribute('aria-pressed', String(OPT.dims));
+  $('bLabels').setAttribute('aria-pressed', String(OPT.labels));
+}
+
+/* ── 놓기 ── 방 안에서 다른 가구와 안 겹치는 자리(가운데에서 가까운 순) */
+function fits(it) {
+  const R = S.room, P = roomPoly(R), cut = cutRect(R), Q = corners(it);
+  if (!Q.every(([x, y]) => inPoly(P, x, y) || onEdge(P, x, y, 0.6))) return false;
+  if (cut && overlapQ(Q, rectQ(cut))) return false;
+  return !S.items.some(o => o !== it && o.id !== it.id && !isRug(o) && !isWin(o) && overlapQ(Q, corners(o)));
+}
+function freeSpot(it, near) {
+  const R = S.room, cx = near ? near[0] : R.w / 2, cy = near ? near[1] : R.h / 2, c = [];
+  const st = Math.max(5, Math.ceil(Math.max(R.w, R.h) / 120));
+  for (let y = 0; y <= R.h; y += st) for (let x = 0; x <= R.w; x += st) c.push([x, y, (x - cx) * (x - cx) + (y - cy) * (y - cy)]);
+  c.sort((a, b) => a[2] - b[2]);
+  const A = aabb(it);
+  for (const [x, y] of c) {
+    const px = Math.round(x - A.hw) + A.hw, py = Math.round(y - A.hd) + A.hd;
+    if (fits(Object.assign({}, it, { x: px, y: py }))) return [px, py];
+  }
+  return [R.w / 2, R.h / 2];
+}
+function addItem(t, extra) {
+  const T = TYPES[t];
+  const it = Object.assign({ id: NID++, t, x: 0, y: 0, r: 0, w: T.w, d: T.d, f: 0 }, extra || {});
+  if (isWin(it)) { const p = snapPos(S, it, S.room.w / 2, -WALL / 2, 40, 1); it.x = p[0]; it.y = p[1]; }
+  else if (isRug(it)) { it.x = S.room.w / 2; it.y = S.room.h / 2; }
+  else { const p = freeSpot(it); it.x = p[0]; it.y = p[1]; }
+  pushUndo();
+  S.items.push(it);
+  SEL = it.id;
+  changed();
+  toast(eulN(itemName(it)) + ' 놓았어요. 끌어서 원하는 자리로 옮기세요.', 2600);
+  if (!onScreen($('planw'))) $('planw').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+/* 돌리거나 키웠을 때 방 바깥 네모를 넘으면 안으로 밀어 넣는다 */
+function keepInside(it) {
+  if (isWin(it)) return;
+  const A = aabb(it), R = S.room;
+  if (A.r - A.l <= R.w) { if (A.l < 0) it.x -= A.l; else if (A.r > R.w) it.x -= A.r - R.w; }
+  if (A.b - A.t <= R.h) { if (A.t < 0) it.y -= A.t; else if (A.b > R.h) it.y -= A.b - R.h; }
+  it.x = r1(it.x); it.y = r1(it.y);
+}
+function rotateBy(deg) {
+  const it = cur(); if (!it) return;
+  pushUndo();
+  it.r = r1((((it.r + deg) % 360) + 360) % 360);
+  if (isWin(it)) { const p = snapPos(S, it, it.x, it.y, 60, 1); it.x = p[0]; it.y = p[1]; } else keepInside(it);
+  changed();
+}
+function nudge(dx, dy) {
+  const it = cur(); if (!it) return;
+  const now = Date.now();
+  if (nudgeId !== it.id || now - nudgeT > 1000) pushUndo();
+  nudgeId = it.id; nudgeT = now;
+  it.x = r1(it.x + dx); it.y = r1(it.y + dy);
+  changed();
+}
+function act(a) {
+  const it = cur();
+  if (a === 'goAdd') { $('addCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (!it) return;
+  if (a === 'rl') rotateBy(-90);
+  else if (a === 'rr') rotateBy(90);
+  else if (a === 'flip') { pushUndo(); it.f = it.f ? 0 : 1; changed(); toast(isDoor(it) ? '문 경첩을 반대쪽으로 바꿨어요' : '좌우로 뒤집었어요', 1600); }
+  else if (a === 'dup') {
+    const c = Object.assign({}, it, { id: NID++ });
+    const A = aabb(it), tries = [[A.r + A.hw, it.y], [it.x, A.b + A.hd], [A.l - A.hw, it.y], [it.x, A.t - A.hd]];
+    let ok = null;
+    for (const [x, y] of tries) if (fits(Object.assign({}, c, { x, y }))) { ok = [x, y]; break; }
+    if (!ok) ok = isWin(c) ? [c.x + 20, c.y] : freeSpot(c, [it.x, it.y]);
+    c.x = r1(ok[0]); c.y = r1(ok[1]);
+    pushUndo(); S.items.push(c); SEL = c.id; changed();
+    toast(eulN(itemName(c)) + ' 하나 더 놓았어요', 1800);
+  } else if (a === 'del') {
+    pushUndo();
+    S.items = S.items.filter(x => x !== it);
+    SEL = null; changed();
+    toast(eulN(itemName(it)) + ' 뺐어요. ↶ 되돌리기로 살릴 수 있어요.', 2600);
+  } else if (a[0] === 'm' && a.length === 2) {
+    const k = a[1];
+    nudge(k === 'L' ? -5 : k === 'R' ? 5 : 0, k === 'U' ? -5 : k === 'D' ? 5 : 0);
+  }
+}
+function editSel(id, v) {
+  const it = cur(); if (!it) return;
+  if (id === 'sNm') {
+    const nm = String(v).trim().slice(0, 16), T = TYPES[it.t] || TYPES.custom;
+    pushUndo();
+    if (!nm || nm === T.nm) delete it.nm; else it.nm = nm;
+    if (it.t === 'custom' && !it.nm) it.nm = T.nm;
+    changed(); return;
+  }
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < 5) { toast('5cm 이상 숫자로 넣어 주세요', 2000); render(); return; }
+  pushUndo();
+  it[id === 'sW' ? 'w' : 'd'] = r1(Math.min(1500, n));
+  keepInside(it);
+  changed();
+}
+
+/* ── 방 바꾸기 ── 오른쪽·아래 벽에 붙은 가구·창·문은 벽을 따라 같이 옮긴다 */
+function setRoom(fn) {
+  const old = Object.assign({}, S.room);
+  pushUndo();
+  fn(S.room);
+  S.room = cleanRoom(S.room);
+  const dW = S.room.w - old.w, dH = S.room.h - old.h;
+  if (dW || dH) for (const it of S.items) {
+    const A = aabb(it);
+    if (dW && (Math.abs(A.r - old.w) < 1.5 || (isWin(it) && Math.abs(A.l - old.w) < 1.5))) it.x = r1(it.x + dW);
+    if (dH && (Math.abs(A.b - old.h) < 1.5 || (isWin(it) && Math.abs(A.t - old.h) < 1.5))) it.y = r1(it.y + dH);
+  }
+  changed();
+}
+function loadExample(key) {
+  pushUndo();
+  S = fromExample(key);
+  SEL = null; setNid();
+  changed();
+  toast('예시 「' + EXAMPLES[key].nm + '」' + eulJ(EXAMPLES[key].nm) + ' 불러왔어요. ↶ 되돌리기로 이전 배치로 돌아갈 수 있어요.', 3600);
+  if (!onScreen($('planw'))) $('planw').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/* ── 배치안 저장 ── */
+function slots() { try { const a = JSON.parse(lsGet('slots') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function putSlot(nm, Sx) {
+  const a = slots().filter(x => x.nm !== nm);
+  a.unshift({ nm, t: Date.now(), p: packLayout(Sx), n: Sx.items.filter(listable).length, room: Sx.room.name || '' });
+  while (a.length > 12) a.pop();
+  lsSet('slots', JSON.stringify(a));
+}
+function renderSlots() {
+  const a = slots(), L = $('slotList');
+  if (!a.length) { L.innerHTML = ''; return; }
+  const d2 = v => String(v).padStart(2, '0');
+  L.innerHTML = a.map((x, i) => {
+    const d = new Date(x.t);
+    return '<div class="slot"><span class="sn">' + escX(x.nm) + '<small>' + escX(x.room || '') + ' · 가구 ' + (x.n || 0) + '개 · ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d2(d.getHours()) + ':' + d2(d.getMinutes()) + '</small></span>' +
+      '<button type="button" data-o="' + i + '">불러오기</button><button type="button" class="del" data-x="' + i + '" aria-label="' + escX(x.nm) + ' 지우기">지우기</button></div>';
+  }).join('');
+}
+
+/* ── 저장 · 인쇄 · 링크 ── */
+async function savePng() {
+  if (busy) return;
+  busy = true;
+  try {
+    const cv = await planCanvas(S), blob = await toBlob(cv), name = fileBase(S) + '.png';
+    const ok = download(blob, name);
+    if (ok !== false) AD.done('평면도 그림을 저장했어요', name + ' · ' + cv.width + '×' + cv.height + ' 픽셀', [
+      '휴대폰은 <b>다운로드</b> 폴더나 <b>사진첩(갤러리)</b>에서 찾을 수 있어요.',
+      '가족에게 고쳐 볼 수 있게 보내려면 <b>🔗 링크 복사</b>가 편해요.',
+      '가구를 바꿔 가며 <b>💾 이 배치 저장</b>으로 여러 안을 남겨 비교해 보세요.']);
+  } catch (e) {
+    toast('그림을 만들지 못했어요. 다시 눌러 주세요.', 3000);
+  }
+  busy = false;
+}
+async function printPlan() {
+  if (busy) return;
+  busy = true;
+  try {
+    const cv = await planCanvas(S);
+    $('printArea').innerHTML = '<img alt="평면도" src="' + cv.toDataURL('image/png') + '">';
+    const im = $('printArea').querySelector('img');
+    try { await im.decode(); } catch (e) { /* 그래도 인쇄 */ }
+    window.print();
+  } catch (e) { toast('인쇄 준비를 못 했어요. 그림 저장을 써 보세요.', 3000); }
+  busy = false;
+}
+function linkText() { return SITE + '#p=' + packLayout(S); }
+
+/* ── 화면 좌표 → cm ── */
+function svgPt(e) {
+  const svg = $('plan'), m = svg.getScreenCTM();
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  return m ? pt.matrixTransform(m.inverse()) : { x: 0, y: 0 };
+}
+function bindPlan() {
+  const svg = $('plan');
+  /* 가구 위에서 시작한 손가락은 화면을 밀지 않고 가구를 끈다. 빈 바닥에서 시작하면 화면이 내려간다 */
+  svg.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('g.it,[data-h]')) e.preventDefault(); }, { passive: false });
+  svg.addEventListener('pointerdown', e => {
+    if (e.button > 0 || document.body.classList.contains('ia-lock')) return;
+    const h = e.target.closest('[data-h]'), g = e.target.closest('g.it');
+    if (h && cur()) {
+      DRAG = { mode: 'rot', id: SEL, before: snapState(), moved: false };
+    } else if (g) {
+      const id = +g.dataset.id, it = byId(id);
+      if (!it) return;
+      const p = svgPt(e);
+      DRAG = { mode: 'move', id, dx: p.x - it.x, dy: p.y - it.y, cx: e.clientX, cy: e.clientY, before: snapState(), moved: false, pt: e.pointerType };
+      /* 바로 다시 그리면 누른 요소가 문서에서 빠져, 뒤따르는 touchstart 가 위로 올라오지 못해 화면이 밀린다 — 다음 그림 때 그린다 */
+      if (SEL !== id) { SEL = id; schedule(); }
+    } else {
+      DRAG = { mode: 'none', cx: e.clientX, cy: e.clientY };
+      return;
+    }
+    try { svg.setPointerCapture(e.pointerId); } catch (er) { /* 무시 */ }
+    svg.classList.add('drag');
+    e.preventDefault();
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!DRAG || DRAG.mode === 'none') return;
+    const it = byId(DRAG.id);
+    if (!it) return;
+    const p = svgPt(e);
+    if (DRAG.mode === 'move') {
+      if (!DRAG.moved && Math.hypot(e.clientX - DRAG.cx, e.clientY - DRAG.cy) < 4) return;
+      DRAG.moved = true;
+      let nx = p.x - DRAG.dx, ny = p.y - DRAG.dy;
+      if (OPT.snap && !e.altKey) [nx, ny] = snapPos(S, it, nx, ny, Math.max(2, 10 / VIEW.s), 1);
+      else { nx = Math.round(nx); ny = Math.round(ny); }
+      it.x = nx; it.y = ny;
+    } else {
+      DRAG.moved = true;
+      const st = e.shiftKey ? 1 : 15;
+      const a = Math.round((Math.atan2(p.y - it.y, p.x - it.x) * 180 / Math.PI - 90) / st) * st;
+      it.r = ((a % 360) + 360) % 360;
+    }
+    schedule();
+  });
+  const end = e => {
+    if (!DRAG) return;
+    const d = DRAG;
+    DRAG = null;
+    svg.classList.remove('drag');
+    if (d.mode === 'none') {
+      if (e.type === 'pointerup' && SEL && Math.hypot(e.clientX - d.cx, e.clientY - d.cy) < 6) { SEL = null; render(); }
+      return;
+    }
+    if (d.moved) { pushUndo(d.before); changed(); return; }
+    /* 마우스 두 번 누르기 = 90° 돌리기(손가락은 두 번 눌러 고르다 돌아가는 일이 없게 뺀다) */
+    if (d.mode === 'move' && d.pt === 'mouse') {
+      const now = Date.now();
+      if (lastTap.id === d.id && now - lastTap.t < 380) { lastTap = { id: 0, t: 0 }; rotateBy(90); return; }
+      lastTap = { id: d.id, t: now };
+    }
+    render();
+  };
+  svg.addEventListener('pointerup', end);
+  svg.addEventListener('pointercancel', end);
+}
+function bindKeys() {
+  document.addEventListener('keydown', e => {
+    if (document.body.classList.contains('ia-lock')) return;
+    const tg = e.target, typing = tg && /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName);
+    const mod = e.ctrlKey || e.metaKey, k = e.key;
+    if (typing) { if (k === 'Enter' && tg.tagName === 'INPUT') tg.blur(); return; }
+    if (mod && (k === 'z' || k === 'Z')) { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
+    if (mod && (k === 'y' || k === 'Y')) { e.preventDefault(); redo(); return; }
+    if (!cur()) return;
+    if (mod && (k === 'd' || k === 'D')) { e.preventDefault(); act('dup'); return; }
+    if (mod || e.altKey) return;
+    if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); act('del'); }
+    else if (k === 'Escape') { SEL = null; render(); }
+    else if (k === 'r' || k === 'R') { e.preventDefault(); rotateBy(e.shiftKey ? -90 : 90); }
+    else if (k.indexOf('Arrow') === 0) {
+      e.preventDefault();
+      const st = e.shiftKey ? 10 : 1;
+      nudge(k === 'ArrowLeft' ? -st : k === 'ArrowRight' ? st : 0, k === 'ArrowUp' ? -st : k === 'ArrowDown' ? st : 0);
+    }
+  });
+}
+
+/* ── 가구 단추 ── */
+function miniSVG(t) {
+  const T = TYPES[t], it = { t, w: T.w, d: T.d, x: 0, y: 0, r: 0 };
+  const top = T.draw === 'door' ? WALL : 0, vw = T.w + 6, vh = T.d + top + 6;
+  /* 세로로 긴 가구(침대 등)는 눕혀 그려야 단추 안에서 크게 보인다 */
+  if (T.d > T.w * 1.15 && !top) {
+    const s = Math.min(64 / vh, 40 / vw);
+    return '<svg viewBox="' + nn(-vh / 2) + ' ' + nn(-vw / 2) + ' ' + nn(vh) + ' ' + nn(vw) + '" aria-hidden="true"><g transform="rotate(-90)">' + itemBody(it, s) + '</g></svg>';
+  }
+  const s = Math.min(64 / vw, 40 / vh);
+  return '<svg viewBox="' + nn(-vw / 2) + ' ' + nn(-T.d / 2 - top - 3) + ' ' + nn(vw) + ' ' + nn(vh) + '" aria-hidden="true">' + itemBody(it, s) + '</svg>';
+}
+function renderCats() {
+  $('cats').innerHTML = CATS.map(c => '<button type="button" data-c="' + c.k + '"' + (c.k === CAT ? ' class="on"' : '') + ' aria-pressed="' + (c.k === CAT) + '">' + c.nm + '</button>').join('');
+}
+function renderItems() {
+  $('items').innerHTML = CATALOG.filter(c => c[1] === CAT).map(c => '<button type="button" data-t="' + c[0] + '" aria-label="' + c[2] + ' ' + c[3] + '×' + c[4] + 'cm 넣기">' +
+    miniSVG(c[0]) + '<b>' + c[2] + '</b><small>' + c[3] + '×' + c[4] + '</small></button>').join('');
+}
+
+function bindUI() {
+  $('cats').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b) return; CAT = b.dataset.c; renderCats(); renderItems(); });
+  $('items').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (b) addItem(b.dataset.t); });
+  $('cAdd').addEventListener('click', () => {
+    const w = Number($('cW').value), d = Number($('cD').value), nm = $('cName').value.trim().slice(0, 16) || '직접 만든 가구';
+    if (!(w >= 5 && w <= 1500 && d >= 5 && d <= 1500)) { toast('가로·세로는 5~1500cm 사이 숫자로 넣어 주세요', 2600); return; }
+    addItem('custom', { nm, w: r1(w), d: r1(d) });
+  });
+  const sb = $('selBar');
+  sb.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (b) act(b.dataset.a); });
+  sb.addEventListener('change', e => { if (e.target.id) editSel(e.target.id, e.target.value); });
+  $('ilist').addEventListener('click', e => {
+    const b = e.target.closest('button[data-id]'); if (!b) return;
+    SEL = +b.dataset.id; render();
+    if (!onScreen($('planw'))) $('planw').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  $('bUndo').addEventListener('click', undo);
+  $('bRedo').addEventListener('click', redo);
+  const tog = (id, k, on, off) => $(id).addEventListener('click', () => { OPT[k] = !OPT[k]; lsSet('opt', JSON.stringify(OPT)); render(true); toast(OPT[k] ? on : off, 1800); });
+  tog('bSnap', 'snap', '벽·가구 모서리에 착 붙어요', '붙기를 껐어요. 1cm 단위로 자유롭게 옮겨요');
+  tog('bDims', 'dims', '고른 가구에서 남은 거리를 보여 줘요', '거리 표시를 껐어요');
+  tog('bLabels', 'labels', '가구 이름을 보여 줘요', '가구 이름을 숨겼어요');
+  /* 방 */
+  $('rName').addEventListener('change', e => setRoom(R => { R.name = e.target.value.trim(); }));
+  const num = (id, fn) => $(id).addEventListener('change', e => {
+    const v = Number(e.target.value);
+    if (!Number.isFinite(v) || v < 20) { toast('숫자(cm)로 넣어 주세요', 2000); syncRoomUI(); return; }
+    setRoom(R => fn(R, Math.round(v)));
+  });
+  num('rW', (R, v) => { R.w = v; });
+  num('rH', (R, v) => { R.h = v; });
+  num('cutW', (R, v) => { if (R.cut) R.cut.w = v; });
+  num('cutH', (R, v) => { if (R.cut) R.cut.h = v; });
+  $('shapeSeg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]'); if (!b || b.dataset.v === S.room.shape) return;
+    setRoom(R => { R.shape = b.dataset.v; if (R.shape === 'L' && !R.cut) R.cut = { c: 'bl', w: Math.round(R.w / 3), h: Math.round(R.h / 3) }; });
+  });
+  $('cutSeg').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) setRoom(R => { if (R.cut) R.cut.c = b.dataset.v; }); });
+  $('exSeg').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) loadExample(b.dataset.v); });
+  /* 모두 빼기 — 판 안 띠로 한 번 묻는다 */
+  $('bClear').addEventListener('click', () => {
+    if (!S.items.length) { toast('뺄 가구가 없어요', 1600); return; }
+    const c = $('cfmClear');
+    c.innerHTML = '가구 <b>' + S.items.length + '개</b>를 모두 뺄까요? 방 크기는 그대로예요.<div class="cb"><button type="button" class="go" data-y="1">모두 빼기</button><button type="button" data-y="0">그만두기</button></div>';
+    c.classList.remove('hide');
+  });
+  $('cfmClear').addEventListener('click', e => {
+    const b = e.target.closest('button[data-y]'); if (!b) return;
+    $('cfmClear').classList.add('hide');
+    if (b.dataset.y !== '1') return;
+    pushUndo(); S.items = []; SEL = null; changed();
+    toast('가구를 모두 뺐어요. ↶ 되돌리기로 살릴 수 있어요.', 2600);
+  });
+  /* 저장·공유 */
+  $('bPng').addEventListener('click', savePng);
+  $('bPrint').addEventListener('click', printPlan);
+  $('bLink').addEventListener('click', () => copyText(linkText(), '링크를 복사했어요. 받은 사람이 열면 같은 배치가 보여요.'));
+  $('bSlot').addEventListener('click', () => {
+    const nm = $('slotName').value.trim().slice(0, 20) || ((S.room.name || '배치') + ' ' + (slots().length + 1) + '안');
+    putSlot(nm, S); renderSlots(); $('slotName').value = '';
+    toast('「' + nm + '」' + roJ(nm) + ' 저장했어요', 2000);
+  });
+  $('slotList').addEventListener('click', e => {
+    const o = e.target.closest('button[data-o]'), x = e.target.closest('button[data-x]'), a = slots();
+    if (o) {
+      const it = a[+o.dataset.o]; if (!it) return;
+      const L = unpackLayout(it.p); if (!L) { toast('이 배치안을 읽지 못했어요', 2400); return; }
+      pushUndo(); S = L; SEL = null; setNid(); changed();
+      toast('「' + it.nm + '」' + eulJ(it.nm) + ' 불러왔어요. ↶ 되돌리기로 돌아갈 수 있어요.', 2800);
+      if (!onScreen($('planw'))) $('planw').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else if (x) {
+      if (!x.classList.contains('sure')) { x.classList.add('sure'); x.textContent = '정말 지우기'; return; }
+      a.splice(+x.dataset.x, 1); lsSet('slots', JSON.stringify(a)); renderSlots();
+    }
+  });
+  $('doneHide').addEventListener('click', () => AD.hideDone());
+  /* 앱 안 브라우저 */
+  const goOut = () => { const u = externalUrl(); if (u) { location.href = u; return; } copyAddr(true); iaCopied(); };
+  $('iaGo').addEventListener('click', goOut);
+  $('iaGo2').addEventListener('click', goOut);
+  $('doneGo').addEventListener('click', goOut);
+  $('iaX').addEventListener('click', () => {
+    document.body.classList.remove('inapp');
+    try { sessionStorage.setItem('furniture_layout.iahide', '1'); } catch (er) { /* 무시 */ }
+  });
+  $('iaStay').addEventListener('click', () => { lockInApp(false); AD.init(); AD.sync(); toast('앱 안에서는 그림 저장이 안 될 수 있어요. 막히면 「링크 복사」를 써 보세요.', 4600); });
+  /* 오버형 */
+  const sync = () => AD.sync();
+  window.addEventListener('scroll', sync, { passive: true });
+  document.addEventListener('focusin', sync);
+  document.addEventListener('focusout', () => setTimeout(sync, 60));
+  /* 화면 폭이 바뀔 때만 평면도를 다시 맞춘다(휴대폰 주소창이 숨었다 나올 때 높이가 들썩이지 않게) */
+  window.addEventListener('resize', () => {
+    if (window.innerWidth !== lastW) { lastW = window.innerWidth; baseH = 0; schedule(); }
+    sync();
+  });
+}
+
+/* 받은 링크(#p=…) 열기 — 지금 배치가 있으면 덮기 전에 「링크 열기 전 배치」로 남긴다 */
+function openHash() {
+  if (location.hash.indexOf('#p=') !== 0) return '';
+  const L = unpackLayout(location.hash.slice(3));
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 무시 */ }
+  if (!L) return 'bad';
+  try {
+    const P = S || JSON.parse(lsGet('cur') || 'null');
+    if (P && P.room && Array.isArray(P.items) && P.items.length) putSlot('링크 열기 전 배치', { room: cleanRoom(P.room), items: P.items.map((a, k) => cleanItem(a, k + 1)) });
+  } catch (e) { /* 무시 */ }
+  if (S) pushUndo();
+  S = L; SEL = null;
+  return 'link';
+}
+function hashToast(from) {
+  if (from === 'link') toast('받은 배치를 열었어요. 여기서 고쳐도 보낸 사람 배치는 그대로예요.', 4200);
+  else if (from === 'bad') toast('링크가 잘려서 배치를 읽지 못했어요. 링크 전체를 다시 받아 주세요.', 4200);
+}
+function init() {
+  try { Object.assign(OPT, JSON.parse(lsGet('opt') || '{}')); } catch (e) { /* 기본값 */ }
+  lastW = window.innerWidth;
+  let from = openHash();
+  if (!S) {
+    try {
+      const P = JSON.parse(lsGet('cur') || 'null');
+      if (P && P.room && Array.isArray(P.items)) S = { room: cleanRoom(P.room), items: P.items.map((a, k) => cleanItem(a, k + 1)) };
+    } catch (e) { S = null; }
+  }
+  if (!S) { S = fromExample('master'); if (!from) from = 'ex'; }
+  setNid();
+  renderCats(); renderItems(); renderSlots();
+  bindPlan(); bindKeys(); bindUI();
+  render();
+  persist();
+  if (from === 'ex') toast('예시 「안방」을 불러왔어요. 방 크기를 우리 집에 맞게 고쳐 보세요.', 4200);
+  else hashToast(from);
+  /* 열어 둔 화면에 링크를 붙여 넣으면 새로 읽지 않고 # 만 바뀐다 */
+  window.addEventListener('hashchange', () => { const f = openHash(); if (!f) return; setNid(); changed(); renderSlots(); hashToast(f); });
+  initInApp();
+  if (!IA.on) { AD.init(); AD.sync(); }
+}
+init();
+</script>
+</body>
+</html>

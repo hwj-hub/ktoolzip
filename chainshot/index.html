@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="체인샷! 화살표 하나를 눌러 판 전체를 한 번에 날리는 연쇄 퍼즐. 한 판 1~3분, 심심할 때 딱!">
+<meta name="theme-color" content="#0d1017">
+<title>체인샷! - 한 번에 전부 날리기</title>
+<link rel="canonical" href="https://ktoolzip.com/chainshot/">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; }
+  body {
+    background:#0d1017;
+    color:#e6edf7;
+    font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
+    user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent;
+    overscroll-behavior:none;
+    overflow:hidden;
+  }
+
+  #app {
+    height:100vh; height:100dvh;
+    display:flex; flex-direction:column; align-items:center;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  @supports not (height: 100dvh) { #app { height:100%; } }
+
+  
+  #adTop {
+    flex:0 0 50px; width:320px; max-width:100%; height:50px;
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
+  }
+  #adTop.ph::after {
+    content:"광고 영역 (320×50)";
+    width:320px; height:50px; line-height:48px; text-align:center;
+    font-size:11px; color:#3d4757;
+    border:1px dashed #242d3d; border-radius:6px;
+  }
+  #adTop.gone { display:none; }
+
+  /* 헤더(HUD) */
+  #left { width:100%; flex:0 0 auto; display:flex; flex-direction:column; align-items:center; }
+  #hud {
+    flex:0 0 44px; height:44px; width:100%; max-width:400px;
+    padding:0 10px; display:flex; align-items:center; gap:6px;
+  }
+  #hTime { display:flex; align-items:center; gap:5px; flex:0 0 auto; }
+  #tbar { width:46px; height:8px; border-radius:99px; background:#1b2231; overflow:hidden; }
+  #tbar i { display:block; height:100%; width:100%; background:#35e0c8; border-radius:99px; }
+  #tnum { font-size:12px; font-weight:800; font-variant-numeric:tabular-nums; min-width:18px; }
+  #hTime.warn #tbar i { background:#ff6b5e; }
+  #hTime.warn #tnum { color:#ff6b5e; animation:tpulse 1s infinite; }
+  @keyframes tpulse { 0%,100%{opacity:1} 50%{opacity:.45} }
+
+  #hStage { flex:1 1 auto; text-align:center; line-height:1.05; min-width:0; overflow:hidden; }
+  #hStage b { font-size:13px; font-weight:800; white-space:nowrap; }
+  #stgBest { display:block; font-size:9px; color:#5f6b80; margin-top:2px; white-space:nowrap; }
+  #hScore { flex:0 0 auto; text-align:right; line-height:1.05; }
+  #hScore b { font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; }
+  #hScore span { display:block; font-size:9px; color:#5f6b80; }
+
+  button {
+    font-family:inherit; border:none; cursor:pointer;
+    background:#1b2231; color:#c9d6e8; border-radius:9px;
+  }
+  button:active { transform:scale(.95); }
+  #btnSound, #btnHelp {
+    flex:0 0 26px; width:26px; height:26px; font-size:12px; font-weight:800; position:relative;
+  }
+  /* 손가락 터치영역을 40×40으로 넓힘 */
+  #btnSound::after, #btnHelp::after { content:""; position:absolute; left:-7px; top:-7px; right:-7px; bottom:-7px; }
+
+  /* 보드 */
+  #mid { flex:1 1 auto; min-height:0; width:100%; display:flex; flex-direction:column; align-items:center; }
+  /* 남는 세로 여백은 위:아래 = 1.2:1 — 보드를 화면 중앙보다 조금 아래(엄지 도달권)에 둔다 */
+  .sp { flex:1.2 1 0; min-height:0; }
+  .sp.b { flex:1 1 0; }
+  #stage { position:relative; flex:0 0 auto; }
+  #cv { display:block; touch-action:manipulation; border-radius:14px; }
+
+  /* 보드 위에 겹칠 수 있으므로 반투명이 아니라 불투명 칩으로 둔다(타일 화살표와 헷갈리지 않게).
+     보드 위쪽에 여유가 있으면 layout()이 .cmbout 을 붙여 보드 밖으로 빼낸다. */
+  #combo {
+    position:absolute; right:6px; top:6px; padding:4px 9px; border-radius:99px;
+    background:#10272a; border:1px solid rgba(53,224,200,.55); color:#35e0c8;
+    box-shadow:0 3px 10px rgba(0,0,0,.5);
+    font-size:13px; font-weight:800; opacity:0; pointer-events:none; transition:opacity .2s;
+  }
+  body.cmbout #combo { top:-30px; right:2px; box-shadow:none; }
+  #combo.on { opacity:1; }
+  #combo.pulse { animation:cpulse .3s; }
+  @keyframes cpulse { 0%{transform:scale(1)} 50%{transform:scale(1.3)} 100%{transform:scale(1)} }
+  #combo.brk {
+    opacity:1; background:rgba(255,107,94,.13); border-color:rgba(255,107,94,.6); color:#ff6b5e;
+    animation:cbrk .45s ease-in forwards;
+  }
+  @keyframes cbrk {
+    0%   { transform:translate(0,0) rotate(0); }
+    18%  { transform:translate(-5px,0) rotate(-5deg); }
+    36%  { transform:translate(5px,0) rotate(5deg); }
+    54%  { transform:translate(-4px,1px) rotate(-4deg); }
+    100% { transform:translate(2px,28px) rotate(10deg); opacity:0; }
+  }
+
+  #banner {
+    position:absolute; left:0; right:0; top:40%; text-align:center;
+    font-size:17px; font-weight:800; color:#35e0c8; opacity:0; pointer-events:none;
+    text-shadow:0 2px 14px rgba(0,0,0,.75);
+  }
+  #banner.show { animation:bshow .9s ease-out; }
+  @keyframes bshow {
+    0%{opacity:0;transform:scale(.8)} 20%{opacity:1;transform:scale(1.05)}
+    70%{opacity:1;transform:scale(1)} 100%{opacity:0;transform:scale(1)}
+  }
+
+  #hint {
+    flex:0 0 26px; height:26px; line-height:26px;
+    font-size:11.5px; color:#67748a; text-align:center; padding:0 10px;
+  }
+
+  #toast {
+    position:fixed; left:50%; bottom:calc(14px + env(safe-area-inset-bottom));
+    transform:translateX(-50%); z-index:15;
+    max-width:92vw; padding:9px 14px; border-radius:10px;
+    background:rgba(27,34,49,.96); border:1px solid #2b3546;
+    font-size:12px; color:#c9d6e8; text-align:center;
+    opacity:0; pointer-events:none; transition:opacity .25s;
+  }
+  #toast.on { opacity:1; }
+
+  /* 오버레이 공통 */
+  .ov {
+    position:fixed; inset:0; z-index:20; display:none;
+    background:rgba(8,10,16,.88);
+    -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+    /* 좌우 8px — 320px 폭 기기에서도 300×250 광고가 눌리지 않게 304px를 확보한다 */
+    padding:14px 8px calc(14px + env(safe-area-inset-bottom));
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+  }
+  .ov.show { display:flex; }
+  .card { margin:auto; width:100%; max-width:340px; text-align:center; }
+
+  /* 일시정지 */
+  #ovPause .card { font-size:15px; color:#9fb0c6; font-weight:700; }
+  #ovPause .card b { display:block; font-size:22px; color:#e6edf7; margin-bottom:8px; }
+
+  /* 설명 */
+  #ovTut h2 { font-size:19px; font-weight:800; line-height:1.45; margin-bottom:6px; }
+  #ovTut h2 em { color:#35e0c8; font-style:normal; }
+  #ovTut p { font-size:12.5px; color:#8494ab; line-height:1.6; }
+  /* overflow:hidden 필수 — 데모 타일이 날아가면서 밖으로 나가면 오버레이가 가로로 스크롤된다 */
+  #demo { position:relative; height:78px; margin:14px auto 4px; width:252px; max-width:100%; overflow:hidden; }
+  .dt {
+    position:absolute; top:16px; width:44px; height:44px; border-radius:10px;
+    background:#232b3b; border:1px solid rgba(255,255,255,.10);
+    color:#e6edf7; font-size:20px; line-height:42px; text-align:center;
+  }
+  .dt.a { left:10px;  animation:dfly  2.6s infinite; }
+  .dt.b { left:74px;  animation:dfly2 2.6s infinite; }
+  .dt.c { left:138px; animation:dfly  2.6s infinite .18s; }
+  .dt.d { left:202px; animation:dfly2 2.6s infinite .34s; }
+  @keyframes dfly  { 0%,24%{transform:translateX(0);opacity:1} 44%,60%{transform:translateX(160px);opacity:0} 61%{transform:translateX(0);opacity:0} 72%,100%{transform:translateX(0);opacity:1} }
+  @keyframes dfly2 { 0%,24%{transform:translateY(0);opacity:1} 44%,60%{transform:translateY(-96px);opacity:0} 61%{transform:translateY(0);opacity:0} 72%,100%{transform:translateY(0);opacity:1} }
+  #finger {
+    position:absolute; left:18px; top:38px; width:28px; height:28px; border-radius:99px;
+    background:rgba(53,224,200,.28); border:2px solid #35e0c8;
+    animation:dtap 2.6s infinite;
+  }
+  @keyframes dtap { 0%{transform:scale(1.5);opacity:0} 14%{transform:scale(1);opacity:1} 30%{transform:scale(.82);opacity:1} 44%,100%{opacity:0} }
+
+  /* 종료 화면 */
+  #ovOver h2 { font-size:22px; font-weight:800; }
+  #ovOver h2.clr { color:#35e0c8; text-shadow:0 0 22px rgba(53,224,200,.5); }
+  #rank { font-size:12.5px; color:#8494ab; margin-top:3px; }
+  #finalScore { font-size:34px; font-weight:800; margin:6px 0 2px; font-variant-numeric:tabular-nums; }
+  #lines { font-size:12.5px; line-height:1.75; color:#9fb0c6; margin:6px 0 2px; }
+  #lines .hi { color:#35e0c8; font-weight:800; }
+  #lines .lo { color:#ffbe4d; font-weight:800; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:10px 0 4px; }
+  .stats div {
+    background:#141924; border-radius:10px; height:44px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .stats span { font-size:9.5px; color:#6f7d94; }
+  .stats b { font-size:18px; font-weight:800; font-variant-numeric:tabular-nums; }
+  #badges { display:flex; gap:8px; justify-content:center; margin:8px 0 2px; flex-wrap:wrap; }
+  .badge {
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    width:66px; padding:5px 0; border-radius:10px;
+    background:rgba(53,224,200,.10); border:1px solid rgba(53,224,200,.42);
+  }
+  .badge i { font-style:normal; font-size:18px; }
+  .badge u { text-decoration:none; font-size:9.5px; color:#35e0c8; font-weight:800; margin-top:1px; }
+  .badge s { text-decoration:none; font-size:8.5px; color:#6f7d94; }
+
+  #btnRetry {
+    width:100%; height:56px; font-size:18px; font-weight:800; border-radius:14px;
+    background:linear-gradient(135deg,#2bd3bd,#38a8ff); color:#05231f;
+  }
+
+  /* 가로로 넓고 낮은 화면: 결과 + 버튼은 왼쪽, 300×250 광고는 오른쪽.
+     세로로 쌓으면 광고 250px + 버튼 56px 때문에 "다시 하기"가 화면 밖으로 밀린다. */
+  body.ovwide #ovOver .card {
+    max-width:660px;
+    display:grid; gap:6px 16px;
+    grid-template-columns:minmax(0,1fr) 300px;
+    grid-template-areas:"res ad" "foot ad";
+    align-items:start;
+  }
+  body.ovwide #ovOver .res  { grid-area:res; }
+  body.ovwide #ovOver .foot { grid-area:foot; align-self:end; }
+  #ovTut .go, #ovPause .go {
+    margin-top:16px; width:100%; height:50px; font-size:16px; font-weight:800; border-radius:13px;
+    background:linear-gradient(135deg,#2bd3bd,#38a8ff); color:#05231f;
+  }
+  #totalLine { font-size:10.5px; color:#5f6b80; margin-top:9px; }
+
+  /* 낮은 화면(가로 모드 등) */
+  body.low #hint { display:none; }
+  body.low #hud { flex:0 0 32px; height:32px; }
+  body.low #stgBest { display:none; }
+  /* 넓고 낮은 화면: 2단 가로 배치 */
+  body.wide #app { flex-direction:row; align-items:center; gap:12px; padding:8px; padding-bottom:calc(8px + env(safe-area-inset-bottom)); }
+  body.wide #left { width:320px; flex:0 0 320px; justify-content:center; height:100%; gap:10px; }
+  body.wide #mid { flex:1 1 auto; height:100%; }
+  /* 세로 여유가 적은 기기: 종료 화면 압축 */
+  body.tight .stats { grid-template-columns:repeat(4,1fr); gap:4px; }
+  body.tight .stats div { height:28px; }
+  body.tight .stats b { font-size:13px; }
+  body.tight .stats span { font-size:8.5px; }
+  body.tight #badges, body.tight #totalLine { display:none; }
+  body.tight #finalScore { font-size:30px; }
+
+  /* 종료 화면 광고가 실패하면 2단 배치의 오른쪽 300px 열을 통째로 접는다 */
+  body.ovwide.adfail #ovOver .card {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"res" "foot";
+  }
+
+  /* 모션 최소화 설정 존중 — JS 연출뿐 아니라 CSS 애니메이션도 함께 꺼야 의미가 있다 */
+  @media (prefers-reduced-motion: reduce) {
+    #tnum, #combo.pulse, #combo.brk, #banner.show,
+    .dt.a, .dt.b, .dt.c, .dt.d, #finger {
+      animation:none !important;
+    }
+    #hTime.warn #tnum { opacity:1; }
+    #combo.brk { opacity:0; }
+    .dt { opacity:1 !important; transform:none !important; }
+    #finger { opacity:1; }
+    #banner.show { opacity:1; }
+    button:active { transform:none; }
+    * { transition-duration:0.01ms !important; }
+  }
+</style>
+<style id="kz-home-style">.kz-home{max-width:1100px;margin:0 auto;padding:10px 16px 0;display:flex;gap:10px;align-items:baseline;font-size:13px;line-height:1.4;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif}.kz-home a{color:inherit;opacity:.72;text-decoration:none;font-weight:700}.kz-home a:hover,.kz-home a:focus-visible{opacity:1;text-decoration:underline}.kz-home span{color:inherit;opacity:.42}</style>
+</head>
+<body>
+<div class="kz-home"><a href="/">🏠 ktoolzip 홈</a><span>무료 웹 도구 모음</span></div>
+
+<div id="app">
+
+  <div id="left">
+    
+    
+    
+
+    <div id="hud">
+      <div id="hTime"><div id="tbar"><i id="tfill"></i></div><span id="tnum">60</span></div>
+      <div id="hStage"><b id="stgNum">스테이지 1</b><span id="stgBest">최고 &ndash;</span></div>
+      <div id="hScore"><b id="scoreNum">0</b><span>점수</span></div>
+      <button id="btnSound" aria-label="소리 켜기/끄기">♪</button>
+      <button id="btnHelp" aria-label="설명 보기">?</button>
+    </div>
+  </div>
+
+  <div id="mid">
+    <div class="sp"></div>
+    <div id="stage">
+      <canvas id="cv"></canvas>
+      <div id="combo">×1</div>
+      <div id="banner"></div>
+    </div>
+    <div class="sp b"></div>
+  </div>
+
+  <div id="hint">화살표를 누르면 그 줄이 통째로 날아갑니다</div>
+</div>
+
+<div id="toast"></div>
+
+<!-- 일시정지 -->
+<div class="ov" id="ovPause"><div class="card">
+  <b>잠깐 멈춤</b>
+  화면을 탭하면 이어서 진행돼요
+</div></div>
+
+<!-- 설명 / 튜토리얼 -->
+<div class="ov" id="ovTut"><div class="card">
+  <h2>화살표를 누르면<br>그 줄의 타일이 <em>전부 함께</em> 날아갑니다.</h2>
+  <div id="demo">
+    <div class="dt a">▶</div><div class="dt b">▲</div><div class="dt c">▶</div><div class="dt d">▲</div>
+    <div id="finger"></div>
+  </div>
+  <p>날아간 타일도 각자 자기 방향으로 또 날려요.<br><b>단 한 번의 탭으로 판을 전부 비우면 퍼펙트!</b></p>
+  <button class="go" id="btnStart">시작하기</button>
+</div></div>
+
+<!-- 종료 화면 -->
+<div class="ov" id="ovOver"><div class="card">
+  <div class="res">
+    <h2 id="overTitle">시간 종료</h2>
+    <div id="rank">연습 중</div>
+    <div id="finalScore">0</div>
+    <div id="lines"></div>
+    <div class="stats">
+      <div><span>도달 스테이지</span><b id="stReach">1</b></div>
+      <div><span>최고 콤보</span><b id="stCombo">×1</b></div>
+      <div><span>최대 원샷</span><b id="stShot">0</b></div>
+      <div><span>오늘 최고점</span><b id="stToday">0</b></div>
+    </div>
+    <div id="badges"></div>
+  </div>
+
+  
+  
+  
+
+  <div class="foot">
+    <button id="btnRetry">다시 하기 ↻</button>
+    <div id="totalLine"></div>
+  </div>
+</div></div>
+
+<script>
+'use strict';
+(function () {
+
+/* =========================================================
+   0. 설정 — 튜닝은 여기만 고친다
+   ========================================================= */
+var CFG = {
+  
+  AD_TOP: '',   /* 상단 배너 320×50  */
+  AD_END: '',   /* 종료 화면 300×250 */
+  /* ▲▲▲ 여기까지 ▲▲▲ */
+
+  W: 6, H: 6, N: 36,
+  TIME_START: 60, TIME_CAP: 60,
+  MAX_STAGE: 20,
+  GEN_TRIES: 60,
+  GEN_MS: 25,
+  GROW_GUARD: 400,
+  RECENT_KEEP: 3,
+  WAVE_STEP: 90,      // 파동 단계별 출발 간격(ms)
+  FLY_MS: 260,        // 타일 1개가 날아가는 시간
+  TRANS_MS: 400       // 스테이지 전환
+};
+
+var DIFF = {
+  target: function (s) { var t = 5 + Math.round(s * 1.1); return t < 6 ? 6 : (t > 18 ? 18 : t); },
+  mutate: function (s) { var m = 2 + s; return m > 12 ? 12 : m; },
+  isBonus: function (s) { return s % 5 === 0 && s !== CFG.MAX_STAGE; },
+  gate: function (s, firstRun) {
+    if (s === 1)  return { minRoots: firstRun ? 4 : 3, maxRoots: 99, minDepth: 2, target: 6 };
+    if (s === 2)  return { minRoots: 3, maxRoots: 99, minDepth: 2, target: DIFF.target(s) };
+    if (s === CFG.MAX_STAGE) return { minRoots: 3, maxRoots: 99, minDepth: 5, target: 18 };
+    if (DIFF.isBonus(s))     return { minRoots: 5, maxRoots: 99, minDepth: 5, target: 18 };
+    if (s <= 5) return { minRoots: 2, maxRoots: 3, minDepth: 3, target: DIFF.target(s) };
+    if (s <= 9) return { minRoots: 1, maxRoots: 2, minDepth: 4, target: DIFF.target(s) };
+    return        { minRoots: 1, maxRoots: 1, minDepth: 4, target: DIFF.target(s) };
+  }
+};
+
+var COL = {
+  bg: '#0d1017', panel: '#141924', grid: 'rgba(255,255,255,0.045)',
+  tile: '#232b3b', tileEdge: 'rgba(255,255,255,0.10)',
+  arrow: '#e6edf7', accent: '#35e0c8', warn: '#ff6b5e'
+};
+
+var DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];          // 0=상 1=우 2=하 3=좌
+var ROT = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
+
+var DEV = (location.search.indexOf('dev=1') >= 0);
+var REDUCE = false;
+try { REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+/* =========================================================
+   1. 유틸
+   ========================================================= */
+function $(id) { return document.getElementById(id); }
+function ix(x, y) { return y * 6 + x; }
+function ri(n) { return (Math.random() * n) | 0; }
+function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+function comma(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+function todayStr() {
+  var d = new Date();
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+/* 사파리 프라이빗 모드처럼 "읽기는 되는데 쓰기만 막히는" 환경이 있다.
+   그때 localStorage 를 먼저 읽으면 방금 저장한 값 대신 옛날 값(또는 null)이 돌아온다.
+   그래서 이번 세션에서 쓴 값(mem)이 있으면 그걸 항상 우선한다. */
+function lsGet(k) {
+  if (mem[k] !== undefined) return mem[k];
+  try { return localStorage.getItem(k); } catch (e) { return null; }
+}
+function lsSet(k, v) { mem[k] = String(v); try { localStorage.setItem(k, v); } catch (e) {} }
+function lsNum(k) { var v = lsGet(k); var n = parseInt(v, 10); return isNaN(n) ? 0 : n; }
+var mem = {};   // localStorage 차단(사파리 프라이빗) 시 메모리 폴백
+
+/* =========================================================
+   2. 보드 / 솔버
+   board = Int8Array(36), -1 = 빈칸, 0..3 = 화살표 방향
+   adj[i] = 타일 i의 화살표 직선상에 놓인 모든 타일 (아무것도 막지 못함)
+   ========================================================= */
+function makeBoard() {
+  var b = new Int8Array(36), i;
+  for (i = 0; i < 36; i++) b[i] = -1;
+  return b;
+}
+function buildAdj(b) {
+  var adj = new Array(36), i, x, y, d, cx, cy, j, list;
+  for (i = 0; i < 36; i++) adj[i] = null;
+  for (y = 0; y < 6; y++) for (x = 0; x < 6; x++) {
+    i = ix(x, y);
+    if (b[i] < 0) continue;
+    d = b[i]; list = []; cx = x + DX[d]; cy = y + DY[d];
+    while (cx >= 0 && cx < 6 && cy >= 0 && cy < 6) {
+      j = ix(cx, cy);
+      if (b[j] >= 0) list.push(j);
+      cx += DX[d]; cy += DY[d];
+    }
+    adj[i] = list;
+  }
+  return adj;
+}
+
+/* _wave 는 재사용 버퍼 — reach() 직후에만 유효하다. 보관하려면 즉시 복사할 것. */
+var _wave = new Int8Array(36), _q = new Int32Array(36);
+function reach(adj, start) {
+  var i;
+  for (i = 0; i < 36; i++) _wave[i] = -1;
+  _wave[start] = 0; _q[0] = start;
+  var head = 0, tail = 1, count = 1, depth = 0, c, w, t, k;
+  while (head < tail) {
+    c = _q[head++]; w = _wave[c] + 1; t = adj[c];
+    for (i = 0; i < t.length; i++) {
+      k = t[i];
+      if (_wave[k] < 0) {
+        _wave[k] = w;
+        if (w > depth) depth = w;
+        count++; _q[tail++] = k;
+      }
+    }
+  }
+  return { count: count, depth: depth };
+}
+function tiles(b) { var o = [], i; for (i = 0; i < 36; i++) if (b[i] >= 0) o.push(i); return o; }
+
+/* 정답(한 번의 탭으로 전멸시키는) 타일 목록 */
+function findRoots(b, n) {
+  var adj = buildAdj(b), roots = [], i;
+  for (i = 0; i < 36; i++) {
+    if (b[i] < 0) continue;
+    if (reach(adj, i).count === n) roots.push(i);
+  }
+  return { roots: roots, adj: adj };
+}
+
+/* =========================================================
+   3. 절차적 생성 — 해답이 존재하도록 "자라나게" 한다
+   불변식: 새 타일은 항상 "씨앗에서 도달 가능한 타일 p의 사정권"에 놓이고,
+           기존 타일의 방향은 절대 바꾸지 않는다. 타일 추가는 간선을 늘리기만 하므로
+           귀납적으로 "씨앗 1탭 = 전체 제거"가 성립한다.
+   ========================================================= */
+function rayEmpty(b, i) {
+  var x = i % 6, y = (i / 6) | 0, d = b[i], out = [], cx = x + DX[d], cy = y + DY[d], j;
+  while (cx >= 0 && cx < 6 && cy >= 0 && cy < 6) {
+    j = ix(cx, cy);
+    if (b[j] < 0) out.push(j);
+    cx += DX[d]; cy += DY[d];
+  }
+  return out;
+}
+function dirsWithRoom(x, y) {   // 사정권이 0칸인 방향(모서리에서 바깥)을 배제
+  var o = [], d;
+  for (d = 0; d < 4; d++) {
+    var cx = x + DX[d], cy = y + DY[d];
+    if (cx >= 0 && cx < 6 && cy >= 0 && cy < 6) o.push(d);
+  }
+  return o;
+}
+/* 새 타일 방향은 자유지만, 부모와 같은 축이면 보드가 한 줄에 몰린다.
+   수직 방향을 조금 더 자주 골라 2차원으로 퍼지게 하고 연쇄 깊이도 깊어지게 한다. */
+function childDir(pd) {
+  if (Math.random() < 0.62) return (pd + (Math.random() < 0.5 ? 1 : 3)) & 3;
+  return ri(4);
+}
+function grow(target) {
+  var b = makeBoard(), placed = [], guard = 0, s, sx, sy, dd, p, free, c;
+  s = ri(36); sx = s % 6; sy = (s / 6) | 0;
+  dd = dirsWithRoom(sx, sy);
+  b[s] = dd[ri(dd.length)];
+  placed.push(s);
+  while (placed.length < target && guard++ < CFG.GROW_GUARD) {
+    p = placed[ri(placed.length)];
+    free = rayEmpty(b, p);
+    if (!free.length) continue;          // 부모 재선택 — 기존 방향은 절대 안 건드린다
+    c = free[ri(free.length)];
+    b[c] = childDir(b[p]);               // 부모→자식 간선은 이미 확정이므로 자식 방향은 자유
+    placed.push(c);
+  }
+  return { b: b, n: placed.length };
+}
+/* 변형: 다양성 확보. 해답이 사라지면 즉시 되돌린다 */
+function mutate(b, n, times) {
+  var cs = tiles(b), t, c, old, nd;
+  for (t = 0; t < times; t++) {
+    c = cs[ri(cs.length)];
+    old = b[c]; nd = ri(4);
+    if (nd === old) continue;
+    b[c] = nd;
+    if (findRoots(b, n).roots.length === 0) b[c] = old;
+  }
+}
+/* 정답 개수를 목표 구간으로 끌어당기는 언덕오르기 */
+function tuneRoots(b, n, g, budget) {
+  var cur = findRoots(b, n), t, cs, c, old, nd, next, rc, better;
+  for (t = 0; t < budget; t++) {
+    rc = cur.roots.length;
+    if (rc >= g.minRoots && rc <= g.maxRoots) break;
+    cs = tiles(b);
+    c = cs[ri(cs.length)];
+    old = b[c]; nd = ri(4);
+    if (nd === old) continue;
+    b[c] = nd;
+    next = findRoots(b, n);
+    if (next.roots.length === 0) better = false;
+    else if (rc > g.maxRoots) better = next.roots.length < rc;
+    else better = next.roots.length > rc;
+    if (better) cur = next; else b[c] = old;
+  }
+  return cur;
+}
+
+var recent = [];
+function fingerprint(b) { var s = '', i; for (i = 0; i < 36; i++) s += (b[i] < 0 ? '.' : String(b[i])); return s; }
+function inRecent(s) { var i; for (i = 0; i < recent.length; i++) if (recent[i] === s) return true; return false; }
+function gateScore(rc, depth, n, g) {
+  var over = rc > g.maxRoots ? (rc - g.maxRoots) : 0;
+  var under = rc < g.minRoots ? (g.minRoots - rc) : 0;
+  var dlack = depth < g.minDepth ? (g.minDepth - depth) : 0;
+  return -(over * 12) - (under * 12) - (dlack * 20) + depth * 3 + n;
+}
+function pack(b, fr, n, depth, stage, print) {
+  recent.push(print);
+  if (recent.length > CFG.RECENT_KEEP) recent.shift();
+  return {
+    board: b, adj: fr.adj, n: n, roots: fr.roots, depth: depth,
+    stage: stage, bonus: DIFF.isBonus(stage)
+  };
+}
+function maxDepth(fr) {
+  var d = 0, i, r;
+  for (i = 0; i < fr.roots.length; i++) { r = reach(fr.adj, fr.roots[i]).depth; if (r > d) d = r; }
+  return d;
+}
+function genStage(stage, firstRun) {
+  var g = DIFF.gate(stage, firstRun);
+  var mut = DIFF.mutate(stage);
+  var best = null, bestScore = -1e9, t0 = nowMs();
+  var a, gr, fr, depth, print, sc;
+  for (a = 0; a < CFG.GEN_TRIES; a++) {
+    if ((a & 7) === 7 && nowMs() - t0 > CFG.GEN_MS) break;      // 프레임 드랍 방지
+    gr = grow(g.target);
+    if (gr.n < g.target - 2 || gr.n < 6) continue;
+    mutate(gr.b, gr.n, mut);
+    fr = tuneRoots(gr.b, gr.n, g, 24);
+    if (!fr.roots.length) continue;                            // 이론상 불가. 방어.
+    depth = maxDepth(fr);
+    print = fingerprint(gr.b);
+    if (inRecent(print)) continue;                             // 직전 판 반복 방지
+    if (fr.roots.length >= g.minRoots && fr.roots.length <= g.maxRoots && depth >= g.minDepth)
+      return pack(gr.b, fr, gr.n, depth, stage, print);
+    sc = gateScore(fr.roots.length, depth, gr.n, g);
+    if (sc > bestScore) { bestScore = sc; best = { b: gr.b, fr: fr, n: gr.n, d: depth, p: print }; }
+  }
+  if (best) return pack(best.b, best.fr, best.n, best.d, stage, best.p);
+  /* 여기에 오는 것은 이론상 불가능하지만, 최후의 보루로 조건 없이 자라기만 시킨다 */
+  var f;
+  do { gr = grow(8); f = findRoots(gr.b, gr.n); } while (!f.roots.length);
+  return pack(gr.b, f, gr.n, maxDepth(f), stage, fingerprint(gr.b));
+}
+
+/* =========================================================
+   4. 상태 머신
+   ========================================================= */
+var ST = { BOOT: 0, READY: 1, SELECT: 2, CHAIN: 3, TRANS: 4, PAUSED: 5, OVER: 6 };
+var state = ST.BOOT, pausedFrom = ST.READY;
+var timerIds = [], uiIds = [];
+/* later() = 게임 흐름 타이머. 상태가 바뀌면 전부 취소된다(종료 후 다음 판이 그려지는 사고 차단). */
+function later(fn, ms) { var id = setTimeout(fn, ms); timerIds.push(id); return id; }
+/* uiLater() = 연출 정리용 타이머. 상태 전이와 무관하게 반드시 끝까지 실행돼야 하는 것들. */
+function uiLater(fn, ms) { var id = setTimeout(fn, ms); uiIds.push(id); return id; }
+function clearTimers() { var i; for (i = 0; i < timerIds.length; i++) clearTimeout(timerIds[i]); timerIds.length = 0; }
+function clearUiTimers() { var i; for (i = 0; i < uiIds.length; i++) clearTimeout(uiIds[i]); uiIds.length = 0; }
+function setState(s) { clearTimers(); state = s; }
+
+/* 게임 상태 */
+var board = null, adjCache = null, remaining = 0, stageTiles = 0;
+var stageNo = 0, tapsThisStage = 0, bonusStage = false;
+var score = 0, shownScore = 0, timeLeft = CFG.TIME_START;
+var streak = 0, streakPeak = 0, maxStreak = 0, maxOneShot = 0, perfectCount = 0, stageCount = 0, removedTotal = 0;
+var overEntered = false, comboBreakShown = false, newRecordShown = false;
+var chain = null, floatT = null, flashT = 0;
+var selected = -1, pressIdx = -1, activePid = null, inputLockUntil = 0;
+var rafId = 0, lastNow = 0, lastTickSec = -1, lastRetry = 0;
+var S = 300, cell = 50, ctx = null, cv = null;
+
+/* 기록 */
+var best = 0, bestStage = 0, bestShot = 0, todayScore = 0, totalRemoved = 0, badgeCnt = [0, 0, 0];
+var firstRun = true;
+
+/* =========================================================
+   5. 오디오 (WebAudio 합성 — 외부 파일 0)
+   ========================================================= */
+var actx = null, muted = (lsGet('chainshot_sound') === '0');
+function ensureAudio() {
+  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } }
+  if (actx && actx.state !== 'running' && actx.resume) { try { actx.resume(); } catch (e) {} }
+}
+function beep(freq, dur, type, vol, delay) {
+  if (muted || !actx) return;
+  try {
+    var t = actx.currentTime + (delay || 0);
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.05, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  } catch (e) {}
+}
+function sfxShot(delay) {                       // 발사 "슈욱"
+  if (muted || !actx) return;
+  try {
+    var t = actx.currentTime + (delay || 0);
+    var o = actx.createOscillator(), g = actx.createGain(), f = actx.createBiquadFilter();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(900, t);
+    o.frequency.exponentialRampToValueAtTime(180, t + 0.18);
+    f.type = 'lowpass'; f.frequency.value = 2200;
+    g.gain.setValueAtTime(0.09, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+    o.connect(f); f.connect(g); g.connect(actx.destination);
+    o.start(t); o.stop(t + 0.23);
+  } catch (e) {}
+}
+function sfxPerfect() { beep(660, .09, 'sine', .06); beep(880, .09, 'sine', .06, .06); beep(1320, .13, 'sine', .06, .12); }
+function sfxBreak() { beep(330, .14, 'square', .045); beep(220, .18, 'square', .045, .1); }
+function sfxRecord() { [523, 659, 784, 1047].forEach(function (f, i) { beep(f, .14, 'triangle', .055, i * .09); }); }
+function sfxTick() { beep(1200, .04, 'square', .028); }
+function sfxClear() { [523, 659, 784, 1047, 1319, 1568].forEach(function (f, i) { beep(f, .17, 'triangle', .06, i * .1); }); }
+function vibe(p) {
+  if (REDUCE) return;
+  try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {}
+}
+
+/* =========================================================
+   6. 레이아웃 / 렌더
+   ========================================================= */
+var adTopVisible = true;
+function safeBottom() {
+  try {
+    var v = getComputedStyle(document.getElementById('app')).paddingBottom;
+    return parseFloat(v) || 0;
+  } catch (e) { return 0; }
+}
+function layout() {
+  /* 크기는 반드시 레이아웃 뷰포트(innerWidth/Height)로 잰다.
+     visualViewport 는 핀치 줌 때 같이 줄어들어서, 확대하면 보드가 오히려 작아지고
+     태블릿이 저높이 2단 레이아웃으로 뒤집히는 일이 생긴다.
+     visualViewport 의 resize 는 "다시 재보라"는 신호로만 쓴다(주소창 접힘 대응). */
+  var vw = window.innerWidth, vh = window.innerHeight;
+  var low = vh < 430;
+  var wide = low && vw >= 560;
+  document.body.classList.toggle('low', low);
+  document.body.classList.toggle('wide', wide);
+  /* 종료 화면 압축/2단 여부도 여기서 함께 정한다 — 오버레이가 떠 있는 중에 회전해도 따라온다 */
+  document.body.classList.toggle('tight', vh < 620);
+  document.body.classList.toggle('ovwide', vw >= 560 && vh < 620);
+
+  var adH = adTopVisible ? 50 : 0;
+  var hudH = low ? 32 : 44;
+  var hintH = low ? 0 : 26;
+  var s, midH = 0;
+  if (wide) {
+    /* wide 모드 #app 패딩: 위 8px + 아래 (8px + 안전영역). safeBottom()이 아래쪽 합을 준다. */
+    s = Math.min(vw - 320 - 32, vh - 8 - safeBottom());
+  } else {
+    midH = vh - adH - hudH - hintH - 18 - safeBottom();
+    s = Math.min(vw - 20, midH);
+  }
+  S = Math.round(clamp(s, 168, 372));
+  cell = S / 6;
+  /* 보드 위 여백(.sp 1.2 : 1 분배분)이 충분하면 콤보 배지를 보드 밖으로 빼서 타일을 가리지 않게 한다 */
+  document.body.classList.toggle('cmbout', !wide && (midH - S) * (1.2 / 2.2) >= 30);
+
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.style.width = S + 'px'; cv.style.height = S + 'px';
+  cv.width = Math.round(S * dpr); cv.height = Math.round(S * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  $('stage').style.width = S + 'px';
+  $('stage').style.height = S + 'px';
+  render(nowMs());
+}
+/* 디바운스에 rAF 를 쓰면 안 된다 — 탭이 숨겨진 동안에는 rAF 콜백이 아예 실행되지 않아서
+   그 사이에 회전/리사이즈가 일어나면 대기 플래그가 물린 채로 남고, 이후 레이아웃이
+   영영 갱신되지 않는다(실측 재현됨). 타이머는 숨겨져 있어도 돌아간다. */
+var layoutTimer = 0;
+function relayout() {
+  if (layoutTimer) clearTimeout(layoutTimer);
+  layoutTimer = setTimeout(function () { layoutTimer = 0; layout(); }, 60);
+}
+
+function cx(i) { return ((i % 6) + 0.5) * cell; }
+function cy(i) { return (((i / 6) | 0) + 0.5) * cell; }
+
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+function drawArrow(px, py, d, size, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(px, py); ctx.rotate(ROT[d]);
+  ctx.fillStyle = COL.arrow;
+  var s = size;
+  roundRect(-s * 0.42, -s * 0.09, s * 0.52, s * 0.18, s * 0.09);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(s * 0.46, 0);
+  ctx.lineTo(s * 0.02, -s * 0.30);
+  ctx.lineTo(s * 0.02, s * 0.30);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+function drawTile(px, py, d, alpha) {
+  var in3 = Math.max(2, cell * 0.06);
+  var w = cell - in3 * 2;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = COL.tile;
+  roundRect(px - w / 2, py - w / 2, w, w, cell * 0.22);
+  ctx.fill();
+  ctx.strokeStyle = COL.tileEdge; ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+  drawArrow(px, py, d, cell * 0.86, alpha);
+}
+
+function render(now) {
+  if (!ctx) return;
+  ctx.clearRect(0, 0, S, S);
+
+  /* 보드 판 */
+  ctx.fillStyle = COL.panel;
+  roundRect(0, 0, S, S, 14); ctx.fill();
+
+  /* 격자 */
+  ctx.strokeStyle = COL.grid; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (var g = 1; g < 6; g++) {
+    ctx.moveTo(Math.round(g * cell) + .5, 4); ctx.lineTo(Math.round(g * cell) + .5, S - 4);
+    ctx.moveTo(4, Math.round(g * cell) + .5); ctx.lineTo(S - 4, Math.round(g * cell) + .5);
+  }
+  ctx.stroke();
+
+  /* 선택 표시: 선택된 타일의 링 + 그 타일의 1차 직선만 (정답 집합은 절대 미리 보여주지 않는다) */
+  if (state === ST.SELECT && selected >= 0 && board && board[selected] >= 0) {
+    var d = board[selected], sx = cx(selected), sy = cy(selected);
+    var ex = sx + DX[d] * S, ey = sy + DY[d] * S;
+    ctx.save();
+    ctx.strokeStyle = COL.accent; ctx.globalAlpha = .55; ctx.lineWidth = 2;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath(); ctx.moveTo(sx + DX[d] * cell * .5, sy + DY[d] * cell * .5); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    var pulse = REDUCE ? 1 : (1 + Math.sin(now / 130) * 0.06);
+    var rw = (cell - Math.max(2, cell * .06) * 2) * 1.12 * pulse;
+    ctx.lineWidth = 2.5;
+    roundRect(sx - rw / 2, sy - rw / 2, rw, rw, cell * .26);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* 보드 위 타일 */
+  if (board) {
+    for (var i = 0; i < 36; i++) if (board[i] >= 0) drawTile(cx(i), cy(i), board[i], 1);
+  }
+
+  /* 날아가는 타일 (연쇄 연출) */
+  if (chain) {
+    var t = now - chain.t0, dist = S + cell, k, local, p, e, off, gh;
+    for (k = 0; k < chain.cells.length; k++) {
+      local = t - chain.waves[k] * chain.step;
+      var d2 = chain.dirs[k], bx = cx(chain.cells[k]), by = cy(chain.cells[k]);
+      if (local < 0) { drawTile(bx, by, d2, 1); continue; }
+      p = clamp(local / CFG.FLY_MS, 0, 1);
+      if (p >= 1) continue;
+      e = p * p;
+      off = e * dist;
+      for (gh = 3; gh >= 1; gh--) {
+        var go = off - gh * cell * 0.35;
+        if (go < 0) continue;
+        drawTile(bx + DX[d2] * go, by + DY[d2] * go, d2, [0, .28, .16, .08][gh]);
+      }
+      drawTile(bx + DX[d2] * off, by + DY[d2] * off, d2, 1);
+    }
+  }
+
+  /* 테두리 플래시 (퍼펙트 / 대폭발) */
+  if (flashT > now) {
+    var fa = (flashT - now) / 420;
+    ctx.save();
+    ctx.globalAlpha = clamp(Math.abs(Math.sin(fa * Math.PI * 2)) * 0.9, 0, 1);
+    ctx.strokeStyle = COL.accent; ctx.lineWidth = 3;
+    roundRect(1.5, 1.5, S - 3, S - 3, 13); ctx.stroke();
+    ctx.restore();
+  }
+
+  /* 연쇄 숫자 */
+  if (floatT) {
+    var ft = (now - floatT.t0) / 350;
+    if (ft >= 1) floatT = null;
+    else {
+      var sc2 = 1 + ft * 0.35;
+      ctx.save();
+      ctx.globalAlpha = 1 - ft * ft;
+      ctx.translate(S / 2, S / 2); ctx.scale(sc2, sc2);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = COL.accent;
+      ctx.font = '800 ' + Math.round(S * 0.11) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 12;
+      ctx.fillText(floatT.text, 0, 0);
+      ctx.restore();
+    }
+  }
+}
+
+/* =========================================================
+   7. HUD
+   ========================================================= */
+/* 매 프레임 호출되므로 값이 실제로 바뀐 것만 DOM에 쓴다 (저사양 기기 레이아웃 스래싱 방지) */
+var hudCache = { sec: -1, bar: -1, warn: null, stg: '', bst: '', scr: '', cmb: '' };
+function updateHud() {
+  var sec = Math.max(0, Math.ceil(timeLeft));
+  if (sec !== hudCache.sec) { hudCache.sec = sec; $('tnum').textContent = sec; }
+  var bar = Math.round(clamp(timeLeft / CFG.TIME_CAP, 0, 1) * 200);
+  if (bar !== hudCache.bar) { hudCache.bar = bar; $('tfill').style.width = (bar / 2) + '%'; }
+  var warn = timeLeft <= 10;
+  if (warn !== hudCache.warn) { hudCache.warn = warn; $('hTime').classList.toggle('warn', warn); }
+
+  var stg = '스테이지 ' + Math.max(1, stageNo);
+  if (stg !== hudCache.stg) { hudCache.stg = stg; $('stgNum').textContent = stg; }
+  var bst = bestStage > 0 ? ('최고 ' + bestStage) : '최고 –';
+  if (bst !== hudCache.bst) { hudCache.bst = bst; $('stgBest').textContent = bst; }
+  var scr = comma(Math.round(shownScore));
+  if (scr !== hudCache.scr) { hudCache.scr = scr; $('scoreNum').textContent = scr; }
+
+  var c = $('combo');
+  var cmb = streak >= 1 ? ('×' + multOf(streak)) : '';
+  if (cmb !== hudCache.cmb) {
+    hudCache.cmb = cmb;
+    if (cmb) { c.textContent = cmb; c.classList.add('on'); }
+    else if (!c.classList.contains('brk')) { c.classList.remove('on'); }
+  }
+}
+var MULT = [1, 1.5, 2, 2.5, 3];
+function multOf(k) { return MULT[Math.min(k, 4)]; }
+
+function showBanner(txt) {
+  var b = $('banner');
+  b.textContent = txt;
+  b.classList.remove('show');
+  void b.offsetWidth;
+  b.classList.add('show');
+  /* 모션 최소화 모드에서는 CSS 애니메이션이 꺼져 있어 스스로 사라지지 않으므로 직접 걷어낸다 */
+  uiLater(function () { b.classList.remove('show'); }, 950);
+}
+function toast(txt) {
+  var t = $('toast');
+  t.textContent = txt; t.classList.add('on');
+  uiLater(function () { t.classList.remove('on'); }, 1800);
+}
+
+/* =========================================================
+   8. 탭 해결 — 로직 확정이 먼저, 애니메이션은 그 뒤
+   ========================================================= */
+function resolveTap(i) {
+  var r = reach(adjCache, i);
+  var cells = [], waves = [], dirs = [], k;
+  for (k = 0; k < 36; k++) {
+    if (_wave[k] >= 0) { cells.push(k); waves.push(_wave[k]); dirs.push(board[k]); }
+  }
+  for (k = 0; k < cells.length; k++) board[cells[k]] = -1;
+  remaining -= r.count;
+  adjCache = buildAdj(board);
+  return { cells: cells, waves: waves, dirs: dirs, count: r.count, depth: r.depth };
+}
+
+function fire(i) {
+  var before = remaining;
+  tapsThisStage++;
+  var snap = resolveTap(i);
+
+  removedTotal += snap.count;
+  if (snap.count > maxOneShot) maxOneShot = snap.count;
+
+  var mult = multOf(streak);
+  score += Math.round(snap.count * 10 * mult);
+
+  if (snap.count >= 15) {
+    floatT = { text: '대폭발 ' + snap.count + '!', t0: nowMs() };
+    flashT = nowMs() + 420;
+  } else if (snap.count >= 2) {
+    floatT = { text: '+' + snap.count + ' 연쇄', t0: nowMs() };
+  }
+
+  var step = REDUCE ? 30 : CFG.WAVE_STEP;
+  chain = { cells: snap.cells, waves: snap.waves, dirs: snap.dirs, t0: nowMs(), step: step };
+  var total = snap.depth * step + CFG.FLY_MS + 60;
+
+  ensureAudio();
+  for (var w = 0; w <= Math.min(snap.depth, 3); w++) sfxShot(w * step / 1000);
+
+  setState(ST.CHAIN);
+  var cleared = (before - snap.count) === 0;
+  later(function () { chain = null; onChainDone(cleared); }, total);
+}
+
+function onChainDone(cleared) {
+  chain = null;
+  if (!cleared) {
+    setState(ST.READY);
+    inputLockUntil = nowMs() + 80;
+    return;
+  }
+  stageCount++;
+  var perfect = (tapsThisStage === 1);
+  var mult = multOf(streak);
+
+  if (perfect) {
+    perfectCount++;
+    var bonus = Math.round((stageTiles * 20 + stageNo * 30) * mult * (bonusStage ? 1.5 : 1));
+    score += bonus;
+    streak++;
+    if (streak > streakPeak) streakPeak = streak;
+    if (multOf(streak) > maxStreak) maxStreak = multOf(streak);
+    timeLeft = Math.min(timeLeft + Math.max(2, 7 - Math.floor(stageNo / 3)), CFG.TIME_CAP);
+    var c = $('combo');
+    c.classList.remove('brk'); c.classList.add('on');
+    c.textContent = '×' + multOf(streak);
+    if (!REDUCE) { c.classList.remove('pulse'); void c.offsetWidth; c.classList.add('pulse'); }
+    flashT = nowMs() + 420;
+    vibe(10);
+    sfxPerfect();
+  } else {
+    if (streak > 0) breakCombo();
+    streak = 0;
+    timeLeft = Math.min(timeLeft + 1, CFG.TIME_CAP);
+  }
+
+  if (!newRecordShown && best > 0 && score > best) {
+    newRecordShown = true;
+    showBanner('신기록!');
+    sfxRecord();
+  }
+
+  setState(ST.TRANS);
+  later(afterTrans, CFG.TRANS_MS);
+}
+
+function afterTrans() {
+  if (stageNo >= CFG.MAX_STAGE) { sfxClear(); enterOver('clear'); return; }
+  if (timeLeft <= 0) { enterOver('time'); return; }
+  newStage();
+}
+
+function breakCombo() {
+  var c = $('combo');
+  c.classList.remove('pulse');
+  c.classList.add('on');
+  if (!REDUCE) { c.classList.remove('brk'); void c.offsetWidth; c.classList.add('brk'); }
+  else { c.classList.remove('on'); }
+  sfxBreak();
+  vibe([25, 40, 25]);
+  uiLater(function () { c.classList.remove('brk'); c.classList.remove('on'); }, 500);
+  if (!comboBreakShown) {
+    comboBreakShown = true;
+    toast('괜찮아요 — 남은 타일을 계속 눌러 비우면 다음 판으로 갑니다.');
+  }
+}
+
+/* =========================================================
+   9. 스테이지 / 런
+   ========================================================= */
+function newStage() {
+  stageNo++;
+  var st = genStage(stageNo, firstRun);
+  board = st.board; adjCache = st.adj;
+  remaining = st.n; stageTiles = st.n;
+  bonusStage = st.bonus;
+  tapsThisStage = 0;
+  selected = -1; pressIdx = -1;
+  if (stageNo > bestStage) { /* 표시는 종료 화면에서 갱신 */ }
+  setState(ST.READY);
+  inputLockUntil = nowMs() + 80;
+  if (bonusStage) showBanner('보너스 — 시원하게 날려버리세요!');
+  updateHud();
+  if (DEV) console.log('stage', stageNo, 'tiles', st.n, 'roots', st.roots.length, 'depth', st.depth);
+}
+
+function newRun() {
+  clearTimers(); clearUiTimers();
+  score = 0; shownScore = 0; timeLeft = CFG.TIME_START;
+  stageNo = 0; streak = 0; streakPeak = 0; maxStreak = 0; maxOneShot = 0;
+  perfectCount = 0; stageCount = 0; removedTotal = 0;
+  overEntered = false; comboBreakShown = false; newRecordShown = false;
+  chain = null; floatT = null; flashT = 0;
+  lastTickSec = -1;
+  activePid = null;
+  recent.length = 0;
+  $('combo').className = '';
+  $('toast').classList.remove('on');
+  newStage();
+  startRaf();
+}
+
+/* =========================================================
+   10. 종료 화면
+   ========================================================= */
+function rankOf(s) {
+  if (s < 1500) return '연습 중';
+  if (s < 3500) return '한 방 견습';
+  if (s < 6500) return '연쇄 술사';
+  if (s < 10000) return '체인 마스터';
+  return '원샷 전설';
+}
+function enterOver(reason) {
+  if (overEntered) return;
+  overEntered = true;
+  setState(ST.OVER);
+  clearUiTimers();
+  selected = -1; pressIdx = -1; activePid = null;
+  /* 연출 잔상이 오버레이 뒤에 얼어붙지 않도록 깨끗한 마지막 한 프레임을 그리고 루프를 멈춘다 */
+  chain = null; floatT = null; flashT = 0;
+  render(nowMs());
+  stopRaf();
+  $('combo').className = '';
+  $('toast').classList.remove('on');
+
+  if (reason === 'clear') score += 3000 + Math.round(timeLeft * 20);
+  shownScore = score;
+
+  var reached = Math.max(1, stageNo);
+  var prevBest = best;
+  var isRecord = score > best;
+  if (isRecord) { best = score; lsSet('chainshot_best', best); }
+  if (reached > bestStage) { bestStage = reached; lsSet('chainshot_beststage', bestStage); }
+  if (maxOneShot > bestShot) { bestShot = maxOneShot; lsSet('chainshot_oneshot', bestShot); }
+
+  /* 오늘 최고점 (자정이 지나면 리셋) */
+  var tRec = lsGet('chainshot_today'), td = todayStr(), tv = 0;
+  if (tRec && tRec.indexOf('|') > 0 && tRec.split('|')[0] === td) tv = parseInt(tRec.split('|')[1], 10) || 0;
+  if (score > tv) { tv = score; lsSet('chainshot_today', td + '|' + tv); }
+  todayScore = tv;
+
+  totalRemoved += removedTotal;
+  lsSet('chainshot_total', totalRemoved);
+
+  /* 뱃지 */
+  var got = [];
+  if (reached >= 8 && stageCount > 0 && perfectCount === stageCount) got.push(0);
+  if (maxOneShot >= 15) got.push(1);
+  if (streakPeak >= 6) got.push(2);
+  var BADGE = [
+    { i: '💎', n: '무결점' },
+    { i: '💥', n: '대폭발' },
+    { i: '🔗', n: '연쇄왕' }
+  ];
+  var bh = '', gi;
+  for (gi = 0; gi < got.length; gi++) {
+    badgeCnt[got[gi]]++;
+    bh += '<div class="badge"><i>' + BADGE[got[gi]].i + '</i><u>' + BADGE[got[gi]].n + '</u><s>' + badgeCnt[got[gi]] + '회째</s></div>';
+  }
+  lsSet('chainshot_badges', badgeCnt.join('|'));
+  $('badges').innerHTML = bh;
+
+  /* 화면 채우기 */
+  $('overTitle').textContent = reason === 'clear' ? '전판 클리어!' : '시간 종료';
+  $('overTitle').classList.toggle('clr', reason === 'clear');
+  $('rank').textContent = reason === 'clear' ? '판을 정복했다' : rankOf(score);
+  $('finalScore').textContent = comma(score);
+
+  var l1;
+  if (prevBest <= 0) l1 = '<span class="hi">첫 기록</span>을 세웠어요';
+  else if (isRecord) l1 = '<span class="hi">신기록!</span> 이전 최고보다 +' + comma(score - prevBest) + '점';
+  else l1 = '최고 기록까지 <span class="lo">-' + comma(best - score) + '</span>점';
+  var missed = stageCount - perfectCount;
+  var l2 = '퍼펙트 <b>' + perfectCount + ' / ' + stageCount + '</b>' +
+    (stageCount === 0 ? ' — 한 판도 못 끝냈어요' : (missed > 0 ? ' — ' + missed + '번 놓침' : ' — 전부 한 방!'));
+
+  var l3;
+  if (reason === 'clear') {
+    l3 = '스테이지 ' + CFG.MAX_STAGE + '을 전부 클리어했어요';
+  } else if (bestStage >= CFG.MAX_STAGE) {
+    /* 이미 전판을 깨본 사람에게는 스테이지가 아니라 점수가 목표가 된다 */
+    l3 = '다음 목표: <span class="hi">' + comma(best) + '점 넘기</span>';
+  } else {
+    l3 = '다음 목표: <span class="hi">스테이지 ' + Math.min(CFG.MAX_STAGE, Math.max(reached, bestStage) + 1) + '</span>';
+  }
+  $('lines').innerHTML = l1 + '<br>' + l2 + '<br>' + l3;
+
+  $('stReach').textContent = reached;
+  $('stCombo').textContent = '×' + (maxStreak || 1);
+  $('stShot').textContent = maxOneShot;
+  $('stToday').textContent = comma(todayScore);
+  $('totalLine').textContent = '지금까지 날린 타일 ' + comma(totalRemoved) + '개';
+
+  $('ovOver').classList.add('show');
+  /* 오버레이가 화면에 붙은 뒤에 광고를 삽입한다. rAF는 탭이 숨겨지면 아예 안 돌기 때문에
+     타이머를 쓴다 — 그래야 다시 돌아왔을 때 광고 자리가 비어 있지 않다. */
+  uiLater(loadEndAd, 60);
+
+  if (isRecord && !newRecordShown) sfxRecord();
+  if (DEV) console.log('run end:', reason, 'score', score, 'stage', reached);
+}
+
+function restart() {
+  if (state !== ST.OVER) return;
+  var t = nowMs();
+  if (t - lastRetry < 500) return;          // 연타 방지
+  lastRetry = t;
+  $('ovOver').classList.remove('show');
+  resetEndAd();
+  newRun();
+  updateHud();
+}
+
+/* =========================================================
+   11. 입력
+   ========================================================= */
+function nearestTile(px, py) {
+  if (!board) return -1;
+  var bestI = -1, bestD = 1e9, i, dx, dy, d;
+  for (i = 0; i < 36; i++) {
+    if (board[i] < 0) continue;
+    dx = px - cx(i); dy = py - cy(i);
+    d = dx * dx + dy * dy;
+    if (d < bestD) { bestD = d; bestI = i; }
+  }
+  var lim = cell * 0.7;
+  return (bestI >= 0 && bestD <= lim * lim) ? bestI : -1;
+}
+function toBoard(ev) {
+  var r = cv.getBoundingClientRect();   // 광고 리플로우/주소창 접힘 대비 — 절대 캐시하지 않는다
+  return { x: (ev.clientX - r.left) * (S / r.width), y: (ev.clientY - r.top) * (S / r.height) };
+}
+function onDown(ev) {
+  if (ev.button > 0) return;                      // 데스크톱 오른쪽/가운데 버튼은 발사가 아니다
+  if (state !== ST.READY) return;
+  if (nowMs() < inputLockUntil) return;
+  if (activePid !== null) return;                 // 멀티터치: 첫 손가락만 추적
+  activePid = ev.pointerId;
+  ensureAudio();
+  var p = toBoard(ev);
+  var i = nearestTile(p.x, p.y);
+  if (i < 0) { activePid = null; return; }
+  pressIdx = i; selected = i;
+  setState(ST.SELECT);
+  ev.preventDefault();
+}
+function onMove(ev) {
+  if (state !== ST.SELECT || ev.pointerId !== activePid) return;
+  var p = toBoard(ev);
+  var i = nearestTile(p.x, p.y);
+  selected = (i === pressIdx) ? pressIdx : -1;    // 다른 타일로 미끄러지면 해제, 돌아오면 재선택
+}
+function onUp(ev) {
+  if (ev.pointerId !== activePid) return;
+  activePid = null;
+  if (state !== ST.SELECT) { return; }
+  var s = pressIdx;
+  selected = -1; pressIdx = -1;
+  /* 뗀 위치를 여기서 다시 판정한다. pointermove 가 한 번도 오지 않은 경우에도
+     (포인터가 튀거나 캔버스 밖에서 떼는 경우) 엉뚱하게 발사되지 않도록. */
+  var p = toBoard(ev);
+  var i = nearestTile(p.x, p.y);
+  if (s >= 0 && i === s && board && board[s] >= 0) fire(s);
+  else setState(ST.READY);
+}
+function onCancel(ev) {
+  if (ev.pointerId !== activePid) return;
+  onLost();
+}
+/* 포인터를 잃었을 때의 공통 복구 경로 — 어떤 이유로든 선택 상태에 갇히지 않게 한다 */
+function onLost() {
+  if (activePid === null && state !== ST.SELECT) return;
+  activePid = null;
+  selected = -1; pressIdx = -1;
+  if (state === ST.SELECT) setState(ST.READY);
+}
+
+/* =========================================================
+   12. 일시정지
+   ========================================================= */
+var devNoPause = false;   // ?dev=1 자동 검사용 — 실제 플레이에는 영향 없음
+function pause() {
+  if (devNoPause) return;
+  if (state === ST.OVER || state === ST.PAUSED || state === ST.BOOT) return;
+  if ($('ovTut').classList.contains('show')) return;
+  pausedFrom = state;
+  clearTimers();
+  state = ST.PAUSED;
+  stopRaf();
+  activePid = null; selected = -1; pressIdx = -1;
+  $('ovPause').classList.add('show');
+}
+function resume() {
+  if (state !== ST.PAUSED) return;
+  $('ovPause').classList.remove('show');
+  var f = pausedFrom;
+  startRaf();
+  ensureAudio();
+  if (f === ST.CHAIN) {
+    var cleared = (remaining === 0);       // 보드 데이터는 탭 시점에 이미 갱신됨 — 연출만 건너뛴다
+    chain = null;
+    onChainDone(cleared);
+  } else if (f === ST.TRANS) {
+    afterTrans();
+  } else {
+    setState(ST.READY);
+    inputLockUntil = nowMs() + 80;
+  }
+}
+
+/* =========================================================
+   13. 루프
+   ========================================================= */
+function startRaf() {
+  if (rafId) return;
+  lastNow = nowMs();
+  rafId = requestAnimationFrame(frame);
+}
+function stopRaf() {
+  if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+}
+function frame(now) {
+  rafId = requestAnimationFrame(frame);
+  var dt = Math.min(now - lastNow, 100);   // 백그라운드 복귀 시 델타 폭주 방지
+  lastNow = now;
+
+  if (state === ST.READY || state === ST.SELECT) {
+    timeLeft -= dt / 1000;
+    var sec = Math.ceil(timeLeft);
+    if (timeLeft <= 10 && timeLeft > 0 && sec !== lastTickSec) { lastTickSec = sec; sfxTick(); }
+    if (timeLeft <= 0) { timeLeft = 0; updateHud(); enterOver('time'); return; }
+  }
+  if (shownScore !== score) {
+    var diff = score - shownScore;
+    shownScore += Math.abs(diff) < 1 ? diff : diff * 0.18;
+    if (Math.abs(score - shownScore) < 0.6) shownScore = score;
+  }
+  updateHud();
+  render(now);
+}
+
+
+function isPlaceholder(id) { return !id || id.indexOf('DAN-XXXX') === 0; }
+
+var adScriptEl = null;
+function adScript() { return; }
+function makeIns(unit, w, h) { return; }
+/* 광고 로드 실패 콜백 — 상단은 높이(50px)를 유지한다.
+   판이 진행 중일 때 보드가 위로 튀면 탭 좌표가 통째로 밀리기 때문. */
+
+function initTopAd() { return; }
+var endAdInjected = false;
+function loadEndAd() { return; }
+function resetEndAd() { return; }
+
+/* =========================================================
+   15. 개발 하네스 (?dev=1)
+   ========================================================= */
+function devHarness() {
+  var s, t, st, t0, times = [], bad = 0;
+  for (s = 1; s <= CFG.MAX_STAGE; s++) {
+    for (t = 0; t < 40; t++) {
+      t0 = nowMs();
+      st = genStage(s, false);
+      times.push(nowMs() - t0);
+      if (!st || !st.roots.length) { bad++; continue; }
+      if (st.n < 6 || st.n > 18) { console.error('bad n', st.n, 'stage', s); bad++; }
+      if (reach(st.adj, st.roots[0]).count !== st.n) { console.error('root fails', s); bad++; }
+    }
+  }
+  times.sort(function (a, b) { return a - b; });
+  console.log('[dev] 생성 ' + times.length + '판, 실패 ' + bad +
+    ' / p50 ' + times[(times.length * .5) | 0].toFixed(2) + 'ms' +
+    ' p95 ' + times[(times.length * .95) | 0].toFixed(2) + 'ms' +
+    ' p99 ' + times[(times.length * .99) | 0].toFixed(2) + 'ms');
+  recent.length = 0;
+}
+
+/* =========================================================
+   16. 부팅
+   ========================================================= */
+cv = $('cv');
+ctx = cv.getContext('2d');
+
+best = lsNum('chainshot_best');
+bestStage = lsNum('chainshot_beststage');
+bestShot = lsNum('chainshot_oneshot');
+totalRemoved = lsNum('chainshot_total');
+var bstr = lsGet('chainshot_badges');
+if (bstr) {
+  var pa = bstr.split('|');
+  badgeCnt = [parseInt(pa[0], 10) || 0, parseInt(pa[1], 10) || 0, parseInt(pa[2], 10) || 0];
+}
+firstRun = (lsGet('chainshot_tut') !== '1');
+
+$('btnSound').textContent = muted ? '✕' : '♪';
+initTopAd();
+layout();
+
+/* 이벤트 */
+/* pointerdown 만 캔버스에서 받고, move/up/cancel 은 window 에서 받는다.
+   캔버스에서만 받으면 손가락을 보드 밖에서 떼는 순간 pointerup 이 영영 도착하지 않아
+   activePid 가 물린 채로 남고 그 판 내내 탭이 전부 무시된다(실측 재현됨). */
+cv.addEventListener('pointerdown', onDown, { passive: false });
+window.addEventListener('pointermove', onMove);
+window.addEventListener('pointerup', onUp);
+window.addEventListener('pointercancel', onCancel);
+window.addEventListener('blur', function () { onLost(); });   // 알림창 등으로 포인터를 잃는 경우
+cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+window.addEventListener('resize', relayout);
+/* 회전 직후에는 브라우저가 아직 이전 크기를 보고하는 경우가 많다(특히 iOS).
+   한 번 더 늦게 재봐야 보드가 예전 크기 그대로 남지 않는다. */
+window.addEventListener('orientationchange', function () { relayout(); setTimeout(relayout, 350); });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', relayout);
+
+/* 백그라운드 진입만 일시정지로 본다.
+   window 'blur'는 쓰지 않는다 — 광고 iframe이 포커스를 가져가면 플레이 중에 멋대로 멈춘다. */
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden) pause();
+  else relayout();          // 숨겨져 있는 동안 회전했을 수 있으므로 돌아오면 다시 잰다
+});
+$('ovPause').addEventListener('pointerup', resume);
+
+$('btnRetry').addEventListener('click', restart);
+$('btnStart').addEventListener('click', function () {
+  lsSet('chainshot_tut', '1');
+  $('ovTut').classList.remove('show');
+  ensureAudio();
+  if (state === ST.BOOT) { newRun(); }
+  else { resumeFromHelp(); }
+});
+$('btnHelp').addEventListener('click', function () {
+  if (state === ST.OVER || state === ST.BOOT) return;
+  helpFrom = (state === ST.PAUSED) ? pausedFrom : state;
+  if (state !== ST.PAUSED) { pausedFrom = state; clearTimers(); state = ST.PAUSED; stopRaf(); }
+  $('ovPause').classList.remove('show');
+  $('ovTut').classList.add('show');
+});
+var helpFrom = ST.READY;
+function resumeFromHelp() {
+  if (state !== ST.PAUSED) return;
+  pausedFrom = helpFrom;
+  state = ST.PAUSED;
+  resume();
+}
+$('btnSound').addEventListener('click', function () {
+  muted = !muted;
+  lsSet('chainshot_sound', muted ? '0' : '1');
+  this.textContent = muted ? '✕' : '♪';
+  if (!muted) { ensureAudio(); beep(880, .08, 'triangle', .05); }
+});
+
+if (DEV) {
+  devHarness();
+  /* 검사용 훅 — ?dev=1 일 때만 노출된다 */
+  window.__cs = {
+    st: function () {
+      return { state: state, stage: stageNo, remaining: remaining, tiles: stageTiles,
+               taps: tapsThisStage, score: score, time: Math.round(timeLeft * 10) / 10,
+               streak: streak, perfect: perfectCount, stages: stageCount,
+               over: $('ovOver').classList.contains('show') };
+    },
+    board: function () { return Array.prototype.slice.call(board || []); },
+    roots: function () { return board ? findRoots(board, remaining).roots : []; },
+    center: function (i) {
+      var r = cv.getBoundingClientRect();
+      return { x: r.left + cx(i) * (r.width / S), y: r.top + cy(i) * (r.height / S) };
+    },
+    setTime: function (v) { timeLeft = v; },
+    noPause: function (v) { devNoPause = !!v; },
+    tick: function (ms) {          // rAF 없이 프레임 1회를 강제로 돌린다
+      var n = nowMs();
+      lastNow = n - (ms || 16);
+      frame(n);
+      cancelAnimationFrame(rafId); rafId = 0;
+      startRaf();
+    }
+  };
+}
+
+/* 시작 */
+updateHud();
+if (firstRun) {
+  $('ovTut').classList.add('show');
+} else {
+  newRun();
+}
+
+})();
+</script>
+</body>
+</html>

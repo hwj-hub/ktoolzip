@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2345c2">
+<title>자동차세 계산기 — 2027 자동차세 연납 할인 금액·배기량별 자동차세·차령 감경 (무료)</title>
+<link rel="canonical" href="https://ktoolzip.com/car_tax/">
+<meta name="description" content="배기량(cc)과 최초 등록 연월만 넣으면 올해·내년 자동차세와 지방교육세, 6월·12월 고지 금액, 1월·3월·6월·9월 연납 할인액을 바로 계산해 드려요. 차령 감경(3년차부터 해마다 5%, 최대 50%), 전기차·화물차·승합차, 중고차 사고팔 때 일할계산, 장애인·국가유공자 감면까지. PDF·엑셀·달력 알림 저장, 설치·가입 없이 무료.">
+<meta property="og:title" content="자동차세 계산기 — 연납 할인 금액·배기량별 자동차세">
+<meta property="og:description" content="배기량과 등록 연월만 넣으면 6월·12월 고지 금액과 1월 연납으로 아끼는 돈을 바로. 차령 감경·전기차·일할계산·달력 알림까지.">
+<meta property="og:type" content="website">
+<!-- 링크 미리보기 그림: 스크래퍼는 절대 주소만 읽으므로 배포 주소로 적는다. 그림은 make_thumbnail.py 가 만든 og-image.png(1200×630) -->
+<meta property="og:image" content="https://ktoolzip.com/car_tax/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="자동차세 계산기 — 배기량과 등록 연월을 넣으면 1년 자동차세와 1월 연납 할인액이 나오는 모습">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%A7%BE%3C/text%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  color-scheme:light dark;
+  --bg:#f2f4f8; --card:#fff; --card2:#f7f8fb; --fg:#151a26; --muted:#556072; --line:#e0e4ec;
+  --accent:#2345c2; --accent2:#0b84c6; --afg:#fff;
+  --ok:#0f766e; --okbg:#e6f3f1; --warn:#b45309; --warnbg:#fef4e6; --danger:#c81e1e; --dangerbg:#fdecec;
+  --info:#475569; --infobg:#eef1f6;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px -14px rgba(16,24,40,.32);
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){
+ :root{
+  --bg:#0c0f16; --card:#161b26; --card2:#121620; --fg:#eef1f8; --muted:#a8b1c4; --line:#2a3244;
+  --accent:#93b4ff; --accent2:#7dd3fc; --afg:#0a1638;
+  --ok:#34d399; --okbg:#0f2a22; --warn:#fbbf24; --warnbg:#2a2110; --danger:#f87171; --dangerbg:#2c1414;
+  --info:#c3ccd8; --infobg:#1f242e;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -16px rgba(0,0,0,.8);
+ }
+}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px calc(70px + env(safe-area-inset-bottom))}
+.hide{display:none !important}
+.nw{white-space:nowrap}
+
+/* ── 인앱 브라우저 안내 띠 ── 앱 안 WebView 는 파일을 내려받지 못한다 */
+.iabar{display:none;align-items:center;gap:10px;margin:10px 0 0;padding:11px 12px;border-radius:12px;
+  background:var(--warnbg);border:1px solid color-mix(in srgb,var(--warn) 34%,transparent);line-height:1.5}
+body.inapp .iabar{display:flex}
+.iabar .ia-t{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--fg)}
+.iabar .ia-t small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.iabar .ia-go{flex:0 0 auto;font:inherit;font-size:12.5px;font-weight:800;color:#fff;border:0;border-radius:999px;
+  padding:9px 14px;min-height:38px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+@media (prefers-color-scheme:dark){.iabar .ia-go{color:var(--afg)}}
+/* 닫기는 휴대폰에서 누르기 쉽게 36px(터치 대상 최소) */
+.iabar .ia-x{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;
+  color:var(--muted);font:inherit;font-size:12px;line-height:1;cursor:pointer}
+/* ── 앱 안에서 열었을 때 막는 창 ── 토스트(z-index 99)보다는 아래에 둔다 */
+.iamodal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;
+  background:rgba(8,14,20,.72);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+body.ia-lock{overflow:hidden}
+body.ia-lock .iamodal{display:flex}
+body.ia-lock .wrap{pointer-events:none}
+.iasheet{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  width:100%;max-width:420px;max-height:92vh;overflow:auto;padding:22px 18px 16px;text-align:center}
+.iasheet .iaic{font-size:34px;line-height:1;margin-bottom:10px}
+.iasheet h2{font-size:17.5px;font-weight:800;letter-spacing:-.02em;margin:0 0 10px;line-height:1.45}
+.iap{font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.7;margin:0 0 14px}
+.iap b{color:var(--fg);font-weight:800}
+.iasteps{text-align:left;margin:0 0 16px;padding:12px 14px 12px 32px;border-radius:12px;background:var(--card2);
+  font-size:13px;font-weight:600;color:var(--muted);line-height:1.7}
+.iasteps li+li{margin-top:5px}
+.iasteps b{color:var(--fg);font-weight:800}
+.iabtn{display:block;width:100%;font:inherit;font-size:15px;font-weight:800;color:#fff;border:0;border-radius:12px;
+  padding:14px;min-height:52px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.iabtn{color:var(--afg)}}
+.iafine{margin:12px 0 0;font-size:12px;font-weight:600;color:var(--muted);line-height:1.6}
+.iafine button{font:inherit;font-size:12px;font-weight:700;color:var(--muted);background:none;border:0;padding:6px 8px;
+  text-decoration:underline;cursor:pointer;min-height:36px}
+.dwarn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);font-size:12.5px;font-weight:700;line-height:1.6}
+/* 문장 속 단추라 줄 높이는 그대로 두고(음수 여백) 누르는 면만 넓힌다 */
+.dwarn button{font:inherit;font-size:12.5px;font-weight:800;color:var(--accent);background:none;border:0;padding:9px 2px;margin:-9px 0;
+  text-decoration:underline;cursor:pointer}
+/* PC 옆 칸 — 획수 표 카드 바로 위 320×50 (좁은 화면에서는 숨긴다) */
+@media (max-width:979px){}
+@media (min-width:980px){
+body.anch .wrap{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+body.anch #toast{bottom:calc(118px + env(safe-area-inset-bottom))}
+
+
+#doneCard{border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+.dmsg{margin:0 0 10px;font-size:14px;font-weight:700;line-height:1.6}
+.dsteps{margin:0;padding:0 0 0 20px;font-size:13px;font-weight:600;line-height:1.75;color:var(--muted)}
+.dsteps b{color:var(--fg);font-weight:800}
+
+header{text-align:center;padding:14px 0 2px}
+.logo{display:inline-flex;align-items:center;gap:9px;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.logo .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+.tag{font-size:14.5px;font-weight:600;color:var(--muted);margin:8px 0 0;text-wrap:balance}
+.tag b{color:var(--fg)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.badge{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--okbg);color:var(--ok);border:1px solid transparent}
+.badge.gray{background:var(--card2);color:var(--muted);border-color:var(--line)}
+
+.toolbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+
+/* ── 두 칸 배치 · 넓은 화면에서 미리보기를 옆에 붙인다 ── */
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}
+@media (min-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr) 430px;align-items:start}
+  /* 미리보기 높이를 화면에 맞춰 줄여 「PDF로 저장」이 화면 안에 남게 한다.
+     옆 칸은 화면 높이 안에서 따로 스크롤한다 — sticky 만 두면 옆 칸이 화면보다 길 때
+     맨 위에서 저장했을 때 펼쳐지는 완료 카드가 화면 아래로 빠진다 */
+  .side{position:sticky;top:8px;max-height:100vh;overflow:auto;padding-bottom:10px;scrollbar-width:thin}
+  .side .pv-pages{max-height:calc(100vh - 480px);min-height:320px;overflow:auto}
+}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-top:14px}
+.card h2{font-size:12px;font-weight:800;color:var(--muted);margin:0 0 12px;letter-spacing:.07em;
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;margin-right:6px;
+  background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);letter-spacing:0;font-size:11.5px}
+.card h2 .opt{font-size:10.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;letter-spacing:.02em}
+
+/* ── 폼 ── */
+.row{margin-top:14px}
+.lab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:800;margin-bottom:7px}
+.lab .hint{font-weight:500;color:var(--muted);font-size:12px;text-align:right}
+.lab>span:first-child{flex:0 0 auto}
+input[type=text],input[type=tel],input[type=date],input[type=time],select,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--card2);
+  border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;width:100%;min-width:0}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block}
+input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--muted) 70%,transparent)}
+textarea{resize:vertical;line-height:1.6}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.grid2{display:flex;gap:10px;flex-wrap:wrap}
+.grid2>div{flex:1 1 180px;min-width:0}
+.grid2>div.wide{flex:2 1 240px}
+.seg{display:flex;gap:5px;flex-wrap:wrap}
+.seg button,.rgrid button,.tgrid button{flex:1 1 0;border:1px solid var(--line);background:var(--card2);color:var(--muted);font:inherit;
+  font-size:13.5px;font-weight:800;padding:9px 8px;border-radius:10px;cursor:pointer;min-height:46px;transition:.15s;min-width:72px}
+.seg button:hover,.rgrid button:hover,.tgrid button:hover{border-color:var(--accent)}
+.seg button.on,.rgrid button.on,.tgrid button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.seg button .s,.rgrid button .s,.tgrid button .s{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:1px;line-height:1.4}
+.seg button.on .s,.rgrid button.on .s,.tgrid button.on .s{color:var(--accent)}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.rgrid button{min-width:0;padding:8px 6px}
+@media (min-width:600px){.rgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* 문서 종류 — 휴대폰 2칸, 넓으면 4칸 */
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.tgrid button{min-width:0;padding:11px 10px;text-align:left;min-height:64px}
+.tgrid button b{display:block;font-size:14.5px;font-weight:800;color:var(--fg)}
+.tgrid button.on b{color:var(--accent)}
+@media (min-width:600px){.tgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.rinfo{margin-top:10px;border-radius:11px;padding:9px 11px 9px 12px;font-size:12.5px;font-weight:700;line-height:1.65;border-left:3px solid}
+.rinfo:empty{display:none}
+.rinfo.ok{background:var(--okbg);color:var(--ok)}
+.rinfo.warn{background:var(--warnbg);color:var(--warn)}
+.rinfo.info{background:var(--infobg);color:var(--info)}
+.chk{display:flex;align-items:flex-start;gap:9px;font-size:14px;font-weight:700;cursor:pointer;padding:8px 0;margin-top:4px}
+.chk input{width:20px;height:20px;accent-color:var(--accent);flex:0 0 auto;margin:2px 0 0}
+.chk .d{display:block;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.6;margin-top:1px}
+.unit{display:flex;gap:8px;align-items:center}
+.unit input{flex:1 1 auto}
+.unit span{flex:0 0 auto;font-size:14px;font-weight:800;color:var(--muted)}
+.unit.short input{flex:0 1 90px;text-align:center}
+.sub{border-left:3px solid color-mix(in srgb,var(--accent) 30%,transparent);padding-left:12px;margin-left:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chips:empty{display:none}
+.chips button{border:1px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;
+  padding:6px 11px;border-radius:999px;cursor:pointer;min-height:38px;text-align:left}
+.chips button:hover{border-color:var(--accent);color:var(--accent)}
+.chips button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.party{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;background:var(--card2)}
+.party.first{margin-top:0}
+.party .grid2{margin-top:8px}
+.party .grid2:first-of-type{margin-top:0}
+.party input,.party textarea{background:var(--card)}
+.ph{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;margin-bottom:9px}
+.ph em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;background:var(--card)}
+.fine{font-size:12px;font-weight:600;color:var(--muted);line-height:1.65;margin:9px 0 0}
+.fine b{color:var(--fg)}
+.cnote{font-size:12px;font-weight:700;color:var(--accent);margin:7px 0 0;line-height:1.6}
+.cnote:empty{display:none}
+
+.mini{border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:13px;font-weight:700;
+  padding:9px 14px;border-radius:999px;cursor:pointer;min-height:42px;transition:.15s}
+.mini:hover{border-color:var(--accent)}
+.btn{flex:1 1 130px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-size:14px;font-weight:800;
+  padding:11px 12px;border-radius:12px;cursor:pointer;min-height:48px;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:progress}
+.btn.pri{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.btn.pri{color:var(--afg)}}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions .btn.pri{flex-basis:100%}
+
+/* ── 결과 카드 ── */
+.pv h2 .pvinfo{letter-spacing:.02em;font-weight:700}
+.pv-pages{display:flex;flex-direction:column;gap:12px;background:color-mix(in srgb,var(--muted) 14%,var(--card2));border-radius:12px;padding:12px;
+  border:1px solid var(--line)}
+.pv-pages canvas{display:block;width:100%;height:auto;background:#fff;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.18),0 6px 18px -10px rgba(0,0,0,.35);cursor:zoom-in}
+
+/* ── 점검 ── */
+.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.checks li{position:relative;border-radius:11px;padding:9px 11px 9px 34px;font-size:12.5px;font-weight:600;line-height:1.65}
+.checks li b{font-weight:800}
+.checks li::before{position:absolute;left:10px;top:9px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;
+  font-size:10.5px;font-weight:900;line-height:1}
+.checks li.ok{background:var(--okbg);color:var(--ok)}
+.checks li.ok::before{content:"✓";background:var(--ok);color:var(--okbg)}
+.checks li.info{background:var(--infobg);color:var(--info)}
+.checks li.info::before{content:"i";background:var(--info);color:var(--infobg)}
+.checks li.warn{background:var(--warnbg);color:var(--warn)}
+.checks li.warn::before{content:"!";background:var(--warn);color:var(--warnbg)}
+.checks li.bad{background:var(--dangerbg);color:var(--danger)}
+.checks li.bad::before{content:"✕";background:var(--danger);color:var(--dangerbg)}
+
+/* ── 안내 ── */
+.steps{list-style:none;margin:0;padding:0;counter-reset:st}
+.steps li{position:relative;padding-left:32px;margin-bottom:12px;font-size:14px;font-weight:600;line-height:1.7;counter-increment:st}
+.steps li:last-child{margin-bottom:0}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;
+  font-size:12px;font-weight:800;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.steps li b{font-weight:800}
+.steps li .d{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.tbw{overflow-x:auto;margin:0 -2px;-webkit-overflow-scrolling:touch}
+table.kt{width:100%;min-width:560px;border-collapse:collapse;font-size:13px;line-height:1.6}
+table.kt th,table.kt td{border:1px solid var(--line);padding:9px 10px;vertical-align:top;text-align:left}
+table.kt th{background:var(--card2);font-weight:800;white-space:nowrap}
+table.kt td b{font-weight:800}
+table.kt td.k{font-weight:800;white-space:nowrap}
+.tnote{font-size:12px;font-weight:600;color:var(--muted);line-height:1.7;margin:10px 0 0}
+details{border-top:1px solid var(--line);padding:12px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;padding:10px 0;margin:-10px 0}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋ ";color:var(--accent);font-weight:800}
+details[open] summary::before{content:"－ "}
+details p{margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.8}
+details p b{color:var(--fg)}
+
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-height:1.8}
+footer b{color:var(--fg)}
+footer a{color:inherit}
+
+/* ══ 주의 문구 ══ */
+.nbx{border:1px solid var(--warn);border-radius:14px;background:var(--warnbg);padding:14px 15px;margin-top:14px}
+.nbx-h{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;color:var(--warn);margin:0 0 10px}
+.nbx-h .ic{flex:0 0 auto;width:19px;height:19px;border-radius:6px;background:var(--warn);color:var(--warnbg);
+  font-size:12px;font-weight:800;display:grid;place-items:center;line-height:1}
+.nbx ul{list-style:none;margin:0;padding:0}
+.nbx li{position:relative;padding-left:12px;margin-bottom:7px;font-size:12px;font-weight:600;line-height:1.68;color:var(--warn)}
+.nbx li:last-child{margin-bottom:0}
+.nbx li::before{content:"·";position:absolute;left:1px;top:-1px;font-weight:800}
+.nbx li b{font-weight:800}
+.nbx .nbx-f{margin:11px 0 0;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--warn) 32%,transparent);
+  font-size:12px;font-weight:700;line-height:1.72;color:var(--warn)}
+.nbx .nbx-f b{font-weight:800}
+
+/* ── 모바일 하단 바 ── */
+#mbar{position:fixed;left:0;right:0;bottom:0;z-index:50;transform:translateY(115%);transition:transform .22s;
+  background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 22px -14px rgba(0,0,0,.55);
+  padding:9px 14px calc(9px + env(safe-area-inset-bottom))}
+#mbar.on{transform:none}
+#mbar .in{max-width:700px;margin:0 auto;display:flex;align-items:center;gap:10px}
+#mbar .k{flex:1 1 auto;min-width:0;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.03em}
+#mbar .k b{display:block;font-size:13.5px;font-weight:800;color:var(--fg);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mbar .go{flex:0 0 auto;font:inherit;font-size:13px;font-weight:800;color:#fff;padding:10px 15px;border-radius:999px;border:0;cursor:pointer;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));min-height:42px}
+@media (prefers-color-scheme:dark){#mbar .go{color:var(--afg)}}
+@media (min-width:980px){#mbar{display:none}}
+
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#151b2b;color:#fff;font-size:13.5px;font-weight:700;line-height:1.5;
+  padding:10px 16px;border-radius:14px;width:max-content;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){#toast{background:#e8edf8;color:#0b1430}}
+
+@media (max-width:430px){
+  .lab{flex-direction:column;align-items:stretch;gap:2px}
+  .lab .hint{text-align:left}
+  .card{padding:14px}
+  .seg button{font-size:13px;min-width:0}
+  .rgrid button{font-size:13px}
+  .tag{font-size:14px}
+  .rsbox{padding-left:0}
+  .tgrid button b{font-size:14px}
+}
+/* ══ 자동차세 — 이 도구만의 모양 ══ */
+.mt{margin-top:12px}
+.seg.f6 button{min-width:0;flex:1 1 calc(33% - 6px)}
+@media (max-width:420px){.seg.f6 button{flex:1 1 calc(50% - 6px)}}
+.ym{display:flex;gap:8px}
+.ym select{flex:1 1 0;min-width:0;appearance:auto}
+#inVan{appearance:auto}
+
+/* 결과 */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.hero>div{border-radius:14px;padding:12px 13px;border:1px solid var(--line);background:var(--card2);min-width:0}
+.hero>div>span{display:block;font-size:12px;font-weight:800;color:var(--muted)}
+.hero b{display:block;font-size:26px;font-weight:900;line-height:1.2;letter-spacing:-.01em;margin-top:2px}
+.hero small{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-top:3px;line-height:1.5}
+.hero .hv{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,var(--card)),var(--card));border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.hero .hv b{color:var(--accent)}
+.hero .hp b{color:var(--ok)}
+@media (max-width:400px){.hero b{font-size:22px}}
+.halves{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.hf{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+.hf .hh{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+.hf .hh b{font-size:14px;font-weight:800}
+.hf .hh em{font-style:normal;font-size:11.5px;font-weight:800;color:var(--muted)}
+.hf .ht{font-size:20px;font-weight:900;margin-top:2px}
+.hf ul{list-style:none;margin:6px 0 0;padding:0;font-size:12px;font-weight:700;color:var(--muted)}
+.hf li{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.hf li span:last-child{color:var(--fg)}
+.hf.none .ht{color:var(--muted);font-size:15px}
+@media (max-width:400px){.halves{grid-template-columns:minmax(0,1fr)}}
+#rNote{margin-top:10px}
+.formula{margin-top:10px;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.75}
+.formula b{color:var(--fg)}
+.formula:empty{display:none}
+.edge{margin-top:10px;border-radius:12px;padding:10px 12px;background:var(--warnbg);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);font-size:12.5px;font-weight:700;line-height:1.7}
+.edge b{color:var(--warn)}
+.outrow{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.files .btn{flex-direction:column;gap:1px;min-height:58px}
+.files .btn small{font-size:11px;font-weight:700;opacity:.8}
+@media (min-width:600px){.files{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* 연납 · 차령 표 */
+table.ptab,table.atab{min-width:0;width:100%}
+table.ptab td,table.atab td{font-size:13px;white-space:nowrap}
+table.ptab td:nth-child(n+3),table.atab td:nth-child(n+3){text-align:right}
+table.ptab td small{display:block;font-size:11px;font-weight:700;color:var(--muted);white-space:normal}
+table.ptab tr.best td{background:color-mix(in srgb,var(--okbg) 70%,transparent)}
+table.ptab tr.best td:first-child b::after{content:" 추천";font-size:10.5px;font-weight:900;color:var(--ok)}
+table.ptab tr.past td{color:var(--muted)}
+table.ptab tr.past td b{color:var(--muted)}
+table.ptab .sv{color:var(--ok);font-weight:800}
+table.atab tr.now td{background:color-mix(in srgb,var(--accent) 9%,transparent);font-weight:800}
+@media (max-width:420px){table.ptab td,table.atab td{font-size:12px} table.ptab th,table.atab th{font-size:11.5px}}
+#preNote{margin-top:10px}
+#optNote{margin-top:6px}
+#proBox{margin:4px 0 8px}
+table.ctab{min-width:560px}
+table.ctab td{text-align:center;font-size:12.5px}
+
+/* 옆 칸 */
+.ivl{list-style:none;margin:0;padding:0}
+.ivl li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px;font-weight:700}
+.ivl li:first-child{border-top:0}
+.ivl li span:last-child{text-align:right;color:var(--muted);font-weight:700;white-space:nowrap}
+.ivl li.past{opacity:.5}
+.ivl li.next span:first-child::after{content:"다음";font-size:10.5px;font-weight:900;color:#fff;background:var(--accent);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+@media (prefers-color-scheme:dark){.ivl li.next span:first-child::after{color:var(--afg)}}
+.tips{margin:0;padding:0 0 0 18px;font-size:13px;font-weight:600;color:var(--muted);line-height:1.75}
+.tips li+li{margin-top:6px}
+.tips b{color:var(--fg)}
+.tips.big{font-size:13.5px}
+
+/* 안내 글 */
+.gp{font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.8;margin:12px 0}
+.gp b{color:var(--fg)}
+table.gtab{min-width:520px}
+table.gtab td{font-size:12.5px}
+table.gtab td.k{white-space:normal;min-width:90px}
+td.fz{color:var(--muted);font-size:12.5px;text-align:center !important;white-space:normal !important}
+table.ptab td:nth-child(2){white-space:normal;min-width:6.5em}
+</style>
+<style id="kz-home-style">.kz-home{max-width:1100px;margin:0 auto;padding:10px 16px 0;display:flex;gap:10px;align-items:baseline;font-size:13px;line-height:1.4;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif}.kz-home a{color:inherit;opacity:.72;text-decoration:none;font-weight:700}.kz-home a:hover,.kz-home a:focus-visible{opacity:1;text-decoration:underline}.kz-home span{color:inherit;opacity:.42}</style>
+</head>
+<body>
+<div class="kz-home"><a href="/">🏠 ktoolzip 홈</a><span>무료 웹 도구 모음</span></div>
+<div class="wrap">
+
+
+
+
+<!-- 네이버·카카오 앱 안에서 열렸을 때만 보이는 띠 (body.inapp) -->
+<div class="iabar" id="iabar">
+  <div class="ia-t"><span id="iaMsg">앱 안에서는 파일 저장이 안 될 수 있어요.</span>
+    <small id="iaSub">세금 계산은 그대로 돼요.</small></div>
+  <button class="ia-go" id="iaGo" type="button">크롬에서 열기</button>
+  <button class="ia-x" id="iaX" type="button" aria-label="안내 닫기">✕</button>
+</div>
+
+<header>
+  <div class="logo"><span class="ico">🧾</span><span>자동차세 계산기</span></div>
+  <p class="tag"><b>배기량과 등록 연월만 넣으면</b> · <span class="nw">6월·12월 고지 금액</span> · <span class="nw">연납 할인액</span> · <span class="nw">차령 감경</span> · <span class="nw">일할계산</span></p>
+  <div class="badges">
+    <span class="badge">🚗 2026·2027년 자동차세</span>
+    <span class="badge gray">승용·전기·화물·승합·특수·이륜</span>
+    <span class="badge gray">PDF · 엑셀 · 달력 알림</span>
+    <span class="badge gray">무료 · 설치·가입 없음</span>
+  </div>
+</header>
+
+<div class="layout">
+<main id="main">
+
+  <!-- ══ 1 내 차 정보 ══ -->
+  <section class="card" id="car">
+    <h2><span><span class="n">1</span>내 차 정보</span><span class="opt">이 브라우저에만 기억해요</span></h2>
+    <div class="lab"><span>과세 연도</span><span class="hint">12월에는 내년 연납을 먼저 보여 드려요</span></div>
+    <div class="seg" data-seg="year" role="group" aria-label="과세 연도">
+      <button type="button" data-v="2026">2026년</button>
+      <button type="button" data-v="2027">2027년</button>
+    </div>
+    <div class="lab mt"><span>차종</span></div>
+    <div class="seg f6" data-seg="kind" role="group" aria-label="차종">
+      <button type="button" data-v="car" class="on">승용차<span class="s">휘발유·경유·LPG·하이브리드</span></button>
+      <button type="button" data-v="ev">전기·수소차<span class="s">배기량 없는 승용</span></button>
+      <button type="button" data-v="truck">화물차<span class="s">트럭·밴</span></button>
+      <button type="button" data-v="van">승합차<span class="s">버스</span></button>
+      <button type="button" data-v="special">특수차<span class="s">견인·구난</span></button>
+      <button type="button" data-v="small3">3륜 이하<span class="s">소형 3륜</span></button>
+    </div>
+    <div class="lab mt"><span>용도</span><span class="hint">자동차등록증 「용도」 칸</span></div>
+    <div class="seg" data-seg="use" role="group" aria-label="용도">
+      <button type="button" data-v="private" class="on">비영업용<span class="s">자가용 · 법인 업무용</span></button>
+      <button type="button" data-v="biz">영업용<span class="s">택시·렌터카·운송</span></button>
+    </div>
+    <div class="grid2 mt">
+      <div id="ccBox"><label class="lab" for="inCc"><span>배기량</span><span class="hint">등록증 「배기량」</span></label>
+        <div class="unit"><input type="text" id="inCc" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="예: 1,598"><span>cc</span></div></div>
+      <div id="tonBox" class="hide"><label class="lab" for="inTon"><span>최대 적재량</span><span class="hint">등록증 「최대적재량」</span></label>
+        <div class="unit"><input type="text" id="inTon" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="예: 1,000"><span>kg</span></div></div>
+      <div id="vanBox" class="hide"><label class="lab" for="inVan"><span>승합차 종류</span></label>
+        <select id="inVan">
+          <option value="sg">소형일반버스(15인승 이하)</option>
+          <option value="cg">대형일반버스(16인승 이상)</option>
+          <option value="hs">고속버스(영업용만)</option>
+          <option value="cx">대형전세버스(영업용만)</option>
+          <option value="sx">소형전세버스(영업용만)</option>
+        </select></div>
+      <div id="spBox" class="hide"><div class="lab"><span>특수차 크기</span></div>
+        <div class="seg" data-seg="sp" role="group" aria-label="특수차 크기">
+          <button type="button" data-v="big" class="on">대형</button>
+          <button type="button" data-v="small">소형</button>
+        </div></div>
+      <div><div class="lab"><span>최초 등록 연월</span><span class="hint">등록증 「최초등록일」</span></div>
+        <div class="ym"><select id="inRegY" aria-label="최초 등록 연도"></select><select id="inRegM" aria-label="최초 등록 월"></select></div></div>
+    </div>
+    <div class="chips mt" id="ccChips" aria-label="흔한 배기량"></div>
+    <div class="actions"><button class="btn" id="btnSample" type="button">예시로 채워 보기</button><button class="btn" id="btnClear" type="button">입력 지우기</button></div>
+  </section>
+
+  <!-- ══ 2 결과 ══ -->
+  <section class="card res" id="res" aria-live="polite">
+    <h2><span><span class="n">2</span><span id="resYear">2027</span>년 자동차세</span><span class="opt" id="resTag">비영업용 승용</span></h2>
+    <div class="hero">
+      <div class="hv"><span>1년 합계</span><b id="rAnnual">0원</b><small id="rAnnualSub"></small></div>
+      <div class="hp"><span>1월 연납하면</span><b id="rJan">0원</b><small id="rJanSub"></small></div>
+    </div>
+    <div class="halves" id="rHalves"></div>
+    <div class="rinfo" id="rNote"></div>
+    <div class="formula" id="rFormula"></div>
+    <div class="edge hide" id="rEdge"></div>
+    <div class="outrow" id="outRow">
+      <div class="lab"><span>파일로 받기</span><span class="hint">가족과 나누거나 인쇄해 두세요</span></div>
+      <div class="files">
+        <button class="btn pri" id="btnPdf" type="button">📄 PDF<small>계산서 한 장</small></button>
+        <button class="btn" id="btnXlsx" type="button">📊 엑셀<small>.xlsx</small></button>
+        <button class="btn" id="btnIcs" type="button">📅 달력 알림<small>연납·납기 .ics</small></button>
+        <button class="btn" id="btnPng" type="button">🖼️ 그림<small>PNG</small></button>
+      </div>
+      <div class="actions"><button class="btn" id="btnCopy" type="button">📋 글로 복사</button></div>
+    </div>
+    <p class="fine">세액은 기분(6월·12월)마다 따로 셈하고 10원 아래는 버려요. 시·군·구 전산의 버림 순서에 따라 고지서와 몇십 원 다를 수 있어요.</p>
+  </section>
+
+  <!-- ══ 3 연납 ══ -->
+  <section class="card" id="pre">
+    <h2><span><span class="n">3</span>연납하면 얼마나 아낄까</span><span class="opt">공제율 5%</span></h2>
+    <p class="fine" style="margin-top:0">1년 치를 미리 내면 <b>남은 기간만큼</b> 5%를 빼 줘요. 그래서 1월에 내도 실제 할인은 5%가 아니라 약 4.6%예요.</p>
+    <div class="tbw"><table class="kt ptab">
+      <thead><tr><th>언제</th><th>신청·납부 기간</th><th>낼 돈</th><th>아끼는 돈</th></tr></thead>
+      <tbody id="preBody"></tbody>
+    </table></div>
+    <div class="rinfo info" id="preNote"></div>
+  </section>
+
+  <!-- ══ 4 사고팔 때 · 감면 ══ -->
+  <section class="card" id="opt">
+    <h2><span><span class="n">4</span>중고차 사고팔 때 · 감면</span><span class="opt">해당할 때만</span></h2>
+    <label class="chk"><input type="checkbox" id="inPro"><span>올해 중간에 사거나 팔았어요(일할계산)<span class="d">가지고 있던 날만큼만 내요. 판 날은 산 사람 몫이에요.</span></span></label>
+    <div class="grid2 hide" id="proBox">
+      <div><label class="lab" for="inD1"><span>가지게 된 날</span><span class="hint">이전등록일</span></label><input type="date" id="inD1"></div>
+      <div><label class="lab" for="inD2"><span>넘긴 날</span><span class="hint">계속 타면 비워 두세요</span></label><input type="date" id="inD2"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="inRed"><span>장애인·국가유공자 감면 차량이에요<span class="d">요건(장애 정도·배기량 2,000cc 이하 등)을 갖춰 감면받는 1대는 자동차세가 0원이에요.</span></span></label>
+    <div class="rinfo info" id="optNote"></div>
+  </section>
+
+  <!-- ══ 5 차령 추이 ══ -->
+  <section class="card" id="age">
+    <h2><span><span class="n">5</span>앞으로 해마다</span><span class="opt" id="ageTag">차령 감경</span></h2>
+    <p class="fine" style="margin-top:0" id="ageLead"></p>
+    <div class="tbw"><table class="kt atab">
+      <thead><tr><th>연도</th><th>차령</th><th>감경</th><th>1년 자동차세</th><th>1월 연납</th></tr></thead>
+      <tbody id="ageBody"></tbody>
+    </table></div>
+  </section>
+</main>
+<aside id="side" class="side">
+  
+  
+  <section class="card" id="schCard">
+    <h2><span><span id="schYear">2027</span>년 납부 일정</span><span class="opt">마감이 주말이면 다음 날</span></h2>
+    <ul class="ivl" id="schList"></ul>
+    <p class="fine">고지서는 정기분이 6월·12월 중순, 연납은 1월 중순에 지난해 연납한 차로 나와요. 공휴일과 겹치면 고지서·위택스 안내가 우선이에요.</p>
+  </section>
+  <section class="card" id="tipCard">
+    <h2><span>아끼는 요령</span></h2>
+    <ul class="tips">
+      <li><b>1월에 연납</b>하면 가장 많이 빠져요. 한 번 연납하면 다음 해 1월에도 연납 고지서가 와요.</li>
+      <li><b>카드 무이자 할부</b>·포인트 납부를 함께 쓰면 부담이 줄어요(카드사 행사마다 달라요).</li>
+      <li>연납한 뒤 차를 팔거나 폐차하면 <b>남은 기간 몫을 돌려받아요</b>. 따로 신청하지 않아도 대개 안내가 와요.</li>
+    </ul>
+  </section>
+</aside>
+</div>
+
+<section class="card hide" id="doneCard">
+  <h2><span>저장했습니다</span><button class="mini" id="doneHide" type="button">닫기</button></h2>
+  <p class="dmsg" id="doneMsg"></p>
+  <ol class="dsteps" id="doneSteps"></ol>
+  <p class="dwarn hide" id="doneInapp">파일이 안 보이면 앱 안 브라우저라서 그래요. <button type="button" id="doneGo">크롬에서 열기</button></p>
+  
+</section>
+
+<section class="card" id="guide">
+  <h2><span>자동차세 세율표</span><span class="opt">지방세법 제127조</span></h2>
+  <p class="gp" style="margin-top:0">자동차세는 <b>6월 1일과 12월 1일</b>에 차를 가진 사람에게 반 해 몫씩 매겨요. 승용차는 배기량 1cc마다 정해진 금액을 곱하고, 전기차·화물차·승합차 같은 나머지 차는 1년 정액이에요. 비영업용 승용차는 여기에 <b>지방교육세 30%</b>가 붙어요.</p>
+  <div class="tbw"><table class="kt gtab">
+    <thead><tr><th>차종</th><th>구분</th><th>비영업용</th><th>영업용</th></tr></thead>
+    <tbody><tr><td class="k" rowspan="5">승용차<br><small>cc당 1년</small></td><td>1,000cc 이하</td><td>80원</td><td>18원</td></tr><tr><td>1,600cc 이하</td><td>140원</td><td>18원</td></tr><tr><td>2,000cc 이하</td><td rowspan="3">200원</td><td>19원</td></tr><tr><td>2,500cc 이하</td><td>19원</td></tr><tr><td>2,500cc 초과</td><td>24원</td></tr><tr><td class="k">전기·수소차</td><td>그 밖의 승용차</td><td>100,000원</td><td>20,000원</td></tr><tr><td class="k" rowspan="7">화물차<br><small>최대 적재량</small></td><td>1,000 kg 이하</td><td>28,500원</td><td>6,600원</td></tr><tr><td>2,000 kg 이하</td><td>34,500원</td><td>9,600원</td></tr><tr><td>3,000 kg 이하</td><td>48,000원</td><td>13,500원</td></tr><tr><td>4,000 kg 이하</td><td>63,000원</td><td>18,000원</td></tr><tr><td>5,000 kg 이하</td><td>79,500원</td><td>22,500원</td></tr><tr><td>8,000 kg 이하</td><td>130,500원</td><td>36,000원</td></tr><tr><td>10,000 kg 이하</td><td>157,500원</td><td>45,000원</td></tr><tr><td class="k" rowspan="5">승합차</td><td>소형일반버스</td><td>65,000원</td><td>25,000원</td></tr><tr><td>대형일반버스</td><td>115,000원</td><td>42,000원</td></tr><tr><td>고속버스</td><td>—</td><td>100,000원</td></tr><tr><td>대형전세버스</td><td>—</td><td>70,000원</td></tr><tr><td>소형전세버스</td><td>—</td><td>50,000원</td></tr><tr><td class="k" rowspan="2">특수차</td><td>대형</td><td>157,500원</td><td>36,000원</td></tr><tr><td>소형</td><td>58,500원</td><td>13,500원</td></tr><tr><td class="k">3륜 이하</td><td>소형자동차</td><td>18,000원</td><td>3,300원</td></tr></tbody>
+  </table></div>
+  <p class="tnote">승용차 금액은 cc당 1년 세액이에요. 1,598cc 비영업용이면 1,598 × 140원 = 223,720원에 지방교육세 30%를 더해 290,830원 안팎이에요(기분마다 10원 아래를 버려 290,820원). 화물차는 적재량 1만kg을 넘으면 1만kg마다 비영업용 30,000원·영업용 10,000원을 더해요.</p>
+</section>
+
+<section class="card" id="ageGuide">
+  <h2><span>차령 감경 — 오래된 차일수록 줄어요</span></h2>
+  <p class="gp" style="margin-top:0"><b>비영업용 승용차</b>는 3년째부터 해마다 5%씩 줄어 <b>12년째에 50%</b>로 멈춰요. 차령은 처음 등록한 반기(1~6월 또는 7~12월)를 1년째로 세요. 그래서 <b>하반기에 등록한 차는 6월분과 12월분의 감경률이 달라요.</b></p>
+  <div class="tbw"><table class="kt ctab"><thead><tr><th>차령</th><th>1~2년</th><th>3년</th><th>4년</th><th>5년</th><th>6년</th><th>7년</th><th>8년</th><th>9년</th><th>10년</th><th>11년</th><th>12년~</th></tr></thead>
+    <tbody><tr><td class="k">감경</td><td>0%</td><td>5%</td><td>10%</td><td>15%</td><td>20%</td><td>25%</td><td>30%</td><td>35%</td><td>40%</td><td>45%</td><td>50%</td></tr></tbody></table></div>
+  <p class="tnote">전기·수소차(그 밖의 승용차), 화물·승합·특수차, 모든 영업용 차는 차령 감경이 없어요. 비영업용 전기차는 몇 년을 타도 1년 13만 원(자동차세 10만 원 + 지방교육세 3만 원)이에요.</p>
+</section>
+
+<section class="card" id="preGuide">
+  <h2><span>연납 — 1월에 내면 4.6%, 9월이면 1.25%</span></h2>
+  <ul class="tips big">
+    <li><b>기간:</b> 1월·3월·6월·9월의 16일부터 그달 말일까지 신청하고 내요(6월·9월은 30일). 마감이 토·일이면 다음 월요일까지예요.</li>
+    <li><b>할인:</b> 공제율 5%를 <b>낸 다음 달부터 12월까지의 날수</b>만큼만 줘요. 1월은 2월 1일~12월 31일(334일)이라 4.58%, 3월은 275일이라 3.77%, 6월은 7~12월(184일)이라 2.52%, 9월은 12월분의 10~12월 몫만이라 연세액의 약 1.25%예요.</li>
+    <li><b>신청:</b> 위택스(서울은 이택스)·지방세 납부 앱, 시·군·구청 세무과 전화로 해요. 한 번 연납하면 다음 해 1월에도 연납 고지서가 나와요.</li>
+    <li><b>환급:</b> 연납한 뒤 차를 팔거나 폐차하면 넘긴 날부터 남은 날 몫을 돌려받아요.</li>
+  </ul>
+</section>
+
+<section class="card" id="howto">
+  <h2><span>쓰는 법</span></h2>
+  <ol class="steps">
+    <li><b>과세 연도</b>와 <b>차종</b>, 용도를 골라요.<span class="d">대부분의 자가용은 「승용차 · 비영업용」이에요. 전기차는 「전기·수소차」를 고르세요.</span></li>
+    <li>자동차등록증의 <b>배기량</b>과 <b>최초 등록 연월</b>을 넣어요.<span class="d">중고차도 처음 등록한 날짜(최초등록일)로 차령을 세요.</span></li>
+    <li><b>1년 합계</b>와 6월·12월에 낼 돈, <b>연납</b>으로 아끼는 돈을 확인해요.</li>
+    <li>올해 사거나 팔았다면 <b>일할계산</b>을, 감면 차량이면 <b>감면</b>을 켜요. 필요하면 <b>달력 알림</b>을 휴대폰 달력에 넣어 두세요.</li>
+  </ol>
+</section>
+
+<section class="card" id="faq">
+  <h2><span>자주 묻는 질문</span></h2>
+  <details>
+    <summary>2027년 1월 연납 할인율은 얼마인가요?</summary>
+    <p>공제율은 <b>5%</b> 그대로예요. 다만 1월분은 빼고 2월~12월 몫에만 적용하니 1년 세액의 약 <b>4.58%</b>가 빠져요. 2027년은 1월 31일이 일요일이라 <b>2월 1일(월)</b>까지 낼 수 있어요. 「연납 공제율이 3%로 줄었다」는 글은 예전에 나온 단계적 인하 계획을 옮긴 것이에요.</p>
+  </details>
+  <details>
+    <summary>1,600cc와 1,601cc는 왜 차이가 크게 나나요?</summary>
+    <p>비영업용 승용차는 1,000cc 이하 cc당 80원, 1,600cc 이하 140원, 그 위는 <b>200원</b>이에요. 1cc만 넘어도 차 전체 배기량에 높은 금액을 곱해서, 같은 신차라면 1,598cc는 1년 290,820원, 1,601cc는 416,260원이에요.</p>
+  </details>
+  <details>
+    <summary>중고차를 사면 자동차세는 누가 내나요?</summary>
+    <p>6월 1일·12월 1일에 등록원부상 주인에게 반 해 몫이 고지돼요. 다만 가진 날만큼 나누는 <b>일할계산</b>이 있어서, 판 사람은 판 날 전날까지, 산 사람은 산 날부터 몫을 내요. 고지된 사람이 다 낸 뒤 상대 몫을 돌려받거나, 이전할 때 미리 나눠 정산하기도 해요.</p>
+  </details>
+  <details>
+    <summary>전기차 자동차세는 얼마인가요?</summary>
+    <p>비영업용은 1년 <b>13만 원</b>(자동차세 10만 원 + 지방교육세 3만 원), 영업용은 2만 원이에요. 차령 감경이 없어 해마다 같아요. 1월에 연납하면 약 124,060원이에요.</p>
+  </details>
+  <details>
+    <summary>경차는 자동차세가 얼마인가요?</summary>
+    <p>1,000cc 이하는 cc당 80원이라 998cc 신차면 자동차세 79,840원 + 지방교육세를 더해 1년 103,780원이에요. 오래될수록 차령 감경으로 줄어요.</p>
+  </details>
+  <details>
+    <summary>장애인·국가유공자 차량은 정말 0원인가요?</summary>
+    <p>요건을 갖춘 1대(보통 2,000cc 이하 승용차, 7~10인승 승합차 등)는 자동차세와 지방교육세를 면제받아요. 요건은 장애 정도·차종·명의(본인·가족 공동명의)에 따라 다르니 시·군·구청에 먼저 확인하세요.</p>
+  </details>
+  <details>
+    <summary>계산한 금액과 고지서가 조금 달라요.</summary>
+    <p>시·군·구 전산은 기분마다, 세목마다 10원 아래를 버리는 순서가 조금씩 달라 몇십 원 차이가 날 수 있어요. 천 원 넘게 다르면 등록증의 배기량·최초등록일·용도를 다시 확인하거나, 감면·일할계산이 들어갔는지 고지서의 「과세 근거」를 보세요.</p>
+  </details>
+  <details>
+    <summary>넣은 정보는 어디에 저장되나요?</summary>
+    <p>어디로도 보내지 않아요. 계산은 <b>이 기기의 브라우저 안에서</b> 하고, 넣은 차 정보는 이 브라우저에만 기억해요.</p>
+  </details>
+</section>
+
+<section class="card" id="src">
+  <h2><span>근거</span><span class="opt">2026년 12월 확인</span></h2>
+  <ul class="tips">
+    <li><b>지방세법 제127조</b> — 승용차 cc당 세액, 그 밖의 승용차·승합·화물·특수·3륜 정액, 비영업용 승용차 차령 감경(3년째부터 5%씩, 최대 50%).</li>
+    <li><b>지방세법 제128조와 같은 법 시행령</b> — 6월·12월 정기분, 연세액 일시 납부(연납)와 공제(납부 다음 달부터 연말까지의 세액의 5%).</li>
+    <li><b>지방세법 제130조</b> — 연도 중 소유권 이전·말소 때 일할계산, 판 날은 산 사람 몫.</li>
+    <li><b>지방세법 제151조</b> — 지방교육세: 비영업용 승용자동차 자동차세의 30%.</li>
+    <li><b>지방세특례제한법 제17조·제29조</b> — 장애인·국가유공자 자동차 감면.</li>
+    <li><b>지방세기본법 제24조</b> — 기한이 토요일·일요일·공휴일이면 그다음 날까지.</li>
+  </ul>
+</section>
+
+<!-- ══ 주의 문구 ══ -->
+<div class="nbx">
+  <div class="nbx-h"><span class="ic">!</span><span>알아 두세요</span></div>
+  <ul>
+    <li>이 계산은 <b>참고용</b>이에요. 실제 세액은 시·군·구에서 보내는 <b>고지서와 위택스</b>가 기준이에요.</li>
+    <li>2027년 금액은 2026년 12월의 법령을 그대로 썼어요. 그사이 법이 바뀌면 달라질 수 있어요.</li>
+    <li>감면 요건, 다자녀·경차 등 지자체 감면은 시·군·구청에 확인하세요.</li>
+  </ul>
+  <p class="nbx-f">이 도구는 <b>있는 그대로 제공되며</b>, 결과를 써서 생긴 일에 대해 <b>제작자와 운영자는 법적 책임을 지지 않습니다.</b></p>
+</div>
+<footer>
+  <b>자동차세 계산기</b> · 자동차세 연납 할인 · 배기량별 자동차세 · 차령 감경 · 전기차 자동차세 · 중고차 일할계산<br>
+  함께 보면 좋은 도구: <a href="https://ktoolzip.com/car_maintenance/" target="_blank" rel="noopener">자동차 소모품 교체 시기</a> · <a href="https://ktoolzip.com/car_transfer/" target="_blank" rel="noopener">자동차 양도증명서 작성기</a> · <a href="https://ktoolzip.com/installment_calculator/" target="_blank" rel="noopener">할부 계산기</a> · <a href="https://ktoolzip.com/household_budget/" target="_blank" rel="noopener">엑셀 가계부 만들기</a><br>
+  세율은 2026년 12월에 지방세법을 확인해 옮겼습니다<br>
+  넣은 내용은 어디에도 전송되지 않으며, 페이지를 연 뒤에는 인터넷 없이도 동작합니다 · 외부 라이브러리 없음
+</footer>
+</div>
+
+<!-- 앱 안(네이버·카카오톡 등) 안내 창 -->
+<div class="iamodal" id="iaModal" role="dialog" aria-modal="true" aria-labelledby="iaTitle">
+  <div class="iasheet">
+    <div class="iaic">📱</div>
+    <h2 id="iaTitle">앱 안에서는 파일이 저장되지 않을 수 있습니다</h2>
+    <p class="iap" id="iaDesc"></p>
+    <ol class="iasteps" id="iaSteps"></ol>
+    <button class="iabtn" id="iaGo2" type="button">크롬에서 열기</button>
+    <p class="iafine"><button type="button" id="iaStay">그냥 볼게요</button></p>
+  </div>
+</div>
+
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ════════════════════════════════════════════════════════════
+   자동차세 계산기 — 라이브러리 없이 순수 JS
+   지방세법 제127조 세율 · 차령 감경(반기 단위) · 지방교육세 · 연납 공제 5%(남은 날수) · 일할계산 · 감면
+   PDF · 엑셀 · 달력 알림(.ics) · 그림 · 글 복사
+   넣은 내용은 이 브라우저 밖으로 보내지 않는다(localStorage car_tax.*)
+   ════════════════════════════════════════════════════════════ */
+const $ = id => document.getElementById(id);
+const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const esc = s => String(s).replace(/[&<>"']/g, c => ESC[c]);
+let toastT = 0;
+function toast(msg, ms) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2600);
+}
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+/* 배경 탭에서도 느려지지 않는 양보(타이머는 배경 탭에서 1초로 늘어난다) */
+const _ych = new MessageChannel(); const _yq = [];
+_ych.port1.onmessage = () => { const f = _yq.shift(); if (f) f(); };
+const yieldUI = () => new Promise(r => { _yq.push(r); _ych.port2.postMessage(0); });
+const coarse = () => window.matchMedia('(pointer:coarse)').matches;
+
+/* ── 기억 — 이 브라우저에만(localStorage, car_tax. 로 시작). 차 정보 ── */
+const KP = 'car_tax.';
+const lsGet = k => { try { return localStorage.getItem(KP + k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(KP + k, v); } catch (e) { /* 사생활 보호 창 등 — 기억만 못 한다 */ } };
+
+/* ── 복사 · 보내기 · 저장 ── */
+function copyText(s, msg) {
+  const done = () => toast(msg, 3200);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(s).then(done, () => fallbackCopy(s, done)); return; }
+  } catch (e) { /* 아래로 */ }
+  fallbackCopy(s, done);
+}
+/* 휴대폰은 공유 창, 컴퓨터·앱 안은 복사 */
+async function sendLink(text, url) {
+  if (navigator.share && coarse() && !IA.on) {
+    try { await navigator.share({ text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  copyText(text + '\n' + url, '링크를 복사했어요. 단톡방이나 메시지 창에 붙여 넣으세요.');
+}
+function download(blob, name) {
+  if (IA.on) { downloadInApp(blob, name); return; }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+const safeName = s => String(s).replace(/[\\/:*?"<>|\s♥♡]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 30) || '자동차세';
+
+/* ════════════════════════════════════════════════════════════
+   세율표 — 지방세법 제127조 제1항 · 연납 공제율 5%(시행령)
+   ════════════════════════════════════════════════════════════ */
+const TAX_YEAR = 2026;
+const DEDUCT_RATE = 0.05;
+const CC_PRIVATE = [[1000, 80], [1600, 140], [Infinity, 200]];
+const CC_BIZ = [[1000, 18], [1600, 18], [2000, 19], [2500, 19], [Infinity, 24]];
+const OTHER_CAR = { private: 100000, biz: 20000 };
+const VAN = {
+  cg: { name: '대형일반버스', private: 115000, biz: 42000 },
+  sg: { name: '소형일반버스', private: 65000, biz: 25000 },
+  hs: { name: '고속버스', private: null, biz: 100000 },
+  cx: { name: '대형전세버스', private: null, biz: 70000 },
+  sx: { name: '소형전세버스', private: null, biz: 50000 }
+};
+const TRUCK = [[1000, 28500, 6600], [2000, 34500, 9600], [3000, 48000, 13500], [4000, 63000, 18000],
+  [5000, 79500, 22500], [8000, 130500, 36000], [10000, 157500, 45000]];
+const TRUCK_ADD = { private: 30000, biz: 10000 };
+const SPECIAL = { big: { private: 157500, biz: 36000 }, small: { private: 58500, biz: 13500 } };
+const SMALL3 = { private: 18000, biz: 3300 };
+const KIND_NAME = { car: '승용차', ev: '전기·수소차', truck: '화물차', van: '승합차', special: '특수차', small3: '이륜·3륜' };
+
+/* ════════════════════════════════════════════════════════════
+   계산 — 화면과 떨어진 순수 함수(S 를 받아 결과를 돌려준다)
+   S = { kind, use:'private'|'biz', cc, ton, van, sp, regY, regM, reduce, prorate, d1, d2 }
+   ════════════════════════════════════════════════════════════ */
+const isLeap = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+const trunc10 = v => Math.floor(v / 10) * 10;
+const won = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+/* 연세액 A (감경 전) */
+function annualBase(S) {
+  const priv = S.use === 'private', col = priv ? 'private' : 'biz';
+  if (S.kind === 'car') {
+    const tbl = priv ? CC_PRIVATE : CC_BIZ;
+    const per = tbl.find(r => S.cc <= r[0])[1];
+    return { A: S.cc * per, per, edu: priv, aging: priv, label: won(S.cc) + 'cc × ' + per + '원' };
+  }
+  if (S.kind === 'ev') return { A: OTHER_CAR[col], per: 0, edu: priv, aging: false, label: '그 밖의 승용자동차 정액' };
+  if (S.kind === 'truck') {
+    const i = TRUCK.findIndex(r => S.ton <= r[0]);
+    if (i >= 0) return { A: TRUCK[i][priv ? 1 : 2], per: 0, edu: false, aging: false,
+      label: (i ? won(TRUCK[i - 1][0]) + 'kg 초과 ' : '') + won(TRUCK[i][0]) + 'kg 이하' };
+    const over = Math.ceil((S.ton - 10000) / 10000);
+    return { A: TRUCK[6][priv ? 1 : 2] + over * TRUCK_ADD[col], per: 0, edu: false, aging: false, label: '1만kg 이하분 + 초과 ' + over + '회 가산' };
+  }
+  if (S.kind === 'van') {
+    const v = VAN[S.van], amt = v[col];
+    return { A: amt === null ? 0 : amt, per: 0, edu: false, aging: false, label: v.name + (amt === null ? ' (영업용 전용 차종)' : ' 정액'), invalid: amt === null };
+  }
+  if (S.kind === 'special') return { A: SPECIAL[S.sp][col], per: 0, edu: false, aging: false, label: (S.sp === 'big' ? '대형' : '소형') + '특수자동차 정액' };
+  return { A: SMALL3[col], per: 0, edu: false, aging: false, label: '3륜 이하 소형자동차 정액' };
+}
+/* 차령 — 등록 반기를 1년차로, 두 반기마다 1살. 등록 전 반기는 0(과세 안 함) */
+function ageAt(S, half, year) {
+  const d = (year * 2 + (half === 2 ? 1 : 0)) - (S.regY * 2 + (S.regM >= 7 ? 1 : 0));
+  return d < 0 ? 0 : Math.floor(d / 2) + 1;
+}
+const cutRate = (n, aging) => (!aging || n < 3) ? 0 : 0.05 * (Math.min(n, 12) - 2);
+function halfTax(S, half, base, year) {
+  const n = ageAt(S, half, year);
+  if (n === 0) return { n: 0, rate: 0, raw: 0, tax: 0, edu: 0, sum: 0, none: true };
+  const rate = cutRate(n, base.aging), raw = (base.A / 2) * (1 - rate);
+  const tax = S.reduce ? 0 : trunc10(raw), edu = (S.reduce || !base.edu) ? 0 : trunc10(raw * 0.3);
+  return { n, rate, raw, tax, edu, sum: tax + edu };
+}
+/* 일할계산 — [시작, 판 날 하루 전]. 연말까지 가지고 있으면 12/31 까지 */
+const dt = s => new Date(s + 'T00:00:00');
+function overlapDays(s, e, ps, pe) {
+  const a = s > ps ? s : ps, b = e < pe ? e : pe;
+  return b < a ? 0 : Math.round((b - a) / 86400000) + 1;
+}
+function prorateFactors(S, y) {
+  const P1 = isLeap(y) ? 182 : 181, P2 = 184;
+  if (!S.prorate) return { f1: 1, f2: 1, d1: P1, d2: P2, P1, P2, full: true };
+  const y0 = dt(y + '-01-01'), y1 = dt(y + '-12-31'), a = dt(S.d1), b = dt(S.d2);
+  const s = a < y0 ? y0 : a, e0 = b > y1 ? y1 : b;
+  if (!(e0 >= s)) return { f1: 0, f2: 0, d1: 0, d2: 0, P1, P2, full: false, bad: true };
+  const e1 = e0 < y1 ? new Date(e0.getTime() - 86400000) : e0, end = e1 < s ? s : e1;
+  const d1 = overlapDays(s, end, y0, dt(y + '-06-30')), d2 = overlapDays(s, end, dt(y + '-07-01'), y1);
+  return { f1: d1 / P1, f2: d2 / P2, d1, d2, P1, P2, full: false };
+}
+/* 연납 공제 */
+function prepayPlans(annual, h2, y) {
+  const D = isLeap(y) ? 366 : 365, feb = isLeap(y) ? 29 : 28;
+  const mk = (m, sub, save) => ({ m, sub, save, pay: annual - save, rate: annual ? save / annual : 0 });
+  return [
+    { m: '정기', sub: '6·12월', pay: annual, save: 0, rate: 0, base: true },
+    mk('1월', '16~31일', trunc10(annual * (D - 31) / D * DEDUCT_RATE)),
+    mk('3월', '16~31일', trunc10(annual * (D - 31 - feb - 31) / D * DEDUCT_RATE)),
+    mk('6월', '16~30일', trunc10(annual * 184 / D * DEDUCT_RATE)),
+    mk('9월', '16~30일', trunc10(h2 * 92 / 184 * DEDUCT_RATE))
+  ];
+}
+/* 한 해 전체 */
+function calcYear(S, y) {
+  y = y || TAX_YEAR;
+  const base = annualBase(S), pf = prorateFactors(S, y);
+  const H1 = halfTax(S, 1, base, y), H2 = halfTax(S, 2, base, y);
+  /* 일할계산한 뒤에도 세목마다 10원 아래를 버린다(지방세 끝수 처리) */
+  const t1 = trunc10(H1.tax * pf.f1), e1 = trunc10(H1.edu * pf.f1), t2 = trunc10(H2.tax * pf.f2), e2 = trunc10(H2.edu * pf.f2);
+  const s1 = t1 + e1, s2 = t2 + e2;
+  return { y, base, pf, H1, H2, s1, s2, t1, t2, e1, e2, annual: s1 + s2, plans: prepayPlans(s1 + s2, s2, y) };
+}
+
+/* ── 날짜 ── */
+const DAY = 86400000;
+const pad2 = n => String(n).padStart(2, '0');
+const isoOK = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !isNaN(Date.parse(s + 'T00:00:00Z'));
+const d2n = s => Math.round(Date.parse(s + 'T00:00:00Z') / DAY);
+const n2d = n => new Date(Math.round(n) * DAY).toISOString().slice(0, 10);
+function todayISO() {
+  if (typeof window !== 'undefined' && window.__TODAY) return window.__TODAY;   /* 시험·캡처용 고정 날짜 */
+  const t = new Date();
+  return t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate());
+}
+const addDays = (s, n) => n2d(d2n(s) + Math.round(n));
+const dotD = s => s ? s.slice(0, 4) + '.' + s.slice(5, 7) + '.' + s.slice(8, 10) : '';
+const mdK = s => (+s.slice(5, 7)) + '월 ' + (+s.slice(8, 10)) + '일';
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const wdK = s => WD[new Date(s + 'T00:00:00Z').getUTCDay()];
+/* 납부 마감이 토·일이면 다음 월요일로(지방세기본법 제24조 — 공휴일은 고지서·위택스 안내를 따른다) */
+function shiftWeekend(s) { const w = new Date(s + 'T00:00:00Z').getUTCDay(); return w === 6 ? addDays(s, 2) : w === 0 ? addDays(s, 1) : s; }
+const lastDay = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+/* 과세 연도 기본값 — 12월에는 다음 해 1월 연납을 알아보는 사람이 많아 다음 해로 */
+function defaultYear(today) { const y = +today.slice(0, 4); return +today.slice(5, 7) === 12 ? y + 1 : y; }
+/* 한 해의 납부 일정 — 연납 4번 · 정기분 2번 */
+function schedule(y) {
+  const mk = (k, m, label, kind) => { const s = y + '-' + pad2(m) + '-16', e0 = y + '-' + pad2(m) + '-' + pad2(lastDay(y, m)); return { k, m, label, kind, s, e: shiftWeekend(e0), e0 }; };
+  return [mk('p1', 1, '1월 연납', 'pre'), mk('p3', 3, '3월 연납', 'pre'), mk('h1', 6, '1기분(6월) 정기 납부 · 6월 연납', 'reg'), mk('p9', 9, '9월 연납', 'pre'), mk('h2', 12, '2기분(12월) 정기 납부', 'reg')];
+}
+/* 차령에 따라 해마다 — 일할·감면은 빼고 */
+function trend(S, y0, n) {
+  const T = Object.assign({}, S, { prorate: false, reduce: false }), out = [];
+  for (let y = y0; y < y0 + n; y++) { const r = calcYear(T, y); out.push({ y, n: r.H2.n || r.H1.n, rate: r.H2.none ? r.H1.rate : r.H2.rate, annual: r.annual, jan: r.plans[1].pay }); }
+  return out;
+}
+/* 배기량 경계 — 1,000cc · 1,600cc 를 조금 넘는 비영업 승용차면 경계 아래였을 때와 견준다 */
+function ccEdge(S, y) {
+  if (S.kind !== 'car' || S.use !== 'private') return null;
+  const lim = S.cc > 1000 && S.cc <= 1100 ? 1000 : S.cc > 1600 && S.cc <= 1800 ? 1600 : 0;
+  if (!lim) return null;
+  const a = calcYear(Object.assign({}, S, { prorate: false, reduce: false }), y).annual, b = calcYear(Object.assign({}, S, { cc: lim, prorate: false, reduce: false }), y).annual;
+  return { lim, a, b, diff: a - b };
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   글꼴 · 글자 폭 · 윤곽선
+   ════════════════════════════════════════════════════════════ */
+const FACES = {
+  serif: '"Batang","바탕","BatangChe","AppleMyungjo","Noto Serif KR","Noto Serif CJK KR","Source Han Serif K","Nanum Myeongjo","NanumMyeongjo",serif',
+  sans: '"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Nanum Gothic","NanumGothic",sans-serif'
+};
+const fkey = (face, bold) => (face === 'sans' ? 'sans' : 'serif') + (bold ? '-b' : '');
+function fcss(key, px) {
+  const bold = key.slice(-2) === '-b';
+  return (bold ? 'bold ' : '') + px + 'px ' + FACES[bold ? key.slice(0, -2) : key];
+}
+let _mctx = null;
+function mctx() {
+  if (!_mctx) { const c = document.createElement('canvas'); c.width = 8; c.height = 8; _mctx = c.getContext('2d'); }
+  return _mctx;
+}
+/* 이 기기에 한글 명조 글꼴이 있나 — 명조·고딕으로 '명' 을 그려 화소가 다르면 있다 */
+let SERIF_OK = true;
+function detectSerif() {
+  try {
+    const c = document.createElement('canvas'); c.width = 56; c.height = 56;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    const draw = f => { x.clearRect(0, 0, 56, 56); x.font = '44px ' + f; x.fillText('명', 4, 46); return x.getImageData(0, 0, 56, 56).data; };
+    const a = draw(FACES.serif), b = draw(FACES.sans);
+    let diff = 0;
+    for (let i = 3; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 60) diff++;
+    return diff > 40;
+  } catch (e) { return true; }
+}
+/* 글자 폭 (em) — 1/1000 em 로 반올림해 PDF 의 Widths 와 똑같이 맞춘다 */
+const _adv = new Map();
+function adv(key, ch) {
+  const k = key + '|' + ch;
+  let v = _adv.get(k);
+  if (v === undefined) {
+    const c = mctx(); c.font = fcss(key, 200);
+    v = Math.round(c.measureText(ch).width / 200 * 1000) / 1000;
+    _adv.set(k, v);
+  }
+  return v;
+}
+
+/* 알파 격자 → 닫힌 윤곽선들 (픽셀 좌표). 안쪽을 오른쪽에 두고 도는 방향으로 일관되게 만든다 */
+function marchAlpha(A, W, H, T) {
+  const HN = W * H;
+  const next = new Int32Array(2 * HN).fill(-1);
+  const px = new Float32Array(2 * HN), py = new Float32Array(2 * HN);
+  const cr = [0, 0, 0, 0], ct = [0, 0, 0, 0];
+  for (let y = 0; y < H - 1; y++) {
+    const r0 = y * W, r1 = r0 + W;
+    for (let x = 0; x < W - 1; x++) {
+      const tl = A[r0 + x], tr = A[r0 + x + 1], br = A[r1 + x + 1], bl = A[r1 + x];
+      const it = tl > T, ir = tr > T, ib = br > T, il = bl > T;
+      if (it === ir && ir === ib && ib === il) continue;
+      let n = 0;
+      if (it !== ir) { const e = r0 + x; px[e] = x + 0.5 + (T - tl) / (tr - tl); py[e] = y + 0.5; cr[n] = e; ct[n++] = it ? 1 : 0; }
+      if (ir !== ib) { const e = HN + r0 + x + 1; px[e] = x + 1.5; py[e] = y + 0.5 + (T - tr) / (br - tr); cr[n] = e; ct[n++] = ir ? 1 : 0; }
+      if (ib !== il) { const e = r1 + x; px[e] = x + 0.5 + (T - bl) / (br - bl); py[e] = y + 1.5; cr[n] = e; ct[n++] = ib ? 1 : 0; }
+      if (il !== it) { const e = HN + r0 + x; px[e] = x + 0.5; py[e] = y + 0.5 + (T - tl) / (bl - tl); cr[n] = e; ct[n++] = il ? 1 : 0; }
+      if (n === 2) {
+        if (ct[0]) next[cr[0]] = cr[1]; else next[cr[1]] = cr[0];
+      } else if (n === 4) {
+        const connected = (tl + tr + br + bl) / 4 > T;
+        for (let k = 0; k < 4; k++) if (ct[k]) next[cr[k]] = cr[connected ? (k + 1) % 4 : (k + 3) % 4];
+      }
+    }
+  }
+  const loops = [];
+  for (let e0 = 0; e0 < 2 * HN; e0++) {
+    if (next[e0] < 0) continue;
+    const pts = [];
+    let e = e0, guard = 0;
+    while (e >= 0 && guard++ < 1e6) {
+      const nx = next[e];
+      if (nx < 0) break;
+      pts.push(px[e], py[e]);
+      next[e] = -1;
+      e = nx;
+      if (e === e0) break;
+    }
+    if (pts.length >= 6) loops.push(pts);
+  }
+  return loops;
+}
+/* 더글러스-포이커 (닫힌 다각형) */
+function simplifyLoop(p, eps) {
+  const n = p.length / 2;
+  if (n <= 4) return p;
+  let far = 0, fd = -1;
+  for (let i = 1; i < n; i++) { const d = (p[2 * i] - p[0]) ** 2 + (p[2 * i + 1] - p[1]) ** 2; if (d > fd) { fd = d; far = i; } }
+  const keep = new Uint8Array(n); keep[0] = 1; keep[far] = 1;
+  const e2 = eps * eps;
+  const stack = [[0, far], [far, n]];
+  while (stack.length) {
+    const [a, b] = stack.pop();
+    if (b - a < 2) continue;
+    const ax = p[2 * a], ay = p[2 * a + 1], bi = b % n, bx = p[2 * bi], by = p[2 * bi + 1];
+    const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+    let best = -1, bd = -1;
+    for (let i = a + 1; i < b; i++) {
+      const qx = p[2 * i] - ax, qy = p[2 * i + 1] - ay;
+      let d;
+      if (L2 < 1e-12) d = qx * qx + qy * qy;
+      else { const c = qx * dy - qy * dx; d = c * c / L2; }
+      if (d > bd) { bd = d; best = i; }
+    }
+    if (bd > e2) { keep[best] = 1; stack.push([a, best], [best, b]); }
+  }
+  const out = [];
+  for (let i = 0; i < n; i++) if (keep[i]) out.push(p[2 * i], p[2 * i + 1]);
+  return out;
+}
+const TRACE_EM = 256;
+const _trace = new Map();
+let _tcanvas = null;
+/* 글자 하나 → { adv, bbox:[x0,y0,x1,y1], path } — 좌표는 1/1000 em, y 는 위쪽이 + */
+function traceGlyph(key, ch) {
+  const ck = key + '|' + ch;
+  let g = _trace.get(ck);
+  if (g) return g;
+  g = { adv: Math.round(adv(key, ch) * 1000), bbox: [0, 0, 0, 0], path: '' };
+  if (!/\s/.test(ch)) {
+    const E = TRACE_EM, pad = 4;
+    if (!_tcanvas) _tcanvas = document.createElement('canvas');
+    const c0 = mctx(); c0.font = fcss(key, E);
+    const m = c0.measureText(ch);
+    const left = Math.ceil(Math.max(0, m.actualBoundingBoxLeft || 0)) + pad;
+    const right = Math.ceil(Math.max(m.width, m.actualBoundingBoxRight || m.width)) + pad;
+    const asc = Math.ceil(Math.max(m.actualBoundingBoxAscent || E, 1)) + pad;
+    const desc = Math.ceil(Math.max(m.actualBoundingBoxDescent || E * 0.3, 0)) + pad;
+    const W = Math.min(2048, left + right + 2), H = Math.min(2048, asc + desc + 2);
+    const c = _tcanvas; c.width = W; c.height = H;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.clearRect(0, 0, W, H);
+    ctx.font = fcss(key, E);
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#000';
+    ctx.fillText(ch, left, asc);
+    const d = ctx.getImageData(0, 0, W, H).data;
+    const A = new Uint8Array(W * H);
+    for (let i = 0, j = 3; i < A.length; i++, j += 4) A[i] = d[j];
+    const loops = marchAlpha(A, W, H, 127.5);
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const parts = [];
+    const S = 1000 / E;
+    for (const lp of loops) {
+      const q = simplifyLoop(lp, 0.35);
+      if (q.length < 6) continue;
+      let area = 0;
+      for (let i = 0, n = q.length / 2; i < n; i++) { const j = (i + 1) % n; area += q[2 * i] * q[2 * j + 1] - q[2 * j] * q[2 * i + 1]; }
+      if (Math.abs(area) < 1.2) continue;
+      let s = '';
+      for (let i = 0; i < q.length; i += 2) {
+        const X = Math.round((q[i] - left) * S), Y = Math.round((asc - q[i + 1]) * S);
+        if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
+        s += X + ' ' + Y + (i ? ' l\n' : ' m\n');
+      }
+      parts.push(s + 'h\n');
+    }
+    if (parts.length) { g.path = parts.join('') + 'f\n'; g.bbox = [x0, y0, x1, y1]; }
+  }
+  _trace.set(ck, g);
+  return g;
+}
+
+const T = (s, b) => ({ s: String(s), b: !!b });
+const BL = n => ({ blank: n });
+const V = (v, n, b) => { v = String(v || '').trim(); return v ? T(v, b) : BL(n); };
+
+
+/* ════════════════════════════════════════════════════════════
+   쪽 나누기 — 단위는 pt, 원점은 왼쪽 위, 글자 y 는 기준선
+   ops: t(글자) · l(선) · r(사각형) · i(서명 그림)
+   ════════════════════════════════════════════════════════════ */
+const PG = { W: 595.28, H: 841.89, L: 50, R: 50, T: 46, B: 50 };
+const CW = PG.W - PG.L - PG.R;
+/* 글자 크기·줄 간격·여백 배율 — 여유 있는 것부터 대 보고, 한 쪽에 들어가는 첫 단계를 쓴다 */
+const FITS = [{ bz: 11, lh: 1.9, g: 1.6 }, { bz: 10.8, lh: 1.8, g: 1.3 }, { bz: 10.5, lh: 1.72, g: 1.1 }, { bz: 10.2, lh: 1.64, g: 0.95 }, { bz: 9.8, lh: 1.56, g: 0.8 }, { bz: 9.4, lh: 1.5, g: 0.66 }];
+
+class Lay {
+  constructor(face, fit) { this.face = face; this.fit = fit || FITS[0]; this.pages = []; this.add(); }
+  add() { this.pg = { ops: [] }; this.pages.push(this.pg); this.y = PG.T; }
+  need(h) { if (this.y + h > PG.H - PG.B && this.y > PG.T + 0.5) this.add(); }
+  key(b) { return fkey(this.face, b); }
+  w(s, z, b) { const k = this.key(b); let t = 0; for (const ch of s) t += adv(k, ch); return t * z; }
+  txt(x, y, s, z, b, c, sp) { if (s) this.pg.ops.push(sp == null ? { o: 't', x, y, s, z, b: !!b, c: c || 0 } : { o: 't', x, y, s, z, b: !!b, c: c || 0, sp }); }
+  line(x1, y1, x2, y2, w, c) { this.pg.ops.push({ o: 'l', x1, y1, x2, y2, w: w || 0.6, c: c || 0 }); }
+  rect(x, y, w, h, fill, stroke, lw) { this.pg.ops.push({ o: 'r', x, y, w, h, f: fill == null ? null : fill, s: stroke == null ? null : stroke, lw: lw || 0.6 }); }
+}
+
+/* 줄 나누기 — 띄어쓰기에서 나누고(한국어 문서 관례), 가운뎃점(·) 뒤에서도 띄어쓰기 없이 나눌 수 있다(glue).
+   한 낱말이 한 줄보다 길 때만 글자 단위로 자른다 */
+
+function wrap(L, runs, z, maxW, ind1, ind2) {
+  const words = [];
+  let cur = null, glue = false;
+  const flush = () => { if (cur) { words.push(cur); cur = null; } };
+  for (const r of runs) {
+    if (r.blank) { if (!cur) { cur = { segs: [], w: 0, glue }; glue = false; } const w = r.blank * z; cur.segs.push({ blank: r.blank, w }); cur.w += w; continue; }
+    for (const p of String(r.s).split(/( +)/)) {
+      if (!p) continue;
+      if (p[0] === ' ') { flush(); glue = false; continue; }
+      const pieces = [];
+      let acc = '';
+      for (const c of p) { acc += c; if (c === '·') { pieces.push(acc); acc = ''; } }
+      if (acc) pieces.push(acc);
+      pieces.forEach((pc, k) => {
+        if (k > 0) { flush(); glue = true; }
+        if (!cur) { cur = { segs: [], w: 0, glue }; glue = false; }
+        const w = L.w(pc, z, r.b);
+        const last = cur.segs[cur.segs.length - 1];
+        if (last && !last.blank && last.b === !!r.b) { last.s += pc; last.w += w; } else cur.segs.push({ s: pc, b: !!r.b, w });
+        cur.w += w;
+      });
+      if (p[p.length - 1] === '·') { flush(); glue = true; }    // "압류·" 뒤 조각이 다음 run 에서 이어질 때도 나눌 수 있게
+    }
+  }
+  flush();
+  const sp = L.w(' ', z, false);
+  const lines = [];
+  let line = { words: [], w: 0, ind: ind1 };
+  const push = () => { lines.push(line); line = { words: [], w: 0, ind: ind2 }; };
+  for (let wd of words) {
+    for (let guard = 0; wd && guard < 500; guard++) {
+      const cap = maxW - line.ind;
+      const add = (line.words.length && !wd.glue ? sp : 0) + wd.w;
+      if (line.w + add <= cap + 0.01) { line.words.push(wd); line.w += add; wd = null; break; }
+      if (line.words.length) { push(); continue; }
+      const parts = splitWord(L, wd, z, cap);
+      line.words.push(parts[0]); line.w += parts[0].w; push();
+      wd = parts[1];
+    }
+  }
+  if (line.words.length) lines.push(line);
+  if (lines.length) lines[lines.length - 1].last = true;
+  return lines;
+}
+function splitWord(L, wd, z, cap) {
+  const ch = [];
+  for (const sg of wd.segs) {
+    if (sg.blank) ch.push({ blank: sg.blank, w: sg.w });
+    else for (const c of sg.s) ch.push({ c, b: sg.b, w: adv(L.key(sg.b), c) * z });
+  }
+  let acc = 0, k = 0;
+  while (k < ch.length && acc + ch[k].w <= cap + 0.01) { acc += ch[k].w; k++; }
+  if (k === 0) k = 1;
+  while (k > 1 && k < ch.length && ch[k].c && /[.,)\]}」』%·:;!?원]/.test(ch[k].c)) k--;   // 줄머리에 오면 어색한 글자
+  const mk = arr => {
+    const segs = []; let w = 0;
+    for (const x of arr) {
+      const last = segs[segs.length - 1];
+      if (x.blank) segs.push({ blank: x.blank, w: x.w });
+      else if (last && !last.blank && last.b === x.b) { last.s += x.c; last.w += x.w; }
+      else segs.push({ s: x.c, b: x.b, w: x.w });
+      w += x.w;
+    }
+    return { segs, w };
+  };
+  const head = mk(ch.slice(0, k));
+  head.glue = wd.glue;
+  return [head, k < ch.length ? mk(ch.slice(k)) : null];
+}
+/* 줄들을 그린다 — 마지막 줄이 아니면 띄어쓰기를 늘려 양쪽 맞춤(너무 벌어지면 왼쪽 맞춤) */
+function drawLines(L, lines, x0, maxW, z, lh, justify, color) {
+  const sp = L.w(' ', z, false);
+  for (const ln of lines) {
+    L.need(lh);
+    const base = L.y + (lh - z) / 2 + z * 0.86;
+    let gap = sp;
+    const n = ln.words.filter((w, i) => i > 0 && !w.glue).length;     // 실제 띄어쓰기 수
+    if (justify && !ln.last && n > 0) {
+      const g = (maxW - ln.ind - ln.w) / n;
+      if (g > 0 && g < z * 0.5) gap = sp + g;
+    }
+    let x = x0 + ln.ind;
+    // 낱말 사이 띄어쓰기도 글자로 넣는다(sp = 그 띄어쓰기의 실제 폭) — PDF 에서 복사할 때 띄어쓰기가 살아 있게
+    ln.words.forEach((wd, wi) => {
+      const next = ln.words[wi + 1];
+      const more = !!next && !next.glue;
+      wd.segs.forEach((sg, si) => {
+        const tail = more && si === wd.segs.length - 1;
+        if (sg.blank) {
+          L.line(x + 1, base + z * 0.2, x + sg.w - 1, base + z * 0.2, 0.5);
+          if (tail) L.txt(x + sg.w, base, ' ', z, false, color, gap);
+        } else L.txt(x, base, tail ? sg.s + ' ' : sg.s, z, sg.b, color, tail ? gap : null);
+        x += sg.w;
+      });
+      if (more) x += gap;
+    });
+    L.y += lh;
+  }
+}
+
+/* 윤곽선(PDF 와 같은 글리프)을 Path2D 로 — 저장·인쇄용 그림은 이것으로 그린다.
+   바탕체는 작은 크기에서 글꼴 속 비트맵 글자를 꺼내 써서(24px 안팎) fillText 결과가 PDF 와 달라진다 */
+const _p2d = new Map();
+function glyphPath(key, ch) {
+  const k = key + '|' + ch;
+  let p = _p2d.get(k);
+  if (p === undefined) {
+    const g = traceGlyph(key, ch);
+    p = null;
+    if (g.path) {
+      p = new Path2D();
+      for (const ln of g.path.split(/\n/)) {
+        const a = ln.split(' ');
+        if (a.length === 3) { if (a[2] === 'm') p.moveTo(+a[0], -a[1]); else p.lineTo(+a[0], -a[1]); }
+        else if (ln === 'h') p.closePath();
+      }
+    }
+    _p2d.set(k, p);
+  }
+  return p;
+}
+/* 색은 회색 값(0 검정 ~ 1 흰색) 또는 '#rrggbb' — 결혼 문서는 테두리·제목에 색을 조금 쓴다 */
+const grayCss = v => { if (typeof v === 'string') return v; const k = Math.round(255 * (v || 0)); return `rgb(${k},${k},${k})`; };
+const pdfCol = (v, op) => { if (typeof v === 'string') { const n = parseInt(v.slice(1), 16); return pf((n >> 16 & 255) / 255) + ' ' + pf((n >> 8 & 255) / 255) + ' ' + pf((n & 255) / 255) + ' ' + (op === 'f' ? 'rg' : 'RG'); } return pf(v || 0) + (op === 'f' ? ' g' : ' G'); };
+function paintPage(ctx, page, sc, face, vector) {
+  ctx.save();
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, PG.W * sc, PG.H * sc);
+  ctx.textBaseline = 'alphabetic';
+  ctx.lineCap = 'butt';
+  let font = '';
+  for (const op of page.ops) {
+    if (op.o === 't') {
+      const key = fkey(face, op.b), f = fcss(key, op.z * sc);
+      if (f !== font) { ctx.font = f; font = f; }
+      ctx.fillStyle = grayCss(op.c);
+      let x = op.x;
+      const gs = op.z * sc / 1000;
+      for (const ch of op.s) {
+        if (!/\s/.test(ch)) {
+          if (!vector) ctx.fillText(ch, x * sc, op.y * sc);
+          else { const p = glyphPath(key, ch); if (p) { ctx.save(); ctx.translate(x * sc, op.y * sc); ctx.scale(gs, gs); ctx.fill(p); ctx.restore(); } }
+        }
+        x += ch === ' ' && op.sp != null ? op.sp : adv(key, ch) * op.z;
+      }
+    } else if (op.o === 'l') {
+      ctx.strokeStyle = grayCss(op.c); ctx.lineWidth = Math.max(0.75, op.w * sc);
+      ctx.beginPath(); ctx.moveTo(op.x1 * sc, op.y1 * sc); ctx.lineTo(op.x2 * sc, op.y2 * sc); ctx.stroke();
+    } else if (op.o === 'r') {
+      if (op.f != null) { ctx.fillStyle = grayCss(op.f); ctx.fillRect(op.x * sc, op.y * sc, op.w * sc, op.h * sc); }
+      if (op.s != null) { ctx.strokeStyle = grayCss(op.s); ctx.lineWidth = Math.max(0.75, op.lw * sc); ctx.strokeRect(op.x * sc, op.y * sc, op.w * sc, op.h * sc); }
+    }
+  }
+  ctx.restore();
+}
+function pageCanvas(page, face, sc, vector) {
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(PG.W * sc); cv.height = Math.round(PG.H * sc);
+  paintPage(cv.getContext('2d'), page, sc, face, vector);
+  return cv;
+}
+
+const te = new TextEncoder();
+const latin1 = s => { const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 255; return u; };
+const pf = n => { const v = Math.round(n * 1000) / 1000; return Object.is(v, -0) ? '0' : String(v); };
+async function deflate(u8) {
+  if (typeof CompressionStream === 'undefined') return null;
+  try {
+    const st = new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate'));
+    return new Uint8Array(await new Response(st).arrayBuffer());
+  } catch (e) { return null; }
+}
+async function pdfStream(dict, u8) {
+  const z = u8.length > 60 ? await deflate(u8) : null;
+  return z && z.length < u8.length ? { dict: dict + ' /Filter /FlateDecode', data: z } : { dict, data: u8 };
+}
+const utf16hex = s => { let h = 'FEFF'; for (let i = 0; i < s.length; i++) h += s.charCodeAt(i).toString(16).toUpperCase().padStart(4, '0'); return h; };
+class PdfW {
+  constructor() { this.objs = [null]; }
+  alloc() { this.objs.push(null); return this.objs.length - 1; }
+  set(n, body) { this.objs[n] = body; }
+  blob(root, info) {
+    const parts = [], offs = [];
+    let off = 0;
+    const push = u => { parts.push(u); off += u.length; };
+    push(latin1('%PDF-1.7\n%' + String.fromCharCode(226, 227, 207, 211) + '\n'));
+    for (let i = 1; i < this.objs.length; i++) {
+      offs[i] = off;
+      const o = this.objs[i];
+      if (o && o.data) {
+        push(latin1(`${i} 0 obj\n<< ${o.dict} /Length ${o.data.length} >>\nstream\n`)); push(o.data); push(latin1('\nendstream\nendobj\n'));
+      } else push(latin1(`${i} 0 obj\n${o == null ? 'null' : o}\nendobj\n`));
+    }
+    const xref = off;
+    let x = `xref\n0 ${this.objs.length}\n0000000000 65535 f \n`;
+    for (let i = 1; i < this.objs.length; i++) x += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+    let id = ''; for (let i = 0; i < 16; i++) id += Math.floor(Math.random() * 256).toString(16).padStart(2, '0');
+    x += `trailer\n<< /Size ${this.objs.length} /Root ${root} 0 R /Info ${info} 0 R /ID [<${id}> <${id}>] >>\nstartxref\n${xref}\n%%EOF\n`;
+    push(latin1(x));
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+}
+/* 새 글자용 Type3 글꼴 묶음 — 한 벌에 코드 223개(33~255, 32 는 띄어쓰기), 넘치면 다음 벌 */
+class Type3Set {
+  constructor() { this.byKey = new Map(); this.seq = 0; }
+  encode(key, text) {
+    let list = this.byKey.get(key);
+    if (!list) { list = []; this.byKey.set(key, list); }
+    const out = [];
+    let cur = null;
+    for (const ch of Array.from(text)) {
+      let chunk = null, code = 0;
+      if (ch === ' ') { chunk = (cur && cur.chunk) || list[list.length - 1] || this.newChunk(key, list); code = 32; }
+      else {
+        for (const c of list) { const v = c.codes.get(ch); if (v !== undefined) { chunk = c; code = v; break; } }
+        if (!chunk) {
+          chunk = list[list.length - 1];
+          if (!chunk || chunk.next > 255) chunk = this.newChunk(key, list);
+          code = chunk.next++;
+          chunk.codes.set(ch, code);
+        }
+      }
+      if (!cur || cur.chunk !== chunk) { cur = { chunk, codes: [], chars: [] }; out.push(cur); }
+      cur.codes.push(code); cur.chars.push(ch);
+    }
+    return out;
+  }
+  newChunk(key, list) { const c = { key, id: ++this.seq, codes: new Map([[' ', 32]]), next: 33, ref: 0 }; list.push(c); return c; }
+  count() { let n = 0; for (const list of this.byKey.values()) for (const c of list) n += c.codes.size; return n; }
+  async build(W, progress) {
+    const total = this.count(); let done = 0;
+    for (const [key, list] of this.byKey) {
+      for (const c of list) {
+        const fontRef = W.alloc();
+        c.ref = fontRef;
+        const procs = [], diffs = [], uni = [];
+        const widths = new Array(224).fill(0);
+        let bx0 = 0, by0 = 0, bx1 = 0, by1 = 0;
+        const entries = Array.from(c.codes.entries()).sort((a, b) => a[1] - b[1]);
+        for (const [ch, code] of entries) {
+          const g = traceGlyph(key, ch);
+          const body = `${g.adv} 0 ${g.bbox.join(' ')} d1\n${g.path}`;
+          const n = W.alloc();
+          W.set(n, await pdfStream('', te.encode(body)));
+          procs.push(`/g${code} ${n} 0 R`);
+          diffs.push(`${code} /g${code}`);
+          widths[code - 32] = g.adv;
+          bx0 = Math.min(bx0, g.bbox[0]); by0 = Math.min(by0, g.bbox[1]); bx1 = Math.max(bx1, g.bbox[2]); by1 = Math.max(by1, g.bbox[3]);
+          uni.push([code, ch]);
+          if (++done % 24 === 0) { if (progress) progress(done / total); await yieldUI(); }
+        }
+        const tu = W.alloc();
+        W.set(tu, await pdfStream('', te.encode(toUnicodeCMap(uni))));
+        W.set(fontRef, `<< /Type /Font /Subtype /Type3 /FontBBox [${bx0} ${by0} ${bx1} ${by1}] /FontMatrix [0.001 0 0 0.001 0 0] ` +
+          `/CharProcs << ${procs.join(' ')} >> /Encoding << /Type /Encoding /Differences [${diffs.join(' ')}] >> ` +
+          `/FirstChar 32 /LastChar 255 /Widths [${widths.join(' ')}] /Resources << /ProcSet [/PDF] >> /ToUnicode ${tu} 0 R >>`);
+      }
+    }
+  }
+}
+function toUnicodeCMap(pairs) {
+  const hx = (v, n) => v.toString(16).toUpperCase().padStart(n, '0');
+  let s = '/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n' +
+    '/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n1 begincodespacerange\n<00> <FF>\nendcodespacerange\n';
+  for (let i = 0; i < pairs.length; i += 100) {
+    const blk = pairs.slice(i, i + 100);
+    s += blk.length + ' beginbfchar\n';
+    for (const [code, ch] of blk) {
+      let u = '';
+      for (let k = 0; k < ch.length; k++) u += hx(ch.charCodeAt(k), 4);
+      s += '<' + hx(code, 2) + '> <' + u + '>\n';
+    }
+    s += 'endbfchar\n';
+  }
+  return s + 'endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n';
+}
+
+async function makePDF(lay, title, progress) {
+  const W = new PdfW();
+  const cat = W.alloc(), pagesN = W.alloc(), info = W.alloc();
+  const t3 = new Type3Set();
+  const imgs = new Map();
+  let imgSeq = 0;
+  const contents = [];
+  for (const pg of lay.pages) {
+    const out = ['0 J 0 j'];
+    const fonts = new Set(), used = new Set();
+    let lastFill = -1;
+    const fill = g => { if (g !== lastFill) { out.push(pdfCol(g, 'f')); lastFill = g; } };
+    for (const op of pg.ops) {
+      if (op.o === 't') {
+        const key = fkey(lay.face, op.b);
+        fill(op.c || 0);
+        let x = op.x;
+        const y = PG.H - op.y;
+        const tw = op.sp != null ? op.sp - adv(key, ' ') * op.z : 0;     // 띄어쓰기 폭 보정(Tw 는 코드 32 에만 붙는다)
+        for (const sg of t3.encode(key, op.s)) {
+          fonts.add(sg.chunk);
+          let hex = '';
+          for (const cd of sg.codes) hex += cd.toString(16).padStart(2, '0');
+          out.push(`BT /T${sg.chunk.id} ${pf(op.z)} Tf ${pf(tw)} Tw ${pf(x)} ${pf(y)} Td <${hex}> Tj ET`);
+          for (const ch of sg.chars) x += ch === ' ' && op.sp != null ? op.sp : adv(key, ch) * op.z;
+        }
+      } else if (op.o === 'l') {
+        out.push(`${pf(op.w)} w ${pdfCol(op.c, 's')} ${pf(op.x1)} ${pf(PG.H - op.y1)} m ${pf(op.x2)} ${pf(PG.H - op.y2)} l S`);
+      } else if (op.o === 'r') {
+        if (op.f != null) { fill(op.f); out.push(`${pf(op.x)} ${pf(PG.H - op.y - op.h)} ${pf(op.w)} ${pf(op.h)} re f`); }
+        if (op.s != null) out.push(`${pf(op.lw)} w ${pdfCol(op.s, 's')} ${pf(op.x)} ${pf(PG.H - op.y - op.h)} ${pf(op.w)} ${pf(op.h)} re S`);
+      }
+    }
+    contents.push({ s: out.join('\n') + '\n', fonts, used });
+  }
+  await t3.build(W, progress);
+  const kids = [];
+  for (const ct of contents) {
+    const cn = W.alloc();
+    W.set(cn, await pdfStream('', latin1(ct.s)));
+    const fr = Array.from(ct.fonts).map(c => `/T${c.id} ${c.ref} 0 R`).join(' ');
+    const xr = Array.from(ct.used).map(r => `/Im${imgs.get(r).id} ${imgs.get(r).n} 0 R`).join(' ');
+    const pn = W.alloc();
+    W.set(pn, `<< /Type /Page /Parent ${pagesN} 0 R /MediaBox [0 0 ${pf(PG.W)} ${pf(PG.H)}] ` +
+      `/Resources << /ProcSet [/PDF /Text /ImageC] /Font << ${fr} >>${xr ? ` /XObject << ${xr} >>` : ''} >> /Contents ${cn} 0 R >>`);
+    kids.push(pn);
+  }
+  W.set(pagesN, `<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`);
+  W.set(cat, `<< /Type /Catalog /Pages ${pagesN} 0 R /ViewerPreferences << /DisplayDocTitle true >> >>`);
+  const t = new Date(), p2 = v => String(v).padStart(2, '0');
+  const ds = `${t.getFullYear()}${p2(t.getMonth() + 1)}${p2(t.getDate())}${p2(t.getHours())}${p2(t.getMinutes())}${p2(t.getSeconds())}`;
+  W.set(info, `<< /Title <${utf16hex(title)}> /Creator <${utf16hex('자동차세 계산기')}> /Producer (car_tax) /CreationDate (D:${ds}) >>`);
+  return W.blob(cat, info);
+}
+
+const xesc = s => String(s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '').replace(/[&<>"]/g, c => ESC[c]);
+
+/* 무압축(stored) zip — docx 는 이것으로 충분하다 */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u) { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC_T[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files) {
+  const d = new Date();
+  const dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(), tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const parts = [], central = [];
+  let off = 0;
+  for (const f of files) {
+    const nm = te.encode(f.name), crc = crc32(f.data), sz = f.data.length;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, tm, true); h.setUint16(12, dt, true); h.setUint32(14, crc, true); h.setUint32(18, sz, true); h.setUint32(22, sz, true);
+    h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), nm, f.data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, tm, true); c.setUint16(14, dt, true); c.setUint32(16, crc, true); c.setUint32(20, sz, true); c.setUint32(24, sz, true);
+    c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), nm);
+    off += 30 + nm.length + sz;
+  }
+  const cdSize = central.reduce((a, u) => a + u.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, cdSize, true); e.setUint32(16, off, true);
+  const all = parts.concat(central, [new Uint8Array(e.buffer)]);
+  const out = new Uint8Array(all.reduce((a, u) => a + u.length, 0));
+  let p = 0; for (const u of all) { out.set(u, p); p += u.length; }
+  return out;
+}
+
+/* 미리보기도 PDF 와 같은 윤곽선 글자로 그린다. 아직 윤곽선을 따지 않은 글자가 있으면
+   우선 fillText 로 바로 보여 주고, 뒤에서 조금씩 따 둔 다음 다시 그린다(처음 한 번만 걸린다) */
+let traceJob = 0;
+function missingGlyphs(lay) {
+  const out = [], seen = new Set();
+  for (const pg of lay.pages) for (const op of pg.ops) {
+    if (op.o !== 't') continue;
+    const key = fkey(lay.face, op.b);
+    for (const ch of op.s) {
+      if (/\s/.test(ch)) continue;
+      const k = key + '|' + ch;
+      if (!_trace.has(k) && !seen.has(k)) { seen.add(k); out.push([key, ch]); }
+    }
+  }
+  return out;
+}
+async function traceLater(todo, job, done) {
+  for (let i = 0; i < todo.length; i++) {
+    if (job !== traceJob) return;
+    traceGlyph(todo[i][0], todo[i][1]);
+    if (i % 12 === 11) await yieldUI();
+  }
+  if (job === traceJob && done) done();
+}
+
+/* 캔버스 → 파일(PNG) */
+const canvasBlob = (cv, type, q) => new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('toBlob')), type || 'image/png', q));
+
+/* ════════════════════════════════════════════════════════════
+   파일 — PDF(자동차세 계산서 A4 한 장) · 엑셀(.xlsx 두 장) · 달력 알림(.ics) · 그림(PNG) · 글 복사
+   ════════════════════════════════════════════════════════════ */
+const USE_NAME = { private: '비영업용', biz: '영업용' };
+function sizeText(S) {
+  if (S.kind === 'car') return won(S.cc) + 'cc';
+  if (S.kind === 'truck') return '적재량 ' + won(S.ton) + 'kg';
+  if (S.kind === 'van') return VAN[S.van].name;
+  if (S.kind === 'special') return S.sp === 'big' ? '대형' : '소형';
+  return '';
+}
+function carLine(S, R) {
+  const a = [KIND_NAME[S.kind] + '(' + USE_NAME[S.use] + ')'];
+  const sz = sizeText(S); if (sz) a.push(sz);
+  a.push('최초 등록 ' + S.regY + '년 ' + S.regM + '월');
+  if (R && !R.pf.full) a.push(R.pf.bad ? '일할계산(날짜 확인 필요)' : '일할계산 ' + (R.pf.d1 + R.pf.d2) + '일');
+  if (S.reduce) a.push('감면');
+  return a.join(' · ');
+}
+const rateTxt = H => H.none ? '—' : Math.round(H.rate * 100) + '%';
+const ageTxt = H => H.none ? '등록 전' : H.n + '년째';
+/* 연납 행에 일정(기간)을 붙인다 */
+function planRows(R) {
+  const sc = schedule(R.y), byM = { '1월': sc[0], '3월': sc[1], '6월': sc[2], '9월': sc[3] };
+  return R.plans.map(p => {
+    const s = byM[p.m];
+    const per = p.base ? '6월 16~30일 · 12월 16~31일' : mdK(s.s) + ' ~ ' + mdK(s.e) + (s.e !== s.e0 ? '(' + wdK(s.e) + ')' : '');
+    return Object.assign({}, p, { per, end: p.base ? null : s.e });
+  });
+}
+function basisLines(S, R) {
+  const b = R.base, out = [];
+  if (b.invalid) { out.push(VAN[S.van].name + '는 영업용만 있는 차종이에요. 「영업용」을 고르세요.'); return out; }
+  out.push('1년 세액(감경 전) = ' + b.label + (b.per ? ' = ' + won(b.A) + '원' : ' ' + won(b.A) + '원'));
+  if (b.aging) out.push('차령 감경: 6월분 ' + ageTxt(R.H1) + ' ' + rateTxt(R.H1) + ', 12월분 ' + ageTxt(R.H2) + ' ' + rateTxt(R.H2) + ' (3년째부터 해마다 5%, 12년째 50%)');
+  else out.push(S.kind === 'ev' ? '전기·수소차는 차령 감경이 없어요.' : S.use === 'biz' ? '영업용은 차령 감경과 지방교육세가 없어요.' : '이 차종은 차령 감경이 없어요.');
+  if (b.edu) out.push('지방교육세 = 기분별 자동차세 × 30%');
+  if (!R.pf.full && !R.pf.bad) out.push('일할계산: 6월분 ' + R.pf.d1 + '/' + R.pf.P1 + '일, 12월분 ' + R.pf.d2 + '/' + R.pf.P2 + '일');
+  if (S.reduce) out.push('감면 차량 — 자동차세·지방교육세 0원');
+  return out;
+}
+
+/* 칸에 맞춰 글자 크기를 줄이고, 그래도 넘치면 말줄임 */
+function fitTxt(L, x, y, s, w, z, b, c) {
+  s = String(s || '');
+  if (!s) return;
+  let zz = z;
+  while (zz > 6 && L.w(s, zz, b) > w) zz -= 0.25;
+  if (L.w(s, zz, b) > w) { while (s.length > 1 && L.w(s + '…', zz, b) > w) s = s.slice(0, -1); s += '…'; }
+  L.txt(x, y, s, zz, b, c);
+}
+const ACC = '#2345c2', OKC = '#0f766e';
+/* 표 한 개 — cols: [제목, 폭, 오른쪽 정렬?] · rows: [[칸...], 굵게?, 바탕색] */
+function layTable(L, cols, rows, rh) {
+  const X = PG.L, W = CW;
+  L.rect(X, L.y, W, 20, 0.93, null);
+  let x = X;
+  for (const [t, w, r] of cols) { const tw = L.w(t, 8.6, true); L.txt(r ? x + w - 6 - tw : x + 6, L.y + 13.5, t, 8.6, true, 0.15); x += w; }
+  L.line(X, L.y + 20, X + W, L.y + 20, 0.8, 0.45);
+  L.y += 20;
+  for (const [cells, bold, bg] of rows) {
+    if (bg != null) L.rect(X, L.y, W, rh, bg, null);
+    x = X;
+    cells.forEach((s, i) => {
+      const [, w, r] = cols[i]; s = String(s == null ? '' : s);
+      if (r) { let z = 9.2; while (z > 6.5 && L.w(s, z, bold) > w - 10) z -= 0.25; L.txt(x + w - 6 - L.w(s, z, bold), L.y + rh / 2 + 3.3, s, z, bold, 0.1); }
+      else fitTxt(L, x + 6, L.y + rh / 2 + 3.3, s, w - 12, 9.2, bold, 0.1);
+      x += w;
+    });
+    L.line(X, L.y + rh, X + W, L.y + rh, 0.4, 0.8);
+    L.y += rh;
+  }
+}
+function buildLay(S, R, today) {
+  const L = new Lay('sans');
+  const X = PG.L, W = CW;
+  L.txt(X, L.y + 18, R.y + '년 자동차세 계산서', 19, true, 0.08);
+  L.y += 30;
+  fitTxt(L, X, L.y + 11, carLine(S, R), W, 9.8, false, 0.25);
+  L.y += 16;
+  fitTxt(L, X, L.y + 10, '계산한 날 ' + dotD(today) + ' · 지방세법 제127조 세율 · 연납 공제율 5%', W, 8.6, false, 0.45);
+  L.y += 20;
+  /* 큰 숫자 두 칸 */
+  const bw = (W - 10) / 2, jan = R.plans[1];
+  L.rect(X, L.y, bw, 58, null, ACC, 1.1);
+  L.txt(X + 12, L.y + 17, '1년 합계', 9, true, 0.35);
+  L.txt(X + 12, L.y + 43, won(R.annual) + '원', 21, true, ACC);
+  L.rect(X + bw + 10, L.y, bw, 58, null, OKC, 1.1);
+  L.txt(X + bw + 22, L.y + 17, '1월에 연납하면', 9, true, 0.35);
+  L.txt(X + bw + 22, L.y + 43, won(jan.pay) + '원', 21, true, OKC);
+  const sv = '-' + won(jan.save) + '원';
+  L.txt(X + W - 12 - L.w(sv, 10, true), L.y + 43, sv, 10, true, OKC);
+  L.y += 72;
+  /* 기분별 */
+  L.txt(X, L.y + 12, '기분별 세액', 12, true, 0.08); L.y += 20;
+  const c1 = [['기분', 118], ['차령', 62, 1], ['감경', 52, 1], ['자동차세', 87, 1], ['지방교육세', 87, 1], ['낼 돈', 89.28, 1]];
+  const hrow = (nm, H, t, e) => [[nm, ageTxt(H), rateTxt(H), won(t) + '원', won(e) + '원', won(t + e) + '원'], false, null];
+  layTable(L, c1, [hrow('1기분(6월 16~30일)', R.H1, R.t1, R.e1), hrow('2기분(12월 16~31일)', R.H2, R.t2, R.e2), [['합계', '', '', won(R.t1 + R.t2) + '원', won(R.e1 + R.e2) + '원', won(R.annual) + '원'], true, 0.965]], 24);
+  L.y += 12;
+  for (const s of basisLines(S, R)) drawLines(L, wrap(L, [T('· ' + s)], 8.6, W, 0, 8), X, W, 8.6, 13.5, false, 0.3);
+  L.y += 12;
+  /* 연납 */
+  L.txt(X, L.y + 12, '연납하면', 12, true, 0.08); L.y += 20;
+  const c2 = [['언제', 70], ['신청·납부 기간', 175], ['낼 돈', 92, 1], ['아끼는 돈', 84, 1], ['실제 할인', 74.28, 1]];
+  layTable(L, c2, planRows(R).map((p, i) => [[p.m === '정기' ? '안 하면' : p.m, p.per, won(p.pay) + '원', p.save ? '-' + won(p.save) + '원' : '—', p.save ? (p.rate * 100).toFixed(2) + '%' : '—'], i === 1, i === 1 ? '#e8f4f1' : null]), 23);
+  L.y += 14;
+  /* 차령 추이 */
+  if (R.base.aging && !R.base.invalid) {
+    L.txt(X, L.y + 12, '앞으로 해마다(일할·감면 없이)', 12, true, 0.08); L.y += 20;
+    const tr = trend(S, R.y, 6);
+    const c3 = [['연도', 90], ['차령(12월분)', 100, 1], ['감경', 80, 1], ['1년 자동차세', 113, 1], ['1월 연납', 112.28, 1]];
+    layTable(L, c3, tr.map(t => [[t.y + '년', t.n ? t.n + '년째' : '등록 전', Math.round(t.rate * 100) + '%', won(t.annual) + '원', won(t.jan) + '원'], t.y === R.y, null]), 21);
+    L.y += 12;
+  }
+  const notes = ['참고용 계산이에요. 실제 세액은 시·군·구 고지서와 위택스가 기준이에요. 기분마다 10원 아래를 버려 고지서와 몇십 원 다를 수 있어요.',
+    '마감일이 토·일이면 다음 월요일까지예요. 공휴일과 겹치면 고지서 안내를 따르세요.'];
+  for (const n of notes) drawLines(L, wrap(L, [T('· ' + n)], 7.8, W, 0, 7), X, W, 7.8, 12, false, 0.42);
+  L.pages.forEach((pg, i) => {
+    const s = '자동차세 계산기 · ktoolzip.com/car_tax' + (L.pages.length > 1 ? ' · ' + (i + 1) + ' / ' + L.pages.length : '');
+    pg.ops.push({ o: 't', x: PG.W / 2 - L.w(s, 7.5, false) / 2, y: PG.H - 24, s, z: 7.5, b: false, c: 0.55 });
+  });
+  return L;
+}
+const fileBase = (S, R) => R.y + '년_자동차세' + (S.kind === 'car' ? '_' + S.cc + 'cc' : '_' + KIND_NAME[S.kind].replace(/[·\s]/g, ''));
+async function savePDF(S, R, today, progress) {
+  const L = buildLay(S, R, today);
+  const blob = await makePDF(L, R.y + '년 자동차세 계산서', progress);
+  return { blob, name: fileBase(S, R) + '.pdf', pages: L.pages.length };
+}
+async function savePNG(S, R, today) {
+  const L = buildLay(S, R, today);
+  for (const [k, ch] of missingGlyphs(L)) traceGlyph(k, ch);
+  const cv = pageCanvas(L.pages[0], 'sans', 2, true);
+  const blob = await canvasBlob(cv, 'image/png');
+  return { blob, name: fileBase(S, R) + '.png', w: cv.width, h: cv.height };
+}
+
+/* ── 엑셀(.xlsx) — 손으로 쓴 SpreadsheetML, 무압축 zip ── */
+const XL_EPOCH = Date.UTC(1899, 11, 30) / DAY;
+const colL = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+function xlCell(r, c, v, st) {
+  const ref = colL(c) + r;
+  if (v == null || v === '') return st ? `<c r="${ref}" s="${st}"/>` : '';
+  if (typeof v === 'object' && v.f) return `<c r="${ref}" s="${st || 0}"><f>${xesc(v.f)}</f><v>${v.v}</v></c>`;
+  if (typeof v === 'object' && v.d) return `<c r="${ref}" s="${st || 4}"><v>${d2n(v.d) - XL_EPOCH}</v></c>`;
+  if (typeof v === 'number') return `<c r="${ref}" s="${st || 3}"><v>${v}</v></c>`;
+  return `<c r="${ref}" t="inlineStr" s="${st || 2}"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`;
+}
+function xlSheet(rows, widths, extra) {
+  const cols = '<cols>' + widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols>';
+  const body = rows.map((row, ri) => {
+    if (!row) return '';
+    const cells = row.cells.map((v, ci) => xlCell(ri + 1, ci, v, row.st ? (Array.isArray(row.st) ? row.st[ci] : row.st) : 0)).join('');
+    return `<row r="${ri + 1}"${row.ht ? ` ht="${row.ht}" customHeight="1"` : ''}>${cells}</row>`;
+  }).join('');
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+    (extra && extra.freeze ? `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${extra.freeze}" topLeftCell="A${extra.freeze + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` : '') +
+    '<sheetFormatPr defaultRowHeight="18"/>' + cols + '<sheetData>' + body + '</sheetData>' +
+    (extra && extra.merge ? `<mergeCells count="${extra.merge.length}">` + extra.merge.map(m => `<mergeCell ref="${m}"/>`).join('') + '</mergeCells>' : '') +
+    '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape"/></worksheet>';
+}
+const XL_STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+  '<numFmts count="1"><numFmt numFmtId="164" formatCode="yyyy\\-mm\\-dd"/></numFmts>' +
+  '<fonts count="6"><font><sz val="11"/><name val="맑은 고딕"/><family val="2"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/><family val="2"/></font>' +
+  '<font><b/><sz val="15"/><name val="맑은 고딕"/><family val="2"/></font><font><b/><sz val="11"/><color rgb="FFC81E1E"/><name val="맑은 고딕"/><family val="2"/></font>' +
+  '<font><b/><sz val="11"/><color rgb="FFB45309"/><name val="맑은 고딕"/><family val="2"/></font><font><b/><sz val="11"/><color rgb="FF0F766E"/><name val="맑은 고딕"/><family val="2"/></font></fonts>' +
+  '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE6F3F1"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+  '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFBFC6D1"/></left><right style="thin"><color rgb="FFBFC6D1"/></right><top style="thin"><color rgb="FFBFC6D1"/></top><bottom style="thin"><color rgb="FFBFC6D1"/></bottom><diagonal/></border></borders>' +
+  '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+  '<cellXfs count="11">' +
+  '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +                                                       /* 0 */
+  '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' + /* 1 머리 */
+  '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>' + /* 2 글 */
+  '<xf numFmtId="3" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>' + /* 3 숫자 */
+  '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' + /* 4 날짜 */
+  '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +                                       /* 5 제목 */
+  '<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>' + /* 6 굵은 글 */
+  '<xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' + /* 7 지남 */
+  '<xf numFmtId="0" fontId="4" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' + /* 8 곧 */
+  '<xf numFmtId="0" fontId="5" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' + /* 9 여유 */
+  '<xf numFmtId="3" fontId="1" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/>' +  /* 10 굵은 숫자 */
+  '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+function buildXLSX(S, R, today) {
+  const r1 = [
+    { cells: [R.y + '년 자동차세 계산서'], st: 5, ht: 24 },
+    { cells: [carLine(S, R)], st: 0 },
+    { cells: ['계산한 날 ' + dotD(today) + ' · 참고용 — 실제 세액은 고지서·위택스가 기준'], st: 0 },
+    null,
+    { cells: ['기분', '차령(년째)', '감경률', '자동차세(원)', '지방교육세(원)', '낼 돈(원)'], st: 1, ht: 22 }
+  ];
+  const hr = (nm, H, t, e) => ({ cells: [nm, H.none ? '등록 전' : H.n, H.none ? '' : Math.round(H.rate * 100) + '%', t, e, t + e], st: [6, 3, 2, 3, 3, 10] });
+  r1.push(hr('1기분(6월)', R.H1, R.t1, R.e1), hr('2기분(12월)', R.H2, R.t2, R.e2));
+  r1.push({ cells: ['합계', '', '', { f: 'SUM(D6:D7)', v: R.t1 + R.t2 }, { f: 'SUM(E6:E7)', v: R.e1 + R.e2 }, { f: 'SUM(F6:F7)', v: R.annual }], st: [6, 2, 2, 10, 10, 10] });
+  r1.push(null, { cells: ['연납', '신청·납부 기간', '', '낼 돈(원)', '아끼는 돈(원)', '실제 할인율'], st: 1, ht: 22 });
+  for (const p of planRows(R)) r1.push({ cells: [p.m === '정기' ? '안 하면(정기)' : p.m + ' 연납', p.per, '', p.pay, p.save, p.save ? Math.round(p.rate * 10000) / 100 + '%' : ''], st: [6, 2, 2, 3, 3, 2] });
+  r1.push(null);
+  for (const s of basisLines(S, R)) r1.push({ cells: ['· ' + s], st: 0 });
+  const r2 = [{ cells: ['앞으로 해마다(일할계산·감면 없이)'], st: 5, ht: 24 }, { cells: [carLine(S)], st: 0 }, null,
+    { cells: ['연도', '차령(12월분)', '감경률', '1년 자동차세(원)', '1월 연납(원)'], st: 1, ht: 22 }];
+  for (const t of trend(S, R.y, 12)) r2.push({ cells: [t.y, t.n || '등록 전', Math.round(t.rate * 100) + '%', t.annual, t.jan], st: [2, 3, 2, 3, 3] });
+  const s1 = xlSheet(r1, [18, 30, 4, 15, 15, 14], { merge: ['A1:F1', 'A2:F2', 'A3:F3'] });
+  const s2 = xlSheet(r2, [10, 14, 10, 18, 16], { freeze: 4, merge: ['A1:E1', 'A2:E2'] });
+  const ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+    '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+    '<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+  const rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  const wb = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>' +
+    '<sheet name="계산서" sheetId="1" r:id="rId1"/><sheet name="해마다" sheetId="2" r:id="rId2"/></sheets></workbook>';
+  const wbr = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>' +
+    '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+  const files = [['[Content_Types].xml', ct], ['_rels/.rels', rels], ['xl/workbook.xml', wb], ['xl/_rels/workbook.xml.rels', wbr], ['xl/styles.xml', XL_STYLES], ['xl/worksheets/sheet1.xml', s1], ['xl/worksheets/sheet2.xml', s2]]
+    .map(([name, s]) => ({ name, data: te.encode(s) }));
+  const blob = new Blob([zipStore(files)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  return { blob, name: fileBase(S, R) + '.xlsx' };
+}
+
+/* ── 달력 알림(.ics) — 아직 안 지난 연납·정기 납부 기간마다 일정 + 첫날 아침 알림 + 마감 하루 전 알림 ── */
+const icsEsc = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+/* 한 줄 75바이트(UTF-8)에서 접는다 — 한글 글자 중간에서 자르지 않게 */
+function icsFold(line) {
+  const out = [];
+  let cur = '', bytes = 0, lim = 75;
+  for (const ch of line) {
+    const b = te.encode(ch).length;
+    if (bytes + b > lim) { out.push(cur); cur = ' '; bytes = 1; lim = 75; }
+    cur += ch; bytes += b;
+  }
+  out.push(cur);
+  return out.join('\r\n');
+}
+function buildICS(S, R, today) {
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  const P = R.plans, amt = { p1: '연납 ' + won(P[1].pay) + '원(' + won(P[1].save) + '원 아낌)', p3: '연납 ' + won(P[2].pay) + '원(' + won(P[2].save) + '원 아낌)',
+    h1: '1기분 ' + won(R.s1) + '원 · 연납하면 ' + won(P[3].pay) + '원', p9: '연납 ' + won(P[4].pay) + '원(12월분 ' + won(R.s2) + '원 중 ' + won(P[4].save) + '원 아낌)', h2: '2기분 ' + won(R.s2) + '원' };
+  const ev = [];
+  for (const s of schedule(R.y)) {
+    if (d2n(s.e) < d2n(today)) continue;
+    if (s.kind === 'pre' && !R.annual) continue;
+    const sum = '자동차세 ' + s.label + ' (~' + mdK(s.e) + ')';
+    const desc = [carLine(S, R), amt[s.k], '위택스(서울은 이택스)나 지방세 납부 앱, 시·군·구청 세무과에서 내요.', '참고용 계산 — 실제 금액은 고지서·위택스 기준'].join('\n');
+    const a = s.s.replace(/-/g, ''), b = addDays(s.e, 1).replace(/-/g, '');
+    ev.push(['BEGIN:VEVENT', 'UID:car_tax-' + R.y + '-' + s.k + '@ktoolzip.com', 'DTSTAMP:' + stamp,
+      'DTSTART;VALUE=DATE:' + a, 'DTEND;VALUE=DATE:' + b, 'SUMMARY:' + icsEsc(sum), 'DESCRIPTION:' + icsEsc(desc), 'TRANSP:TRANSPARENT',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(sum), 'TRIGGER:PT9H', 'END:VALARM',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc('내일 마감 — ' + sum), 'TRIGGER;RELATED=END:-P1DT15H', 'END:VALARM', 'END:VEVENT'].join('\n'));
+  }
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ktoolzip.com//car_tax//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'X-WR-CALNAME:' + icsEsc('자동차세 납부'), 'X-WR-TIMEZONE:Asia/Seoul'].concat(ev.join('\n').split('\n').filter(Boolean)).concat(['END:VCALENDAR']);
+  const text = lines.map(icsFold).join('\r\n') + '\r\n';
+  return { blob: new Blob([text], { type: 'text/calendar;charset=utf-8' }), name: R.y + '년_자동차세_납부알림.ics', n: ev.length };
+}
+
+/* ── 글 복사 ── */
+function buildText(S, R) {
+  const P = planRows(R);
+  const out = ['■ ' + R.y + '년 자동차세 (참고용 계산)', carLine(S, R), '',
+    '1년 합계 ' + won(R.annual) + '원', '· 6월(1기분) ' + won(R.s1) + '원 · 12월(2기분) ' + won(R.s2) + '원', '',
+    '■ 연납하면'];
+  for (const p of P.slice(1)) out.push('· ' + p.m + ' ' + p.per + ' — ' + won(p.pay) + '원 (' + won(p.save) + '원 아낌)');
+  out.push('', '실제 세액은 고지서·위택스 기준', 'https://ktoolzip.com/car_tax/');
+  return out.join('\n');
+}
+
+/* ════════════════════════════════════════════════════════════
+   인앱 브라우저 (네이버·카카오톡 앱 안에서 열었을 때)
+
+   앱 안 화면은 OS 가 주는 WebView 인데 내려받기 기능이 없다. blob: 주소를 넘기면
+   아무 일도 일어나지 않고 끝난다(카카오 공식 안내: a[download] 는 안드로이드만,
+   iOS 는 data: 주소 방식). 서버가 없는 도구라 응답 헤더로 내려줄 수도 없다.
+     ① 저장은 blob: 대신 data: 주소로 시도한다
+     ② 시작하기 전에 창을 띄워 브라우저를 옮기게 한다 — 다 쓰고 나서 옮기면
+        내용을 다시 써야 한다(내용은 그 탭에만 보관)
+     ③ 아이폰은 사파리를 강제로 열 수 없어 주소 복사 + 메뉴 안내로 간다
+   ════════════════════════════════════════════════════════════ */
+const UA = navigator.userAgent || '';
+const IA = {
+  naver: /NAVER\(inapp/i.test(UA),
+  kakao: /KAKAOTALK/i.test(UA),
+  line: /\bLine\//i.test(UA),
+  ios: /iPhone|iPad|iPod/i.test(UA),
+  android: /Android/i.test(UA)
+};
+IA.on = IA.naver || IA.kakao || IA.line ||
+  /Instagram|FBAN|FBAV|FB_IAB|DaumApps|everytimeApp|band\/|KAKAOSTORY/i.test(UA) ||
+  (IA.android && /;\s*wv\)/i.test(UA));   /* 안드로이드 WebView 표시 */
+
+/* 다른 브라우저로 넘기기. 앱마다 길이 달라 순서대로 고른다 */
+function externalUrl() {
+  const url = location.href;
+  if (IA.kakao) return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+  if (IA.line) return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'openExternalBrowser=1';
+  /* 안드로이드는 크롬을 직접 연다. 크롬이 없으면 fallback 주소로 되돌아온다 */
+  if (IA.android) return 'intent://' + url.replace(/^https?:\/\//i, '') +
+    '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+  return '';          /* 아이폰은 사파리를 강제로 열 수 없다 */
+}
+function copyAddr(guide) {
+  const url = location.href;
+  const done = () => toast(guide ? '주소를 복사했습니다. 사파리를 열고 붙여 넣거나, 오른쪽 아래 메뉴에서 「다른 브라우저로 열기」를 누르세요.' : '주소를 복사했습니다.', 5200);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, () => fallbackCopy(url, done)); return; }
+  } catch (e) { /* 아래로 */ }
+  fallbackCopy(url, done);
+}
+function fallbackCopy(text, done) {
+  const t = document.createElement('textarea');
+  t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+  try { document.execCommand('copy'); done(); } catch (e) { toast('주소를 길게 눌러 복사해 주세요.', 4200); }
+  t.remove();
+}
+/* 앱 안에서는 blob: 이 통하지 않아 data: 주소로 바꿔 넘긴다.
+   data: 는 문자열이라 너무 크면 앱이 통째로 거부한다 — PDF·그림(1~3MB 안팎)은 넉넉히 들어가게 상한을 둔다 */
+function downloadInApp(blob, name) {
+  const how = () => '위쪽 「' + $('iaGo').textContent + '」를 눌러 주세요.';
+  if (blob.size > 10 * 1024 * 1024) { toast('앱 안에서는 10MB가 넘는 파일을 저장할 수 없습니다. ' + how(), 5600); return; }
+  const go = href => {
+    const a = document.createElement('a');
+    a.href = href; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  const fr = new FileReader();
+  fr.onload = () => { try { go(fr.result); } catch (e) { /* 안내로 넘어간다 */ } };
+  fr.onerror = () => toast('앱 안에서는 저장이 막혀 있습니다. ' + how(), 5200);
+  fr.readAsDataURL(blob);
+}
+/* 앱 안에서 열렸으면 작성을 막고 창을 띄운다.
+   띠만 띄워 두면 다 채운 뒤에야 저장이 안 되는 걸 알게 되는데,
+   입력은 그 탭에만 있어서 브라우저를 옮기는 순간 처음부터 다시 써야 한다 */
+function initInApp() {
+  if (!IA.on) return;
+  const app = IA.naver ? '네이버 앱' : IA.kakao ? '카카오톡' : IA.line ? '라인' : '앱';
+  const copyOnly = IA.ios && !IA.kakao && !IA.line;   /* 아이폰은 사파리를 강제로 열 수 없다 */
+  /* 카카오·라인은 앱의 자체 통로(kakaotalk:// · openExternalBrowser)로 기본 브라우저가 열린다.
+     크롬을 콕 집어 여는 것은 안드로이드 intent:// 뿐이라 단추 문구와 순서를 나눈다 */
+  const chromeIntent = IA.android && !IA.kakao && !IA.line;
+
+  document.body.classList.add('inapp');
+  $('iaMsg').textContent = app + ' 안에서는 파일 저장이 안 될 수 있어요.';
+  $('doneInapp').classList.remove('hide');
+
+  $('iaDesc').innerHTML = '<b>' + app + '</b> 안에서 열렸습니다. 이 화면에서는 ' +
+    '<b>PDF·엑셀·달력·그림 파일 저장이 안 될 수 있습니다.</b> 세금 계산·복사는 그대로 됩니다.';
+  const steps = copyOnly
+    ? ['아래 <b>주소 복사</b>를 누르세요.',
+       '오른쪽 아래 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르거나, <b>사파리</b> 주소창에 붙여 넣으세요.']
+    : chromeIntent
+      ? ['아래 <b>크롬에서 열기</b>를 누르세요.',
+         '크롬이 없으면 오른쪽 위 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.']
+      : ['아래 <b>다른 브라우저로 열기</b>를 누르세요.',
+         '열리지 않으면 ' + (IA.ios ? '화면의' : '오른쪽 위') + ' <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.'];
+  $('iaSteps').innerHTML = steps.map(s => '<li>' + s + '</li>').join('');
+  const label = copyOnly ? '주소 복사' : chromeIntent ? '크롬에서 열기' : '다른 브라우저로 열기';
+  $('iaGo').textContent = label;
+  $('iaGo2').textContent = label;
+  $('doneGo').textContent = label;
+  $('iaSub').textContent = copyOnly
+    ? '사파리에 붙여 넣거나, 오른쪽 아래 메뉴에서 「다른 브라우저로 열기」를 누르세요.'
+    : '계산은 그대로 돼요. 파일 저장은 브라우저를 옮겨 주세요.';
+
+  /* 윗머리 띠를 ✕ 로 닫았으면 새로 고쳐도 띠는 다시 띄우지 않는다(막는 창은 열 때마다 뜬다) */
+  let hidden = false;
+  try { hidden = sessionStorage.getItem('car_tax.iahide') === '1'; } catch (e) { /* 무시 */ }
+  if (hidden) document.body.classList.remove('inapp');
+  /* 계산은 앱 안에서도 된다 — 막는 창은 띄우지 않고, 파일 저장만 data: 주소로 돌려 받는다(downloadInApp) */
+}
+/* 창이 떠 있는 동안에는 뒤쪽 입력칸을 아예 만지지 못하게 한다 */
+function lockInApp(on) {
+  document.body.classList.toggle('ia-lock', on);
+  const w = document.querySelector('.wrap');
+  if (on) w.setAttribute('inert', ''); else w.removeAttribute('inert');
+  if (!on) $('iaModal').blur();
+}
+/* 아이폰에서 주소를 복사했으면 창 안에서 바로 알려 준다 — 토스트는 창 위에 잠깐 떴다 사라진다 */
+function iaCopied() {
+  $('iaDesc').innerHTML = '주소를 <b>복사했습니다.</b> 이제 <b>사파리</b>를 열고 주소창에 붙여 넣으세요.';
+  $('iaSteps').innerHTML = '<li>홈 화면에서 <b>사파리</b>를 엽니다.</li>' +
+    '<li>주소창을 길게 눌러 <b>붙여넣기</b> 하세요.</li>' +
+    '<li>또는 이 화면 오른쪽 아래 <b>메뉴</b> → 「다른 브라우저로 열기」.</li>';
+}
+
+
+const AD = { /* ktoolzip: 이 사이트에는 광고 코드를 넣지 않습니다. */
+  started: true, off: true, pc: false, closed: true, popup: false, overlay: false, ready: false,
+  units: {},
+  init(){}, put(){}, show(){}, showSide(){}, done(){}, hideDone(){}, load(){}, sync(){},
+  onScreen(){ return false; } };
+/* 오버형을 내려 두는 카드 — 입력·결과·저장 단추가 있는 곳 */
+const WORK_CARDS = ['car', 'res', 'pre', 'opt', 'age', 'doneCard'];
+/* 저장 완료 카드 — 화면 코드(j05)는 DONE 으로 부른다 */
+const DONE = { show: (msg, steps) => AD.done(msg, steps), hide: () => AD.hideDone() };
+
+/* ════════════════════════════════════════════════════════════
+   화면 — 차 정보 · 결과 · 연납 · 사고팔 때·감면 · 차령 추이 · 납부 일정 · 파일
+   ════════════════════════════════════════════════════════════ */
+const qsa = s => Array.from(document.querySelectorAll(s));
+const Y0 = +todayISO().slice(0, 4);
+const YEARS = [Y0, Y0 + 1];
+const DEF = () => ({ v: 1, year: defaultYear(todayISO()), kind: 'car', use: 'private', cc: '', ton: '', van: 'sg', sp: 'big', regY: '', regM: '', reduce: false, prorate: false, d1: '', d2: '' });
+let S = DEF();
+function loadState() {
+  try { const j = JSON.parse(lsGet('state') || 'null'); if (j && j.v === 1) S = Object.assign(DEF(), j); } catch (e) { /* 깨진 값은 버린다 */ }
+  if (!KIND_NAME[S.kind]) S.kind = 'car';
+  if (!YEARS.includes(+S.year)) S.year = defaultYear(todayISO());   /* 지난해 값이 남아 있으면 올해 기준으로 */
+  S.year = +S.year;
+}
+let saveT = 0;
+const save = () => { clearTimeout(saveT); saveT = setTimeout(() => lsSet('state', JSON.stringify(S)), 120); };
+const num = v => { const s = String(v == null ? '' : v).replace(/[^0-9]/g, ''); return s ? parseInt(s, 10) : null; };
+
+/* 계산용 값으로 바꾸고, 모자란 칸을 알려 준다 */
+function toCalc(S) {
+  const y = S.year;
+  return { kind: S.kind, use: S.use, cc: num(S.cc) || 0, ton: num(S.ton) || 0, van: S.van, sp: S.sp, regY: +S.regY || 0, regM: +S.regM || 1,
+    reduce: !!S.reduce, prorate: !!S.prorate, d1: isoOK(S.d1) ? S.d1 : y + '-01-01', d2: isoOK(S.d2) ? S.d2 : y + '-12-31' };
+}
+function missing(S) {
+  if (S.kind === 'car' && !(num(S.cc) > 0)) return 'cc';
+  if (S.kind === 'car' && num(S.cc) > 20000) return 'ccbig';
+  if (S.kind === 'truck' && !(num(S.ton) > 0)) return 'ton';
+  if (!S.regY || !S.regM) return 'reg';
+  return '';
+}
+const MISS_TXT = { cc: '배기량을 넣으면 바로 계산해요. 자동차등록증의 「배기량」 칸에 있어요.', ccbig: '배기량이 너무 커요. cc 단위로 넣어 주세요(예: 1,598).',
+  ton: '최대 적재량(kg)을 넣으면 바로 계산해요. 1톤 트럭은 보통 1,000kg이에요.', reg: '최초 등록 연월을 고르면 차령 감경까지 계산해요.' };
+
+/* ── 고르기 단추 ── */
+function setSeg(key, v) {
+  qsa('[data-seg="' + key + '"] button').forEach(b => { const on = b.dataset.v === String(v); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+}
+function fillSelects() {
+  const ys = [];
+  for (let y = Y0 + 1; y >= 1990; y--) ys.push('<option value="' + y + '">' + y + '년</option>');
+  $('inRegY').innerHTML = '<option value="">연도</option>' + ys.join('');
+  $('inRegM').innerHTML = '<option value="">월</option>' + Array.from({ length: 12 }, (_, i) => '<option value="' + (i + 1) + '">' + (i + 1) + '월</option>').join('');
+}
+const CC_CHIPS = [['998', '경차 998'], ['1598', '준중형 1,598'], ['1999', '중형 1,999'], ['2497', '2,497'], ['3342', '대형 3,342']];
+function syncForm() {
+  ['year', 'kind', 'use', 'sp'].forEach(k => setSeg(k, S[k]));
+  $('ccBox').classList.toggle('hide', S.kind !== 'car');
+  $('ccChips').classList.toggle('hide', S.kind !== 'car');
+  $('tonBox').classList.toggle('hide', S.kind !== 'truck');
+  $('vanBox').classList.toggle('hide', S.kind !== 'van');
+  $('spBox').classList.toggle('hide', S.kind !== 'special');
+  $('inCc').value = num(S.cc) ? won(num(S.cc)) : '';
+  $('inTon').value = num(S.ton) ? won(num(S.ton)) : '';
+  $('inVan').value = S.van;
+  $('inRegY').value = S.regY ? String(S.regY) : '';
+  $('inRegM').value = S.regM ? String(S.regM) : '';
+  $('inPro').checked = !!S.prorate; $('proBox').classList.toggle('hide', !S.prorate);
+  $('inD1').value = isoOK(S.d1) ? S.d1 : ''; $('inD2').value = isoOK(S.d2) ? S.d2 : '';
+  $('inD1').min = $('inD2').min = S.year + '-01-01'; $('inD1').max = $('inD2').max = S.year + '-12-31';
+  $('inRed').checked = !!S.reduce;
+  renderChips();
+}
+function renderChips() {
+  const cc = num(S.cc);
+  $('ccChips').innerHTML = CC_CHIPS.map(([v, t]) => '<button type="button" data-cc="' + v + '"' + (cc === +v ? ' class="on"' : '') + '>' + t + '</button>').join('');
+}
+
+/* ── 그리기 ── */
+let LAST = null;
+function render() {
+  const today = todayISO(), y = S.year;
+  $('resYear').textContent = y; $('schYear').textContent = y;
+  $('resTag').textContent = USE_NAME[S.use] + ' ' + KIND_NAME[S.kind];
+  const miss = missing(S);
+  $('outRow').classList.toggle('hide', !!miss);
+  if (miss) {
+    LAST = null;
+    $('rAnnual').textContent = '—'; $('rJan').textContent = '—'; $('rAnnualSub').textContent = ''; $('rJanSub').textContent = '';
+    $('rHalves').innerHTML = ''; $('rFormula').innerHTML = ''; $('rEdge').classList.add('hide');
+    $('rNote').className = 'rinfo info'; $('rNote').textContent = MISS_TXT[miss];
+    $('preBody').innerHTML = '<tr><td colspan="4" class="fz">차 정보를 넣으면 나와요.</td></tr>'; $('preNote').textContent = '';
+    $('ageBody').innerHTML = ''; $('ageLead').textContent = ''; $('optNote').textContent = '';
+    renderSched(null, today);
+    return;
+  }
+  const C = toCalc(S), R = calcYear(C, y);
+  LAST = { C, R, today };
+  const P = planRows(R), jan = P[1];
+  $('rAnnual').textContent = won(R.annual) + '원';
+  $('rAnnualSub').innerHTML = '<span class="nw">6월 ' + won(R.s1) + '원</span><br><span class="nw">12월 ' + won(R.s2) + '원</span>';
+  $('rJan').textContent = won(jan.pay) + '원';
+  $('rJanSub').innerHTML = jan.save ? '<span class="nw">' + won(jan.save) + '원 아낌</span><br><span class="nw">실제 할인 ' + (jan.rate * 100).toFixed(2) + '%</span>' : '아낄 돈이 없어요';
+  const hf = (nm, when, H, t, e, s) => '<div class="hf' + (H.none || !s ? ' none' : '') + '"><div class="hh"><b>' + nm + '</b><em>' + when + '</em></div>' +
+    (H.none ? '<div class="ht">등록 전 — 없음</div>' : '<div class="ht">' + won(s) + '원</div><ul><li><span>자동차세</span><span>' + won(t) + '원</span></li>' +
+      (R.base.edu ? '<li><span>지방교육세(30%)</span><span>' + won(e) + '원</span></li>' : '') +
+      '<li><span>차령 · 감경</span><span>' + H.n + '년째 · ' + Math.round(H.rate * 100) + '%</span></li></ul>') + '</div>';
+  $('rHalves').innerHTML = hf('1기분', '6월 16~30일', R.H1, R.t1, R.e1, R.s1) + hf('2기분', '12월 16~31일', R.H2, R.t2, R.e2, R.s2);
+  /* 알림 한 줄 */
+  let note = '', cls = 'info';
+  if (R.base.invalid) { note = VAN[S.van].name + '는 영업용만 있는 차종이에요. 용도를 「영업용」으로 바꾸세요.'; cls = 'warn'; }
+  else if (C.regY > y) { note = y + '년에는 아직 등록 전이라 낼 자동차세가 없어요.'; cls = 'warn'; }
+  else if (S.reduce) note = '감면 차량이라 자동차세·지방교육세가 0원이에요. 고지서에는 「감면」으로 나와요.';
+  else if (R.H1.none && !R.H2.none) note = y + '년 하반기에 등록한 차라 6월분은 없고 12월분만 내요. 등록한 달부터는 일할계산으로 줄어든 금액이 나와요(4번 칸).';
+  else if (R.base.aging && R.H1.rate !== R.H2.rate) note = '하반기(' + C.regM + '월)에 등록한 차라 12월분부터 차령이 한 해 더 쌓여 6월분보다 적어요.';
+  else if (S.kind === 'ev') note = '전기·수소차는 차령 감경이 없어 해마다 같은 금액이에요.';
+  else if (R.base.aging && R.H2.n >= 12) note = '차령 12년째부터는 감경이 50%에서 멈춰요. 더 오래 타도 이 금액이에요.';
+  $('rNote').className = 'rinfo ' + cls; $('rNote').textContent = note;
+  $('rFormula').innerHTML = basisLines(C, R).map(s => esc(s)).join('<br>');
+  const ed = ccEdge(C, y);
+  $('rEdge').classList.toggle('hide', !ed);
+  if (ed) $('rEdge').innerHTML = '배기량이 ' + won(ed.lim) + 'cc를 조금 넘어 cc당 세율이 한 단계 높아요. ' + won(ed.lim) + 'cc였다면 1년 <b>' + won(ed.b) + '원</b>으로, 지금보다 <b>' + won(ed.diff) + '원</b> 적어요(일할·감면 없이).';
+  /* 연납 표 */
+  const tn = d2n(today);
+  let best = -1;
+  P.forEach((p, i) => { if (!p.base && p.save > 0 && d2n(p.end) >= tn && best < 0) best = i; });
+  $('preBody').innerHTML = P.map((p, i) => {
+    const past = !p.base && d2n(p.end) < tn;
+    return '<tr class="' + (i === best ? 'best' : '') + (past ? ' past' : '') + '"><td><b>' + (p.base ? '안 하면' : p.m) + '</b></td><td>' + esc(p.per) + (past ? '<small>지났어요</small>' : '') + '</td><td><b>' + won(p.pay) + '원</b></td><td class="sv">' + (p.save ? '-' + won(p.save) + '원<small>' + (p.rate * 100).toFixed(2) + '%</small>' : '—') + '</td></tr>';
+  }).join('');
+  let pn = '';
+  if (!R.annual) pn = '낼 세금이 없어 연납할 것도 없어요.';
+  else if (best > 0) {
+    const p = P[best], on = d2n(today) >= d2n(R.y + '-' + pad2(+p.m.replace('월', '')) + '-16');
+    pn = (on ? '지금 ' + p.m + ' 연납 기간이에요. ' + mdK(p.end) + '까지' : '다음 연납은 ' + p.m + ' 16일부터 ' + mdK(p.end) + '까지예요.') + ' 내면 ' + won(p.save) + '원을 아껴요.' + (best > 1 ? ' 더 이른 달 연납은 지났어요.' : '');
+  } else pn = R.y + '년 연납 기간은 모두 지났어요. 남은 정기분을 내고, 내년 1월 연납을 챙기세요.';
+  if (S.prorate) pn += ' 일할계산을 켜 두면 연납 금액도 가진 날 기준으로 줄여 보여 드려요(실제 연납은 1년 치를 내고 판 뒤 돌려받아요).';
+  $('preNote').textContent = pn;
+  /* 사고팔 때 */
+  let on = '';
+  if (S.prorate) {
+    if (R.pf.bad) on = '넘긴 날이 가지게 된 날보다 앞이에요. 날짜를 확인해 주세요.';
+    else on = '가진 날: 상반기 ' + R.pf.d1 + '일/' + R.pf.P1 + '일, 하반기 ' + R.pf.d2 + '일/' + R.pf.P2 + '일' + (isoOK(S.d2) && S.d2 < y + '-12-31' ? ' (넘긴 날은 산 사람 몫이라 하루 전까지)' : '') + ' → 1년 ' + won(R.annual) + '원';
+  }
+  $('optNote').textContent = on;
+  /* 차령 추이 */
+  const tr = trend(C, y, 10);
+  $('ageTag').textContent = R.base.aging ? '차령 감경' : '해마다 같음';
+  $('ageLead').textContent = R.base.aging ? '해가 갈수록 차령 감경으로 줄어요. 12년째부터는 50%에서 멈춰요. (일할계산·감면은 빼고 셈)' : '이 차는 차령 감경이 없어 해마다 같은 금액이에요.';
+  $('ageBody').innerHTML = tr.map(t => '<tr class="' + (t.y === y ? 'now' : '') + '"><td>' + t.y + '년</td><td>' + (t.n ? t.n + '년째' : '등록 전') + '</td><td>' + Math.round(t.rate * 100) + '%</td><td>' + won(t.annual) + '원</td><td>' + won(t.jan) + '원</td></tr>').join('');
+  renderSched(R, today);
+}
+function renderSched(R, today) {
+  const y = S.year, sc = schedule(y), tn = d2n(today);
+  let nx = sc.findIndex(s => d2n(s.e) >= tn);
+  const amt = s => {
+    if (!R) return '';
+    const P = R.plans;
+    return { p1: won(P[1].pay), p3: won(P[2].pay), h1: won(R.s1), p9: won(P[4].pay), h2: won(R.s2) }[s.k] + '원';
+  };
+  $('schList').innerHTML = sc.map((s, i) => '<li class="' + (d2n(s.e) < tn ? 'past' : i === nx ? 'next' : '') + '"><span>' + esc(s.label) + '<br><small>' + mdK(s.s) + ' ~ ' + mdK(s.e) + '(' + wdK(s.e) + ')</small></span><span>' + amt(s) + '</span></li>').join('');
+}
+
+/* ── 파일 ── */
+const DONE_STEPS = {
+  pdf: n => ['<b>기분별 세액·계산 근거·연납 비교·해마다 금액</b>이 A4 한 장에 들어 있어요.', '가족과 나누거나 인쇄해 두고, 고지서가 오면 견주어 보세요.', '파일 이름: <b>' + esc(n) + '</b>'],
+  xlsx: n => ['<b>계산서</b>와 <b>해마다</b> 두 장이 들어 있어요.', '합계 칸은 수식이라 금액을 고쳐 넣으면 저절로 다시 셈돼요.', '파일 이름: <b>' + esc(n) + '</b>'],
+  ics: (n, k) => ['남은 연납·정기 납부 기간 ' + k + '개가 일정으로 들어 있고, <b>첫날 아침</b>과 <b>마감 전날</b>에 알림이 와요.', '휴대폰: 받은 파일을 열면 <b>달력 앱</b>에 넣을 수 있어요.', '컴퓨터: 쓰는 웹 달력의 <b>설정 → 가져오기</b>에서 이 파일을 고르세요.'],
+  png: n => ['휴대폰 사진첩에 넣어 두면 고지서와 바로 견주어 볼 수 있어요.', '파일 이름: <b>' + esc(n) + '</b>']
+};
+async function doFile(kind, btn) {
+  if (!LAST) { toast(MISS_TXT[missing(S)] || '차 정보를 먼저 넣어 주세요.', 3200); return; }
+  const { C, R, today } = LAST;
+  const old = btn.innerHTML;
+  btn.disabled = true;
+  try {
+    let out;
+    if (kind === 'pdf') { btn.innerHTML = '만드는 중…'; out = await savePDF(C, R, today, f => { btn.innerHTML = '만드는 중 ' + Math.round((f || 0) * 100) + '%'; }); }
+    else if (kind === 'png') { btn.innerHTML = '그리는 중…'; await yieldUI(); out = await savePNG(C, R, today); }
+    else if (kind === 'xlsx') out = buildXLSX(C, R, today);
+    else { out = buildICS(C, R, today); if (!out.n) { toast(R.y + '년에는 남은 납부 기간이 없어요. 과세 연도를 내년으로 바꿔 보세요.', 4200); return; } }
+    window.__lastFile = { kind, name: out.name, size: out.blob.size, blob: out.blob };
+    download(out.blob, out.name);
+    DONE.show({ pdf: 'PDF로 저장했어요.', xlsx: '엑셀 파일로 저장했어요.', ics: '달력 알림 파일을 저장했어요.', png: '그림으로 저장했어요.' }[kind], DONE_STEPS[kind](out.name, out.n));
+  } catch (e) {
+    toast('저장하지 못했어요. 다시 눌러 주세요. (' + (e && e.message || e) + ')', 4600);
+  } finally { btn.disabled = false; btn.innerHTML = old; }
+}
+const SAMPLE = { kind: 'car', use: 'private', cc: '1598', regY: '2019', regM: '9', van: 'sg', sp: 'big' };
+const hasInput = () => !!(num(S.cc) || num(S.ton) || S.regY);
+let sureT = 0;
+function twoStep(btn, label, fn) {
+  if (!hasInput() || btn.dataset.sure === '1') { btn.dataset.sure = ''; btn.textContent = label; fn(); return; }
+  btn.dataset.sure = '1'; btn.textContent = '한 번 더 누르면 지금 입력이 바뀌어요';
+  clearTimeout(sureT); sureT = setTimeout(() => { btn.dataset.sure = ''; btn.textContent = label; }, 4000);
+}
+
+function init() {
+  loadState();
+  fillSelects();
+  initInApp();
+  syncForm(); render();
+
+  qsa('[data-seg]').forEach(g => g.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const k = g.dataset.seg;
+    S[k] = k === 'year' ? +b.dataset.v : b.dataset.v;
+    if (k === 'year') { S.d1 = ''; S.d2 = ''; }   /* 일할 날짜는 그해 안에서만 */
+    syncForm(); save(); render();
+  }));
+  [['inCc', 'cc'], ['inTon', 'ton']].forEach(([id, k]) => {
+    $(id).addEventListener('input', () => { S[k] = $(id).value; if (k === 'cc') renderChips(); save(); render(); });
+    $(id).addEventListener('blur', () => { const n = num($(id).value); if (n) $(id).value = won(n); });
+  });
+  $('ccChips').addEventListener('click', e => { const b = e.target.closest('[data-cc]'); if (!b) return; S.cc = b.dataset.cc; syncForm(); save(); render(); });
+  $('inVan').addEventListener('change', () => { S.van = $('inVan').value; save(); render(); });
+  $('inRegY').addEventListener('change', () => { S.regY = $('inRegY').value; if (S.regY && !S.regM) { S.regM = '1'; $('inRegM').value = '1'; } save(); render(); });
+  $('inRegM').addEventListener('change', () => { S.regM = $('inRegM').value; save(); render(); });
+  $('inPro').addEventListener('change', () => { S.prorate = $('inPro').checked; $('proBox').classList.toggle('hide', !S.prorate); save(); render(); });
+  $('inD1').addEventListener('change', () => { S.d1 = $('inD1').value; save(); render(); });
+  $('inD2').addEventListener('change', () => { S.d2 = $('inD2').value; save(); render(); });
+  $('inRed').addEventListener('change', () => { S.reduce = $('inRed').checked; save(); render(); });
+
+  $('btnSample').addEventListener('click', () => twoStep($('btnSample'), '예시로 채워 보기', () => {
+    S = Object.assign(DEF(), SAMPLE); save(); syncForm(); render();
+    toast('예시 차(1,598cc · 2019년 9월 등록)로 채웠어요. 내 차 값으로 바꿔 보세요.', 3400);
+  }));
+  $('btnClear').addEventListener('click', () => twoStep($('btnClear'), '입력 지우기', () => {
+    S = DEF(); save(); syncForm(); render(); toast('입력을 지웠어요.', 2400);
+  }));
+
+  $('btnPdf').addEventListener('click', e => doFile('pdf', e.currentTarget));
+  $('btnXlsx').addEventListener('click', e => doFile('xlsx', e.currentTarget));
+  $('btnIcs').addEventListener('click', e => doFile('ics', e.currentTarget));
+  $('btnPng').addEventListener('click', e => doFile('png', e.currentTarget));
+  $('btnCopy').addEventListener('click', () => {
+    if (!LAST) { toast(MISS_TXT[missing(S)] || '차 정보를 먼저 넣어 주세요.', 3000); return; }
+    copyText(buildText(LAST.C, LAST.R), '복사했어요. 메모장이나 메시지 창에 붙여 넣으세요.');
+  });
+
+  $('doneHide').addEventListener('click', () => DONE.hide());
+  $('iaGo').addEventListener('click', goExternal);
+  $('iaGo2').addEventListener('click', goExternal);
+  $('doneGo').addEventListener('click', goExternal);
+  $('iaStay').addEventListener('click', () => lockInApp(false));
+  $('iaX').addEventListener('click', () => { document.body.classList.remove('inapp'); try { sessionStorage.setItem('car_tax.iahide', '1'); } catch (e) { /* 무시 */ } });
+
+  /* 하단 오버형 — 스크롤·화면 크기·입력칸 커서가 바뀔 때마다 올릴지 다시 본다 */
+  const adSync = () => AD.sync();
+  window.addEventListener('scroll', adSync, { passive: true });
+  window.addEventListener('resize', adSync);
+  document.addEventListener('focusin', adSync);
+  document.addEventListener('focusout', () => setTimeout(adSync, 60));
+  window.addEventListener('storage', e => { if (e.key === KP + 'state') { loadState(); syncForm(); render(); } });
+  /* 날이 바뀌면(탭을 오래 열어 둔 경우) 연납 기간 표시를 다시 그린다 */
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && LAST && LAST.today !== todayISO()) render(); });
+  AD.init();
+}
+function goExternal() {
+  const u = externalUrl();
+  if (u) location.href = u; else { copyAddr(true); iaCopied(); }
+}
+init();
+</script>
+</body>
+</html>

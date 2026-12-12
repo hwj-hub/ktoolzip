@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c43a5b">
+<title>마니또 뽑기 — 서로 안 겹치게 마니또 정하기, 사람별 비밀 링크 · 휴대폰 돌려 보기 · 쪽지 인쇄 · 공개 발표 (무료)</title>
+<link rel="canonical" href="https://ktoolzip.com/manito_draw/">
+<meta name="description" content="참가자 이름만 넣으면 마니또를 겹치지 않게 뽑아 한 사람씩 비밀 링크로 보냅니다. 서로가 서로의 마니또가 되지 않는 한 바퀴 뽑기, 커플·같은 팀 안 걸리게, 사람마다 마니또 미션, 선물 예산과 예산별 선물 아이디어까지. 모여 있으면 휴대폰 한 대로 돌려 보고, 접는 쪽지로 인쇄하고, 공개 날에는 한 명씩 발표하는 화면과 고리 그림. 명단은 서버로 보내지 않고 회원가입 없이 무료.">
+<meta property="og:title" content="마니또 뽑기 — 사람별 비밀 링크로 보내는 마니또 정하기">
+<meta property="og:description" content="이름만 넣으면 서로 안 겹치게 뽑아 한 사람씩 링크로. 서로 마니또 피하기·미션·선물 예산, 휴대폰 돌려 보기·쪽지 인쇄·공개 날 발표까지.">
+<meta property="og:type" content="website">
+<!-- 링크 미리보기 그림: 스크래퍼는 절대 주소만 읽으므로 배포 주소로 적는다. 그림은 make_thumbnail.py 가 만든 og-image.png(1200×630) -->
+<meta property="og:image" content="https://ktoolzip.com/manito_draw/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="마니또 뽑기 — 참가자 이름을 넣으면 사람마다 비밀 링크가 생기고, 링크를 열면 선물 상자 아래 마니또 이름이 나오는 화면">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  color-scheme:light dark;
+  --bg:#f7f2ee; --card:#fff; --card2:#fbf7f4; --fg:#231a15; --muted:#685a51; --line:#ebdfd6;
+  --accent:#b4532a; --accent2:#be185d; --afg:#fff;
+  --ok:#0f766e; --okbg:#e6f3f1; --warn:#b45309; --warnbg:#fef4e6; --danger:#c81e1e; --dangerbg:#fdecec;
+  --info:#475569; --infobg:#eef1f6;
+  --shadow:0 1px 2px rgba(36,24,16,.05),0 8px 24px -14px rgba(36,24,16,.32);
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){
+ :root{
+  --bg:#130e0b; --card:#1e1612; --card2:#1a130f; --fg:#f5ece6; --muted:#c2aea2; --line:#3b2c24;
+  --accent:#f0a079; --accent2:#f9a8d4; --afg:#2a1206;
+  --ok:#34d399; --okbg:#0f2a22; --warn:#fbbf24; --warnbg:#2a2110; --danger:#f87171; --dangerbg:#2c1414;
+  --info:#c3ccd8; --infobg:#1f242e;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -16px rgba(0,0,0,.8);
+ }
+}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px calc(70px + env(safe-area-inset-bottom))}
+.hide{display:none !important}
+.nw{white-space:nowrap}
+/* ── 인앱 브라우저 안내 띠 ── 앱 안 WebView 는 파일을 내려받지 못한다 */
+.iabar{display:none;align-items:center;gap:10px;margin:10px 0 0;padding:11px 12px;border-radius:12px;
+  background:var(--warnbg);border:1px solid color-mix(in srgb,var(--warn) 34%,transparent);line-height:1.5}
+body.inapp .iabar{display:flex}
+.iabar .ia-t{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--fg)}
+.iabar .ia-t small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.iabar .ia-go{flex:0 0 auto;font:inherit;font-size:12.5px;font-weight:800;color:#fff;border:0;border-radius:999px;
+  padding:9px 14px;min-height:38px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+@media (prefers-color-scheme:dark){.iabar .ia-go{color:var(--afg)}}
+/* 닫기는 휴대폰에서 누르기 쉽게 36px(터치 대상 최소) */
+.iabar .ia-x{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;
+  color:var(--muted);font:inherit;font-size:12px;line-height:1;cursor:pointer}
+/* ── 앱 안에서 열었을 때 막는 창 ── 토스트(z-index 99)보다는 아래에 둔다 */
+.iamodal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;
+  background:rgba(8,14,20,.72);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+body.ia-lock{overflow:hidden}
+body.ia-lock .iamodal{display:flex}
+body.ia-lock .wrap{pointer-events:none}
+.iasheet{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  width:100%;max-width:420px;max-height:92vh;overflow:auto;padding:22px 18px 16px;text-align:center}
+.iasheet .iaic{font-size:34px;line-height:1;margin-bottom:10px}
+.iasheet h2{font-size:17.5px;font-weight:800;letter-spacing:-.02em;margin:0 0 10px;line-height:1.45}
+.iap{font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.7;margin:0 0 14px}
+.iap b{color:var(--fg);font-weight:800}
+.iasteps{text-align:left;margin:0 0 16px;padding:12px 14px 12px 32px;border-radius:12px;background:var(--card2);
+  font-size:13px;font-weight:600;color:var(--muted);line-height:1.7}
+.iasteps li+li{margin-top:5px}
+.iasteps b{color:var(--fg);font-weight:800}
+.iabtn{display:block;width:100%;font:inherit;font-size:15px;font-weight:800;color:#fff;border:0;border-radius:12px;
+  padding:14px;min-height:52px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.iabtn{color:var(--afg)}}
+.iafine{margin:12px 0 0;font-size:12px;font-weight:600;color:var(--muted);line-height:1.6}
+.iafine button{font:inherit;font-size:12px;font-weight:700;color:var(--muted);background:none;border:0;padding:6px 8px;
+  text-decoration:underline;cursor:pointer;min-height:36px}
+.dwarn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);font-size:12.5px;font-weight:700;line-height:1.6}
+/* 문장 속 단추라 줄 높이는 그대로 두고(음수 여백) 누르는 면만 넓힌다 */
+.dwarn button{font:inherit;font-size:12.5px;font-weight:800;color:var(--accent);background:none;border:0;padding:9px 2px;margin:-9px 0;
+  text-decoration:underline;cursor:pointer}
+/* PC 옆 칸 — 결과 카드 바로 위 320×50 (좁은 화면에서는 숨긴다) */
+@media (max-width:979px){}
+@media (min-width:980px){
+body.anch .wrap{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+body.anch #toast{bottom:calc(118px + env(safe-area-inset-bottom))}
+
+
+#doneCard{border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+.dmsg{margin:0 0 10px;font-size:14px;font-weight:700;line-height:1.6}
+.dsteps{margin:0;padding:0 0 0 20px;font-size:13px;font-weight:600;line-height:1.75;color:var(--muted)}
+.dsteps b{color:var(--fg);font-weight:800}
+
+header{text-align:center;padding:14px 0 2px}
+.logo{display:inline-flex;align-items:center;gap:9px;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.logo .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+.tag{font-size:14.5px;font-weight:600;color:var(--muted);margin:8px 0 0;text-wrap:balance}
+.tag b{color:var(--fg)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.badge{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--okbg);color:var(--ok);border:1px solid transparent}
+.badge.gray{background:var(--card2);color:var(--muted);border-color:var(--line)}
+
+.toolbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+
+/* ── 두 칸 배치 · 넓은 화면에서 미리보기를 옆에 붙인다 ── */
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}
+@media (min-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr) 430px;align-items:start}
+  /* 옆 칸 맨 위에 광고가 들어가므로 미리보기 높이를 그만큼 줄여 「PDF로 저장」이 화면 안에 남게 한다.
+     옆 칸은 화면 높이 안에서 따로 스크롤한다 — sticky 만 두면 옆 칸이 화면보다 길 때
+     맨 위에서 저장했을 때 펼쳐지는 완료 카드(300×250)가 화면 아래로 빠진다 */
+  .side{position:sticky;top:8px;max-height:100vh;overflow:auto;padding-bottom:10px;scrollbar-width:thin}
+  .side .pv-pages{max-height:calc(100vh - 480px);min-height:320px;overflow:auto}
+}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-top:14px}
+.card h2{font-size:12px;font-weight:800;color:var(--muted);margin:0 0 12px;letter-spacing:.07em;
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;margin-right:6px;
+  background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);letter-spacing:0;font-size:11.5px}
+.card h2 .opt{font-size:10.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;letter-spacing:.02em}
+
+/* ── 폼 ── */
+.row{margin-top:14px}
+.lab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:800;margin-bottom:7px}
+.lab .hint{font-weight:500;color:var(--muted);font-size:12px;text-align:right}
+.lab>span:first-child{flex:0 0 auto}
+input[type=text],input[type=tel],input[type=date],select,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--card2);
+  border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;width:100%;min-width:0}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block}
+input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--muted) 70%,transparent)}
+textarea{resize:vertical;line-height:1.6}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.grid2{display:flex;gap:10px;flex-wrap:wrap}
+.grid2>div{flex:1 1 180px;min-width:0}
+.grid2>div.wide{flex:2 1 240px}
+.seg{display:flex;gap:5px;flex-wrap:wrap}
+.seg button,.rgrid button,.tgrid button{flex:1 1 0;border:1px solid var(--line);background:var(--card2);color:var(--muted);font:inherit;
+  font-size:13.5px;font-weight:800;padding:9px 8px;border-radius:10px;cursor:pointer;min-height:46px;transition:.15s;min-width:72px}
+.seg button:hover,.rgrid button:hover,.tgrid button:hover{border-color:var(--accent)}
+.seg button.on,.rgrid button.on,.tgrid button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.seg button .s,.rgrid button .s,.tgrid button .s{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:1px;line-height:1.4}
+.seg button.on .s,.rgrid button.on .s,.tgrid button.on .s{color:var(--accent)}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.rgrid button{min-width:0;padding:8px 6px}
+@media (min-width:600px){.rgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* 문서 종류 — 휴대폰 2칸, 넓으면 4칸 */
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.tgrid button{min-width:0;padding:11px 10px;text-align:left;min-height:64px}
+.tgrid button b{display:block;font-size:14.5px;font-weight:800;color:var(--fg)}
+.tgrid button.on b{color:var(--accent)}
+@media (min-width:600px){.tgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.rinfo{margin-top:10px;border-radius:11px;padding:9px 11px 9px 12px;font-size:12.5px;font-weight:700;line-height:1.65;border-left:3px solid}
+.rinfo:empty{display:none}
+.rinfo.ok{background:var(--okbg);color:var(--ok)}
+.rinfo.warn{background:var(--warnbg);color:var(--warn)}
+.rinfo.info{background:var(--infobg);color:var(--info)}
+.chk{display:flex;align-items:flex-start;gap:9px;font-size:14px;font-weight:700;cursor:pointer;padding:8px 0;margin-top:4px}
+.chk input{width:20px;height:20px;accent-color:var(--accent);flex:0 0 auto;margin:2px 0 0}
+.chk .d{display:block;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.6;margin-top:1px}
+.unit{display:flex;gap:8px;align-items:center}
+.unit input{flex:1 1 auto}
+.unit span{flex:0 0 auto;font-size:14px;font-weight:800;color:var(--muted)}
+.unit.short input{flex:0 1 90px;text-align:center}
+.sub{border-left:3px solid color-mix(in srgb,var(--accent) 30%,transparent);padding-left:12px;margin-left:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chips:empty{display:none}
+.chips button{border:1px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;
+  padding:6px 11px;border-radius:999px;cursor:pointer;min-height:38px;text-align:left}
+.chips button:hover{border-color:var(--accent);color:var(--accent)}
+.chips button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.party{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;background:var(--card2)}
+.party.first{margin-top:0}
+.party .grid2{margin-top:8px}
+.party .grid2:first-of-type{margin-top:0}
+.party input,.party textarea{background:var(--card)}
+.ph{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;margin-bottom:9px}
+.ph em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;background:var(--card)}
+.fine{font-size:12px;font-weight:600;color:var(--muted);line-height:1.65;margin:9px 0 0}
+.fine b{color:var(--fg)}
+.cnote{font-size:12px;font-weight:700;color:var(--accent);margin:7px 0 0;line-height:1.6}
+.cnote:empty{display:none}
+
+.mini{border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:13px;font-weight:700;
+  padding:9px 14px;border-radius:999px;cursor:pointer;min-height:42px;transition:.15s}
+.mini:hover{border-color:var(--accent)}
+.btn{flex:1 1 130px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-size:14px;font-weight:800;
+  padding:11px 12px;border-radius:12px;cursor:pointer;min-height:48px;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:progress}
+.btn.pri{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.btn.pri{color:var(--afg)}}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions .btn.pri{flex-basis:100%}
+
+/* ── 결과 카드 ── */
+.pv h2 .pvinfo{letter-spacing:.02em;font-weight:700}
+.pv-pages{display:flex;flex-direction:column;gap:12px;background:color-mix(in srgb,var(--muted) 14%,var(--card2));border-radius:12px;padding:12px;
+  border:1px solid var(--line)}
+.pv-pages canvas{display:block;width:100%;height:auto;background:#fff;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.18),0 6px 18px -10px rgba(0,0,0,.35);cursor:zoom-in}
+
+/* ── 점검 ── */
+.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.checks li{position:relative;border-radius:11px;padding:9px 11px 9px 34px;font-size:12.5px;font-weight:600;line-height:1.65}
+.checks li b{font-weight:800}
+.checks li::before{position:absolute;left:10px;top:9px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;
+  font-size:10.5px;font-weight:900;line-height:1}
+.checks li.ok{background:var(--okbg);color:var(--ok)}
+.checks li.ok::before{content:"✓";background:var(--ok);color:var(--okbg)}
+.checks li.info{background:var(--infobg);color:var(--info)}
+.checks li.info::before{content:"i";background:var(--info);color:var(--infobg)}
+.checks li.warn{background:var(--warnbg);color:var(--warn)}
+.checks li.warn::before{content:"!";background:var(--warn);color:var(--warnbg)}
+.checks li.bad{background:var(--dangerbg);color:var(--danger)}
+.checks li.bad::before{content:"✕";background:var(--danger);color:var(--dangerbg)}
+
+/* ── 안내 ── */
+.steps{list-style:none;margin:0;padding:0;counter-reset:st}
+.steps li{position:relative;padding-left:32px;margin-bottom:12px;font-size:14px;font-weight:600;line-height:1.7;counter-increment:st}
+.steps li:last-child{margin-bottom:0}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;
+  font-size:12px;font-weight:800;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.steps li b{font-weight:800}
+.steps li .d{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.tbw{overflow-x:auto;margin:0 -2px;-webkit-overflow-scrolling:touch}
+table.kt{width:100%;min-width:560px;border-collapse:collapse;font-size:13px;line-height:1.6}
+table.kt th,table.kt td{border:1px solid var(--line);padding:9px 10px;vertical-align:top;text-align:left}
+table.kt th{background:var(--card2);font-weight:800;white-space:nowrap}
+table.kt td b{font-weight:800}
+table.kt td.k{font-weight:800;white-space:nowrap}
+.tnote{font-size:12px;font-weight:600;color:var(--muted);line-height:1.7;margin:10px 0 0}
+details{border-top:1px solid var(--line);padding:12px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;padding:10px 0;margin:-10px 0}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋ ";color:var(--accent);font-weight:800}
+details[open] summary::before{content:"－ "}
+details p{margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.8}
+details p b{color:var(--fg)}
+
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-height:1.8}
+footer b{color:var(--fg)}
+footer a{color:inherit}
+
+/* ══ 주의 문구 ══ */
+.nbx{border:1px solid var(--warn);border-radius:14px;background:var(--warnbg);padding:14px 15px;margin-top:14px}
+.nbx-h{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;color:var(--warn);margin:0 0 10px}
+.nbx-h .ic{flex:0 0 auto;width:19px;height:19px;border-radius:6px;background:var(--warn);color:var(--warnbg);
+  font-size:12px;font-weight:800;display:grid;place-items:center;line-height:1}
+.nbx ul{list-style:none;margin:0;padding:0}
+.nbx li{position:relative;padding-left:12px;margin-bottom:7px;font-size:12px;font-weight:600;line-height:1.68;color:var(--warn)}
+.nbx li:last-child{margin-bottom:0}
+.nbx li::before{content:"·";position:absolute;left:1px;top:-1px;font-weight:800}
+.nbx li b{font-weight:800}
+.nbx .nbx-f{margin:11px 0 0;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--warn) 32%,transparent);
+  font-size:12px;font-weight:700;line-height:1.72;color:var(--warn)}
+.nbx .nbx-f b{font-weight:800}
+
+/* ── 모바일 하단 바 ── */
+#mbar{position:fixed;left:0;right:0;bottom:0;z-index:50;transform:translateY(115%);transition:transform .22s;
+  background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 22px -14px rgba(0,0,0,.55);
+  padding:9px 14px calc(9px + env(safe-area-inset-bottom))}
+#mbar.on{transform:none}
+#mbar .in{max-width:700px;margin:0 auto;display:flex;align-items:center;gap:10px}
+#mbar .k{flex:1 1 auto;min-width:0;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.03em}
+#mbar .k b{display:block;font-size:13.5px;font-weight:800;color:var(--fg);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mbar .go{flex:0 0 auto;font:inherit;font-size:13px;font-weight:800;color:#fff;padding:10px 15px;border-radius:999px;border:0;cursor:pointer;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));min-height:42px}
+@media (prefers-color-scheme:dark){#mbar .go{color:var(--afg)}}
+@media (min-width:980px){#mbar{display:none}}
+
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#14201c;color:#fff;font-size:13.5px;font-weight:700;line-height:1.5;
+  padding:10px 16px;border-radius:14px;width:max-content;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){#toast{background:#e8f1ee;color:#0b1f19}}
+
+@media (max-width:430px){
+  .lab{flex-direction:column;align-items:stretch;gap:2px}
+  .lab .hint{text-align:left}
+  .card{padding:14px}
+  .seg button{font-size:13px;min-width:0}
+  .rgrid button{font-size:13px}
+  .tag{font-size:14px}
+  .rsbox{padding-left:0}
+  .tgrid button b{font-size:14px}
+}
+
+/* ══════════ 마니또 뽑기 ══════════ */
+:root{--accent:#c43a5b;--accent2:#7a4ad8;--bg:#faf4f2;--card2:#fcf8f7;--line:#eedfe0}
+@media (prefers-color-scheme:dark){:root{--accent:#f4869f;--accent2:#b49cf5;--afg:#2a0b14;--bg:#140e11;--card:#1e161a;--card2:#1a1316;--line:#3b2a31}}
+.logo h1{font-size:inherit;margin:0;font-weight:800}
+.br-pc{display:none}
+@media (min-width:700px){.br-pc{display:inline}}
+.toolbar.left{justify-content:flex-start}
+.pcount{font-size:12px;font-weight:800;color:var(--accent);letter-spacing:0}
+.cnote.warn{color:var(--danger)}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tgrid button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;padding:11px 12px}
+.tgrid button b{font-size:14.5px;color:var(--fg)}
+.tgrid button.on b{color:var(--accent)}
+.tgrid button .s{font-size:11.5px;font-weight:600;line-height:1.45}
+.chk{margin-top:12px}
+.pairadd{display:flex;gap:6px;align-items:center}
+.pairadd select{flex:1 1 0;min-width:0}
+.pairadd .amp{flex:0 0 auto;color:var(--muted);font-weight:800}
+.pairadd .btn{flex:0 0 auto;min-width:64px}
+.chips{margin-top:8px}
+.big1{font-size:16px;padding:14px 22px;min-height:52px;width:100%}
+.actions.wrapbtn{flex-wrap:wrap}
+.actions.wrapbtn .btn{flex:1 1 140px}
+.pvempty .steps{margin:0}
+.links{list-style:none;margin:12px 0 0;padding:0;max-height:min(46vh,420px);overflow:auto;border:1px solid var(--line);border-radius:12px}
+.links li{display:flex;align-items:center;gap:6px;padding:8px 10px;border-top:1px solid var(--line)}
+.links li:first-child{border-top:0}
+.links .ln{flex:1 1 auto;min-width:0;font-weight:800;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.links .ln small{font-weight:600;color:var(--muted);font-size:11.5px;margin-left:6px}
+.links .mini{flex:0 0 auto;min-height:40px}
+.links li.sent .ln{color:var(--muted)}
+.links li.sent [data-copy]{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.revbox{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.rlist{margin:12px 0 0;padding:0 0 0 22px;font-size:14px;line-height:1.7}
+.rlist li{margin-bottom:6px}
+.rlist small{display:block;color:var(--muted);font-size:12px;font-weight:600}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}
+.mgrid h3{font-size:14px;margin:0 0 6px}
+.mgrid ol{margin:0;padding-left:20px;font-size:13px;color:var(--muted);line-height:1.75}
+#viewCard,#revCard{max-width:560px;margin-left:auto;margin-right:auto;text-align:center;padding:22px 18px}
+.vgroup{display:inline-block;font-size:12px;font-weight:800;color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);
+  border-radius:999px;padding:4px 12px;margin-bottom:8px}
+.vtitle{font-size:21px;font-weight:800;letter-spacing:-.02em;margin:4px 0 6px;line-height:1.4}
+.vsub{font-size:13.5px;font-weight:600;color:var(--muted);margin:0 0 14px}
+.vbox{border-radius:18px;padding:22px 16px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,var(--card)),color-mix(in srgb,var(--accent2) 12%,var(--card)));
+  border:1px solid var(--line);min-height:230px;display:flex;flex-direction:column;justify-content:center}
+.vgift{font-size:54px;line-height:1;margin-bottom:10px}
+.vq{font-size:14px;font-weight:700;margin:0 0 12px}
+.vfine{font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 0}
+.vlab,.vlab2{font-size:14px;font-weight:700;color:var(--muted);margin:0}
+.vname{font-size:clamp(34px,10vw,54px);font-weight:900;letter-spacing:-.02em;margin:8px 0;color:var(--accent);word-break:keep-all;line-height:1.25}
+.vres .btn{margin-top:14px}
+.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+.vinfo{list-style:none;margin:14px 0 0;padding:0;text-align:left;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.vinfo li{padding:10px 14px;border-top:1px solid var(--line);font-size:14px;line-height:1.6}
+.vinfo li:first-child{border-top:0}
+.vinfo .k{display:block;font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.04em}
+.vinfo .dd{display:inline-block;font-size:11.5px;font-weight:800;color:var(--accent);margin-left:4px}
+.vinfo li.blur b{filter:blur(6px);user-select:none}
+.vgifts{margin-top:14px;text-align:left}
+.vgifts h3{font-size:13.5px;margin:0 0 8px}
+.gchips{display:flex;flex-wrap:wrap;gap:6px}
+.gchips span{font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--card2);border:1px solid var(--line)}
+.vnot{margin:12px 0 0}
+.vnot button{font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;min-height:40px;padding:8px}
+.vmake{margin-top:10px}
+.vmake .btn{text-decoration:none;display:inline-flex}
+.rstage{border-radius:18px;padding:26px 16px;min-height:230px;display:flex;flex-direction:column;justify-content:center;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,var(--card)),color-mix(in srgb,var(--accent2) 12%,var(--card)));border:1px solid var(--line)}
+.rq{font-size:20px;font-weight:800;margin:0}
+.rname{font-size:clamp(36px,11vw,60px);font-weight:900;margin:12px 0 4px;color:var(--muted);line-height:1.25}
+.rname.on{color:var(--accent)}
+.rmis{font-size:13.5px;font-weight:600;color:var(--muted);margin:6px 0 0;min-height:1.4em}
+#rRing{display:block;margin:6px auto 0;border-radius:14px;border:1px solid var(--line)}
+.rall .rlist{text-align:left}
+
+/* ── 휴대폰 돌려 보기 ── */
+.pass{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column;overflow:auto}
+.passtop{display:flex;align-items:center;gap:10px;padding:12px 14px calc(12px);border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0}
+.passtop b{font-size:15px}
+.passtop span{flex:1 1 auto;font-size:12.5px;font-weight:700;color:var(--muted)}
+.tvx{font:inherit;font-size:13px;font-weight:800;border:1px solid var(--line);background:var(--card2);color:var(--fg);border-radius:999px;padding:8px 14px;min-height:42px;cursor:pointer}
+.passbody{max-width:560px;width:100%;margin:0 auto;padding:16px 14px 30px;text-align:center}
+.passhelp{font-size:14px;font-weight:600;color:var(--muted);margin:4px 0 14px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.pgrid button{font:inherit;font-size:15px;font-weight:800;min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;padding:8px}
+.pgrid button small{display:block;font-size:11px;font-weight:700;color:var(--ok)}
+.pgrid button.seen{background:var(--okbg);border-color:color-mix(in srgb,var(--ok) 40%,var(--line));color:var(--muted)}
+.passq{font-size:16px;font-weight:800;margin:6px 0 14px}
+.passbody .actions{margin-top:14px}
+.passbody .actions .btn{flex:1 1 0}
+
+/* ── 인쇄 — 쪽지만 ── */
+#printArea{display:none}
+@media print{
+  @page{size:A4;margin:10mm}
+  body.printing{background:#fff}
+  body.printing>*:not(#printArea){display:none !important}
+  body.printing #printArea{display:block !important;color:#000}
+  .pp{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:69mm;width:190mm;break-after:page;page-break-after:always}
+  .pp:last-child{break-after:auto;page-break-after:auto}
+  .slip{border:0.3mm dashed #999;display:grid;grid-template-rows:1fr 1fr;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center}
+  .so{border-bottom:0.6mm dashed #c43a5b;display:flex;flex-direction:column;justify-content:center;gap:1.5mm}
+  .si{display:flex;flex-direction:column;justify-content:center;gap:1.2mm;padding:0 5mm}
+  .sg{font-size:9pt;color:#c43a5b;font-weight:700}
+  .sto{font-size:17pt;font-weight:800}
+  .sh{font-size:8.5pt;color:#666}
+  .sl{font-size:9.5pt;color:#555}
+  .sn{font-size:20pt;font-weight:900;color:#c43a5b}
+  .sm{font-size:8.5pt;color:#333}
+  .sd{font-size:8pt;color:#777}
+}
+#gBudget button,#mKind button{white-space:nowrap}
+@media (max-width:600px){
+  #gBudget{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  #mKind{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #gBudget button,#mKind button{min-width:0}
+}
+</style>
+<style id="kz-home-style">.kz-home{max-width:1100px;margin:0 auto;padding:10px 16px 0;display:flex;gap:10px;align-items:baseline;font-size:13px;line-height:1.4;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif}.kz-home a{color:inherit;opacity:.72;text-decoration:none;font-weight:700}.kz-home a:hover,.kz-home a:focus-visible{opacity:1;text-decoration:underline}.kz-home span{color:inherit;opacity:.42}</style>
+</head>
+<body>
+<div class="kz-home"><a href="/">🏠 ktoolzip 홈</a><span>무료 웹 도구 모음</span></div>
+<div class="wrap">
+<!-- 인앱 브라우저 안내 띠 — 앱 안에서는 인쇄·그림 저장이 막힐 수 있다(뽑기·링크 확인은 앱 안에서도 된다) -->
+<div class="iabar" id="iabar" role="note">
+  <div class="ia-t"><span id="iaMsg">앱 안에서는 쪽지 인쇄·그림 저장이 안 될 수 있어요.</span><small id="iaSub">뽑기와 링크 보내기는 그대로 돼요.</small></div>
+  <button class="ia-go" id="iaGo" type="button">다른 브라우저로 열기</button>
+  <button class="ia-x" id="iaX" type="button" aria-label="안내 닫기">✕</button>
+</div>
+
+
+
+<!-- ══════════ 받은 링크로 연 화면 (#m=) ══════════ -->
+<section class="card hide" id="viewCard" aria-live="polite">
+  <div class="vgroup" id="vGroup"></div>
+  <h1 class="vtitle" id="vTitle"></h1>
+  <p class="vsub" id="vSub"></p>
+  <div class="vbox" id="vBox">
+    <div class="vcover" id="vCover">
+      <div class="vgift" aria-hidden="true">🎁</div>
+      <p class="vq" id="vQ"></p>
+      <button class="btn pri big1" id="vOpen" type="button">눌러서 마니또 확인</button>
+      <p class="vfine">옆에 다른 사람이 없는지 먼저 확인하세요.</p>
+    </div>
+    <div class="vres hide" id="vRes">
+      <p class="vlab" id="vLab"></p>
+      <div class="vname" id="vName"></div>
+      <p class="vlab2" id="vLab2"></p>
+      <button class="btn" id="vHide" type="button">다시 가리기</button>
+    </div>
+  </div>
+  <ul class="vinfo" id="vInfo"></ul>
+  <div class="vgifts hide" id="vGifts"><h3 id="vGiftH"></h3><div class="gchips" id="vGiftList"></div></div>
+  <p class="vnot"><button type="button" id="vNotMe">제 이름이 아니에요</button></p>
+  <div class="vmake"><a class="btn" id="vMake" href="./">나도 마니또 뽑기 만들기</a></div>
+</section>
+
+<!-- ══════════ 공개 날 화면 (#r=) ══════════ -->
+<section class="card hide" id="revCard">
+  <div class="vgroup" id="rGroup"></div>
+  <h1 class="vtitle">마니또 공개</h1>
+  <p class="vsub" id="rSub"></p>
+  <div class="rstage" id="rStage">
+    <p class="rq" id="rQ"></p>
+    <div class="rname" id="rName"></div>
+    <p class="rmis" id="rMis"></p>
+  </div>
+  <div class="actions">
+    <button class="btn pri" id="rNext" type="button">다음</button>
+    <button class="btn" id="rAll" type="button">한꺼번에 보기</button>
+  </div>
+  <div class="rall hide" id="rAllBox">
+    <canvas id="rRing" aria-label="마니또 고리 그림"></canvas>
+    <ol class="rlist" id="rList"></ol>
+    <div class="actions"><button class="btn pri" id="rSave" type="button">고리 그림 저장(PNG)</button><button class="btn" id="rTv" type="button">처음부터 다시</button></div>
+  </div>
+  <div class="vmake"><a class="btn" href="./">새 마니또 뽑기</a></div>
+</section>
+
+<div id="maker">
+<header>
+  <div class="logo"><span class="ico" aria-hidden="true">🎁</span><h1>마니또 뽑기</h1></div>
+  <p class="tag">이름만 넣으면 <b>겹치지 않게 마니또를 정하고</b>, 한 사람씩 <b>비밀 링크</b>로 보내요.<br class="br-pc"> 휴대폰 돌려 보기·쪽지 인쇄·공개 날 발표 화면까지.</p>
+  <div class="badges"><span class="badge">회원가입 없음</span><span class="badge">명단 전송 안 함</span><span class="badge">서로 마니또 피하기</span><span class="badge gray">미션·선물 아이디어</span></div>
+</header>
+
+<div class="layout">
+<main id="main">
+  <section class="card" id="cGroup">
+    <h2><span><span class="n">1</span>모임 정보</span><span class="opt">비워도 돼요</span></h2>
+    <div class="grid2">
+      <div class="wide"><label class="lab" for="gName"><span>모임 이름</span></label>
+        <input type="text" id="gName" maxlength="30" placeholder="예: 우리 팀 송년회 마니또" autocomplete="off"></div>
+      <div><label class="lab" for="gDate"><span>공개 날</span><span class="hint">마니또를 밝히는 날</span></label>
+        <input type="date" id="gDate"></div>
+    </div>
+    <div class="row"><div class="lab"><span>선물 예산</span><span class="hint">받는 링크에 예산과 선물 아이디어가 같이 나와요</span></div>
+      <div class="seg" id="gBudget" role="group" aria-label="선물 예산"></div>
+      <div class="unit short hide" id="gBudgetCustomW"><input type="text" inputmode="numeric" id="gBudgetCustom" maxlength="7" placeholder="15000" aria-label="예산 직접 입력(원)"><span>원</span></div>
+    </div>
+    <div class="row"><label class="lab" for="gMsg"><span>모두에게 하는 말</span><span class="hint">선물 주는 날·장소·규칙</span></label>
+      <textarea id="gMsg" rows="2" maxlength="160" placeholder="예: 선물은 12월 23일 점심에 몰래 책상 위에! 정체는 공개 날까지 비밀이에요."></textarea></div>
+  </section>
+
+  <section class="card" id="cPeople">
+    <h2><span><span class="n">2</span>참가자</span><span class="pcount" id="pCount">0명</span></h2>
+    <label class="lab" for="pText"><span>이름을 한 줄에 한 명씩</span><span class="hint">쉼표로 이어 써도 돼요 · 팀은 「이름 / 팀」</span></label>
+    <textarea id="pText" rows="7" placeholder="홍길동&#10;김철수&#10;이영희&#10;성춘향&#10;이몽룡"></textarea>
+    <p class="rinfo" id="pInfo"></p>
+    <div class="toolbar left"><button class="mini" id="pSample" type="button">예시 명단 넣기</button><button class="mini" id="pClear" type="button">지우기</button></div>
+  </section>
+
+  <section class="card" id="cRule">
+    <h2><span><span class="n">3</span>뽑는 규칙</span></h2>
+    <div class="lab"><span>뽑는 방식</span></div>
+    <div class="tgrid" id="rMode" role="group" aria-label="뽑는 방식">
+      <button type="button" data-v="ring" class="on"><b>한 바퀴로 잇기</b><span class="s">서로 마니또 없음 · 공개가 줄줄이 이어져요</span></button>
+      <button type="button" data-v="free"><b>완전 무작위</b><span class="s">자기 자신만 빼고 아무나</span></button>
+    </div>
+    <label class="chk hide" id="noMutualW"><input type="checkbox" id="noMutual" checked><span>서로가 서로의 마니또가 되는 짝은 피하기<span class="d">둘이 서로를 챙기면 금방 들켜요</span></span></label>
+    <label class="chk hide" id="teamW"><input type="checkbox" id="teamOn" checked><span>같은 팀끼리는 안 걸리게<span class="d" id="teamD"></span></span></label>
+
+    <div class="row"><div class="lab"><span>서로 안 걸리게 할 사람</span><span class="hint">커플·가족·짝꿍 등 (양쪽 다 막아요)</span></div>
+      <div class="pairadd"><select id="pairA" aria-label="첫 번째 사람"></select><span class="amp">↔</span><select id="pairB" aria-label="두 번째 사람"></select><button class="btn" id="pairAdd" type="button">추가</button></div>
+      <div class="chips" id="pairList"></div>
+    </div>
+
+    <div class="row"><div class="lab"><span>미션</span><span class="hint">사람마다 하나씩 무작위로 받아요</span></div>
+      <div class="seg" id="mKind" role="group" aria-label="미션 종류">
+        <button type="button" data-v="">미션 없음</button><button type="button" data-v="work" class="on">회사·동아리</button><button type="button" data-v="school">학교·학원</button><button type="button" data-v="friend">친구·가족</button>
+      </div>
+    </div>
+    <div class="actions"><button class="btn pri big1" id="drawBtn" type="button">🎲 마니또 뽑기</button></div>
+    <p class="cnote" id="drawNote"></p>
+  </section>
+</main>
+
+<aside id="side" class="side">
+  
+  
+  <section class="card pv" id="pvCard">
+    <h2><span><span class="n">4</span>보내기</span><span class="pvinfo" id="pvInfo"></span></h2>
+    <div id="pvEmpty" class="pvempty">
+      <ol class="steps">
+        <li><b>이름을 넣고 뽑기</b><span class="d">결과는 주최자에게도 가려진 채로 나와요.</span></li>
+        <li><b>한 사람에게 하나씩 링크 보내기</b><span class="d">카카오톡·문자 개인 대화로. 받은 사람만 자기 마니또를 봐요.</span></li>
+        <li><b>또는 휴대폰 한 대 돌려 보기</b><span class="d">한자리에 모였으면 이름을 누르고 한 명씩 확인해요.</span></li>
+        <li><b>공개 날 발표 화면</b><span class="d">한 명씩 「누구의 마니또는?」 하고 밝혀요.</span></li>
+      </ol>
+    </div>
+    <div id="pvRes" class="hide">
+      <div class="dwarn">단체 대화방에 한꺼번에 올리지 마세요. 링크를 누르면 그 사람의 마니또가 보여요.</div>
+      <ul class="links" id="linkList"></ul>
+      <div class="actions wrapbtn">
+        <button class="btn pri" id="passBtn" type="button">📱 휴대폰 돌려 보기</button>
+        <button class="btn" id="printBtn" type="button">🖨 쪽지 인쇄</button>
+        <button class="btn" id="copyAll" type="button">링크 전부 복사</button>
+      </div>
+      <div class="revbox">
+        <div class="lab"><span>공개 날 발표 링크</span><span class="hint">발표하는 사람만 · 그날까지 열지 마세요</span></div>
+        <div class="actions"><button class="btn" id="revCopy" type="button">발표 링크 복사</button><button class="btn" id="peekBtn" type="button">결과 직접 보기</button></div>
+        <ol class="rlist hide" id="peekList"></ol>
+      </div>
+      <div class="actions"><button class="mini" id="redraw" type="button">다시 뽑기</button><button class="mini" id="resetAll" type="button">새로 시작</button></div>
+    </div>
+  </section>
+</aside>
+</div>
+</div>
+
+
+<section class="card hide" id="doneCard" aria-live="polite">
+  <h2><span>✅ 완료</span><button class="mini" id="doneX" type="button">닫기</button></h2>
+  <p class="dmsg" id="doneMsg"></p>
+  <ol class="dsteps" id="doneSteps"></ol>
+  <div class="dwarn hide" id="doneInapp">앱 안에서는 인쇄가 안 될 수 있어요. <button type="button" id="doneGo">다른 브라우저로 열기</button></div>
+  
+</section>
+
+<div id="info">
+<section class="card" id="guide">
+  <h2><span>마니또 뽑기 사용법</span></h2>
+  <ol class="steps">
+    <li><b>참가자 이름을 넣어요</b><span class="d">엑셀·단체방 명단을 그대로 붙여 넣어도 번호와 빈칸은 알아서 떼요. 같은 이름이 두 번이면 알려 줘요.</span></li>
+    <li><b>규칙을 골라요</b><span class="d">「한 바퀴로 잇기」는 모두가 고리 하나로 이어져 서로 마니또인 짝이 생기지 않아요. 커플·가족처럼 서로 걸리면 안 되는 사람은 짝으로 막을 수 있어요.</span></li>
+    <li><b>뽑으면 사람마다 링크가 생겨요</b><span class="d">「복사」를 눌러 그 사람에게 개인 메시지로 보내요. 링크를 연 사람은 「눌러서 확인」을 눌러야 이름이 보여요.</span></li>
+    <li><b>모여 있으면 휴대폰 한 대로</b><span class="d">「휴대폰 돌려 보기」에서 자기 이름을 누르고 확인한 뒤 가리고 다음 사람에게 넘겨요.</span></li>
+    <li><b>공개 날에는 발표 링크</b><span class="d">「○○님의 마니또는?」 하고 한 명씩 밝히고, 끝나면 모두가 이어진 고리 그림을 저장할 수 있어요.</span></li>
+  </ol>
+</section>
+
+<section class="card" id="missionGuide">
+  <h2><span>마니또 미션 모음</span></h2>
+  <p class="tnote" style="margin-top:0">돈이 들지 않고 받는 사람이 곤란하지 않은 미션만 골랐어요. 뽑을 때 미션 종류를 고르면 사람마다 하나씩 무작위로 들어가요.</p>
+  <div class="mgrid" id="missionLists"><div><h3>회사·동아리</h3><ol><li>마니또 책상에 응원 쪽지를 몰래 붙여 두기</li><li>마니또가 자주 마시는 음료를 알아내서 몰래 두고 오기</li><li>마니또에게 먼저 밝게 인사하기(하루 세 번)</li><li>회의나 모임에서 마니또 의견에 칭찬 한마디 하기</li><li>마니또가 바쁠 때 작은 일 하나 거들어 주기</li><li>퇴근할 때 마니또에게 「오늘 고생 많으셨어요」 말하기</li><li>마니또 자리에 간식 하나 몰래 두기</li><li>마니또의 좋은 점 세 가지를 손글씨 쪽지로 남기기</li><li>마니또에게 점심 메뉴 하나 추천하기</li><li>마니또가 요즘 고민하는 일을 슬쩍 물어보고 들어 주기</li><li>마니또 모니터 옆에 귀여운 포스트잇 붙이기</li><li>마니또와 커피 한 잔 같이 마시기(정체는 비밀)</li><li>마니또에게 오늘 날씨에 맞는 한마디 건네기</li><li>마니또가 좋아하는 노래 하나 알아내기</li><li>마니또의 이름을 넣어 삼행시 지어 두기</li><li>마니또 몰래 마니또 칭찬을 다른 사람에게 하기</li></ol></div><div><h3>학교·학원</h3><ol><li>마니또 책상 서랍에 응원 쪽지 넣기</li><li>아침에 마니또에게 먼저 인사하기</li><li>마니또 필통이나 사물함에 작은 선물 몰래 넣기</li><li>마니또가 발표할 때 크게 박수 쳐 주기</li><li>마니또가 떨어뜨린 물건 주워 주기</li><li>청소 시간에 마니또 일을 하나 도와주기</li><li>마니또의 좋은 점 세 가지 적어 두기</li><li>쉬는 시간에 마니또에게 재미있는 이야기 하나 하기</li><li>마니또 칠판 낙서 대신 칭찬 한 줄 남기기(선생님 허락 받고)</li><li>마니또가 모르는 문제를 같이 풀어 주기</li><li>마니또에게 그림 한 장 그려서 몰래 주기</li><li>마니또와 짝 활동을 할 때 먼저 손 내밀기</li><li>마니또에게 「오늘 멋지다」 말해 주기</li><li>마니또가 좋아하는 과자를 알아내기</li><li>마니또 이름으로 삼행시 짓기</li><li>마니또 몰래 마니또 칭찬을 친구들에게 퍼뜨리기</li></ol></div><div><h3>친구·가족·모임</h3><ol><li>마니또에게 아침 인사 메시지 보내기</li><li>마니또의 사진을 예쁘게 한 장 찍어 주기</li><li>마니또에게 노래 한 곡 추천하기</li><li>마니또 대신 설거지나 정리 한 번 하기</li><li>마니또에게 손편지 한 장 쓰기</li><li>마니또에게 칭찬 문자 한 통 보내기</li><li>마니또가 좋아하는 간식을 알아내서 챙겨 주기</li><li>마니또와 산책이나 수다 시간 갖기</li><li>마니또의 요즘 기분 물어봐 주기</li><li>마니또에게 오늘 고마웠던 일 하나 말하기</li><li>마니또에게 추천할 책이나 영화 골라 두기</li><li>마니또 이름으로 삼행시 짓기</li><li>마니또가 웃을 만한 이야기 하나 준비하기</li><li>마니또 몰래 마니또 자랑을 다른 사람에게 하기</li><li>마니또에게 따뜻한 차 한 잔 건네기</li><li>마니또와의 추억 사진 하나 찾아 두기</li></ol></div></div>
+</section>
+
+<section class="card" id="giftGuide">
+  <h2><span>예산별 마니또 선물 아이디어</span></h2>
+  <div class="tbw"><table class="kt" id="giftTable"><thead><tr><th>예산</th><th>이런 선물 어때요</th></tr></thead><tbody><tr><td class="k">5천 원 안쪽</td><td>손난로 · 립밤 · 귀여운 양말 · 캔 음료와 쪽지 · 사탕·초콜릿 꾸러미 · 형광펜·볼펜 세트 · 마스킹테이프 · 스티커 한 장 · 머리끈 묶음 · 작은 키링 · 포스트잇 묶음 · 차 티백 몇 개</td></tr><tr><td class="k">1만 원 안팎</td><td>핸드크림 · 머그컵 · 수면 양말 · 메모장·다이어리 속지 · 작은 향초 · 핫팩 한 묶음 · 차·커피 스틱 세트 · 디저트 모바일 교환권 · 귀마개 · 손거울 · 파우치 · 미니 화분</td></tr><tr><td class="k">2만 원 안팎</td><td>무릎 담요 · 텀블러 · 털장갑 · 디퓨저 · 보온 머그 · 목 쿠션 · 탁상 달력 · 향 좋은 바디 제품 · 수면 안대 세트 · 작은 무드등 · 데스크 정리함 · 케이크 모바일 교환권</td></tr><tr><td class="k">3만 원 안팎</td><td>목도리 · 보조배터리 · 무선 충전기 · 작은 블루투스 스피커 · 가습기(작은 것) · 홈웨어 한 벌 · 향수(작은 병) · 손목 쿠션 세트 · 전기 손난로 · 원두 선물 세트 · 포토 프린터 인화권 · 독서등</td></tr><tr><td class="k">5만 원 안팎</td><td>목·어깨 마사지기 · 좋은 머플러 · 무선 이어폰(입문형) · 텀블러와 원두 세트 · 전기 담요(작은 것) · 캠핑 의자 · 가죽 지갑·카드 지갑 · 디저트 모음 세트 · 향초·디퓨저 세트 · 보드게임 하나 · 실내 슬리퍼와 담요 세트 · 조명 무드등</td></tr></tbody></table></div>
+  <p class="tnote">가격은 흔한 가격대를 어림한 것이에요. 받는 사람의 취향·알레르기를 먼저 살짝 알아보세요.</p>
+</section>
+
+<section class="card" id="faq">
+  <h2><span>자주 묻는 질문</span></h2>
+  <details>
+    <summary>주최자도 결과를 모르게 할 수 있나요?</summary>
+    <p>네. 뽑은 뒤 화면에는 <b>이름별 링크만</b> 나오고 누가 누구의 마니또인지는 가려져 있어요. 다만 주최자가 남의 링크를 직접 열면 볼 수 있으니 <b>복사만 하고 열지 마세요.</b> 주최자도 참가한다면 「휴대폰 돌려 보기」를 쓰면 더 확실해요.</p>
+  </details>
+  <details>
+    <summary>링크에 결과가 들어 있으면 서버에 저장되나요?</summary>
+    <p>아니요. 결과는 링크의 <b>#</b> 뒤에 섞인 글자로 들어 있고, 이 부분은 인터넷 주소 규칙상 서버로 보내지지 않아요. 명단도 이 기기 브라우저에만 남아요. 다만 섞은 것일 뿐 암호는 아니어서, 링크를 받은 사람이 마음먹고 풀면 내용을 알 수 있어요.</p>
+  </details>
+  <details>
+    <summary>단체 대화방에 링크를 한꺼번에 올려도 되나요?</summary>
+    <p>안 돼요. 링크마다 그 사람의 마니또가 들어 있어서, 남의 링크를 누르면 남의 마니또가 보여요. <b>한 사람에게 하나씩</b> 개인 대화로 보내 주세요.</p>
+  </details>
+  <details>
+    <summary>「한 바퀴로 잇기」와 「완전 무작위」는 뭐가 달라요?</summary>
+    <p>한 바퀴로 잇기는 모두가 고리 하나로 이어져서 <b>서로가 서로의 마니또인 짝이 절대 안 생기고</b>, 공개 날 앞사람의 마니또가 다음 차례가 되어 끝까지 이어져요. 완전 무작위는 작은 고리 여러 개가 생길 수 있어요(서로 마니또 피하기는 켤 수 있어요).</p>
+  </details>
+  <details>
+    <summary>3명보다 적어도 되나요?</summary>
+    <p>2명이면 서로가 서로의 마니또일 수밖에 없어서 <b>3명부터</b> 뽑아요. 최대 200명까지 돼요.</p>
+  </details>
+  <details>
+    <summary>뽑은 결과를 다시 볼 수 있나요?</summary>
+    <p>뽑은 기기에는 마지막 결과와 링크가 남아 있어서 다시 열면 그대로 나와요. 다른 기기에서는 「발표 링크」를 열면 전체 결과를 볼 수 있어요.</p>
+  </details>
+</section>
+
+<div class="nbx">
+  <div class="nbx-h"><span class="ic">!</span><span>알아 두세요</span></div>
+  <ul>
+    <li>링크 속 결과는 <b>보기 어렵게 섞어 둔 것</b>이지 암호가 아니에요. 돈·상품이 걸린 추첨이나 공정성 증빙이 필요한 일에는 쓰지 마세요.</li>
+    <li>링크를 보낸 뒤 <b>다시 뽑으면 앞서 보낸 링크와 결과가 달라져요.</b> 다시 뽑았다면 새 링크를 모두 다시 보내야 해요.</li>
+    <li>미션·선물 아이디어는 참고용이에요. 상대가 불편해하는 일은 하지 말고, 예산은 모두가 미리 합의해 주세요.</li>
+  </ul>
+  <p class="nbx-f">이 도구는 <b>있는 그대로 제공되며</b>, 결과를 써서 생긴 일에 대해 <b>제작자와 운영자는 법적 책임을 지지 않습니다.</b></p>
+</div>
+<footer>
+  <b>마니또 뽑기</b> · 마니또 정하기 · 마니또 사이트 · 시크릿 산타 · 비밀친구 뽑기 · 송년회 마니또 · 마니또 미션 · 마니또 선물<br>
+  함께 보면 좋은 도구: <a href="https://ktoolzip.com/prize_draw/" target="_blank" rel="noopener">추첨 프로그램</a> · <a href="https://ktoolzip.com/seat_chart/" target="_blank" rel="noopener">자리 바꾸기 프로그램</a> · <a href="https://ktoolzip.com/balance_game/" target="_blank" rel="noopener">밸런스 게임</a> · <a href="https://ktoolzip.com/nonsense_quiz/" target="_blank" rel="noopener">넌센스 퀴즈</a> · <a href="https://ktoolzip.com/toast_speech/" target="_blank" rel="noopener">건배사 추천·만들기</a> · <a href="https://ktoolzip.com/greeting_card/" target="_blank" rel="noopener">연하장·카드 만들기</a><br>
+  명단과 결과는 어디에도 전송되지 않으며, 페이지를 연 뒤에는 인터넷 없이도 동작합니다 · 외부 라이브러리 없음
+</footer>
+</div>
+</div>
+
+<!-- 휴대폰 돌려 보기 -->
+<div class="pass hide" id="pass" role="dialog" aria-modal="true" aria-labelledby="passT" aria-hidden="true">
+  <div class="passtop"><b id="passT">휴대폰 돌려 보기</b><span id="passProg"></span><button class="tvx" id="passX" type="button">끝내기 ✕</button></div>
+  <div class="passbody" id="passList">
+    <p class="passhelp">자기 이름을 누르세요. 확인한 뒤에는 꼭 <b>가리고</b> 다음 사람에게 넘겨요.</p>
+    <div class="pgrid" id="passGrid"></div>
+  </div>
+  <div class="passbody hide" id="passOne">
+    <p class="passq" id="passQ"></p>
+    <div class="vbox">
+      <div class="vcover" id="passCover"><div class="vgift" aria-hidden="true">🎁</div><button class="btn pri big1" id="passOpen" type="button">눌러서 확인</button></div>
+      <div class="vres hide" id="passRes"><p class="vlab">마니또는</p><div class="vname" id="passName"></div><p class="vlab2" id="passMis"></p></div>
+    </div>
+    <div class="actions"><button class="btn pri" id="passDone" type="button">확인했어요 · 가리기</button><button class="btn" id="passBack" type="button">제 이름이 아니에요</button></div>
+  </div>
+</div>
+
+<!-- 앱 안(네이버·카카오톡 등) 안내 창 -->
+<div class="iamodal" id="iaModal" role="dialog" aria-modal="true" aria-labelledby="iaTitle">
+  <div class="iasheet">
+    <div class="iaic">📱</div>
+    <h2 id="iaTitle">앱 안에서는 인쇄가 안 될 수 있습니다</h2>
+    <p class="iap" id="iaDesc"></p>
+    <ol class="iasteps" id="iaSteps"></ol>
+    <button class="iabtn" id="iaGo2" type="button">크롬에서 열기</button>
+    <p class="iafine"><button type="button" id="iaStay">그냥 볼게요</button></p>
+  </div>
+</div>
+
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="printArea" aria-hidden="true"></div>
+<script>
+"use strict";
+/* ════════════════════════════════════════════════════════════
+   마니또 뽑기 — 라이브러리 없이 순수 JS, 서버 없음
+   명단 → 조건(한 바퀴·서로 마니또 피하기·안 걸릴 짝·같은 팀) 지키며 뽑기(crypto 난수)
+   → 사람별 링크(#m=, 섞은 값) · 휴대폰 돌려 보기 · 쪽지 인쇄 · 공개 날 발표(#r=) · 고리 그림 PNG
+   ════════════════════════════════════════════════════════════ */
+const $ = id => document.getElementById(id);
+const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const esc = s => String(s).replace(/[&<>"']/g, c => ESC[c]);
+let toastT = 0;
+function toast(msg, ms) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2600);
+}
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ── 난수 ── 뽑기는 브라우저 암호 난수(crypto)로. Math.random 은 쓰지 않는다 */
+const RNG = {
+  /* 시험·사진용으로 씨앗을 고정할 수 있다(window.__seed). 평소에는 crypto */
+  seed: null,
+  u32() {
+    if (this.seed !== null) {          /* mulberry32 */
+      let t = (this.seed = (this.seed + 0x6D2B79F5) >>> 0);
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0);
+    }
+    const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0];
+  },
+  /* 0 이상 n 미만 — 나머지 치우침이 없게 버리는 구간을 둔다 */
+  int(n) {
+    if (n <= 1) return 0;
+    const lim = Math.floor(0x100000000 / n) * n;
+    let x; do { x = this.u32(); } while (x >= lim);
+    return x % n;
+  },
+  shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) { const j = this.int(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  },
+  pick(a) { return a[this.int(a.length)]; }
+};
+
+/* ── 링크에 싣는 값 ──
+   JSON → UTF-8 → 소금 4바이트로 만든 키 흐름과 XOR → base64url.
+   링크 미리보기·주소창에 이름이 그대로 보이지 않게 섞는 것일 뿐 암호는 아니다(도움말에 그대로 적는다).
+   끝 2바이트는 확인값 — 대화방에서 링크가 잘렸으면 「링크가 잘렸어요」로 알린다 */
+const enc = new TextEncoder(), dec = new TextDecoder();
+function b64u(bytes) {
+  let s = ''; for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function unb64u(str) {
+  const s = atob(str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4));
+  const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b;
+}
+function keyStream(salt, n) {
+  let x = (salt[0] | salt[1] << 8 | salt[2] << 16 | salt[3] << 24) >>> 0 || 0x9E3779B9;
+  const out = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; out[i] = x & 255; }
+  return out;
+}
+function sum16(b) { let a = 1, c = 0; for (let i = 0; i < b.length; i++) { a = (a + b[i]) % 251; c = (c + a) % 251; } return [a, c]; }
+function packData(obj) {
+  const body = enc.encode(JSON.stringify(obj));
+  const salt = new Uint8Array(4); for (let i = 0; i < 4; i++) salt[i] = RNG.u32() & 255;
+  const ks = keyStream(salt, body.length);
+  const out = new Uint8Array(4 + body.length + 2);
+  out.set(salt, 0);
+  for (let i = 0; i < body.length; i++) out[4 + i] = body[i] ^ ks[i];
+  const s = sum16(body); out[4 + body.length] = s[0]; out[5 + body.length] = s[1];
+  return b64u(out);
+}
+/* 실패하면 null — 잘린 링크·손으로 고친 링크 */
+function unpackData(str) {
+  try {
+    const b = unb64u(str);
+    if (b.length < 7) return null;
+    const salt = b.subarray(0, 4), n = b.length - 6;
+    const ks = keyStream(salt, n), body = new Uint8Array(n);
+    for (let i = 0; i < n; i++) body[i] = b[4 + i] ^ ks[i];
+    const s = sum16(body);
+    if (s[0] !== b[4 + n] || s[1] !== b[5 + n]) return null;
+    return JSON.parse(dec.decode(body));
+  } catch (e) { return null; }
+}
+/* 배포 주소(해시 앞까지). file:// 로 열었을 때도 그 주소를 쓴다 */
+const baseUrl = () => location.href.split('#')[0].split('?')[0];
+
+/* ── 날짜 ── */
+function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function parseYmd(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+const WK = ['일', '월', '화', '수', '목', '금', '토'];
+function fmtDate(s) { const d = parseYmd(s); return d ? (d.getMonth() + 1) + '월 ' + d.getDate() + '일(' + WK[d.getDay()] + ')' : ''; }
+/* 오늘(기기 시계) 기준 남은 날 — 0 이면 오늘 */
+function daysLeft(s, now) {
+  const d = parseYmd(s); if (!d) return null;
+  const t = now ? new Date(now) : new Date(); t.setHours(0, 0, 0, 0);
+  return Math.round((d - t) / 86400000);
+}
+function ddayText(s, now) {
+  const n = daysLeft(s, now);
+  if (n === null) return '';
+  return n > 0 ? 'D-' + n : n === 0 ? '오늘 공개' : '공개 날이 지났어요';
+}
+const won = n => n >= 10000 ? (n % 10000 ? (n / 10000).toFixed(1).replace(/\.0$/, '') : n / 10000) + '만 원' : n.toLocaleString('ko-KR') + '원';
+
+/* ── 받침 따라 조사 ── 이름 뒤에는 되도록 「님」을 붙여 조사를 피하지만, 그래도 필요한 곳에서 쓴다 */
+function hasBatchim(s) {
+  const c = String(s).trim().slice(-1); const code = c.charCodeAt(0);
+  if (code >= 0xAC00 && code <= 0xD7A3) return (code - 0xAC00) % 28 !== 0;
+  if (/[0-9]/.test(c)) return '0136789'.indexOf(c) >= 0;
+  if (/[a-z]/i.test(c)) return /[lmnr]/i.test(c);
+  return false;
+}
+const josa = (s, a, b) => s + (hasBatchim(s) ? a : b);
+
+function copyText(text, okMsg) {
+  const done = () => toast(okMsg || '복사했어요.');
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done)); return; }
+  } catch (e) { /* 아래로 */ }
+  fallbackCopy(text, done);
+}
+const canvasBlob = (cv, type, q) => new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('toBlob')), type || 'image/png', q));
+function download(blob, name) {
+  if (IA.on) { downloadInApp(blob, name); return; }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('manito_draw.' + k) || 'null'); localStorage.setItem('manito_draw.' + k, JSON.stringify(v)); } catch (e) { return null; } }
+
+/* ════════════════════════════════════════════════════════════
+   명단 읽기와 뽑기
+   · 줄마다 한 명(쉼표·가운뎃점으로 이어 써도 된다). 「이름 / 팀」 처럼 빗금 뒤는 팀
+   · 한 바퀴(ring) — 모두가 고리 하나로 이어진다. 서로가 서로의 마니또가 되는 짝이 없고,
+     공개 날 한 사람씩 이어서 밝히면 끝이 처음으로 돌아온다
+   · 무작위(free) — 자기 자신만 빼고 아무나. 「서로 마니또 피하기」를 켜면 2명 고리를 막는다
+   · 안 걸리게 할 짝 · 같은 팀 피하기는 양쪽 방향을 다 막는다
+   ════════════════════════════════════════════════════════════ */
+const MAX_PEOPLE = 200;
+function parseNames(text) {
+  const out = [], seen = new Map(), dups = [];
+  String(text || '').split(/[\n,，、·;]+/).forEach(raw => {
+    let s = raw.replace(/\s+/g, ' ').trim();
+    if (!s) return;
+    s = s.replace(/^\d+[.)]\s*/, '');            /* 「1. 홍길동」 같은 번호 떼기 */
+    let team = '';
+    const m = /^(.*?)\s*[/|]\s*(.*)$/.exec(s);
+    if (m) { s = m[1].trim(); team = m[2].trim(); }
+    if (!s) return;
+    s = s.slice(0, 20); team = team.slice(0, 20);
+    const k = s.replace(/\s/g, '');
+    if (seen.has(k)) { dups.push(s); return; }
+    seen.set(k, out.length);
+    out.push({ name: s, team });
+  });
+  return { people: out, dups };
+}
+
+/* 금지 행렬 — no[i][j] 가 참이면 i 가 j 의 마니또가 될 수 없다 */
+function buildBan(people, opts) {
+  const n = people.length, idx = new Map(people.map((p, i) => [p.name.replace(/\s/g, ''), i]));
+  const no = Array.from({ length: n }, (_, i) => { const r = new Uint8Array(n); r[i] = 1; return r; });
+  (opts.pairs || []).forEach(([a, b]) => {
+    const i = idx.get(String(a).replace(/\s/g, '')), j = idx.get(String(b).replace(/\s/g, ''));
+    if (i === undefined || j === undefined || i === j) return;
+    no[i][j] = no[j][i] = 1;
+  });
+  if (opts.team) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++)
+    if (i !== j && people[i].team && people[i].team === people[j].team) no[i][j] = 1;
+  return no;
+}
+
+/* 결과: tgt[i] = i 가 챙겨 줄 사람(마니또)의 번호. 못 뽑으면 null */
+function drawManito(people, opts) {
+  const n = people.length;
+  if (n < 3) return null;
+  const no = buildBan(people, opts);
+  return opts.mode === 'free' ? drawFree(n, no, !!opts.noMutual) : drawRing(n, no);
+}
+
+function drawRing(n, no) {
+  /* 먼저 무작위 순서를 여러 번 던져 본다 — 조건이 가벼우면 이 길로 고르게 뽑힌다 */
+  const ord = Array.from({ length: n }, (_, i) => i);
+  for (let t = 0; t < 4000; t++) {
+    RNG.shuffle(ord);
+    let ok = true;
+    for (let k = 0; k < n && ok; k++) if (no[ord[k]][ord[(k + 1) % n]]) ok = false;
+    if (ok) return ringToTgt(ord);
+  }
+  /* 조건이 빡빡하면 되돌아가며 찾기(제한 횟수 안에서) */
+  const start = RNG.int(n), path = [start], used = new Uint8Array(n); used[start] = 1;
+  let steps = 0;
+  const go = () => {
+    if (++steps > 400000) return false;
+    const last = path[path.length - 1];
+    if (path.length === n) return !no[last][start];
+    const cand = RNG.shuffle(Array.from({ length: n }, (_, i) => i).filter(j => !used[j] && !no[last][j]));
+    /* 갈 곳이 적은 사람부터(막다른 길을 빨리 알아챈다) */
+    cand.sort((a, b) => deg(a) - deg(b));
+    for (const j of cand) {
+      used[j] = 1; path.push(j);
+      if (go()) return true;
+      used[j] = 0; path.pop();
+    }
+    return false;
+  };
+  const deg = j => { let c = 0; for (let k = 0; k < n; k++) if (!used[k] && !no[j][k]) c++; return c; };
+  return go() ? ringToTgt(path) : null;
+}
+function ringToTgt(ord) {
+  const tgt = new Array(ord.length);
+  for (let k = 0; k < ord.length; k++) tgt[ord[k]] = ord[(k + 1) % ord.length];
+  return tgt;
+}
+
+function drawFree(n, no, noMutual) {
+  const okPerm = p => {
+    for (let i = 0; i < n; i++) {
+      if (no[i][p[i]]) return false;
+      if (noMutual && p[p[i]] === i) return false;
+    }
+    return true;
+  };
+  const p = Array.from({ length: n }, (_, i) => i);
+  for (let t = 0; t < 6000; t++) { RNG.shuffle(p); if (okPerm(p)) return p.slice(); }
+  /* 되돌아가며 찾기 */
+  const tgt = new Array(n).fill(-1), taken = new Uint8Array(n);
+  const order = RNG.shuffle(Array.from({ length: n }, (_, i) => i));
+  let steps = 0;
+  const go = k => {
+    if (++steps > 400000) return false;
+    if (k === n) return true;
+    const i = order[k];
+    const cand = RNG.shuffle(Array.from({ length: n }, (_, j) => j).filter(j => !taken[j] && !no[i][j] && !(noMutual && tgt[j] === i)));
+    for (const j of cand) {
+      tgt[i] = j; taken[j] = 1;
+      if (go(k + 1)) return true;
+      tgt[i] = -1; taken[j] = 0;
+    }
+    return false;
+  };
+  return go(0) ? tgt : null;
+}
+
+/* 뽑은 결과가 조건을 다 지키는지 — 화면에 내놓기 전에 한 번 더 본다 */
+function checkDraw(people, opts, tgt) {
+  const n = people.length; if (!tgt || tgt.length !== n) return false;
+  const no = buildBan(people, opts), seen = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    const j = tgt[i];
+    if (!(j >= 0 && j < n) || seen[j] || no[i][j]) return false;
+    seen[j] = 1;
+    if ((opts.mode !== 'free' || opts.noMutual) && tgt[j] === i) return false;
+  }
+  if (opts.mode !== 'free') {           /* 고리 하나인지 */
+    let c = 0, k = 0; do { k = tgt[k]; c++; } while (k !== 0 && c <= n);
+    if (c !== n) return false;
+  }
+  return true;
+}
+/* 공개 순서 — 고리를 따라가면 「앞사람의 마니또가 다음 차례」로 이어진다 */
+function revealOrder(tgt) {
+  const n = tgt.length, seen = new Uint8Array(n), out = [];
+  for (let s = 0; s < n; s++) {
+    if (seen[s]) continue;
+    let k = s; while (!seen[k]) { seen[k] = 1; out.push(k); k = tgt[k]; }
+  }
+  return out;
+}
+
+/* ════════════════════════════════════════════════════════════
+   마니또 미션 · 예산별 선물 아이디어
+   · 미션은 돈이 들지 않고, 받는 사람이 곤란하지 않은 것만 (몸에 손대기·사생활 캐기·장난 없음)
+   · 선물은 업체·상품명 없이 물건 종류로만
+   ════════════════════════════════════════════════════════════ */
+const MISSIONS = {
+  work: {
+    label: '회사·동아리',
+    list: [
+      '마니또 책상에 응원 쪽지를 몰래 붙여 두기',
+      '마니또가 자주 마시는 음료를 알아내서 몰래 두고 오기',
+      '마니또에게 먼저 밝게 인사하기(하루 세 번)',
+      '회의나 모임에서 마니또 의견에 칭찬 한마디 하기',
+      '마니또가 바쁠 때 작은 일 하나 거들어 주기',
+      '퇴근할 때 마니또에게 「오늘 고생 많으셨어요」 말하기',
+      '마니또 자리에 간식 하나 몰래 두기',
+      '마니또의 좋은 점 세 가지를 손글씨 쪽지로 남기기',
+      '마니또에게 점심 메뉴 하나 추천하기',
+      '마니또가 요즘 고민하는 일을 슬쩍 물어보고 들어 주기',
+      '마니또 모니터 옆에 귀여운 포스트잇 붙이기',
+      '마니또와 커피 한 잔 같이 마시기(정체는 비밀)',
+      '마니또에게 오늘 날씨에 맞는 한마디 건네기',
+      '마니또가 좋아하는 노래 하나 알아내기',
+      '마니또의 이름을 넣어 삼행시 지어 두기',
+      '마니또 몰래 마니또 칭찬을 다른 사람에게 하기'
+    ]
+  },
+  school: {
+    label: '학교·학원',
+    list: [
+      '마니또 책상 서랍에 응원 쪽지 넣기',
+      '아침에 마니또에게 먼저 인사하기',
+      '마니또 필통이나 사물함에 작은 선물 몰래 넣기',
+      '마니또가 발표할 때 크게 박수 쳐 주기',
+      '마니또가 떨어뜨린 물건 주워 주기',
+      '청소 시간에 마니또 일을 하나 도와주기',
+      '마니또의 좋은 점 세 가지 적어 두기',
+      '쉬는 시간에 마니또에게 재미있는 이야기 하나 하기',
+      '마니또 칠판 낙서 대신 칭찬 한 줄 남기기(선생님 허락 받고)',
+      '마니또가 모르는 문제를 같이 풀어 주기',
+      '마니또에게 그림 한 장 그려서 몰래 주기',
+      '마니또와 짝 활동을 할 때 먼저 손 내밀기',
+      '마니또에게 「오늘 멋지다」 말해 주기',
+      '마니또가 좋아하는 과자를 알아내기',
+      '마니또 이름으로 삼행시 짓기',
+      '마니또 몰래 마니또 칭찬을 친구들에게 퍼뜨리기'
+    ]
+  },
+  friend: {
+    label: '친구·가족·모임',
+    list: [
+      '마니또에게 아침 인사 메시지 보내기',
+      '마니또의 사진을 예쁘게 한 장 찍어 주기',
+      '마니또에게 노래 한 곡 추천하기',
+      '마니또 대신 설거지나 정리 한 번 하기',
+      '마니또에게 손편지 한 장 쓰기',
+      '마니또에게 칭찬 문자 한 통 보내기',
+      '마니또가 좋아하는 간식을 알아내서 챙겨 주기',
+      '마니또와 산책이나 수다 시간 갖기',
+      '마니또의 요즘 기분 물어봐 주기',
+      '마니또에게 오늘 고마웠던 일 하나 말하기',
+      '마니또에게 추천할 책이나 영화 골라 두기',
+      '마니또 이름으로 삼행시 짓기',
+      '마니또가 웃을 만한 이야기 하나 준비하기',
+      '마니또 몰래 마니또 자랑을 다른 사람에게 하기',
+      '마니또에게 따뜻한 차 한 잔 건네기',
+      '마니또와의 추억 사진 하나 찾아 두기'
+    ]
+  }
+};
+const MISSION_KEYS = ['work', 'school', 'friend'];
+
+/* 예산(원) → 물건 종류. 값은 대략의 흔한 가격대 */
+const GIFTS = [
+  { max: 5000, label: '5천 원 안쪽', items: ['손난로', '립밤', '귀여운 양말', '캔 음료와 쪽지', '사탕·초콜릿 꾸러미', '형광펜·볼펜 세트', '마스킹테이프', '스티커 한 장', '머리끈 묶음', '작은 키링', '포스트잇 묶음', '차 티백 몇 개'] },
+  { max: 10000, label: '1만 원 안팎', items: ['핸드크림', '머그컵', '수면 양말', '메모장·다이어리 속지', '작은 향초', '핫팩 한 묶음', '차·커피 스틱 세트', '디저트 모바일 교환권', '귀마개', '손거울', '파우치', '미니 화분'] },
+  { max: 20000, label: '2만 원 안팎', items: ['무릎 담요', '텀블러', '털장갑', '디퓨저', '보온 머그', '목 쿠션', '탁상 달력', '향 좋은 바디 제품', '수면 안대 세트', '작은 무드등', '데스크 정리함', '케이크 모바일 교환권'] },
+  { max: 30000, label: '3만 원 안팎', items: ['목도리', '보조배터리', '무선 충전기', '작은 블루투스 스피커', '가습기(작은 것)', '홈웨어 한 벌', '향수(작은 병)', '손목 쿠션 세트', '전기 손난로', '원두 선물 세트', '포토 프린터 인화권', '독서등'] },
+  { max: 50000, label: '5만 원 안팎', items: ['목·어깨 마사지기', '좋은 머플러', '무선 이어폰(입문형)', '텀블러와 원두 세트', '전기 담요(작은 것)', '캠핑 의자', '가죽 지갑·카드 지갑', '디저트 모음 세트', '향초·디퓨저 세트', '보드게임 하나', '실내 슬리퍼와 담요 세트', '조명 무드등'] }
+];
+const BUDGETS = [0, 5000, 10000, 20000, 30000, 50000];
+function giftsFor(budget) {
+  if (!budget) return null;
+  return GIFTS.find(g => budget <= g.max) || GIFTS[GIFTS.length - 1];
+}
+function budgetText(b) { return b ? won(b) + ' 안쪽' : ''; }
+
+/* ════════════════════════════════════════════════════════════
+   주최자 화면 — 입력 → 뽑기 → 사람별 링크·돌려 보기·쪽지·발표 링크
+   상태는 이 브라우저(localStorage)에만 둔다
+   ════════════════════════════════════════════════════════════ */
+const SAMPLE = '홍길동 / 기획팀\n김철수 / 기획팀\n이영희 / 디자인팀\n성춘향 / 디자인팀\n이몽룡 / 개발팀\n심청 / 개발팀\n흥부 / 영업팀\n놀부 / 영업팀';
+const ST = {
+  budget: 0, custom: false, mode: 'ring', mission: 'work', pairs: [],
+  res: null,            /* { people, tgt, mis, opts, group, at } */
+  copied: {}            /* 링크를 복사한 이름 */
+};
+let people = [];
+
+function groupInfo() {
+  return {
+    g: $('gName').value.trim().slice(0, 30),
+    d: $('gDate').value || '',
+    b: ST.custom ? (parseInt($('gBudgetCustom').value.replace(/[^\d]/g, ''), 10) || 0) : ST.budget,
+    w: $('gMsg').value.trim().slice(0, 160)
+  };
+}
+function saveState() {
+  store('state', {
+    name: $('gName').value, date: $('gDate').value, msg: $('gMsg').value, text: $('pText').value,
+    budget: ST.budget, custom: ST.custom, customV: $('gBudgetCustom').value,
+    mode: ST.mode, mission: ST.mission, pairs: ST.pairs, noMutual: $('noMutual').checked, team: $('teamOn').checked,
+    res: ST.res, copied: ST.copied
+  });
+}
+function loadState() {
+  const s = store('state'); if (!s) return;
+  $('gName').value = s.name || ''; $('gDate').value = s.date || ''; $('gMsg').value = s.msg || ''; $('pText').value = s.text || '';
+  ST.budget = s.budget || 0; ST.custom = !!s.custom; $('gBudgetCustom').value = s.customV || '';
+  ST.mode = s.mode === 'free' ? 'free' : 'ring'; ST.mission = s.mission === undefined ? 'work' : s.mission;
+  ST.pairs = Array.isArray(s.pairs) ? s.pairs : []; $('noMutual').checked = s.noMutual !== false; $('teamOn').checked = s.team !== false;
+  ST.res = s.res || null; ST.copied = s.copied || {};
+}
+
+function renderBudget() {
+  const labs = BUDGETS.map(b => b ? (b >= 10000 ? b / 10000 + '만' : b / 1000 + '천') : '없음');
+  $('gBudget').innerHTML = BUDGETS.map((b, i) => '<button type="button" data-v="' + b + '"' + (!ST.custom && ST.budget === b ? ' class="on"' : '') + '>' + labs[i] + '</button>').join('') +
+    '<button type="button" data-v="custom"' + (ST.custom ? ' class="on"' : '') + '>직접</button>';
+  $('gBudgetCustomW').classList.toggle('hide', !ST.custom);
+}
+function setSeg(box, v) { box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+
+/* 명단이 바뀔 때마다 — 사람 수·중복·팀·짝 고르기 목록을 다시 그린다 */
+function onPeople() {
+  const r = parseNames($('pText').value);
+  people = r.people;
+  const n = people.length;
+  $('pCount').textContent = n + '명';
+  const info = $('pInfo'); info.className = 'rinfo';
+  if (n > MAX_PEOPLE) { info.className = 'rinfo warn'; info.textContent = '최대 ' + MAX_PEOPLE + '명까지 뽑을 수 있어요. 지금 ' + n + '명이에요.'; }
+  else if (r.dups.length) { info.className = 'rinfo warn'; info.textContent = '같은 이름이 있어 한 번만 넣었어요: ' + r.dups.slice(0, 5).join(', ') + (r.dups.length > 5 ? ' 외 ' + (r.dups.length - 5) + '명' : '') + ' · 동명이인이면 「김철수A」처럼 구분해 주세요.'; }
+  else if (n > 0 && n < 3) { info.className = 'rinfo info'; info.textContent = '3명부터 뽑을 수 있어요.'; }
+  else info.textContent = '';
+  const teams = [...new Set(people.map(p => p.team).filter(Boolean))];
+  $('teamW').classList.toggle('hide', teams.length < 2);
+  $('teamD').textContent = teams.length >= 2 ? '팀 ' + teams.length + '개: ' + teams.slice(0, 6).join(', ') + (teams.length > 6 ? ' …' : '') : '';
+  const opt = '<option value="">이름 고르기</option>' + people.map(p => '<option>' + esc(p.name) + '</option>').join('');
+  const a = $('pairA').value, b = $('pairB').value;
+  $('pairA').innerHTML = opt; $('pairB').innerHTML = opt;
+  $('pairA').value = a; $('pairB').value = b;
+  /* 명단에서 빠진 사람이 든 짝은 지운다 */
+  const names = new Set(people.map(p => p.name));
+  ST.pairs = ST.pairs.filter(([x, y]) => names.has(x) && names.has(y));
+  renderPairs();
+  $('drawBtn').disabled = n < 3 || n > MAX_PEOPLE;
+}
+function renderPairs() {
+  $('pairList').innerHTML = ST.pairs.map((p, i) => '<button type="button" data-i="' + i + '" aria-label="' + esc(p[0] + ' ' + p[1]) + ' 짝 지우기">' + esc(p[0]) + ' ↔ ' + esc(p[1]) + ' ✕</button>').join('');
+}
+function renderMode() {
+  setSeg($('rMode'), ST.mode);
+  $('noMutualW').classList.toggle('hide', ST.mode !== 'free');
+}
+
+function curOpts() {
+  return { mode: ST.mode, noMutual: ST.mode === 'ring' || $('noMutual').checked, pairs: ST.pairs.slice(), team: !$('teamW').classList.contains('hide') && $('teamOn').checked };
+}
+async function doDraw(again) {
+  if (people.length < 3) { toast('이름을 3명 이상 넣어 주세요.'); $('pText').focus(); return; }
+  if (ST.res && !again && Object.keys(ST.copied).length) {
+    if (!confirm('이미 보낸 링크가 있어요. 다시 뽑으면 앞서 보낸 링크는 쓸 수 없게 돼요. 다시 뽑을까요?')) return;
+  }
+  const opts = curOpts();
+  const btn = $('drawBtn'); btn.disabled = true; btn.textContent = '🎲 뽑는 중…';
+  await sleep(380);                                   /* 뽑는 느낌만 잠깐 */
+  const tgt = drawManito(people, opts);
+  btn.disabled = false; btn.textContent = '🎲 마니또 뽑기';
+  if (!tgt || !checkDraw(people, opts, tgt)) {
+    $('drawNote').textContent = '조건을 모두 지키며 뽑을 수 없어요. 「서로 안 걸리게 할 사람」이나 「같은 팀끼리 안 걸리게」를 줄여 보세요.';
+    $('drawNote').className = 'cnote warn'; toast('조건이 너무 많아 뽑을 수 없어요.'); return;
+  }
+  const list = ST.mission ? RNG.shuffle(MISSIONS[ST.mission].list.slice()) : [];
+  const mis = people.map((_, i) => list.length ? list[i % list.length] : '');
+  ST.res = { people: people.map(p => ({ name: p.name, team: p.team })), tgt, mis, opts, group: groupInfo(), at: Date.now() };
+  ST.copied = {};
+  $('drawNote').className = 'cnote';
+  $('drawNote').textContent = people.length + '명을 뽑았어요. ' + (opts.mode === 'ring' ? '모두가 한 바퀴로 이어졌어요.' : '서로 겹치지 않게 정했어요.');
+  saveState(); renderResult();
+  DONE.show('마니또를 다 뽑았어요. 이제 한 사람에게 하나씩 링크를 보내 주세요.', [
+    '<b>복사</b>를 누르고 그 사람에게 <b>개인 대화</b>로 보내요.',
+    '모여 있다면 <b>휴대폰 돌려 보기</b>로 한 명씩 확인해요.',
+    '공개 날에는 <b>발표 링크</b>로 한 명씩 밝혀요.'
+  ]);
+}
+
+/* 사람 한 명에게 갈 링크 — 그 사람의 결과만 싣는다 */
+function personLink(i) {
+  const R = ST.res, G = R.group;
+  return baseUrl() + '#m=' + packData({ v: 1, g: G.g, n: R.people[i].name, t: R.people[R.tgt[i]].name, m: R.mis[i] || '', d: G.d, b: G.b, w: G.w });
+}
+function revealLink() {
+  const R = ST.res, G = R.group;
+  return baseUrl() + '#r=' + packData({ v: 1, g: G.g, d: G.d, o: R.opts.mode, p: R.people.map((p, i) => [p.name, R.tgt[i], R.mis[i] || '']) });
+}
+function shareMsg(i) {
+  const R = ST.res, G = R.group;
+  return (G.g ? '[' + G.g + '] ' : '') + R.people[i].name + '님, 마니또가 정해졌어요! 아래 링크를 혼자 열어 확인하세요 🎁\n' + personLink(i);
+}
+function renderResult() {
+  const R = ST.res;
+  $('pvEmpty').classList.toggle('hide', !!R);
+  $('pvRes').classList.toggle('hide', !R);
+  $('pvInfo').textContent = R ? R.people.length + '명 · ' + (R.opts.mode === 'ring' ? '한 바퀴' : '무작위') : '';
+  if (!R) return;
+  const share = !!navigator.share;
+  $('linkList').innerHTML = R.people.map((p, i) => '<li' + (ST.copied[p.name] ? ' class="sent"' : '') + '><span class="ln">' + esc(p.name) + (p.team ? '<small>' + esc(p.team) + '</small>' : '') + '</span>' +
+    '<button class="mini" type="button" data-copy="' + i + '">' + (ST.copied[p.name] ? '✓ 복사함' : '링크 복사') + '</button>' +
+    (share ? '<button class="mini" type="button" data-share="' + i + '" aria-label="' + esc(p.name) + ' 링크 보내기">보내기</button>' : '') + '</li>').join('');
+  $('peekList').classList.add('hide'); $('peekBtn').textContent = '결과 직접 보기';
+}
+function markSent(i) {
+  ST.copied[ST.res.people[i].name] = 1; saveState();
+  const li = $('linkList').children[i];
+  if (li) { li.classList.add('sent'); li.querySelector('[data-copy]').textContent = '✓ 복사함'; }
+}
+function peek() {
+  const box = $('peekList');
+  if (!box.classList.contains('hide')) { box.classList.add('hide'); $('peekBtn').textContent = '결과 직접 보기'; return; }
+  if (!confirm('누가 누구의 마니또인지 다 보여요. 주최자도 참가한다면 보지 마세요. 볼까요?')) return;
+  const R = ST.res;
+  box.innerHTML = revealOrder(R.tgt).map(i => '<li><b>' + esc(R.people[i].name) + '</b> → ' + esc(R.people[R.tgt[i]].name) + (R.mis[i] ? '<small>' + esc(R.mis[i]) + '</small>' : '') + '</li>').join('');
+  box.classList.remove('hide'); $('peekBtn').textContent = '결과 가리기';
+}
+
+function initMaker() {
+  loadState();
+  renderBudget(); renderMode(); setSeg($('mKind'), ST.mission);
+  onPeople(); renderResult();
+  if (ST.res) $('drawNote').textContent = '마지막으로 뽑은 결과(' + ST.res.people.length + '명)가 남아 있어요.';
+
+  ['gName', 'gDate', 'gMsg', 'gBudgetCustom'].forEach(id => $(id).addEventListener('input', () => { if (ST.res) ST.res.group = groupInfo(); saveState(); }));
+  $('pText').addEventListener('input', () => { onPeople(); saveState(); });
+  $('pSample').onclick = () => { $('pText').value = SAMPLE; onPeople(); saveState(); };
+  $('pClear').onclick = () => { $('pText').value = ''; onPeople(); saveState(); $('pText').focus(); };
+  $('gBudget').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.v === 'custom') { ST.custom = true; } else { ST.custom = false; ST.budget = +b.dataset.v; }
+    renderBudget(); if (ST.custom) $('gBudgetCustom').focus();
+    if (ST.res) ST.res.group = groupInfo(); saveState();
+  };
+  $('rMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; ST.mode = b.dataset.v; renderMode(); saveState(); };
+  $('mKind').onclick = e => { const b = e.target.closest('button'); if (!b) return; ST.mission = b.dataset.v; setSeg($('mKind'), ST.mission); saveState(); };
+  $('noMutual').onchange = $('teamOn').onchange = saveState;
+  $('pairAdd').onclick = () => {
+    const a = $('pairA').value, b = $('pairB').value;
+    if (!a || !b) { toast('두 사람을 골라 주세요.'); return; }
+    if (a === b) { toast('서로 다른 두 사람을 골라 주세요.'); return; }
+    if (ST.pairs.some(p => (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a))) { toast('이미 넣은 짝이에요.'); return; }
+    ST.pairs.push([a, b]); renderPairs(); saveState();
+    $('pairA').value = ''; $('pairB').value = '';
+  };
+  $('pairList').onclick = e => { const b = e.target.closest('button'); if (!b) return; ST.pairs.splice(+b.dataset.i, 1); renderPairs(); saveState(); };
+  $('drawBtn').onclick = () => doDraw(false);
+  $('redraw').onclick = () => {
+    if (!confirm('다시 뽑을까요? 앞서 보낸 링크는 쓸 수 없게 돼요.')) return;
+    doDraw(true);
+  };
+  $('resetAll').onclick = () => {
+    if (!confirm('명단과 결과를 모두 지우고 새로 시작할까요?')) return;
+    ['gName', 'gDate', 'gMsg', 'pText', 'gBudgetCustom'].forEach(id => $(id).value = '');
+    ST.res = null; ST.copied = {}; ST.pairs = []; ST.budget = 0; ST.custom = false;
+    renderBudget(); onPeople(); renderResult(); saveState(); $('drawNote').textContent = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  $('linkList').onclick = async e => {
+    const c = e.target.closest('[data-copy]'), s = e.target.closest('[data-share]');
+    if (c) { const i = +c.dataset.copy; copyText(shareMsg(i), ST.res.people[i].name + '님 링크를 복사했어요. 개인 대화로 보내세요.'); markSent(i); }
+    if (s) {
+      const i = +s.dataset.share;
+      try { await navigator.share({ title: '마니또 확인', text: shareMsg(i).split('\n')[0], url: personLink(i) }); markSent(i); }
+      catch (err) { /* 취소 */ }
+    }
+  };
+  $('copyAll').onclick = () => {
+    if (!confirm('모든 사람의 링크를 한꺼번에 복사해요. 단체 대화방에는 붙여 넣지 마세요. 복사할까요?')) return;
+    copyText(ST.res.people.map((p, i) => p.name + ': ' + personLink(i)).join('\n'), '링크 ' + ST.res.people.length + '개를 복사했어요. 한 줄씩 나눠 보내세요.');
+  };
+  $('revCopy').onclick = () => copyText('마니또 공개 날 발표 링크(그날까지 열지 마세요)\n' + revealLink(), '발표 링크를 복사했어요. 공개 날까지 열지 마세요.');
+  $('peekBtn').onclick = peek;
+  $('passBtn').onclick = () => PASS.open();
+  $('printBtn').onclick = () => printSlips();
+  $('doneX').onclick = () => DONE.hide();
+}
+
+/* ════════════════════════════════════════════════════════════
+   받은 링크(#m=) · 공개 날 발표(#r=) · 휴대폰 돌려 보기
+   ════════════════════════════════════════════════════════════ */
+function showOnly(id) {
+  $('maker').classList.toggle('hide', id !== 'maker');
+  $('info').classList.toggle('hide', id !== 'maker');
+  $('viewCard').classList.toggle('hide', id !== 'viewCard');
+  $('revCard').classList.toggle('hide', id !== 'revCard');
+  document.body.classList.toggle('viewing', id !== 'maker');
+}
+function giftChips(budget) {
+  const g = giftsFor(budget); if (!g) return '';
+  return RNG.shuffle(g.items.slice()).slice(0, 8).map(x => '<span>' + esc(x) + '</span>').join('');
+}
+
+/* ── 받은 링크 ── */
+function openView(data) {
+  showOnly('viewCard');
+  document.title = (data.g ? data.g + ' · ' : '') + '마니또 확인';
+  $('vGroup').textContent = data.g || '마니또';
+  $('vGroup').classList.toggle('hide', !data.g);
+  $('vTitle').textContent = data.n + '님의 마니또가 정해졌어요';
+  $('vSub').textContent = '누구인지는 공개 날까지 비밀이에요. 몰래 챙겨 주세요.';
+  $('vQ').textContent = data.n + '님이 맞나요? 맞다면 눌러서 확인하세요.';
+  $('vLab').textContent = data.n + '님의 마니또는';
+  $('vName').textContent = data.t;
+  $('vLab2').textContent = '이 사람을 공개 날까지 몰래 챙겨 주세요.';
+  const info = [];
+  if (data.m) info.push('<li><span class="k">미션</span><b>' + esc(data.m) + '</b></li>');
+  if (data.d) info.push('<li><span class="k">공개 날</span><b>' + esc(fmtDate(data.d)) + '</b> <span class="dd">' + esc(ddayText(data.d)) + '</span></li>');
+  if (data.b) info.push('<li><span class="k">선물 예산</span><b>' + esc(budgetText(data.b)) + '</b></li>');
+  if (data.w) info.push('<li><span class="k">주최자 한마디</span><span>' + esc(data.w) + '</span></li>');
+  $('vInfo').innerHTML = info.join('');
+  $('vInfo').classList.toggle('hide', !info.length);
+  const g = giftsFor(data.b);
+  $('vGifts').classList.add('hide');
+  if (g) { $('vGiftH').textContent = g.label + ' 선물 아이디어'; $('vGiftList').innerHTML = giftChips(data.b); }
+  const cover = () => { $('vCover').classList.remove('hide'); $('vRes').classList.add('hide'); $('vGifts').classList.add('hide'); $('vInfo').querySelectorAll('li').forEach(li => li.classList.toggle('blur', /미션/.test(li.textContent))); };
+  cover();
+  $('vOpen').onclick = () => {
+    $('vCover').classList.add('hide'); $('vRes').classList.remove('hide');
+    $('vRes').classList.remove('pop'); void $('vRes').offsetWidth; $('vRes').classList.add('pop');
+    $('vInfo').querySelectorAll('li').forEach(li => li.classList.remove('blur'));
+    if (g) $('vGifts').classList.remove('hide');
+  };
+  $('vHide').onclick = cover;
+  $('vNotMe').onclick = () => {
+    cover();
+    toast('다른 사람의 링크예요. 열지 말고 닫은 뒤, 보낸 사람에게 알려 주세요.', 5200);
+  };
+}
+
+/* ── 공개 날 ── */
+const REV = { data: null, order: [], k: 0, step: 0 };
+function openReveal(data) {
+  showOnly('revCard');
+  document.title = (data.g ? data.g + ' · ' : '') + '마니또 공개';
+  REV.data = data;
+  const tgt = data.p.map(p => p[1]);
+  REV.order = revealOrder(tgt);
+  $('rGroup').textContent = data.g || '마니또';
+  $('rGroup').classList.toggle('hide', !data.g);
+  $('rSub').textContent = data.p.length + '명' + (data.d ? ' · ' + fmtDate(data.d) : '') + ' · 한 명씩 「누구의 마니또는?」 하고 밝혀요.';
+  revStart();
+  $('rNext').onclick = revNext;
+  $('rAll').onclick = revAll;
+  $('rTv').onclick = revStart;
+  $('rSave').onclick = saveRing;
+}
+function revStart() {
+  REV.k = 0; REV.step = 0;
+  $('rAllBox').classList.add('hide');
+  $('rStage').classList.remove('hide');
+  $('rNext').classList.remove('hide'); $('rAll').classList.remove('hide');
+  revShow();
+}
+function revShow() {
+  const P = REV.data.p, i = REV.order[REV.k];
+  $('rQ').textContent = P[i][0] + '님의 마니또는?';
+  $('rName').textContent = REV.step ? P[P[i][1]][0] : '❔';
+  $('rName').classList.toggle('on', !!REV.step);
+  if (REV.step) { $('rName').classList.remove('pop'); void $('rName').offsetWidth; $('rName').classList.add('pop'); }
+  $('rMis').textContent = REV.step && P[i][2] ? '미션: ' + P[i][2] : '';
+  $('rNext').textContent = REV.step ? (REV.k + 1 < P.length ? '다음 사람 (' + (REV.k + 2) + '/' + P.length + ')' : '모두 보기') : '공개!';
+}
+function revNext() {
+  if (!REV.step) { REV.step = 1; revShow(); return; }
+  if (REV.k + 1 < REV.data.p.length) { REV.k++; REV.step = 0; revShow(); return; }
+  revAll();
+}
+function revAll() {
+  const P = REV.data.p;
+  $('rStage').classList.add('hide'); $('rNext').classList.add('hide'); $('rAll').classList.add('hide');
+  $('rAllBox').classList.remove('hide');
+  $('rList').innerHTML = REV.order.map(i => '<li><b>' + esc(P[i][0]) + '</b> → ' + esc(P[P[i][1]][0]) + (P[i][2] ? '<small>' + esc(P[i][2]) + '</small>' : '') + '</li>').join('');
+  paintRing($('rRing'), P.map(p => p[0]), P.map(p => p[1]), { title: REV.data.g || '마니또', sub: REV.data.d ? fmtDate(REV.data.d) + ' 공개' : '' }, 720);
+}
+async function saveRing() {
+  const P = REV.data.p, cv = document.createElement('canvas');
+  paintRing(cv, P.map(p => p[0]), P.map(p => p[1]), { title: REV.data.g || '마니또', sub: REV.data.d ? fmtDate(REV.data.d) + ' 공개' : '' }, 1600, true);
+  try {
+    const blob = await canvasBlob(cv);
+    download(blob, 'manito_ring.png');
+    DONE.show('마니또 고리 그림을 저장했어요.', ['단체 대화방에 올려 모두 함께 보세요.', '내년에도 <b>마니또 뽑기</b>로 다시 만나요.']);
+  } catch (e) { toast('그림을 만들지 못했어요.'); }
+}
+
+/* ── 휴대폰 돌려 보기 ── 주최자 화면에서 한 기기로 차례차례 */
+const PASS = {
+  seen: {}, cur: -1,
+  open() {
+    if (!ST.res) return;
+    this.seen = {}; this.cur = -1;
+    $('pass').classList.remove('hide'); $('pass').setAttribute('aria-hidden', 'false');
+    document.body.classList.add('passing'); lockScroll(true);
+    this.list(); AD.sync();
+  },
+  close() {
+    $('pass').classList.add('hide'); $('pass').setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('passing'); lockScroll(false); AD.sync();
+  },
+  list() {
+    const R = ST.res, n = R.people.length, done = Object.keys(this.seen).length;
+    $('passList').classList.remove('hide'); $('passOne').classList.add('hide');
+    $('passProg').textContent = done + ' / ' + n + '명 확인';
+    $('passGrid').innerHTML = R.people.map((p, i) => '<button type="button" data-i="' + i + '"' + (this.seen[i] ? ' class="seen"' : '') + '>' + esc(p.name) + (this.seen[i] ? '<small>확인함</small>' : '') + '</button>').join('');
+    if (done === n) toast('모두 확인했어요! 공개 날까지 비밀이에요.', 4000);
+  },
+  pick(i) {
+    const R = ST.res; this.cur = i;
+    $('passList').classList.add('hide'); $('passOne').classList.remove('hide');
+    $('passQ').textContent = R.people[i].name + '님 차례예요. 다른 사람은 화면을 보지 마세요.';
+    $('passCover').classList.remove('hide'); $('passRes').classList.add('hide');
+    $('passName').textContent = '';
+    $('passMis').textContent = '';
+  },
+  reveal() {
+    const R = ST.res, i = this.cur;
+    $('passName').textContent = R.people[R.tgt[i]].name;
+    $('passMis').textContent = R.mis[i] ? '미션: ' + R.mis[i] : '';
+    $('passCover').classList.add('hide'); $('passRes').classList.remove('hide');
+    $('passRes').classList.remove('pop'); void $('passRes').offsetWidth; $('passRes').classList.add('pop');
+  },
+  done() {
+    if (this.cur >= 0 && !$('passRes').classList.contains('hide')) this.seen[this.cur] = 1;
+    $('passName').textContent = ''; this.cur = -1; this.list();
+  }
+};
+function lockScroll(on) {
+  document.documentElement.style.overflow = on ? 'hidden' : '';
+  const w = document.querySelector('.wrap');
+  if (on) w.setAttribute('inert', ''); else w.removeAttribute('inert');
+}
+function initPass() {
+  $('passGrid').onclick = e => { const b = e.target.closest('button'); if (b) PASS.pick(+b.dataset.i); };
+  $('passOpen').onclick = () => PASS.reveal();
+  $('passDone').onclick = () => PASS.done();
+  $('passBack').onclick = () => { $('passName').textContent = ''; PASS.cur = -1; PASS.list(); };
+  $('passX').onclick = () => PASS.close();
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('pass').classList.contains('hide')) PASS.close(); });
+}
+
+/* ════════════════════════════════════════════════════════════
+   고리 그림(캔버스) · 쪽지 인쇄
+   ════════════════════════════════════════════════════════════ */
+const RING_COLORS = ['#c43a5b', '#7a4ad8', '#0f8a6c', '#d9822b', '#2f6fd6', '#b3368f'];
+function rrect(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+/* names[i] 가 tgt[i] 를 챙긴다. 사람은 공개 순서대로 둥글게 놓아 화살표가 이웃끼리 잇게 한다.
+   W: 그림 폭(px). screen 이면 기기 화소 비율만큼 키운다 */
+function paintRing(cv, names, tgt, meta, W, file) {
+  const n = names.length, H = Math.round(W * 1.08);
+  const dpr = file ? 1 : Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  if (!file) { cv.style.width = '100%'; cv.style.maxWidth = W + 'px'; cv.style.aspectRatio = W + ' / ' + H; }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const FF = '"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  /* 바탕 */
+  const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#fff7f2'); g.addColorStop(1, '#f6f0ff');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = '#2a1b22'; c.font = '800 ' + Math.round(W * 0.048) + 'px ' + FF;
+  c.fillText(fitStr(c, meta.title, W * 0.86), W / 2, W * 0.07);
+  c.fillStyle = '#7a6670'; c.font = '700 ' + Math.round(W * 0.024) + 'px ' + FF;
+  c.fillText(n + '명의 마니또' + (meta.sub ? ' · ' + meta.sub : ''), W / 2, W * 0.125);
+
+  const order = revealOrder(tgt), pos = new Array(n), cyc = new Array(n);
+  /* 고리마다 색을 다르게 */
+  { const seen = new Uint8Array(n); let ci = 0; for (const s of order) { if (seen[s]) continue; let k = s; while (!seen[k]) { seen[k] = 1; cyc[k] = ci; k = tgt[k]; } ci++; } }
+  const cx = W / 2, cy = W * 0.6, R = W * 0.36;
+  order.forEach((p, k) => { const a = -Math.PI / 2 + k * 2 * Math.PI / n; pos[p] = [cx + R * Math.cos(a), cy + R * Math.sin(a), a]; });
+  const fz = clamp(W * 0.5 / Math.max(n, 6), W * 0.013, W * 0.034);
+  const boxW = clamp(2 * Math.PI * R / n * 0.9, fz * 3.2, W * 0.2), boxH = fz * 1.9;
+  /* 화살표 — 이웃이면 고리를 따라 휘고, 멀면 안쪽으로 곧게 */
+  for (let i = 0; i < n; i++) {
+    const a = pos[i], b = pos[tgt[i]], col = RING_COLORS[cyc[i] % RING_COLORS.length];
+    const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1;
+    const sh = Math.min(boxH * 0.9, d * 0.3);
+    const x1 = a[0] + dx / d * sh, y1 = a[1] + dy / d * sh, x2 = b[0] - dx / d * sh, y2 = b[1] - dy / d * sh;
+    /* 바깥으로 살짝 휘게 — 원의 중심 반대쪽으로 조절점 */
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    const ox = mx - cx, oy = my - cy, ol = Math.hypot(ox, oy) || 1;
+    const bend = d < R * 1.2 ? d * 0.18 : -d * 0.08;
+    const qx = mx + ox / ol * bend, qy = my + oy / ol * bend;
+    c.strokeStyle = col; c.lineWidth = Math.max(1.5, W * 0.0035); c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo(qx, qy, x2, y2); c.stroke();
+    const ang = Math.atan2(y2 - qy, x2 - qx), ah = Math.max(6, W * 0.014);
+    c.fillStyle = col; c.beginPath(); c.moveTo(x2, y2);
+    c.lineTo(x2 - ah * Math.cos(ang - 0.45), y2 - ah * Math.sin(ang - 0.45));
+    c.lineTo(x2 - ah * Math.cos(ang + 0.45), y2 - ah * Math.sin(ang + 0.45)); c.closePath(); c.fill();
+  }
+  /* 이름표 */
+  c.font = '800 ' + Math.round(fz) + 'px ' + FF;
+  for (let i = 0; i < n; i++) {
+    const [x, y] = pos[i], col = RING_COLORS[cyc[i] % RING_COLORS.length];
+    const label = fitStr(c, names[i], boxW - fz * 0.6);
+    const w = Math.max(boxH * 1.3, Math.min(boxW, c.measureText(label).width + fz * 1.1));
+    c.fillStyle = '#ffffff'; c.strokeStyle = col; c.lineWidth = Math.max(1.5, W * 0.003);
+    rrect(c, x - w / 2, y - boxH / 2, w, boxH, boxH / 2); c.fill(); c.stroke();
+    c.fillStyle = '#2a1b22'; c.fillText(label, x, y + fz * 0.04);
+  }
+  c.fillStyle = '#a08f98'; c.font = '600 ' + Math.round(W * 0.018) + 'px ' + FF;
+  c.fillText('화살표 방향 = 챙겨 준 사람 → 마니또', W / 2, H - W * 0.035);
+}
+function fitStr(c, s, max) {
+  if (c.measureText(s).width <= max) return s;
+  let t = s; while (t.length > 1 && c.measureText(t + '…').width > max) t = t.slice(0, -1);
+  return t + '…';
+}
+
+/* ── 쪽지 인쇄 ── A4 한 장에 8장(2×4). 가운데 점선을 따라 반으로 접으면 바깥에 받을 사람 이름만 보인다 */
+function slipsHtml(R) {
+  const G = R.group, n = R.people.length, pages = [];
+  for (let s = 0; s < n; s += 8) {
+    let h = '<div class="pp">';
+    for (let i = s; i < Math.min(n, s + 8); i++) {
+      h += '<div class="slip"><div class="so"><div class="sg">' + esc(G.g || '마니또') + '</div><div class="sto">To. ' + esc(R.people[i].name) + '님</div><div class="sh">혼자 펼쳐 보세요 🎁</div></div>' +
+        '<div class="si"><div class="sl">' + esc(R.people[i].name) + '님의 마니또는</div><div class="sn">' + esc(R.people[R.tgt[i]].name) + '</div>' +
+        (R.mis[i] ? '<div class="sm">미션 · ' + esc(R.mis[i]) + '</div>' : '') +
+        '<div class="sd">' + [G.d ? '공개 ' + esc(fmtDate(G.d)) : '', G.b ? '예산 ' + esc(budgetText(G.b)) : ''].filter(Boolean).join(' · ') + '</div></div></div>';
+    }
+    pages.push(h + '</div>');
+  }
+  return pages.join('');
+}
+function printSlips() {
+  if (!ST.res) return;
+  if (IA.on) { lockInApp(true); return; }
+  $('printArea').innerHTML = slipsHtml(ST.res);
+  document.body.classList.add('printing');
+  const after = () => {
+    document.body.classList.remove('printing'); window.removeEventListener('afterprint', after);
+    DONE.show('쪽지 ' + ST.res.people.length + '장을 인쇄 창으로 보냈어요.', [
+      '<b>가는 점선</b>을 따라 잘라요(한 장에 8명).', '<b>가운데 굵은 점선</b>으로 반 접으면 바깥에 받을 사람 이름만 보여요.', '이름을 확인하고 한 장씩 나눠 주세요.'
+    ]);
+  };
+  window.addEventListener('afterprint', after);
+  setTimeout(() => { window.print(); }, 60);
+}
+
+/* ════════════════════════════════════════════════════════════
+   인앱 브라우저 (네이버·카카오톡 앱 안에서 열었을 때)
+
+   앱 안 화면은 OS 가 주는 WebView 인데 내려받기 기능이 없다. blob: 주소를 넘기면
+   아무 일도 일어나지 않고 끝난다(카카오 공식 안내: a[download] 는 안드로이드만,
+   iOS 는 data: 주소 방식). 서버가 없는 도구라 응답 헤더로 내려줄 수도 없다.
+     ① 저장은 blob: 대신 data: 주소로 시도한다
+     ② 시작하기 전에 창을 띄워 브라우저를 옮기게 한다 — 다 쓰고 나서 옮기면
+        내용을 다시 써야 한다(내용은 그 탭에만 보관)
+     ③ 아이폰은 사파리를 강제로 열 수 없어 주소 복사 + 메뉴 안내로 간다
+   ════════════════════════════════════════════════════════════ */
+const UA = navigator.userAgent || '';
+const IA = {
+  naver: /NAVER\(inapp/i.test(UA),
+  kakao: /KAKAOTALK/i.test(UA),
+  line: /\bLine\//i.test(UA),
+  ios: /iPhone|iPad|iPod/i.test(UA),
+  android: /Android/i.test(UA)
+};
+IA.on = IA.naver || IA.kakao || IA.line ||
+  /Instagram|FBAN|FBAV|FB_IAB|DaumApps|everytimeApp|band\/|KAKAOSTORY/i.test(UA) ||
+  (IA.android && /;\s*wv\)/i.test(UA));   /* 안드로이드 WebView 표시 */
+
+/* 다른 브라우저로 넘기기. 앱마다 길이 달라 순서대로 고른다 */
+function externalUrl() {
+  const url = location.href;
+  if (IA.kakao) return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+  if (IA.line) return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'openExternalBrowser=1';
+  /* 안드로이드는 크롬을 직접 연다. 크롬이 없으면 fallback 주소로 되돌아온다 */
+  if (IA.android) return 'intent://' + url.replace(/^https?:\/\//i, '') +
+    '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+  return '';          /* 아이폰은 사파리를 강제로 열 수 없다 */
+}
+function copyAddr(guide) {
+  const url = location.href;
+  const done = () => toast(guide ? '주소를 복사했습니다. 사파리를 열고 붙여 넣거나, 오른쪽 아래 메뉴에서 「다른 브라우저로 열기」를 누르세요.' : '주소를 복사했습니다.', 5200);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, () => fallbackCopy(url, done)); return; }
+  } catch (e) { /* 아래로 */ }
+  fallbackCopy(url, done);
+}
+function fallbackCopy(text, done) {
+  const t = document.createElement('textarea');
+  t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+  try { document.execCommand('copy'); done(); } catch (e) { toast('주소를 길게 눌러 복사해 주세요.', 4200); }
+  t.remove();
+}
+/* 앱 안에서는 blob: 이 통하지 않아 data: 주소로 바꿔 넘긴다.
+   data: 는 문자열이라 너무 크면 앱이 통째로 거부한다 — 큰 엑셀은 수십 MB 가 될 수 있어 상한을 둔다 */
+function downloadInApp(blob, name) {
+  const how = () => '위쪽 「' + $('iaGo').textContent + '」를 눌러 주세요.';
+  if (blob.size > 10 * 1024 * 1024) { toast('앱 안에서는 10MB가 넘는 파일을 저장할 수 없습니다. ' + how(), 5600); return; }
+  const go = href => {
+    const a = document.createElement('a');
+    a.href = href; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  const fr = new FileReader();
+  fr.onload = () => { try { go(fr.result); } catch (e) { /* 안내로 넘어간다 */ } };
+  fr.onerror = () => toast('앱 안에서는 저장이 막혀 있습니다. ' + how(), 5200);
+  fr.readAsDataURL(blob);
+}
+/* 앱 안에서 열렸으면 작성을 막고 창을 띄운다.
+   띠만 띄워 두면 다 채운 뒤에야 저장이 안 되는 걸 알게 되는데,
+   입력은 그 탭에만 있어서 브라우저를 옮기는 순간 처음부터 다시 써야 한다 */
+function initInApp() {
+  if (!IA.on) return;
+  const app = IA.naver ? '네이버 앱' : IA.kakao ? '카카오톡' : IA.line ? '라인' : '앱';
+  const copyOnly = IA.ios && !IA.kakao && !IA.line;   /* 아이폰은 사파리를 강제로 열 수 없다 */
+  /* 카카오·라인은 앱의 자체 통로(kakaotalk:// · openExternalBrowser)로 기본 브라우저가 열린다.
+     크롬을 콕 집어 여는 것은 안드로이드 intent:// 뿐이라 단추 문구와 순서를 나눈다 */
+  const chromeIntent = IA.android && !IA.kakao && !IA.line;
+
+  document.body.classList.add('inapp');
+  $('iaMsg').textContent = app + ' 안에서는 쪽지 인쇄·그림 저장이 안 될 수 있어요.';
+  $('doneInapp').classList.remove('hide');
+
+  $('iaDesc').innerHTML = '<b>' + app + '</b> 안에서 열렸습니다. 이 화면에서는 ' +
+    '<b>쪽지 인쇄가 되지 않을 수 있습니다.</b> 뽑기와 링크 보내기는 그대로 되지만, 뽑은 결과는 이 앱 안에만 남습니다.';
+  const steps = copyOnly
+    ? ['아래 <b>주소 복사</b>를 누르세요.',
+       '오른쪽 아래 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르거나, <b>사파리</b> 주소창에 붙여 넣으세요.']
+    : chromeIntent
+      ? ['아래 <b>크롬에서 열기</b>를 누르세요.',
+         '크롬이 없으면 오른쪽 위 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.']
+      : ['아래 <b>다른 브라우저로 열기</b>를 누르세요.',
+         '열리지 않으면 ' + (IA.ios ? '화면의' : '오른쪽 위') + ' <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.'];
+  $('iaSteps').innerHTML = steps.map(s => '<li>' + s + '</li>').join('');
+  const label = copyOnly ? '주소 복사' : chromeIntent ? '크롬에서 열기' : '다른 브라우저로 열기';
+  $('iaGo').textContent = label;
+  $('iaGo2').textContent = label;
+  $('doneGo').textContent = label;
+  $('iaSub').textContent = copyOnly
+    ? '사파리에 붙여 넣거나, 오른쪽 아래 메뉴에서 「다른 브라우저로 열기」를 누르세요.'
+    : '뽑기와 링크 보내기는 그대로 돼요. 쪽지를 인쇄하려면 브라우저를 옮겨 주세요.';
+
+  /* 윗머리 띠를 ✕ 로 닫았으면 새로 고쳐도 띠는 다시 띄우지 않는다(막는 창은 열 때마다 뜬다) */
+  let hidden = false;
+  try { hidden = sessionStorage.getItem('manito_draw.iahide') === '1'; } catch (e) { /* 무시 */ }
+  if (hidden) document.body.classList.remove('inapp');
+  /* 뽑기·링크는 앱 안에서도 된다 — 막는 창은 인쇄를 누를 때만 띄우고, 그림 저장은 data: 주소로 돌려 받는다(downloadInApp) */
+}
+/* 창이 떠 있는 동안에는 뒤쪽 입력칸을 아예 만지지 못하게 한다 */
+function lockInApp(on) {
+  document.body.classList.toggle('ia-lock', on);
+  const w = document.querySelector('.wrap');
+  if (on) w.setAttribute('inert', ''); else w.removeAttribute('inert');
+  if (!on) $('iaModal').blur();
+}
+/* 아이폰에서 주소를 복사했으면 창 안에서 바로 알려 준다 — 토스트는 창 위에 잠깐 떴다 사라진다 */
+function iaCopied() {
+  $('iaDesc').innerHTML = '주소를 <b>복사했습니다.</b> 이제 <b>사파리</b>를 열고 주소창에 붙여 넣으세요.';
+  $('iaSteps').innerHTML = '<li>홈 화면에서 <b>사파리</b>를 엽니다.</li>' +
+    '<li>주소창을 길게 눌러 <b>붙여넣기</b> 하세요.</li>' +
+    '<li>또는 이 화면 오른쪽 아래 <b>메뉴</b> → 「다른 브라우저로 열기」.</li>';
+}
+
+
+const AD = { /* ktoolzip: 이 사이트에는 광고 코드를 넣지 않습니다. */
+  started: true, off: true, pc: false, closed: true, popup: false, overlay: false, ready: false,
+  units: {},
+  init(){}, put(){}, show(){}, showSide(){}, done(){}, hideDone(){}, load(){}, sync(){},
+  onScreen(){ return false; } };
+/* 오버형을 내려 두는 카드 — 입력·뽑기·보내기·받은 링크·발표 화면. 휴대폰 돌려 보기(body.passing)가 떠 있어도 내린다 */
+const WORK_CARDS = ['cGroup', 'cPeople', 'cRule', 'pvCard', 'doneCard', 'viewCard', 'revCard'];
+/* 저장 완료 카드 — 화면 코드(j05)는 DONE 으로 부른다 */
+const DONE = { show: (msg, steps) => AD.done(msg, steps), hide: () => AD.hideDone() };
+
+/* ════════════════════════════════════════════════════════════
+   시작 — 주소의 # 뒤를 보고 화면을 고른다
+     #m=…  받은 사람 한 명의 확인 화면
+     #r=…  공개 날 발표 화면
+     그 밖  주최자(뽑기) 화면
+   ════════════════════════════════════════════════════════════ */
+function goExternal() {
+  const u = externalUrl();
+  if (u) location.href = u; else { copyAddr(true); iaCopied(); }
+}
+function route() {
+  const h = location.hash || '';
+  /* 화면이 바뀌면 앞 화면의 완료 카드·안내는 접는다 */
+  $('doneCard').classList.add('hide'); $('toast').classList.remove('show');
+  const m = /^#([mr])=(.+)$/.exec(h);
+  if (m) {
+    const data = unpackData(m[2]);
+    if (data && m[1] === 'm' && data.n && data.t) { openView(data); return 'view'; }
+    if (data && m[1] === 'r' && Array.isArray(data.p) && data.p.length >= 2) { openReveal(data); return 'reveal'; }
+    showOnly('maker');
+    toast('링크가 잘렸거나 바뀌었어요. 보낸 사람에게 링크를 다시 받아 주세요.', 6000);
+    return 'bad';
+  }
+  showOnly('maker');
+  return 'maker';
+}
+function init() {
+  if (typeof window.__seed === 'number') RNG.seed = window.__seed >>> 0;
+  initInApp();
+  initMaker();
+  initPass();
+  route();
+  window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
+  $('vMake').addEventListener('click', e => { e.preventDefault(); history.pushState(null, '', baseUrl()); route(); window.scrollTo(0, 0); });
+  document.querySelectorAll('#revCard .vmake a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); history.pushState(null, '', baseUrl()); route(); window.scrollTo(0, 0); }));
+
+  $('iaGo').addEventListener('click', goExternal);
+  $('iaGo2').addEventListener('click', goExternal);
+  $('doneGo').addEventListener('click', goExternal);
+  $('iaStay').addEventListener('click', () => lockInApp(false));
+  $('iaX').addEventListener('click', () => { document.body.classList.remove('inapp'); try { sessionStorage.setItem('manito_draw.iahide', '1'); } catch (e) { /* 무시 */ } });
+
+  const adSync = () => AD.sync();
+  window.addEventListener('scroll', adSync, { passive: true });
+  window.addEventListener('resize', adSync);
+  document.addEventListener('focusin', adSync);
+  document.addEventListener('focusout', () => setTimeout(adSync, 60));
+  let rT = 0;
+  window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if (!$('rAllBox').classList.contains('hide')) revAll(); }, 150); });
+  if (IA.on) $('doneInapp').classList.remove('hide');
+  AD.init();
+}
+window.addEventListener('error', e => { (window.__errs = window.__errs || []).push(String(e.message)); });
+init();
+</script>
+</body>
+</html>

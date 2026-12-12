@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d6336c">
+<title>네컷사진·포토카드 만들기 · 내 사진으로 네컷 프레임·즉석사진 틀·포카 도안, 인화용 JPG와 A4 인쇄 (업로드 없이)</title>
+<link rel="canonical" href="https://ktoolzip.com/photo_print_maker/">
+<meta name="description" content="휴대폰 사진 몇 장으로 네컷사진(1×4 세로 띠·2×2 격자), 흰 테두리 즉석사진 틀, 55×85mm 포토카드(뒷면까지), 3×5·4×6·5×7 인화 사이즈 사진을 만드는 무료 도구입니다. 사진을 끌어 위치를, 두 손가락으로 크기를 맞추고, 틀 색·무늬·글씨·흑백 필터·필름 카메라 날짜 도장을 넣은 뒤 사진관·인화 앱에 맡길 4×6 인화용 JPG(300dpi)나 집 프린터용 A4 PDF(자를 선 포함)로 저장합니다. 사진은 서버로 전송되지 않고 설치·회원가입도 필요 없습니다.">
+<meta property="og:title" content="네컷사진·포토카드 만들기 · 인화용 JPG와 A4 인쇄">
+<meta property="og:description" content="폰 사진으로 네컷 띠·즉석사진 틀·포토카드 도안·인화 사이즈 사진을 만들고, 4×6 인화용 JPG나 A4 PDF로 저장. 날짜 도장·흑백 필터·틀 색. 사진은 서버로 전송되지 않습니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ktoolzip.com/photo_print_maker/">
+<!-- 링크 미리보기 그림: 스크래퍼는 절대 주소만 읽으므로 배포 주소로 적는다. 그림은 make_thumbnail.py og 가 만든 og-image.png(1200×630) -->
+<meta property="og:image" content="https://ktoolzip.com/photo_print_maker/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="네컷사진·포토카드 만들기 — 폰 사진으로 네컷 띠·즉석사진 틀·포토카드를 만들어 인화용 JPG와 A4 PDF로 저장하는 무료 도구">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%93%B8%3C/text%3E%3C/svg%3E">
+<style id="pageStyle"></style>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  color-scheme:light dark;
+  --bg:#f7eef1; --card:#fff; --card2:#fbf5f7; --fg:#2a1a20; --muted:#6e5860; --line:#ecdde2;
+  --accent:#d6336c; --accent2:#f06595; --afg:#fff;
+  --ok:#0f766e; --okbg:#e6f3f2; --warn:#b45309; --warnbg:#fef4e6; --danger:#c81e1e; --dangerbg:#fdecec;
+  --info:#475569; --infobg:#eef1f6;
+  --shadow:0 1px 2px rgba(42,26,32,.05),0 8px 24px -14px rgba(42,26,32,.32);
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){
+ :root{
+  --bg:#150c10; --card:#21141a; --card2:#1a1015; --fg:#f5e8ed; --muted:#bca3ad; --line:#3a2530;
+  --accent:#f783ac; --accent2:#fcc2d7; --afg:#3a0a1d;
+  --ok:#34d399; --okbg:#0f2a26; --warn:#fbbf24; --warnbg:#2a2110; --danger:#f87171; --dangerbg:#2c1414;
+  --info:#c3ccd8; --infobg:#1f242e;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -16px rgba(0,0,0,.8);
+ }
+}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px calc(70px + env(safe-area-inset-bottom))}
+.hide{display:none !important}
+.nw{white-space:nowrap}
+/* PC 옆 칸 — 미리보기 카드 바로 위 320×50 (좁은 화면에서는 숨긴다) */
+@media (max-width:979px){}
+@media (min-width:980px){
+
+/* ── 인앱 브라우저 안내 띠 ── 앱 안 WebView 는 파일을 내려받지 못한다 */
+.iabar{display:none;align-items:center;gap:10px;margin:10px 0 0;padding:11px 12px;border-radius:12px;
+  background:var(--warnbg);border:1px solid color-mix(in srgb,var(--warn) 34%,transparent);line-height:1.5}
+body.inapp .iabar{display:flex}
+.iabar .ia-t{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--fg)}
+.iabar .ia-t small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.iabar .ia-go{flex:0 0 auto;font:inherit;font-size:12.5px;font-weight:800;color:#fff;border:0;border-radius:999px;
+  padding:9px 14px;min-height:38px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+@media (prefers-color-scheme:dark){.iabar .ia-go{color:var(--afg)}}
+.iabar .ia-x{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;
+  color:var(--muted);font:inherit;font-size:12px;line-height:1;cursor:pointer}
+/* ── 앱 안에서 열었을 때 막는 창 ── 토스트(z-index 99)보다는 아래에 둔다 */
+.iamodal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;
+  background:rgba(24,8,14,.72);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+body.ia-lock{overflow:hidden}
+body.ia-lock .iamodal{display:flex}
+body.ia-lock .wrap{pointer-events:none}
+.iasheet{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  width:100%;max-width:420px;max-height:92vh;overflow:auto;padding:22px 18px 16px;text-align:center}
+.iasheet .iaic{font-size:34px;line-height:1;margin-bottom:10px}
+.iasheet h2{font-size:17.5px;font-weight:800;letter-spacing:-.02em;margin:0 0 10px;line-height:1.45;text-wrap:balance}
+.iap{font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.7;margin:0 0 14px}
+.iap b{color:var(--fg);font-weight:800}
+.iasteps{text-align:left;margin:0 0 16px;padding:12px 14px 12px 32px;border-radius:12px;background:var(--card2);
+  font-size:13px;font-weight:600;color:var(--muted);line-height:1.7}
+.iasteps li+li{margin-top:5px}
+.iasteps b{color:var(--fg);font-weight:800}
+.iabtn{display:block;width:100%;font:inherit;font-size:15px;font-weight:800;color:#fff;border:0;border-radius:12px;
+  padding:14px;min-height:52px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.iabtn{color:var(--afg)}}
+.iafine{margin:12px 0 0;font-size:12px;font-weight:600;color:var(--muted);line-height:1.6}
+.iafine button{font:inherit;font-size:12px;font-weight:700;color:var(--muted);background:none;border:0;padding:6px 8px;
+  text-decoration:underline;cursor:pointer;min-height:36px}
+.dwarn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);font-size:12.5px;font-weight:700;line-height:1.6}
+.dwarn button{font:inherit;font-size:12.5px;font-weight:800;color:var(--accent);background:none;border:0;padding:9px 2px;margin:-9px 0;
+  text-decoration:underline;cursor:pointer}
+body.anch .wrap{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+body.anch #toast{bottom:calc(118px + env(safe-area-inset-bottom))}
+
+/* ── 저장 완료 카드 ── 화면을 덮지 않고 본문 흐름 안에 펼친다 */
+#doneCard{border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+.dmsg{margin:0 0 10px;font-size:14px;font-weight:700;line-height:1.6}
+.dsteps{margin:0;padding:0 0 0 20px;font-size:13px;font-weight:600;line-height:1.75;color:var(--muted)}
+.dsteps b{color:var(--fg);font-weight:800}
+
+header{text-align:center;padding:14px 0 2px}
+.logo{display:inline-flex;align-items:center;gap:9px;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.logo .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+.tag{font-size:14.5px;font-weight:600;color:var(--muted);margin:8px 0 0;text-wrap:balance}
+.tag b{color:var(--fg)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.badge{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--okbg);color:var(--ok);border:1px solid transparent}
+.badge.gray{background:var(--card2);color:var(--muted);border-color:var(--line)}
+
+/* ── 두 칸 배치 ── */
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}
+@media (min-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr) 440px;align-items:start}
+  /* 옆 칸은 화면 높이 안에서 따로 스크롤한다 — sticky 만 두면 저장 완료 카드가 화면 밖으로 빠진다 */
+  .side{position:sticky;top:8px;max-height:100vh;overflow:auto;padding-bottom:10px;scrollbar-width:thin}
+}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-top:14px}
+.card h2{font-size:12px;font-weight:800;color:var(--muted);margin:0 0 12px;letter-spacing:.07em;
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;margin-right:6px;
+  background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);letter-spacing:0;font-size:11.5px}
+.card h2 .opt{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+
+/* ── 폼 ── */
+.row{margin-top:16px}
+.row:first-child{margin-top:0}
+.lab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:800;margin-bottom:7px}
+.lab .hint{font-weight:500;color:var(--muted);font-size:12px;text-align:right}
+.lab>span:first-child{flex:0 0 auto}
+input[type=text],input[type=date],select,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--card2);
+  border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;width:100%;min-width:0}
+input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--muted) 70%,transparent)}
+textarea{resize:vertical;line-height:1.6}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.grid2{display:flex;gap:10px;flex-wrap:wrap}
+.grid2>div{flex:1 1 180px;min-width:0}
+.seg{display:flex;gap:5px;flex-wrap:wrap}
+.seg button{flex:1 1 0;border:1px solid var(--line);background:var(--card2);color:var(--muted);font:inherit;
+  font-size:13.5px;font-weight:800;padding:9px 8px;border-radius:10px;cursor:pointer;min-height:46px;transition:.15s;min-width:64px}
+.seg button:hover{border-color:var(--accent)}
+.seg button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.seg button .s{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:1px;line-height:1.4}
+.seg button.on .s{color:var(--accent)}
+.seg.sm button{min-height:42px;font-size:12.5px;padding:7px 6px;min-width:52px}
+.kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:560px){.kinds{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kinds button{border:2px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 6px 9px;cursor:pointer;font:inherit;
+  font-size:13.5px;font-weight:800;color:var(--fg);display:flex;flex-direction:column;align-items:center;gap:5px;min-height:44px;transition:.15s}
+.kinds button canvas{display:block;width:46px;height:46px}
+.kinds button .s{font-size:11px;font-weight:600;color:var(--muted);line-height:1.35}
+.kinds button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.rinfo{margin-top:10px;border-radius:11px;padding:9px 11px 9px 12px;font-size:12.5px;font-weight:700;line-height:1.65;border-left:3px solid}
+.rinfo:empty{display:none}
+.rinfo.ok{background:var(--okbg);color:var(--ok)}
+.rinfo.warn{background:var(--warnbg);color:var(--warn)}
+.rinfo.info{background:var(--infobg);color:var(--info)}
+.chk{display:flex;align-items:flex-start;gap:9px;font-size:14px;font-weight:700;cursor:pointer;padding:8px 0;margin-top:2px}
+.chk input{width:20px;height:20px;accent-color:var(--accent);flex:0 0 auto;margin:2px 0 0}
+.chk i{display:block;font-style:normal;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.6;margin-top:1px}
+.sub{border-left:3px solid color-mix(in srgb,var(--accent) 30%,transparent);padding-left:12px;margin:6px 0 0 2px}
+.fine{font-size:12px;font-weight:600;color:var(--muted);line-height:1.65;margin:9px 0 0}
+.fine b{color:var(--fg)}
+.note{font-size:12px;font-weight:600;line-height:1.65;margin:10px 0 0;padding:9px 11px;border-radius:10px;background:var(--infobg);color:var(--info)}
+.note.warn{background:var(--warnbg);color:var(--warn)}
+.note b{font-weight:800}
+
+.mini{border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:13px;font-weight:700;
+  padding:9px 14px;border-radius:999px;cursor:pointer;min-height:42px;transition:.15s}
+.mini:hover{border-color:var(--accent)}
+.mini:disabled{opacity:.45;cursor:default}
+.btn{flex:1 1 130px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-size:14px;font-weight:800;
+  padding:10px 12px;border-radius:12px;cursor:pointer;min-height:50px;transition:.15s;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;line-height:1.3}
+.btn i{font-style:normal;font-size:11.5px;font-weight:600;opacity:.85}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:progress}
+.btn.pri{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.btn.pri{color:var(--afg)}}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions .btn.pri{flex-basis:100%}
+
+/* ── 사진 넣기 ── */
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px dashed color-mix(in srgb,var(--accent) 45%,var(--line));
+  border-radius:14px;background:color-mix(in srgb,var(--accent) 5%,var(--card2));padding:20px 12px;text-align:center;cursor:pointer;transition:.15s;min-height:120px}
+.drop:hover,.drop.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,var(--card2))}
+.drop b{font-size:15.5px;font-weight:800}
+.drop span{font-size:12.5px;font-weight:600;color:var(--muted)}
+.drop .big{font-size:30px;line-height:1}
+.drop input{display:none}
+.drop.compact{min-height:0;padding:12px;flex-direction:row;gap:10px}
+.drop.compact .big{font-size:20px}
+.drop.compact span{display:none}
+.pbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:7px;margin-top:12px}
+.thumbs:empty{display:none}
+.th{position:relative;border:2px solid transparent;border-radius:10px;padding:0;background:var(--card2);cursor:pointer;aspect-ratio:1;overflow:hidden}
+.th canvas{display:block;width:100%;height:100%}
+.th b{position:absolute;left:3px;top:3px;min-width:18px;height:18px;border-radius:6px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;
+  font-weight:800;display:grid;place-items:center;padding:0 4px;line-height:1}
+.th.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}
+.thact{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:9px;padding:8px 10px;border-radius:11px;background:var(--card2);border:1px solid var(--line)}
+.thact span{flex:1 1 120px;font-size:12.5px;font-weight:700;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thact .mini{padding:8px 12px}
+
+/* ── 꾸미기 ── */
+.swatches{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.swatches button{width:40px;height:40px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.swatches button.on{box-shadow:0 0 0 2px var(--accent)}
+.swatches label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--muted);cursor:pointer;
+  border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 5px;min-height:42px;background:var(--card2)}
+.swatches input[type=color]{width:30px;height:30px;border:0;padding:0;background:none;cursor:pointer;border-radius:50%}
+.swatches label.on{border-color:var(--accent);color:var(--accent)}
+
+/* ── 미리보기 ── */
+.pv h2 .pvstate{letter-spacing:.02em;font-weight:700;font-size:11.5px}
+.pvnav{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.pvnav b{flex:1 1 auto;text-align:center;font-size:13px;font-weight:800}
+.sq{flex:0 0 auto;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;
+  font-size:18px;font-weight:800;cursor:pointer;line-height:1}
+.sq:disabled{opacity:.35;cursor:default}
+.pvbox{display:flex;justify-content:center;align-items:center;background:color-mix(in srgb,var(--muted) 16%,var(--card2));border-radius:12px;padding:14px 10px;
+  border:1px solid var(--line);min-height:220px}
+.pvbox canvas{display:block;max-width:100%;background:transparent;touch-action:none;cursor:grab;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.25)) drop-shadow(0 8px 14px rgba(0,0,0,.18))}
+.pvbox canvas.drag{cursor:grabbing}
+.pvhint{font-size:12px;font-weight:600;color:var(--muted);text-align:center;margin:8px 0 0;line-height:1.6}
+.tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.tools .zm{flex:1 1 150px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--muted);min-width:0;white-space:nowrap}
+.tools input[type=range]{flex:1 1 auto;accent-color:var(--accent);min-width:0;height:36px}
+.tools .mini{padding:8px 11px}
+.pick{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 6px;margin-top:8px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.pick button{flex:0 0 auto;width:52px;height:52px;border-radius:9px;border:2px solid transparent;padding:0;overflow:hidden;background:var(--card2);cursor:pointer;
+  font:inherit;font-size:11px;font-weight:800;color:var(--muted)}
+.pick button canvas{display:block;width:100%;height:100%}
+.pick button.on{border-color:var(--accent)}
+.sub-h{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.07em;margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
+.sheets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.sheets:empty{display:none}
+.sheets figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.sheets canvas{display:block;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);border-radius:1px}
+.sheets figcaption{font-size:10.5px;font-weight:700;color:var(--muted)}
+.spec{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;font-weight:700;color:var(--muted);margin-top:9px}
+.spec b{color:var(--fg);font-variant-numeric:tabular-nums}
+
+/* ── 안내 ── */
+.use{margin:0;padding:0 0 0 18px;font-size:14px;font-weight:600;line-height:1.75}
+.use li+li{margin-top:6px}
+.use b{font-weight:800}
+.use .d{display:block;font-size:12.5px;color:var(--muted)}
+.tbw{overflow-x:auto;margin:0 -2px;-webkit-overflow-scrolling:touch}
+table.kt{width:100%;min-width:560px;border-collapse:collapse;font-size:13px;line-height:1.6}
+table.kt th,table.kt td{border:1px solid var(--line);padding:9px 10px;vertical-align:top;text-align:left}
+table.kt th{background:var(--card2);font-weight:800;white-space:nowrap}
+table.kt td b{font-weight:800}
+table.kt td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tnote{font-size:12px;font-weight:600;color:var(--muted);line-height:1.7;margin:10px 0 0}
+.steps{list-style:none;margin:0;padding:0;counter-reset:st}
+.steps li{position:relative;padding-left:32px;margin-bottom:12px;font-size:14px;font-weight:600;line-height:1.7;counter-increment:st}
+.steps li:last-child{margin-bottom:0}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;
+  font-size:12px;font-weight:800;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.steps li b{font-weight:800}
+.steps li .d{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+details{border-top:1px solid var(--line);padding:12px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;padding:10px 0;margin:-10px 0}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋ ";color:var(--accent);font-weight:800}
+details[open] summary::before{content:"－ "}
+details p{margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.8}
+details p b{color:var(--fg)}
+
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-height:1.8}
+footer b{color:var(--fg)}
+
+/* ══ 주의 문구 ══ */
+.nbx{border:1px solid var(--warn);border-radius:14px;background:var(--warnbg);padding:14px 15px;margin-top:14px}
+.nbx-h{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;color:var(--warn);margin:0 0 10px}
+.nbx-h .ic{flex:0 0 auto;width:19px;height:19px;border-radius:6px;background:var(--warn);color:var(--warnbg);
+  font-size:12px;font-weight:800;display:grid;place-items:center;line-height:1}
+.nbx ul{list-style:none;margin:0;padding:0}
+.nbx li{position:relative;padding-left:12px;margin-bottom:7px;font-size:12px;font-weight:600;line-height:1.68;color:var(--warn)}
+.nbx li:last-child{margin-bottom:0}
+.nbx li::before{content:"·";position:absolute;left:1px;top:-1px;font-weight:800}
+.nbx li b{font-weight:800}
+.nbx .nbx-f{margin:11px 0 0;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--warn) 32%,transparent);
+  font-size:12px;font-weight:700;line-height:1.72;color:var(--warn)}
+.nbx .nbx-f b{font-weight:800}
+
+/* ── 모바일 하단 바 ── */
+#mbar{position:fixed;left:0;right:0;bottom:0;z-index:50;transform:translateY(115%);transition:transform .22s;
+  background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 22px -14px rgba(0,0,0,.55);
+  padding:9px 14px calc(9px + env(safe-area-inset-bottom))}
+#mbar.on{transform:none}
+#mbar .in{max-width:700px;margin:0 auto;display:flex;align-items:center;gap:10px}
+#mbar canvas{flex:0 0 auto;height:46px;width:auto;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+#mbar .k{flex:1 1 auto;min-width:0;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.03em}
+#mbar .k b{display:block;font-size:13.5px;font-weight:800;color:var(--fg);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mbar .go{flex:0 0 auto;font:inherit;font-size:13px;font-weight:800;color:#fff;padding:10px 15px;border-radius:999px;border:0;cursor:pointer;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));min-height:42px}
+@media (prefers-color-scheme:dark){#mbar .go{color:var(--afg)}}
+@media (min-width:980px){#mbar{display:none}}
+
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#2a1a20;color:#fff;font-size:13.5px;font-weight:700;line-height:1.5;
+  padding:10px 16px;border-radius:14px;width:max-content;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){#toast{background:#f5e8ed;color:#3a0a1d}}
+
+#printArea{display:none}
+@media print{
+  html,body{background:#fff !important}
+  body>*:not(#printArea){display:none !important}
+  #printArea{display:block !important}
+  #printArea img{display:block;width:210mm;height:297mm;page-break-after:always;break-after:page}
+  #printArea img:last-child{page-break-after:auto;break-after:auto}
+}
+
+@media (max-width:430px){
+  .lab{flex-direction:column;align-items:stretch;gap:2px}
+  .lab .hint{text-align:left}
+  .card{padding:14px}
+  .seg button{font-size:13px;min-width:0}
+  .tag{font-size:14px}
+}
+</style>
+<style id="kz-home-style">.kz-home{max-width:1100px;margin:0 auto;padding:10px 16px 0;display:flex;gap:10px;align-items:baseline;font-size:13px;line-height:1.4;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif}.kz-home a{color:inherit;opacity:.72;text-decoration:none;font-weight:700}.kz-home a:hover,.kz-home a:focus-visible{opacity:1;text-decoration:underline}.kz-home span{color:inherit;opacity:.42}</style>
+</head>
+<body>
+<div class="kz-home"><a href="/">🏠 ktoolzip 홈</a><span>무료 웹 도구 모음</span></div>
+<div class="wrap">
+
+
+
+
+<!-- 네이버·카카오 앱 안에서 열렸을 때만 보이는 띠 (body.inapp) -->
+<div class="iabar" id="iabar">
+  <div class="ia-t"><span id="iaMsg">앱 안에서 열려서 사진 저장이 안 될 수 있어요.</span>
+    <small id="iaSub">사진을 넣기 전에 옮기면 다시 고르지 않아도 됩니다.</small></div>
+  <button class="ia-go" id="iaGo" type="button">크롬에서 열기</button>
+  <button class="ia-x" id="iaX" type="button" aria-label="안내 닫기">✕</button>
+</div>
+
+<header>
+  <div class="logo"><span class="ico">📸</span><span>네컷사진·포토카드 만들기</span></div>
+  <p class="tag">휴대폰 사진으로 <b>네컷 띠·즉석사진 틀·포토카드</b>를 만들어 <b>인화용 JPG</b>나 <b>A4 인쇄</b>로&nbsp;저장합니다</p>
+  <div class="badges">
+    <span class="badge">🔒 사진이 서버로 전송되지 않음</span>
+    <span class="badge gray">4×6 인화 규격 300dpi</span>
+    <span class="badge gray">필름 날짜 도장</span>
+    <span class="badge gray">설치·회원가입 없음</span>
+  </div>
+</header>
+
+<div class="layout">
+<main id="form">
+
+<!-- 1. 사진 -->
+<section class="card" id="photoCard">
+  <h2><span><span class="n">1</span>사진 넣기</span><span class="opt" id="photoCount">0장</span></h2>
+  <label class="drop" id="drop">
+    <input type="file" id="file" accept="image/*" multiple>
+    <span class="big">🖼️</span>
+    <b id="dropTxt">사진 고르기 (여러 장 한 번에)</b>
+    <span>JPG·PNG·WEBP · 끌어 놓거나 붙여 넣어도 됩니다 · 네컷은 4장씩 한 띠</span>
+  </label>
+  <div class="pbtns">
+    <button class="mini" id="sampleBtn" type="button">예시 사진으로 해 보기</button>
+    <button class="mini hide" id="clearBtn" type="button">모두 빼기</button>
+  </div>
+  <div class="thumbs" id="thumbs"></div>
+  <div class="thact hide" id="thAct">
+    <span id="thName"></span>
+    <button class="mini" id="thPrev" type="button" aria-label="앞으로">◀ 앞으로</button>
+    <button class="mini" id="thNext" type="button" aria-label="뒤로">뒤로 ▶</button>
+    <button class="mini" id="thDel" type="button">✕ 빼기</button>
+  </div>
+</section>
+
+<!-- 2. 종류 -->
+<section class="card" id="kindCard">
+  <h2><span><span class="n">2</span>무엇을 만들까요</span></h2>
+  <div class="kinds" id="segKind">
+    <button type="button" data-k="cut"><canvas width="92" height="92" data-ic="cut"></canvas>네컷사진<span class="s">4장을 한 띠로</span></button>
+    <button type="button" data-k="inst"><canvas width="92" height="92" data-ic="inst"></canvas>즉석사진 틀<span class="s">흰 테두리 + 글씨</span></button>
+    <button type="button" data-k="card"><canvas width="92" height="92" data-ic="card"></canvas>포토카드<span class="s">55×85mm · 뒷면</span></button>
+    <button type="button" data-k="print"><canvas width="92" height="92" data-ic="print"></canvas>인화 사이즈<span class="s">3×5 · 4×6 · 5×7</span></button>
+  </div>
+  <div class="row"><div class="seg sm" id="segSub"></div></div>
+  <div class="rinfo info" id="kindInfo"></div>
+</section>
+
+<!-- 3. 꾸미기 -->
+<section class="card" id="styleCard">
+  <h2><span><span class="n">3</span>꾸미기</span></h2>
+
+  <div class="row" id="rowPrintFit">
+    <div class="lab"><span>사진 맞추기</span><span class="hint">꽉 채우면 가장자리가 조금 잘립니다</span></div>
+    <div class="seg sm" id="segFit">
+      <button type="button" data-v="fill">꽉 채우기</button>
+      <button type="button" data-v="fit">전체 보이기<span class="s">남는 곳은 흰색</span></button>
+    </div>
+    <div class="lab" style="margin-top:12px"><span>흰 테두리</span></div>
+    <div class="seg sm" id="segBorder">
+      <button type="button" data-v="0">없음</button>
+      <button type="button" data-v="3">3mm</button>
+      <button type="button" data-v="5">5mm</button>
+    </div>
+  </div>
+
+  <div class="row" id="rowCard">
+    <label class="chk"><input type="checkbox" id="optRound"><span>모서리 둥글게<i>포토카드처럼 3.5mm 둥근 모서리 · 모서리 펀치로 자르면 딱 맞습니다</i></span></label>
+    <label class="chk"><input type="checkbox" id="optCardBorder"><span>흰 테두리 2.5mm<i>사진 둘레에 흰 여백을 둡니다</i></span></label>
+    <label class="chk"><input type="checkbox" id="optBack"><span>뒷면도 만들기<i>A4 양면 인쇄용 · 뒷면 색·무늬 위에 글씨</i></span></label>
+  </div>
+
+  <div class="row" id="rowFrame">
+    <div class="lab"><span id="frameLab">틀 색</span><span class="hint" id="frameHint"></span></div>
+    <div class="swatches" id="swFrame"></div>
+    <div class="lab" style="margin-top:12px" id="patLab"><span>무늬</span></div>
+    <div class="seg sm" id="segPat">
+      <button type="button" data-v="none">없음</button>
+      <button type="button" data-v="dot">물방울</button>
+      <button type="button" data-v="check">체크</button>
+      <button type="button" data-v="stripe">줄무늬</button>
+    </div>
+  </div>
+
+  <div class="row" id="rowCutText">
+    <div class="lab"><span>아래 글씨</span><span class="hint">띠 맨 아래에 들어갑니다</span></div>
+    <input type="text" id="tTitle" maxlength="24" placeholder="예) 우리의 하루 · our day">
+    <label class="chk"><input type="checkbox" id="optCutDate"><span>날짜 줄 넣기<i id="cutDateHint">첫 사진을 찍은 날로 들어갑니다</i></span></label>
+    <div class="sub" id="cutDateBox"><input type="text" id="tCutDate" maxlength="24" placeholder="비워 두면 자동 · 예) 2026.09.29"></div>
+  </div>
+
+  <div class="row" id="rowCap">
+    <div class="lab"><span id="capLab">사진 아래 글씨</span><span class="hint">모든 사진에 같이 · 사진마다 따로는 미리보기에서</span></div>
+    <input type="text" id="tCap" maxlength="30" placeholder="예) 제주에서 · 2026 여름">
+    <div id="rowCardSub" style="margin-top:10px">
+      <div class="lab"><span>작은 글씨</span><span class="hint">이름 아래 한 줄</span></div>
+      <input type="text" id="tCardSub" maxlength="30" placeholder="예) 2026.09.29 · No.01">
+    </div>
+  </div>
+
+  <div class="row" id="rowBack">
+    <div class="lab"><span>뒷면 글씨</span><span class="hint">줄바꿈 그대로 가운데 정렬</span></div>
+    <textarea id="tBack" rows="3" maxlength="120" placeholder="예) 홍길동&#10;2026.09.29&#10;HAPPY DAY"></textarea>
+  </div>
+
+  <div class="row" id="rowFont">
+    <div class="lab"><span>글씨체</span><span class="hint">필기체·타자기는 영문에 어울립니다</span></div>
+    <div class="seg sm" id="segFont">
+      <button type="button" data-v="sans">고딕</button>
+      <button type="button" data-v="serif">명조</button>
+      <button type="button" data-v="script">필기체</button>
+      <button type="button" data-v="type">타자기</button>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="lab"><span>사진 느낌</span><span class="hint">모든 사진에 같이 적용</span></div>
+    <div class="seg sm" id="segFilter">
+      <button type="button" data-v="none">원본</button>
+      <button type="button" data-v="mono">흑백</button>
+      <button type="button" data-v="film">필름</button>
+      <button type="button" data-v="soft">뽀얗게</button>
+      <button type="button" data-v="vivid">선명</button>
+    </div>
+  </div>
+
+  <div class="row">
+    <label class="chk"><input type="checkbox" id="optStamp"><span>사진에 날짜 도장<i>필름 카메라처럼 오른쪽 아래에 주황색 숫자</i></span></label>
+    <div class="sub" id="stampBox">
+      <div class="seg sm" id="segStampFmt">
+        <button type="button" data-v="film">'26 9 29</button>
+        <button type="button" data-v="dot">2026.09.29</button>
+      </div>
+      <div class="seg sm" id="segStampSrc" style="margin-top:6px">
+        <button type="button" data-v="photo">찍은 날<span class="s">사진 정보</span></button>
+        <button type="button" data-v="today">오늘</button>
+        <button type="button" data-v="custom">직접</button>
+      </div>
+      <input type="date" id="stampDate" style="margin-top:8px">
+      <p class="fine" id="stampNote">카톡·메신저로 받은 사진은 찍은 날 정보가 지워져 있을 수 있습니다. 그때는 파일 날짜가 들어가니 「직접」으로 고르세요.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<aside class="side" id="side">
+  
+  
+  <section class="card pv" id="pvCard">
+    <h2><span>미리보기 · 사진 맞추기</span><span class="pvstate" id="pvState"></span></h2>
+    <div class="pvnav">
+      <button class="sq" id="pvPrev" type="button" aria-label="앞 장">‹</button>
+      <b id="pvPos">1 / 1</b>
+      <button class="sq" id="pvNext" type="button" aria-label="다음 장">›</button>
+    </div>
+    <div class="seg sm hide" id="segSide" style="margin-bottom:10px">
+      <button type="button" data-v="front">앞면</button>
+      <button type="button" data-v="back">뒷면</button>
+    </div>
+    <div class="pvbox" id="pvbox"><canvas id="pv" width="10" height="10" aria-label="미리보기 — 사진을 끌어 위치를, 두 손가락이나 휠로 크기를 맞춥니다"></canvas></div>
+    <p class="pvhint" id="pvHint">사진을 <b>끌어서</b> 위치를, <b>두 손가락·마우스 휠</b>로 크기를 맞추세요</p>
+    <div class="tools" id="tools">
+      <label class="zm">크기<input type="range" id="zoom" min="1" max="4" step="0.01" value="1" aria-label="사진 크기"></label>
+      <button class="mini" id="rotBtn" type="button" title="90° 돌리기">⟳ 돌리기</button>
+      <button class="mini" id="flipBtn" type="button" title="좌우 뒤집기">⇆ 뒤집기</button>
+      <button class="mini" id="ctrBtn" type="button" title="처음 위치로">처음대로</button>
+    </div>
+    <div id="pickBox" class="hide">
+      <p class="fine" style="margin-top:12px"><b id="pickLab">선택한 칸</b>에 넣을 사진을 누르세요</p>
+      <div class="pick" id="pick"></div>
+    </div>
+    <div id="itemCapBox" class="hide" style="margin-top:12px">
+      <div class="lab"><span id="itemCapLab">이 사진만 다른 글씨</span><span class="hint">비우면 위의 공통 글씨</span></div>
+      <input type="text" id="itemCap" maxlength="30" placeholder="">
+    </div>
+
+    <div class="sub-h">저장하기</div>
+    <div class="seg sm" id="segOut"></div>
+    <div id="copiesRow" style="margin-top:10px">
+      <div class="lab"><span>같은 것 몇 개씩</span><span class="hint" id="copiesHint"></span></div>
+      <div class="seg sm" id="segCopies">
+        <button type="button" data-v="1">1개</button>
+        <button type="button" data-v="2">2개</button>
+        <button type="button" data-v="3">3개</button>
+        <button type="button" data-v="4">4개</button>
+      </div>
+    </div>
+    <div class="rinfo ok" id="outInfo"></div>
+    <div class="actions">
+      <button class="btn pri" id="saveMain" type="button" disabled>인화용 JPG 저장</button>
+      <button class="btn hide" id="doPrint" type="button" disabled>바로 인쇄<i>프린터로</i></button>
+      <button class="btn" id="saveEach" type="button" disabled>한 장씩 이미지로<i>카톡·SNS 올리기용</i></button>
+    </div>
+    <p class="note" id="outNote"></p>
+    <div class="sheets" id="sheets"></div>
+  </section>
+
+  
+  <section class="card hide" id="doneCard">
+    <h2><span id="doneTitle">저장했습니다</span><button class="mini" id="doneHide" type="button">닫기</button></h2>
+    <p class="dmsg" id="doneMsg"></p>
+    <ol class="dsteps" id="doneSteps"></ol>
+    <p class="dwarn hide" id="doneInapp">파일이 안 보이나요? 앱 안 브라우저는 내려받기가 막혀 있습니다.
+      <button type="button" id="doneGo">다른 브라우저로 열기</button></p>
+    
+  </section>
+</aside>
+</div>
+
+
+
+
+<section class="card">
+  <h2><span>이럴 때 씁니다</span></h2>
+  <ul class="use">
+    <li><b>네컷사진을 집에서</b> — 폰으로 찍은 사진 4장을 세로 띠로 묶어 4×6 한 장에 두 줄. 사진관에 맡기거나 인화 앱으로 주문하면 사진 부스에서 뽑은 것과 같은 크기로 나옵니다.
+      <span class="d">가운데를 자르면 두 장 — 친구와 한 장씩 나눠 가질 수 있습니다.</span></li>
+    <li><b>여행 사진을 즉석사진처럼</b> — 흰 테두리 아래 여백에 짧은 글씨를 넣어 벽에 붙이거나 앨범에 끼웁니다. 카드형·정사각·가로형·큰 정사각 네 가지 비율.</li>
+    <li><b>우리 아이·반려동물 포토카드</b> — 55×85mm에 앞뒤 디자인까지. A4 한 장에 9장이 들어가고 자를 선이 함께 찍힙니다.</li>
+    <li><b>인화 사이즈에 딱 맞추기</b> — 폰 사진(3:4)을 4×6(2:3)으로 맡기면 위아래가 잘립니다. 어디를 남길지 직접 끌어 정하거나, 흰 여백을 두고 전체를 살립니다.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2><span>크기 한눈에 보기</span></h2>
+  <div class="tbw"><table class="kt" id="sizeTable">
+    <thead><tr><th>종류</th><th>전체 크기</th><th>사진 부분</th><th>300dpi 픽셀</th><th>4×6 인화지에</th><th>A4에</th></tr></thead>
+    <tbody id="sizeBody"></tbody>
+  </table></div>
+  <p class="tnote">4×6은 102×152mm(10×15cm) 인화지, 5×7은 127×178mm입니다. A4는 가장자리 7mm를 비우고 사이를 5mm씩 띄워 자를 선을 넣은 개수입니다.
+    포토카드 55×85mm는 흔히 쓰는 크기로, 신용카드(54×86mm)와 거의 같습니다.</p>
+</section>
+
+<section class="card">
+  <h2><span>인화 맡길 때 · 집에서 인쇄할 때</span></h2>
+  <ol class="steps">
+    <li><b>사진관·인화 앱에 맡기기</b> — 「인화용 JPG 저장」으로 받은 파일을 <b>4×6(10×15) 크기</b>로 주문합니다.
+      <span class="d">파일이 이미 2:3 비율이라 「꽉 채우기」든 「전체 보이기」든 똑같이 나옵니다. 자동 보정은 끄는 편이 틀 색이 그대로 나옵니다.</span></li>
+    <li><b>가장자리 1~2mm는 잘릴 수 있습니다</b> — 여백 없는 인화는 종이보다 조금 크게 찍고 잘라 내기 때문입니다.
+      <span class="d">네컷 띠·즉석사진 틀은 바깥 테두리가 있어 괜찮고, 일반 인화는 「흰 테두리 3mm」를 켜 두면 안전합니다.</span></li>
+    <li><b>집 프린터로 A4에</b> — 「PDF로 저장」한 뒤 인쇄 창에서 <b>배율 100%(실제 크기)</b>, 용지 종류는 <b>포토용지</b>로 고릅니다.
+      <span class="d">「페이지에 맞춤」으로 찍으면 조금 작아집니다. 자를 선 안쪽을 따라 자르세요.</span></li>
+    <li><b>포토카드 양면</b> — PDF에 앞면 쪽과 뒷면 쪽이 번갈아 들어갑니다. 양면 인쇄는 <b>긴 쪽으로 넘기기</b>를 고르세요.
+      <span class="d">두꺼운 포토용지는 양면 인쇄가 잘 안 되니, 앞면만 찍고 뒷면 쪽은 일반 종이에 찍어 붙이는 방법도 있습니다.</span></li>
+  </ol>
+</section>
+
+<section class="card">
+  <h2><span>자주 묻는 것</span></h2>
+  <details><summary>사진이 어디로 올라가나요?</summary>
+    <p>어디에도 올라가지 않습니다. 고른 사진은 <b>이 브라우저 안에서만</b> 읽고 그려서 저장합니다. 페이지를 닫으면 사라집니다. 저장한 JPG에는 원본 사진의 <b>위치 정보(GPS)가 남지 않습니다</b> — 새로 그린 그림이기 때문입니다.</p></details>
+  <details><summary>아이폰 사진(HEIC)이 안 열려요</summary>
+    <p>아이폰의 사파리에서는 그대로 열립니다. 아이폰 사진을 <b>윈도우 PC로 옮겨 크롬·엣지</b>에서 열면 HEIC를 읽지 못합니다. 아이폰 설정 → 카메라 → 포맷 → <b>높은 호환성</b>으로 찍거나, 사진을 공유할 때 JPG로 바꿔 보내세요.</p></details>
+  <details><summary>네컷 띠가 왜 두 개씩 들어가나요?</summary>
+    <p>세로 띠는 폭이 2인치(50.8mm)라 4×6 인화지 한 장에 <b>딱 두 줄</b>이 들어갑니다. 사진 부스도 같은 방식으로 뽑아 가운데를 자릅니다. 「같은 것 1개씩」을 고르면 한 장에 서로 다른 띠 두 개가 들어갑니다.</p></details>
+  <details><summary>날짜 도장의 날짜가 이상해요</summary>
+    <p>사진 파일 안의 <b>찍은 날 정보</b>를 읽습니다. 메신저로 주고받거나 캡처한 사진은 이 정보가 지워져 있어 <b>파일 날짜</b>가 대신 들어갑니다. 「직접」을 눌러 날짜를 고르세요.</p></details>
+  <details><summary>글씨체를 더 쓸 수 없나요?</summary>
+    <p>인터넷 없이도 동작하도록 <b>기기에 이미 있는 글꼴</b>만 씁니다. 그래서 컴퓨터·휴대폰마다 모양이 조금 다를 수 있습니다. 필기체·타자기는 영문 글꼴이라 한글은 기본 글꼴로 나옵니다.</p></details>
+  <details><summary>인쇄했더니 색이 화면과 달라요</summary>
+    <p>화면은 빛으로, 종이는 잉크로 색을 내서 조금씩 다릅니다. 특히 형광처럼 밝은 분홍·하늘색은 종이에서 차분해집니다. 틀 색이 중요하면 한 장만 먼저 뽑아 보세요.</p></details>
+</section>
+
+<div class="nbx">
+  <div class="nbx-h"><span class="ic">!</span>꼭 확인하세요</div>
+  <ul>
+    <li><b>남의 사진은 허락을 받고</b> 쓰세요. 연예인·다른 사람의 사진이나 그림으로 만든 포토카드를 <b>판매·배포</b>하면 저작권·초상권 침해가 될 수 있습니다. 개인 소장용으로만 쓰세요.</li>
+    <li>화면과 실제 인쇄는 <b>색이 다를 수 있고</b>, 인화 업체·프린터에 따라 가장자리가 <b>1~2mm 잘리거나</b> 크기가 조금 달라질 수 있습니다. 많이 뽑기 전에 한 장 먼저 확인하세요.</li>
+    <li>사진 부분은 300dpi 기준으로 만듭니다. 원본 사진이 작거나 크게 확대하면 <b>흐릿하게</b> 나올 수 있습니다.</li>
+    <li>여러 장을 한꺼번에 저장하면 ZIP 파일 하나로 묶입니다. 휴대폰에서는 「파일」 앱에서 풀 수 있습니다.</li>
+  </ul>
+  <p class="nbx-f">이 도구는 <b>있는 그대로 제공되며</b>, 인쇄·인화 결과나 이를 사용해 발생한
+    어떠한 손해(용지·인화 비용·사진 사용 문제 포함)에 대해서도 <b>제작자와 운영자는 법적 책임을 지지 않습니다.</b></p>
+</div>
+
+<footer>
+  <b>네컷사진·포토카드 만들기</b> · 업로드 없이 브라우저에서 처리<br>
+  네컷 띠 · 즉석사진 틀 · 포토카드 · 인화 사이즈 · 외부 라이브러리 없음<br>
+  사진은 어디에도 전송·저장되지 않으며, 페이지를 연 뒤에는 인터넷 없이도 동작합니다.
+</footer>
+</div>
+
+<!-- 앱 안(네이버·카카오톡 등)에서 열렸을 때 사용을 막는 창.
+     WebView 는 파일 내려받기를 못 해서, 다 만들어도 저장이 안 된다 -->
+<div class="iamodal" id="iaModal" role="dialog" aria-modal="true" aria-labelledby="iaTitle">
+  <div class="iasheet">
+    <div class="iaic">📱</div>
+    <h2 id="iaTitle">앱 안에서는 만든 사진을 저장할 수 없습니다</h2>
+    <p class="iap" id="iaDesc"></p>
+    <ol class="iasteps" id="iaSteps"></ol>
+    <button class="iabtn" id="iaGo2" type="button">크롬에서 열기</button>
+    <p class="iafine"><button type="button" id="iaStay">저장은 안 해도 돼요 · 그냥 볼게요</button></p>
+  </div>
+</div>
+
+
+
+
+<div id="mbar"><div class="in"><canvas id="mbarCv" width="10" height="10" aria-hidden="true"></canvas><div class="k">미리보기 · 저장<b id="mbarTxt">네컷사진</b></div><button class="go" id="mbarGo" type="button">미리보기 ↓</button></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="printArea"></div>
+<script>
+'use strict';
+/* ════════════════════════════════════════════════════════════
+   네컷사진·포토카드 만들기 — 외부 라이브러리 없이 한 파일
+   · 모든 크기는 mm 로 적고, 그릴 때 ppm(mm 당 픽셀)을 곱한다. 저장은 300dpi(11.81 px/mm)
+   · 사진은 두 벌로 쓴다: 미리보기용 work(긴 변 1000px) · 저장할 때만 원본에서 hi(긴 변 2400px)를 풀어 쓴다
+     (사진을 수십 장 넣어도 휴대폰 메모리가 버티게)
+   · 자르기 상태(crop)는 사진마다 { z 확대, cx·cy 가운데(0~1), rot 90° 단위, flip 좌우 } — 비율이 바뀌어도 그대로 쓴다
+   ════════════════════════════════════════════════════════════ */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const DPI = 300, PPM = DPI / 25.4;
+const WORK_CAP = 1000, HI_CAP = 2400, MAX_PHOTOS = 40;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const pad2 = n => String(n).padStart(2, '0');
+const fmm = x => String(Math.round(x * 10) / 10);
+const escH = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const sleep0 = () => new Promise(r => setTimeout(r, 0));
+function fmtSize(b) { return b < 1024 ? b + 'B' : b < 1048576 ? (b / 1024).toFixed(0) + 'KB' : (b / 1048576).toFixed(1) + 'MB'; }
+function toast(msg, ms) {
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), ms || 2400);
+}
+function show(sel, on) { const el = typeof sel === 'string' ? $(sel) : sel; if (el) el.classList.toggle('hide', !on); }
+
+/* ══ 규격 ══ 실제 크기(mm). 즉석사진은 흔히 쓰는 필름 네 가지 비율, 인화는 사진관 규격(인치) */
+const KIND = {
+  cut: { name: '네컷사진', unit: '띠', subs: {
+    strip: { label: '1×4 세로 띠', s: '2×6인치', w: 50.8, h: 152.4 },
+    grid: { label: '2×2 격자', s: '4×6인치', w: 101.6, h: 152.4 } } },
+  inst: { name: '즉석사진 틀', unit: '장', subs: {
+    card: { label: '카드형', s: '54×86', w: 54, h: 86, iw: 46, ih: 62, l: 4, t: 7 },
+    sq: { label: '정사각', s: '72×86', w: 72, h: 86, iw: 62, ih: 62, l: 5, t: 7 },
+    wide: { label: '가로형', s: '108×86', w: 108, h: 86, iw: 99, ih: 62, l: 4.5, t: 7 },
+    big: { label: '큰 정사각', s: '88×107', w: 88, h: 107, iw: 79, ih: 79, l: 4.5, t: 6 } } },
+  card: { name: '포토카드', unit: '장', subs: {
+    std: { label: '55×85mm', s: '포토카드', w: 55, h: 85 } } },
+  print: { name: '인화 사진', unit: '장', subs: {
+    p35: { label: '3×5', s: '89×127', w: 88.9, h: 127 },
+    p46: { label: '4×6', s: '102×152', w: 101.6, h: 152.4 },
+    p57: { label: '5×7', s: '127×178', w: 127, h: 177.8 },
+    p44: { label: '정사각', s: '102×102', w: 101.6, h: 101.6 } } }
+};
+const PAPER = {
+  lab46: { W: 101.6, H: 152.4, name: '4×6 인화지', short: '4x6' },
+  lab57: { W: 127, H: 177.8, name: '5×7 인화지', short: '5x7' },
+  a4: { W: 210, H: 297, name: 'A4 용지', short: 'A4' }
+};
+/* 가장자리·사이 여백(mm). 네컷은 사진 부스처럼 4×6 에 빈틈없이 붙인다. A4 는 프린터가 못 찍는 가장자리를 비우고 자를 선 자리를 둔다 */
+function paperGap(out, kind) {
+  if (out === 'a4') return { m: 7, g: 5 };
+  if (kind === 'cut') return { m: 0, g: 0 };
+  return { m: 2, g: 3 };
+}
+const BASE = { cut: '네컷사진', inst: '즉석사진', card: '포토카드', print: '인화사진' };
+const FONTS = {
+  sans: '"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif',
+  serif: '"Batang","바탕","AppleMyungjo","Noto Serif KR",serif',
+  script: '"Segoe Script","Brush Script MT","Snell Roundhand","Apple Chancery","Malgun Gothic",cursive',
+  type: '"Courier New","Courier","Malgun Gothic",monospace'
+};
+const WEIGHT = { sans: 700, serif: 700, script: 400, type: 700 };
+const SWATCH = ['#ffffff', '#1c1c1c', '#f3ece0', '#f7c9d5', '#c3e1f6', '#cdeedd', '#dcd2f5', '#ffe59a'];
+
+/* ══ 설정 ══ */
+const DEF = {
+  kind: 'cut',
+  sub: { cut: 'strip', inst: 'card', card: 'std', print: 'p46' },
+  frame: { cut: '#ffffff', inst: '#ffffff', card: '#f7c9d5', print: '#ffffff' },
+  pat: { cut: 'none', inst: 'none', card: 'dot', print: 'none' },
+  copies: { cut: 2, inst: 1, card: 1, print: 1 },
+  title: '', cutDate: true, cutDateText: '', cap: '', cardSub: '', back: false, backText: '',
+  round: true, cardBorder: false, fit: 'fill', border: 0, font: 'sans', filter: 'none',
+  stamp: false, stampFmt: 'film', stampSrc: 'photo', stampDate: '', out: 'lab46'
+};
+const OPT_KEY = 'photo_print_maker.opt';
+let S = JSON.parse(JSON.stringify(DEF));
+function loadOpt() {
+  try {
+    const o = JSON.parse(localStorage.getItem(OPT_KEY) || 'null');
+    if (!o || typeof o !== 'object') return;
+    for (const k in DEF) {
+      if (!(k in o)) continue;
+      if (DEF[k] && typeof DEF[k] === 'object') { for (const j in DEF[k]) if (o[k] && typeof o[k][j] === typeof DEF[k][j]) S[k][j] = o[k][j]; }
+      else if (typeof o[k] === typeof DEF[k]) S[k] = o[k];
+    }
+    if (!KIND[S.kind]) S.kind = 'cut';
+    for (const k in S.sub) if (!KIND[k].subs[S.sub[k]]) S.sub[k] = DEF.sub[k];
+    if (!PAPER[S.out]) S.out = 'lab46';
+  } catch (e) { /* 기본값 */ }
+}
+function saveOpt() { try { localStorage.setItem(OPT_KEY, JSON.stringify(S)); } catch (e) { /* 무시 */ } }
+
+/* ══ 사진 ══ */
+let photos = [], seq = 0;
+let cutAssign = [], cutCustom = false;
+let cur = 0, selSlot = 0, side = 'front', selThumb = null, busy = false;
+const byId = id => id ? photos.find(p => p.id === id) || null : null;
+function newPhoto(o) {
+  const p = Object.assign({ id: 'p' + (++seq), cap: '', hi: null, crop: { z: 1, cx: .5, cy: .5, rot: 0, flip: false } }, o);
+  p.thumb = makeThumb(p.work);
+  return p;
+}
+function makeThumb(src) {
+  const t = document.createElement('canvas'); t.width = t.height = 128;
+  const c = t.getContext('2d'), s = Math.max(128 / src.width, 128 / src.height);
+  c.imageSmoothingQuality = 'high';
+  c.drawImage(src, (128 - src.width * s) / 2, (128 - src.height * s) / 2, src.width * s, src.height * s);
+  return t;
+}
+async function decodeFile(file, cap) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+    await img.decode();
+    const nw = img.naturalWidth, nh = img.naturalHeight;
+    if (!nw || !nh) throw new Error('size');
+    const k = Math.min(1, cap / Math.max(nw, nh));
+    const cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(nw * k)); cv.height = Math.max(1, Math.round(nh * k));
+    const c = cv.getContext('2d');
+    c.imageSmoothingQuality = 'high';
+    c.drawImage(img, 0, 0, cv.width, cv.height);
+    return cv;
+  } finally { URL.revokeObjectURL(url); }
+}
+/* 사진 파일 안의 찍은 날(EXIF DateTimeOriginal) — JPEG 앞부분만 읽는다 */
+async function readExifDate(file) {
+  try {
+    if (!/jpe?g/i.test(file.type) && !/\.jpe?g$/i.test(file.name)) return null;
+    const buf = await file.slice(0, 262144).arrayBuffer();
+    const v = new DataView(buf);
+    if (v.byteLength < 4 || v.getUint16(0) !== 0xFFD8) return null;
+    let o = 2;
+    while (o + 4 <= v.byteLength) {
+      const m = v.getUint16(o);
+      if ((m >> 8) !== 0xFF || m === 0xFFDA || m === 0xFFD9) return null;
+      const len = v.getUint16(o + 2);
+      if (m === 0xFFE1 && o + 10 <= v.byteLength && v.getUint32(o + 4) === 0x45786966) return tiffDate(v, o + 10, Math.min(v.byteLength, o + 2 + len));
+      o += 2 + len;
+    }
+  } catch (e) { /* 날짜 없음 */ }
+  return null;
+}
+function tiffDate(v, t, end) {
+  const le = v.getUint16(t) === 0x4949;
+  const u16 = p => v.getUint16(t + p, le), u32 = p => v.getUint32(t + p, le);
+  const ifd = off => {
+    const out = {};
+    if (t + off + 2 > end) return out;
+    const n = u16(off);
+    for (let i = 0; i < n; i++) {
+      const e = off + 2 + i * 12;
+      if (t + e + 12 > end) break;
+      out[u16(e)] = { cnt: u32(e + 4), at: e + 8 };
+    }
+    return out;
+  };
+  const str = en => {
+    const p = en.cnt > 4 ? u32(en.at) : en.at;
+    let s = '';
+    for (let i = 0; i < en.cnt - 1 && t + p + i < end; i++) s += String.fromCharCode(v.getUint8(t + p + i));
+    return s;
+  };
+  const i0 = ifd(u32(4));
+  let s = '';
+  if (i0[0x8769]) { const ex = ifd(u32(i0[0x8769].at)); if (ex[0x9003]) s = str(ex[0x9003]); }
+  if (!s && i0[0x0132]) s = str(i0[0x0132]);
+  const m = /^(\d{4}):(\d{2}):(\d{2})/.exec(s);
+  if (!m || +m[1] < 1990 || +m[2] < 1 || +m[2] > 12) return null;
+  return new Date(+m[1], +m[2] - 1, +m[3]);
+}
+async function addFiles(list) {
+  const all = [...(list || [])];
+  const files = all.filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(f.name));
+  if (!files.length) { if (all.length) toast('사진 파일이 아닙니다'); return; }
+  if (photos.some(p => p.sample)) clearPhotos(true);
+  const room = MAX_PHOTOS - photos.length;
+  if (room <= 0) { toast('사진은 ' + MAX_PHOTOS + '장까지 넣을 수 있습니다'); return; }
+  const todo = files.slice(0, room), first = photos.length;
+  const bad = [];
+  const dt = $('#dropTxt'), old = '사진 더 넣기';
+  for (let i = 0; i < todo.length; i++) {
+    const f = todo[i];
+    dt.textContent = '사진 읽는 중… ' + (i + 1) + ' / ' + todo.length;
+    try {
+      const work = await decodeFile(f, WORK_CAP);
+      const ex = await readExifDate(f);
+      photos.push(newPhoto({ name: f.name, work, file: f, date: ex || (f.lastModified ? new Date(f.lastModified) : null), dateSrc: ex ? 'exif' : 'file' }));
+    } catch (e) { bad.push(f); }
+    await sleep0();
+  }
+  dt.textContent = old;
+  if (files.length > room) toast('사진은 ' + MAX_PHOTOS + '장까지 — ' + (files.length - room) + '장은 넣지 않았습니다', 4200);
+  if (bad.length) {
+    const heic = bad.some(f => /hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name));
+    toast(heic ? 'HEIC 사진은 이 브라우저에서 열 수 없습니다 — 아이폰 사파리에서 열거나 JPG로 바꿔 넣어 주세요' : bad.length + '장은 열지 못했습니다(손상됐거나 지원하지 않는 형식)', 5600);
+  }
+  if (photos.length > first) {
+    if (S.kind === 'cut') { cur = Math.floor(first / 4); selSlot = first % 4; }
+    else cur = first;
+    selThumb = null;
+  }
+  refreshAll();
+}
+function clearPhotos(silent) {
+  photos = []; cutAssign = []; cutCustom = false; cur = 0; selSlot = 0; selThumb = null;
+  if (!silent) refreshAll();
+}
+function removePhoto(id) {
+  const i = photos.findIndex(p => p.id === id);
+  if (i < 0) return;
+  photos.splice(i, 1);
+  cutAssign = cutAssign.map(x => x === id ? null : x);
+  selThumb = null;
+  refreshAll();
+}
+function movePhoto(id, d) {
+  const i = photos.findIndex(p => p.id === id), j = i + d;
+  if (i < 0 || j < 0 || j >= photos.length) return;
+  [photos[i], photos[j]] = [photos[j], photos[i]];
+  if (cutCustom) { const a = cutAssign.indexOf(photos[i].id), b = cutAssign.indexOf(photos[j].id); if (a >= 0 && b >= 0) [cutAssign[a], cutAssign[b]] = [cutAssign[b], cutAssign[a]]; }
+  refreshAll();
+}
+
+/* 예시 사진 — 사람 없이 풍경·사물만 그린다(초상권 걱정 없는 견본) */
+function rng(seed) { return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function makeSample(i) {
+  const land = i === 0 || i === 1 || i === 3;
+  const W = land ? 1500 : 1125, H = land ? 1125 : 1500;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d'), R = rng(17 + i * 101);
+  const lg = (x0, y0, x1, y1, st) => { const g = c.createLinearGradient(x0, y0, x1, y1); st.forEach(([o, col]) => g.addColorStop(o, col)); return g; };
+  const rg = (x, y, r0, r1, st) => { const g = c.createRadialGradient(x, y, r0, x, y, r1); st.forEach(([o, col]) => g.addColorStop(o, col)); return g; };
+  const circ = (x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); };
+  if (i === 0) {           /* 노을 바다 */
+    c.fillStyle = lg(0, 0, 0, H * .62, [[0, '#2b2d6e'], [.45, '#c2508b'], [.8, '#f79a5b'], [1, '#ffd08a']]); c.fillRect(0, 0, W, H * .62);
+    c.fillStyle = rg(W * .62, H * .56, 0, H * .35, [[0, 'rgba(255,240,200,.9)'], [1, 'rgba(255,200,140,0)']]); c.fillRect(0, 0, W, H);
+    c.fillStyle = '#fff3d1'; circ(W * .62, H * .56, H * .075);
+    c.fillStyle = lg(0, H * .6, 0, H, [[0, '#f2a36b'], [.2, '#a0548a'], [1, '#1f2350']]); c.fillRect(0, H * .6, W, H * .4);
+    for (let k = 0; k < 70; k++) { c.fillStyle = 'rgba(255,225,170,' + (.12 + R() * .35) + ')'; const y = H * .62 + Math.pow(R(), 1.6) * H * .36, w = (40 + R() * 160) * (1 - (y - H * .6) / H); c.fillRect(W * .62 - w / 2 + (R() - .5) * 80, y, w, 3 + R() * 5); }
+    for (let k = 0; k < 9; k++) { c.fillStyle = 'rgba(255,190,200,.16)'; c.beginPath(); c.ellipse(R() * W, H * (.1 + R() * .3), 120 + R() * 220, 18 + R() * 26, 0, 0, 7); c.fill(); }
+  } else if (i === 1) {    /* 초록 산과 호수 */
+    c.fillStyle = lg(0, 0, 0, H * .6, [[0, '#6fbef0'], [1, '#e6f6ff']]); c.fillRect(0, 0, W, H);
+    for (let k = 0; k < 7; k++) { const x = R() * W, y = H * (.08 + R() * .22); c.fillStyle = 'rgba(255,255,255,.85)'; for (let j = 0; j < 6; j++) circ(x + (j - 3) * 34 + R() * 20, y + R() * 16, 30 + R() * 34); }
+    const ridge = (base, amp, col, f) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W; x += 10) c.lineTo(x, base - amp * (Math.sin(x * f + i) * .5 + Math.sin(x * f * 2.7 + 1.3) * .25 + .6)); c.lineTo(W, H); c.fill(); };
+    ridge(H * .52, H * .22, '#8fb3c8', .004); ridge(H * .6, H * .2, '#4f8a6e', .006); ridge(H * .68, H * .12, '#2f6448', .009);
+    c.fillStyle = lg(0, H * .7, 0, H, [[0, '#7cc4e0'], [1, '#2d6f8f']]); c.fillRect(0, H * .72, W, H * .28);
+    for (let k = 0; k < 40; k++) { c.fillStyle = 'rgba(255,255,255,' + (.08 + R() * .18) + ')'; c.fillRect(R() * W, H * .73 + R() * H * .26, 30 + R() * 120, 2 + R() * 3); }
+  } else if (i === 2) {    /* 밤 불빛 */
+    c.fillStyle = lg(0, 0, 0, H, [[0, '#0b1030'], [.7, '#2a1846'], [1, '#3a1d3e']]); c.fillRect(0, 0, W, H);
+    const cols = ['255,190,90', '255,120,160', '120,190,255', '255,240,180', '190,140,255'];
+    for (let k = 0; k < 90; k++) { const r = 18 + R() * 80, x = R() * W, y = R() * H * .8; c.fillStyle = rg(x, y, r * .2, r, [[0, 'rgba(' + cols[k % 5] + ',' + (.35 + R() * .35) + ')'], [.85, 'rgba(' + cols[k % 5] + ',' + (.2 + R() * .2) + ')'], [1, 'rgba(' + cols[k % 5] + ',0)']]); circ(x, y, r); }
+    c.fillStyle = '#07081a';
+    let x = 0; while (x < W) { const w = 80 + R() * 160, h = H * (.12 + R() * .3); c.fillRect(x, H - h, w - 6, h); for (let yy = H - h + 20; yy < H - 20; yy += 34) for (let xx = x + 14; xx < x + w - 24; xx += 30) if (R() < .45) { c.fillStyle = 'rgba(255,214,120,' + (.5 + R() * .5) + ')'; c.fillRect(xx, yy, 12, 16); c.fillStyle = '#07081a'; } x += w; }
+  } else if (i === 3) {    /* 꽃밭 */
+    c.fillStyle = lg(0, 0, 0, H * .5, [[0, '#9fd8ff'], [1, '#fff6e6']]); c.fillRect(0, 0, W, H);
+    c.fillStyle = '#9ccf6a'; c.beginPath(); c.moveTo(0, H * .5); c.quadraticCurveTo(W * .5, H * .38, W, H * .52); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+    c.fillStyle = lg(0, H * .5, 0, H, [[0, '#7fbf55'], [1, '#3f8a3a']]); c.fillRect(0, H * .56, W, H * .44);
+    const fc = ['#ff7aa2', '#ffd35c', '#ffffff', '#ff9e5e', '#c99bff'];
+    for (let k = 0; k < 520; k++) {
+      const y = H * .5 + Math.pow(R(), .7) * H * .5, s = 4 + (y - H * .5) / H * 46, x = R() * W;
+      c.fillStyle = fc[k % 5];
+      for (let j = 0; j < 5; j++) { const a = j / 5 * Math.PI * 2 + R(); circ(x + Math.cos(a) * s * .55, y + Math.sin(a) * s * .55, s * .5); }
+      c.fillStyle = '#ffb000'; circ(x, y, s * .32);
+    }
+  } else if (i === 4) {    /* 생일 케이크 */
+    c.fillStyle = lg(0, 0, W, H, [[0, '#ffe7d6'], [1, '#f6b3a6']]); c.fillRect(0, 0, W, H);
+    for (let k = 0; k < 30; k++) { c.fillStyle = 'rgba(255,255,255,' + (.15 + R() * .25) + ')'; circ(R() * W, R() * H * .5, 10 + R() * 40); }
+    c.fillStyle = '#f3e3d3'; c.beginPath(); c.ellipse(W / 2, H * .8, W * .44, H * .07, 0, 0, 7); c.fill();
+    const cx = W / 2, top = H * .5, bw = W * .56, bh = H * .26;
+    c.fillStyle = '#fff6ef'; c.fillRect(cx - bw / 2, top, bw, bh); c.beginPath(); c.ellipse(cx, top + bh, bw / 2, bh * .16, 0, 0, 7); c.fill();
+    c.fillStyle = '#ffd1dc'; c.beginPath(); c.ellipse(cx, top, bw / 2, bh * .16, 0, 0, 7); c.fill();
+    c.fillStyle = '#f7a8bd'; for (let k = 0; k < 9; k++) { const x = cx - bw / 2 + (k + .5) * bw / 9; c.beginPath(); c.ellipse(x, top + bh * .08, bw / 22, bh * (.12 + R() * .1), 0, 0, 7); c.fill(); }
+    c.fillStyle = '#e8384f'; for (let k = 0; k < 7; k++) circ(cx - bw * .38 + k * bw * .126, top - bh * .02, bw * .045);
+    for (let k = 0; k < 5; k++) {
+      const x = cx - bw * .3 + k * bw * .15;
+      c.fillStyle = ['#7cc4ff', '#ffd35c', '#9be38f', '#ff9ec0', '#c7a8ff'][k]; c.fillRect(x - 9, top - bh * .42, 18, bh * .36);
+      c.fillStyle = rg(x, top - bh * .5, 2, 60, [[0, 'rgba(255,230,140,.95)'], [1, 'rgba(255,200,80,0)']]); circ(x, top - bh * .5, 60);
+      c.fillStyle = '#ffb02e'; c.beginPath(); c.ellipse(x, top - bh * .5, 9, 20, 0, 0, 7); c.fill();
+    }
+  } else {                 /* 커피 */
+    c.fillStyle = '#9a6a45'; c.fillRect(0, 0, W, H);
+    for (let k = 0; k < 60; k++) { c.fillStyle = 'rgba(60,30,10,' + (.05 + R() * .12) + ')'; c.fillRect(0, R() * H, W, 2 + R() * 10); }
+    c.fillStyle = 'rgba(0,0,0,.25)'; circ(W * .52, H * .53, W * .4);
+    c.fillStyle = '#f7f4ee'; circ(W * .5, H * .5, W * .4);
+    c.fillStyle = '#ffffff'; circ(W * .5, H * .5, W * .3);
+    c.fillStyle = lg(0, H * .3, 0, H * .7, [[0, '#8a5530'], [1, '#6d3f22']]); circ(W * .5, H * .5, W * .25);
+    c.fillStyle = '#f3e2c8'; c.beginPath();
+    const hx = W * .5, hy = H * .5, s = W * .13;
+    c.moveTo(hx, hy + s * 1.05); c.bezierCurveTo(hx - s * 1.6, hy + s * .1, hx - s * .9, hy - s * 1.2, hx, hy - s * .35); c.bezierCurveTo(hx + s * .9, hy - s * 1.2, hx + s * 1.6, hy + s * .1, hx, hy + s * 1.05); c.fill();
+    c.fillStyle = '#f7f4ee'; c.beginPath(); c.ellipse(W * .86, H * .5, W * .05, W * .09, 0, 0, 7); c.fill();
+  }
+  return cv;
+}
+const SAMPLE_NAMES = ['노을 바다', '산과 호수', '밤 불빛', '꽃밭', '생일 케이크', '커피 한 잔'];
+function loadSamples() {
+  clearPhotos(true);
+  SAMPLE_NAMES.forEach((n, i) => {
+    const cv = makeSample(i);
+    photos.push(newPhoto({ name: '예시 사진 ' + (i + 1) + ' · ' + n, work: cv, file: null, sample: true, date: new Date(2026, 8, 20 + i), dateSrc: 'sample' }));
+  });
+  if (!S.title) { S.title = 'our day'; $('#tTitle').value = S.title; }
+  refreshAll();
+  toast('예시 사진 6장을 넣었습니다 — 내 사진을 넣으면 예시는 빠집니다', 3600);
+}
+
+/* ══ 무엇을 몇 개 만드나 ══ */
+function syncCut() {
+  const ids = photos.map(p => p.id);
+  if (!cutCustom) { cutAssign = ids.slice(); return; }
+  const set = new Set(ids);
+  cutAssign = cutAssign.map(id => (id && set.has(id)) ? id : null);
+  const used = new Set(cutAssign.filter(Boolean));
+  for (const id of ids) if (!used.has(id)) { const e = cutAssign.indexOf(null); if (e >= 0) cutAssign[e] = id; else cutAssign.push(id); }
+  while (cutAssign.length && !cutAssign[cutAssign.length - 1]) cutAssign.pop();
+}
+function items() {
+  const k = S.kind, sub = S.sub[k];
+  if (k === 'cut') {
+    syncCut();
+    const n = Math.max(1, Math.ceil(cutAssign.length / 4)), out = [];
+    for (let i = 0; i < n; i++) { const pids = []; for (let j = 0; j < 4; j++) pids.push(cutAssign[i * 4 + j] || null); out.push({ kind: k, sub, pids, idx: i }); }
+    return out;
+  }
+  if (!photos.length) return [{ kind: k, sub, pids: [null], idx: 0 }];
+  return photos.map((p, i) => ({ kind: k, sub, pids: [p.id], idx: i }));
+}
+function landscape(p) {
+  const r = p.crop.rot % 2 === 1;
+  return (r ? p.work.height : p.work.width) > (r ? p.work.width : p.work.height);
+}
+/* 한 장(띠·틀·카드·인화)의 모양 — 전체 크기, 사진 칸, 글씨 자리 (mm) */
+function geom(it) {
+  const k = it.kind, d = KIND[k].subs[it.sub];
+  if (k === 'cut') {
+    if (it.sub === 'strip') {
+      const w = d.w, h = d.h, m = 3.2, gap = 2.2, pw = w - 2 * m, ph = 31;
+      const slots = [0, 1, 2, 3].map(i => ({ x: m, y: m + i * (ph + gap), w: pw, h: ph }));
+      const ty = m + 4 * ph + 3 * gap;
+      return { w, h, slots, text: { y: ty, h: h - ty, pad: m }, tMM: 4.3, dMM: 2.5 };
+    }
+    const w = d.w, h = d.h, m = 4, gap = 3, pw = (w - 2 * m - gap) / 2, ph = 60.7;
+    const slots = [0, 1, 2, 3].map(i => ({ x: m + (i % 2) * (pw + gap), y: m + Math.floor(i / 2) * (ph + gap), w: pw, h: ph }));
+    const ty = m + 2 * ph + gap;
+    return { w, h, slots, text: { y: ty, h: h - ty, pad: m }, tMM: 6.6, dMM: 3.6 };
+  }
+  if (k === 'inst') return { w: d.w, h: d.h, slots: [{ x: d.l, y: d.t, w: d.iw, h: d.ih }], text: { y: d.t + d.ih, h: d.h - d.t - d.ih, pad: d.l } };
+  if (k === 'card') { const b = S.cardBorder ? 2.5 : 0; return { w: d.w, h: d.h, slots: [{ x: b, y: b, w: d.w - 2 * b, h: d.h - 2 * b }], round: S.round ? 3.5 : 0 }; }
+  let w = d.w, h = d.h;
+  const p = byId(it.pids[0]);
+  if (p && w !== h && landscape(p)) [w, h] = [h, w];
+  const b = S.border;
+  return { w, h, slots: [{ x: b, y: b, w: w - 2 * b, h: h - 2 * b }], fit: S.fit === 'fit' };
+}
+
+/* ══ 그리기 ══ */
+function hexRgb(h) { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); const n = m ? parseInt(m[1], 16) : 0xffffff; return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function lum(h) { const [r, g, b] = hexRgb(h); return (.299 * r + .587 * g + .114 * b) / 255; }
+const ink = bg => lum(bg) > .55 ? '#2b2426' : '#ffffff';
+const frameColor = () => S.frame[S.kind] || '#ffffff';
+function rrect(c, x, y, w, h, r) {
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function drawPattern(c, x, y, w, h, pat, base, ppm) {
+  if (!pat || pat === 'none') return;
+  const light = lum(base) > .55, col = light ? 'rgba(0,0,0,' : 'rgba(255,255,255,', s = 3.4 * ppm;
+  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+  if (pat === 'dot') {
+    c.fillStyle = col + (light ? .1 : .16) + ')';
+    const r = .55 * ppm;
+    for (let j = 0, yy = y + s / 2; yy < y + h + s; yy += s * .866, j++) for (let xx = x + (j % 2 ? s / 2 : 0); xx < x + w + s; xx += s) { c.beginPath(); c.arc(xx, yy, r, 0, Math.PI * 2); c.fill(); }
+  } else if (pat === 'check') {
+    c.fillStyle = col + (light ? .06 : .1) + ')';
+    const b = s * .5;
+    for (let xx = x; xx < x + w; xx += s) c.fillRect(xx, y, b, h);
+    for (let yy = y; yy < y + h; yy += s) c.fillRect(x, yy, w, b);
+  } else if (pat === 'stripe') {
+    c.strokeStyle = col + (light ? .08 : .13) + ')'; c.lineWidth = s * .28; c.beginPath();
+    for (let d = -h; d < w + h; d += s) { c.moveTo(x + d, y); c.lineTo(x + d + h, y + h); }
+    c.stroke();
+  }
+  c.restore();
+}
+function fontStr(fam, mm, ppm, wt) { return (wt || WEIGHT[fam]) + ' ' + (mm * ppm).toFixed(2) + 'px ' + FONTS[fam]; }
+/* 너비를 넘으면 글자를 줄인다 */
+function fitFont(c, text, maxW, fam, mm, ppm, wt) {
+  c.font = fontStr(fam, mm, ppm, wt);
+  const w = c.measureText(text).width;
+  if (w > maxW && w > 0) { mm *= maxW / w; c.font = fontStr(fam, mm, ppm, wt); }
+  return mm;
+}
+/* 사진 필터 — 256칸 표(LUT) + 채도 */
+const FILT = (() => {
+  const mk = f => { const a = new Uint8ClampedArray(256); for (let i = 0; i < 256; i++) a[i] = f(i); return a; };
+  const con = k => mk(x => (x - 128) * k + 128);
+  const soft = add => mk(x => 22 + add + 255 * Math.pow(x / 255, .8) * .91);
+  return {
+    mono: { sat: 0, r: mk(x => (x - 128) * 1.12 + 132), g: mk(x => (x - 128) * 1.12 + 132), b: mk(x => (x - 128) * 1.12 + 132) },
+    film: { sat: .86, r: mk(x => 16 + x * .94), g: mk(x => 10 + x * .92), b: mk(x => 24 + x * .8) },
+    soft: { sat: .82, r: soft(4), g: soft(0), b: soft(2) },
+    vivid: { sat: 1.3, r: con(1.1), g: con(1.1), b: con(1.1) }
+  };
+})();
+function applyFilter(c, w, h, f) {
+  const F = FILT[f];
+  if (!F) return;
+  const id = c.getImageData(0, 0, w, h), d = id.data, s = F.sat;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] === 0) continue;
+    let r = d[i], g = d[i + 1], b = d[i + 2];
+    if (s !== 1) {
+      const y = .299 * r + .587 * g + .114 * b;
+      r = y + (r - y) * s; g = y + (g - y) * s; b = y + (b - y) * s;
+      r = r < 0 ? 0 : r > 255 ? 255 : r; g = g < 0 ? 0 : g > 255 ? 255 : g; b = b < 0 ? 0 : b > 255 ? 255 : b;
+    }
+    d[i] = F.r[r | 0]; d[i + 1] = F.g[g | 0]; d[i + 2] = F.b[b | 0];
+  }
+  c.putImageData(id, 0, 0);
+}
+/* 사진을 칸(rw×rh)에 놓는 배율과 가운데 — 꽉 채우기면 빈틈이 안 생기게 가운데를 묶는다 */
+function placement(src, cr, rw, rh, fit) {
+  const r = cr.rot % 2 === 1, pw = r ? src.height : src.width, ph = r ? src.width : src.height;
+  const s = (fit ? Math.min(rw / pw, rh / ph) : Math.max(rw / pw, rh / ph)) * cr.z;
+  const hx = rw / (2 * s * pw), hy = rh / (2 * s * ph);
+  const cx = hx < .5 ? clamp(cr.cx, hx, 1 - hx) : .5, cy = hy < .5 ? clamp(cr.cy, hy, 1 - hy) : .5;
+  return { s, pw, ph, cx, cy };
+}
+let scratch = null;
+function drawPhoto(ctx, p, r, fit, hi, ppm, stamp) {
+  const src = (hi && p.hi) || p.work;
+  const w = Math.max(1, Math.round(r.w)), h = Math.max(1, Math.round(r.h));
+  if (!scratch) scratch = document.createElement('canvas');
+  scratch.width = w; scratch.height = h;
+  const c = scratch.getContext('2d', { willReadFrequently: true });
+  const pl = placement(src, p.crop, w, h, fit);
+  c.save();
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  c.translate(w / 2, h / 2);
+  if (p.crop.flip) c.scale(-1, 1);
+  c.scale(pl.s, pl.s);
+  c.translate(-(pl.cx - .5) * pl.pw, -(pl.cy - .5) * pl.ph);
+  c.rotate(p.crop.rot * Math.PI / 2);
+  c.drawImage(src, -src.width / 2, -src.height / 2);
+  c.restore();
+  if (S.filter !== 'none') applyFilter(c, w, h, S.filter);
+  if (stamp) drawStamp(c, w, h, stampText(stampDateOf(p)), ppm);
+  if (fit) { ctx.fillStyle = '#ffffff'; ctx.fillRect(r.x, r.y, r.w, r.h); }
+  ctx.drawImage(scratch, r.x, r.y, r.w, r.h);
+}
+/* ── 날짜 도장 — 필름 카메라의 7획 숫자를 직접 그린다(글꼴이 없어도 같은 모양) ── */
+function stampDateOf(p) {
+  if (S.stampSrc === 'today') return new Date();
+  if (S.stampSrc === 'custom') { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(S.stampDate || ''); if (m) return new Date(+m[1], +m[2] - 1, +m[3]); }
+  return (p && p.date) || new Date();
+}
+function stampText(d) {
+  const y = d.getFullYear(), m = d.getMonth() + 1, dd = d.getDate();
+  return S.stampFmt === 'film' ? "'" + pad2(y % 100) + ' ' + m + ' ' + dd : y + '.' + pad2(m) + '.' + pad2(dd);
+}
+const SEGS = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
+function drawSeg(c, text, xr, yb, h) {
+  const w = h * .56, t = h * .14, gap = h * .22, sk = h * .12, ins = t * .2;
+  const cw = ch => ch === ' ' ? w * .5 : (ch === "'" || ch === '.') ? t * 1.9 : w;
+  const chars = [...text];
+  const total = chars.reduce((s, ch) => s + cw(ch), 0) + gap * (chars.length - 1);
+  let x = xr - total - sk;
+  const y0 = yb - h;
+  c.save();
+  c.fillStyle = '#ff8a1c'; c.shadowColor = 'rgba(255,110,20,.9)'; c.shadowBlur = h * .45; c.globalAlpha = .94;
+  const poly = pts => { c.beginPath(); pts.forEach(([px, py], i) => { const qx = x + px + (1 - py / h) * sk, qy = y0 + py; if (i) c.lineTo(qx, qy); else c.moveTo(qx, qy); }); c.closePath(); c.fill(); };
+  const hs = (y, a, b) => poly([[a, y], [a + t / 2, y - t / 2], [b - t / 2, y - t / 2], [b, y], [b - t / 2, y + t / 2], [a + t / 2, y + t / 2]]);
+  const vs = (xx, a, b) => poly([[xx, a], [xx + t / 2, a + t / 2], [xx + t / 2, b - t / 2], [xx, b], [xx - t / 2, b - t / 2], [xx - t / 2, a + t / 2]]);
+  for (const ch of chars) {
+    const sg = SEGS[ch];
+    if (sg) {
+      const L = t / 2, Rr = w - t / 2, T = t / 2, M = h / 2, B = h - t / 2;
+      if (sg.includes('a')) hs(T, L + ins, Rr - ins);
+      if (sg.includes('g')) hs(M, L + ins, Rr - ins);
+      if (sg.includes('d')) hs(B, L + ins, Rr - ins);
+      if (sg.includes('f')) vs(L, T + ins, M - ins);
+      if (sg.includes('b')) vs(Rr, T + ins, M - ins);
+      if (sg.includes('e')) vs(L, M + ins, B - ins);
+      if (sg.includes('c')) vs(Rr, M + ins, B - ins);
+    } else if (ch === "'") poly([[t * .6, 0], [t * 1.5, 0], [t * 1.05, h * .3], [t * .45, h * .3]]);
+    else if (ch === '.') poly([[t * .35, h - t * 1.1], [t * 1.45, h - t * 1.1], [t * 1.45, h], [t * .35, h]]);
+    x += cw(ch) + gap;
+  }
+  c.restore();
+}
+function drawStamp(c, w, h, text, ppm) {
+  const minMM = Math.min(w, h) / ppm;
+  const hp = clamp(minMM * .055, 1.5, 4.2) * ppm;
+  const mg = Math.max(hp * .8, Math.min(w, h) * .05);
+  drawSeg(c, text, w - mg, h - mg, hp);
+}
+function cutDateLine(it) {
+  if (!S.cutDate) return '';
+  if (S.cutDateText.trim()) return S.cutDateText.trim();
+  const p = it.pids.map(byId).find(Boolean);
+  const d = (p && p.date) || new Date();
+  return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate());
+}
+/* 한 장을 (0,0) 에서 그린다. o.preview 면 빈 칸 안내·선택 표시, o.hi 면 고화질 원본, o.back 이면 포토카드 뒷면 */
+function drawItem(ctx, it, ppm, o) {
+  o = o || {};
+  const g = geom(it), W = g.w * ppm, H = g.h * ppm, k = it.kind, fc = frameColor();
+  ctx.save();
+  if (g.round) { rrect(ctx, 0, 0, W, H, g.round * ppm); ctx.clip(); }
+  if (o.back) {
+    ctx.fillStyle = fc; ctx.fillRect(0, 0, W, H);
+    drawPattern(ctx, 0, 0, W, H, S.pat.card, fc, ppm);
+    const lines = S.backText.replace(/\r/g, '').split('\n').slice(0, 6);
+    while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+    if (lines.length) {
+      const sz = lines.map((_, i) => i ? 3.1 : 4.6), lh = sz.map(s => s * 1.55);
+      let y = H / 2 - lh.reduce((a, b) => a + b, 0) * ppm / 2;
+      ctx.fillStyle = ink(fc); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      lines.forEach((t, i) => { fitFont(ctx, t, W - 8 * ppm, S.font, sz[i], ppm, i ? 400 : null); ctx.fillText(t, W / 2, y + lh[i] * ppm / 2); y += lh[i] * ppm; });
+    }
+    ctx.restore();
+    return;
+  }
+  let bg = '#ffffff';
+  if (k === 'cut' || k === 'inst' || (k === 'print' && S.border > 0)) bg = fc;
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  if (k === 'cut' || k === 'inst') drawPattern(ctx, 0, 0, W, H, S.pat[k], fc, ppm);
+  g.slots.forEach((sl, si) => {
+    const r = { x: sl.x * ppm, y: sl.y * ppm, w: sl.w * ppm, h: sl.h * ppm };
+    const p = byId(it.pids[si]);
+    if (p) drawPhoto(ctx, p, r, !!g.fit, o.hi, ppm, S.stamp);
+    else {
+      ctx.fillStyle = lum(bg) > .5 ? 'rgba(0,0,0,.1)' : 'rgba(255,255,255,.14)';
+      ctx.fillRect(r.x, r.y, r.w, r.h);
+      if (o.preview) {
+        ctx.fillStyle = lum(bg) > .5 ? 'rgba(0,0,0,.42)' : 'rgba(255,255,255,.6)';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const mm = Math.min(sl.w, sl.h);
+        ctx.font = '700 ' + (mm * .2 * ppm).toFixed(1) + 'px ' + FONTS.sans;
+        ctx.fillText('＋', r.x + r.w / 2, r.y + r.h / 2 - mm * .1 * ppm);
+        ctx.font = '700 ' + (Math.min(mm * .1, 3.2) * ppm).toFixed(1) + 'px ' + FONTS.sans;
+        ctx.fillText(k === 'cut' ? '사진 ' + (si + 1) : '사진을 넣으세요', r.x + r.w / 2, r.y + r.h / 2 + mm * .14 * ppm);
+      }
+    }
+    if (o.preview && k === 'cut' && o.sel === si) {
+      ctx.save(); ctx.strokeStyle = '#ff2d78'; ctx.lineWidth = Math.max(2, .5 * ppm); ctx.setLineDash([1.6 * ppm, 1 * ppm]);
+      ctx.strokeRect(r.x + ctx.lineWidth / 2, r.y + ctx.lineWidth / 2, r.w - ctx.lineWidth, r.h - ctx.lineWidth); ctx.restore();
+    }
+  });
+  const fam = S.font;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (k === 'cut') {
+    const T = g.text, title = S.title.trim(), date = cutDateLine(it), cx = W / 2, maxW = W - 2 * T.pad * ppm;
+    ctx.fillStyle = ink(bg);
+    if (title && date) {
+      fitFont(ctx, title, maxW, fam, g.tMM, ppm); ctx.fillText(title, cx, (T.y + T.h * .4) * ppm);
+      fitFont(ctx, date, maxW, fam, g.dMM, ppm, 400); ctx.fillText(date, cx, (T.y + T.h * .72) * ppm);
+    } else if (title || date) {
+      fitFont(ctx, title || date, maxW, fam, title ? g.tMM : g.dMM * 1.2, ppm, title ? null : 400);
+      ctx.fillText(title || date, cx, (T.y + T.h * .5) * ppm);
+    }
+  } else if (k === 'inst') {
+    const p = byId(it.pids[0]), t = ((p && p.cap) || S.cap).trim();
+    if (t) {
+      const T = g.text;
+      ctx.fillStyle = ink(bg);
+      fitFont(ctx, t, W - 2 * T.pad * ppm, fam, Math.min(T.h * .34, 6.2) * (fam === 'script' ? 1.15 : 1), ppm, fam === 'sans' || fam === 'serif' ? 400 : null);
+      ctx.fillText(t, W / 2, (T.y + T.h * .47) * ppm);
+    }
+  } else if (k === 'card') {
+    const p = byId(it.pids[0]), name = ((p && p.cap) || S.cap).trim(), sub = S.cardSub.trim();
+    if (name || sub) {
+      const sl = g.slots[0], x = (sl.x + 3.6) * ppm, maxW = (sl.w - 7.2) * ppm;
+      ctx.save();
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 1.3 * ppm;
+      let y = (sl.y + sl.h - 4) * ppm;
+      if (sub) { fitFont(ctx, sub, maxW, fam, 2.5, ppm, 400); ctx.fillText(sub, x, y); y -= 3.6 * ppm; }
+      if (name) { fitFont(ctx, name, maxW, fam, 4.6, ppm); ctx.fillText(name, x, y); }
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+
+/* ══ 종이에 배치 ══ */
+function spread(L, s, n, m, g) {
+  const even = (L - n * s) / (n + 1);
+  let edge, gap;
+  if (even >= m && even >= g) { edge = even; gap = even; }
+  else if (n === 1) { edge = (L - s) / 2; gap = 0; }
+  else { edge = m; gap = (L - 2 * m - n * s) / (n - 1); }
+  return Array.from({ length: n }, (_, i) => edge + i * (s + gap));
+}
+function pack(W, H, cw, ch, m, g) {
+  let best = null;
+  for (const rot of [0, 1]) {
+    const iw = rot ? ch : cw, ih = rot ? cw : ch;
+    const cols = Math.floor((W - 2 * m + g + 1e-6) / (iw + g)), rows = Math.floor((H - 2 * m + g + 1e-6) / (ih + g));
+    const n = Math.max(0, cols) * Math.max(0, rows);
+    if (n > 0 && (!best || n > best.n)) best = { rot, iw, ih, cols, rows, n };
+  }
+  if (!best) return null;
+  const xs = spread(W, best.iw, best.cols, m, g), ys = spread(H, best.ih, best.rows, m, g);
+  best.cells = [];
+  for (let r = 0; r < best.rows; r++) for (let c = 0; c < best.cols; c++) best.cells.push({ x: xs[c], y: ys[r] });
+  return best;
+}
+const outOf = () => (S.kind === 'print' && S.out === 'lab57') ? 'lab46' : S.out;
+const copiesOf = out => (S.kind === 'print' && out !== 'a4') ? 1 : S.copies[S.kind];
+function filled() { return items().filter(it => it.pids.some(Boolean)); }
+function sheetsFor(out) {
+  const k = S.kind, its = filled(), cp = copiesOf(out), list = [];
+  its.forEach(it => { for (let i = 0; i < cp; i++) list.push(it); });
+  if (!list.length) return { sheets: [], per: 0, n: 0, uniq: 0 };
+  if (k === 'print' && out !== 'a4') {
+    return { own: true, per: 1, n: list.length, uniq: its.length, sheets: list.map(it => { const g = geom(it); return { W: g.w, H: g.h, cells: [{ it, x: 0, y: 0, iw: g.w, ih: g.h, q: 0 }] }; }) };
+  }
+  const P = PAPER[out], gp = paperGap(out, k), g0 = geom(list[0]);
+  let cw = g0.w, ch = g0.h;
+  if (k === 'print') { cw = Math.min(g0.w, g0.h); ch = Math.max(g0.w, g0.h); }
+  const pk = pack(P.W, P.H, cw, ch, gp.m, gp.g);
+  if (!pk) return { sheets: [], per: 0, n: list.length, uniq: its.length, tooBig: true };
+  const sheets = [];
+  for (let i = 0; i < list.length; i += pk.n) {
+    const cells = [];
+    pk.cells.forEach((c, j) => {
+      const it = list[i + j];
+      if (!it) return;
+      const gi = geom(it), intr = (k === 'print' && gi.w > gi.h) ? 1 : 0;
+      cells.push({ it, x: c.x, y: c.y, iw: pk.iw, ih: pk.ih, q: (pk.rot + intr) % 2 });
+    });
+    sheets.push({ W: P.W, H: P.H, cells });
+  }
+  return { sheets, per: pk.n, n: list.length, uniq: its.length, rot: pk.rot };
+}
+function drawMarks(c, x, y, w, h, ppm, a, b) {
+  c.save(); c.strokeStyle = '#8a8a8a'; c.lineWidth = Math.max(1, .2 * ppm);
+  const X0 = x * ppm, Y0 = y * ppm, X1 = (x + w) * ppm, Y1 = (y + h) * ppm, A = a * ppm, B = b * ppm;
+  c.beginPath();
+  for (const [cx, sx] of [[X0, -1], [X1, 1]]) for (const [cy, sy] of [[Y0, -1], [Y1, 1]]) {
+    c.moveTo(cx + sx * A, cy); c.lineTo(cx + sx * B, cy);
+    c.moveTo(cx, cy + sy * A); c.lineTo(cx, cy + sy * B);
+  }
+  c.stroke(); c.restore();
+}
+async function renderSheet(sh, ppm, o) {
+  o = o || {};
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(sh.W * ppm); cv.height = Math.round(sh.H * ppm);
+  const c = cv.getContext('2d');
+  c.fillStyle = '#ffffff'; c.fillRect(0, 0, cv.width, cv.height);
+  for (const cell of sh.cells) {
+    if (o.hi) await ensureHi(cell.it.pids);
+    if (o.token && o.token !== sheetTok) return null;
+    const x = o.back ? sh.W - cell.x - cell.iw : cell.x;
+    const g = geom(cell.it);
+    c.save();
+    c.translate((x + cell.iw / 2) * ppm, (cell.y + cell.ih / 2) * ppm);
+    if (cell.q) c.rotate((o.back ? -1 : 1) * Math.PI / 2);
+    c.translate(-g.w * ppm / 2, -g.h * ppm / 2);
+    drawItem(c, cell.it, ppm, { hi: o.hi, back: o.back });
+    c.restore();
+    /* 흰 틀은 흰 종이 위에서 가장자리가 안 보인다 — 자를 자리를 아주 연한 선으로 */
+    if (o.marks && (S.kind === 'inst' || S.kind === 'cut') && lum(frameColor()) > .9) {
+      c.save(); c.strokeStyle = '#dcdcdc'; c.lineWidth = Math.max(1, .15 * ppm);
+      c.strokeRect(x * ppm, cell.y * ppm, cell.iw * ppm, cell.ih * ppm); c.restore();
+    }
+    if (o.marks) drawMarks(c, x, cell.y, cell.iw, cell.ih, ppm, o.marks[0], o.marks[1]);
+    if (o.step) await o.step();
+  }
+  return cv;
+}
+const marksFor = out => out === 'a4' ? [1, 4] : (S.kind === 'cut' || S.kind === 'print') ? null : [.6, 2.4];
+const needBack = () => S.kind === 'card' && S.back;
+
+/* 저장할 때만 원본에서 크게 다시 푼다. 한꺼번에 여러 장을 들고 있지 않게 최근 4장만 */
+let hiQ = [];
+async function ensureHi(pids) {
+  for (const id of pids) {
+    const p = byId(id);
+    if (!p || p.hi) continue;
+    if (!p.file) { p.hi = p.work; continue; }
+    try { p.hi = await decodeFile(p.file, HI_CAP); } catch (e) { p.hi = p.work; }
+    hiQ.push(p);
+    while (hiQ.length > 4) {
+      const i = hiQ.findIndex(q => !pids.includes(q.id));
+      if (i < 0) break;
+      hiQ[i].hi = null; hiQ.splice(i, 1);
+    }
+  }
+}
+function releaseHi() { photos.forEach(p => { p.hi = null; }); hiQ = []; }
+
+/* ══ 파일 쓰기 ══ */
+function canvasBytes(cv, type, q) {
+  return new Promise((res, rej) => cv.toBlob(b => b ? b.arrayBuffer().then(a => res(new Uint8Array(a)), rej) : rej(new Error('이미지를 만들지 못했습니다')), type, q));
+}
+/* JPEG 에 300dpi 를 적어 둔다 — 문서에 넣거나 인쇄할 때 실제 크기로 잡힌다 */
+function jpegDpi(u, dpi) {
+  if (u[0] !== 0xFF || u[1] !== 0xD8) return u;
+  if (u[2] === 0xFF && u[3] === 0xE0 && u[6] === 0x4A && u[7] === 0x46 && u[8] === 0x49 && u[9] === 0x46) {
+    u[13] = 1; u[14] = dpi >> 8; u[15] = dpi & 255; u[16] = dpi >> 8; u[17] = dpi & 255;
+    return u;
+  }
+  const app0 = new Uint8Array([0xFF, 0xE0, 0, 16, 0x4A, 0x46, 0x49, 0x46, 0, 1, 1, 1, dpi >> 8, dpi & 255, dpi >> 8, dpi & 255, 0, 0]);
+  const out = new Uint8Array(u.length + app0.length);
+  out.set(u.subarray(0, 2), 0); out.set(app0, 2); out.set(u.subarray(2), 2 + app0.length);
+  return out;
+}
+async function jpg(cv, q) { return jpegDpi(await canvasBytes(cv, 'image/jpeg', q || .95), DPI); }
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u) { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC_T[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+/* 압축 없이 담는 ZIP(사진은 이미 압축돼 있다). 파일 이름은 UTF-8 표시(0x0800) */
+function makeZip(files) {
+  const te = new TextEncoder(), parts = [], cen = [];
+  const d = new Date();
+  const dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF;
+  const dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+  let off = 0;
+  for (const f of files) {
+    const name = te.encode(f.name), data = f.data, crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, crc, true);
+    h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), name, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, dt, true); c.setUint16(14, dd, true); c.setUint32(16, crc, true);
+    c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true);
+    c.setUint32(42, off, true);
+    cen.push(new Uint8Array(c.buffer), name);
+    off += 30 + name.length + data.length;
+  }
+  const cenLen = cen.reduce((s, u) => s + u.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, cenLen, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type: 'application/zip' });
+}
+const te8 = new TextEncoder();
+function buildPdf(pages, pwPt, phPt) {
+  const parts = [], offs = [];
+  let len = 0;
+  const push = x => { const u = typeof x === 'string' ? te8.encode(x) : x; parts.push(u); len += u.length; };
+  push('%PDF-1.4\n'); push(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  const nObj = 2 + pages.length * 3;
+  const obj = (n, body) => { offs[n] = len; push(n + ' 0 obj\n'); for (const b of [].concat(body)) push(b); push('\nendobj\n'); };
+  obj(1, '<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>');
+  obj(2, '<< /Type /Pages /Kids [' + pages.map((_, k) => (3 + k * 3) + ' 0 R').join(' ') + '] /Count ' + pages.length + ' >>');
+  pages.forEach((pg, k) => {
+    const n = 3 + k * 3;
+    const cs = 'q ' + pwPt.toFixed(2) + ' 0 0 ' + phPt.toFixed(2) + ' 0 0 cm /Im0 Do Q';
+    obj(n, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pwPt.toFixed(2) + ' ' + phPt.toFixed(2) + '] /Resources << /XObject << /Im0 ' + (n + 2) + ' 0 R >> >> /Contents ' + (n + 1) + ' 0 R >>');
+    obj(n + 1, ['<< /Length ' + cs.length + ' >>\nstream\n', cs, '\nendstream']);
+    obj(n + 2, ['<< /Type /XObject /Subtype /Image /Width ' + pg.w + ' /Height ' + pg.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + pg.data.length + ' >>\nstream\n', pg.data, '\nendstream']);
+  });
+  const xref = len;
+  let x = 'xref\n0 ' + (nObj + 1) + '\n0000000000 65535 f \n';
+  for (let n = 1; n <= nObj; n++) x += String(offs[n]).padStart(10, '0') + ' 00000 n \n';
+  push(x + 'trailer\n<< /Size ' + (nObj + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+  return new Blob(parts, { type: 'application/pdf' });
+}
+
+/* ══ 인앱 브라우저 ══
+     ① 앱 안에서 열리면 사용을 막는 창을 띄워 브라우저를 옮기게 한다
+     ② 그래도 저장을 누르면 blob: 대신 data: 주소로 시도한다(10MB 까지)
+     ③ 아이폰은 사파리를 강제로 열 수 없어 주소 복사 + 메뉴 안내로 간다 */
+const UA = navigator.userAgent || '';
+const IA = {
+  naver: /NAVER\(inapp/i.test(UA),
+  kakao: /KAKAOTALK/i.test(UA),
+  line: /\bLine\//i.test(UA),
+  ios: /iPhone|iPad|iPod/i.test(UA),
+  android: /Android/i.test(UA)
+};
+IA.on = IA.naver || IA.kakao || IA.line ||
+  /Instagram|FBAN|FBAV|FB_IAB|DaumApps|everytimeApp|band\/|KAKAOSTORY/i.test(UA) ||
+  (IA.android && /;\s*wv\)/i.test(UA));
+const IA_MAX = 10 * 1048576;
+function externalUrl() {
+  const url = location.href;
+  if (IA.kakao) return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+  if (IA.line) return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'openExternalBrowser=1';
+  if (IA.android) return 'intent://' + url.replace(/^https?:\/\//i, '') +
+    '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+  return '';
+}
+function copyAddr(guide) {
+  const url = location.href;
+  const done = () => toast(guide ? '주소를 복사했습니다. 사파리를 열고 붙여 넣거나, 메뉴에서 「다른 브라우저로 열기」를 누르세요.' : '주소를 복사했습니다.', 5200);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, () => fallbackCopy(url, done)); return; }
+  } catch (e) { /* 아래로 */ }
+  fallbackCopy(url, done);
+}
+function fallbackCopy(text, done) {
+  const t = document.createElement('textarea');
+  t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+  try { document.execCommand('copy'); done(); } catch (e) { toast('주소를 길게 눌러 복사해 주세요.', 4200); }
+  t.remove();
+}
+/* 저장은 전부 이 한 곳을 거친다. 막혔으면 false */
+function download(blob, name) {
+  if (IA.on) return downloadInApp(blob, name);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return true;
+}
+function downloadInApp(blob, name) {
+  if (blob.size > IA_MAX) {
+    toast('앱 안에서는 10MB가 넘는 파일을 저장할 수 없습니다. 위쪽 「' + $('#iaGo').textContent + '」를 눌러 주세요.', 5600);
+    return false;
+  }
+  const go = href => {
+    const a = document.createElement('a');
+    a.href = href; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  const fr = new FileReader();
+  fr.onload = () => { try { go(fr.result); } catch (e) { /* 안내로 넘어간다 */ } };
+  fr.onerror = () => toast('앱 안에서는 저장이 막혀 있습니다. 위쪽 「' + $('#iaGo').textContent + '」를 눌러 주세요.', 5200);
+  fr.readAsDataURL(blob);
+  return true;
+}
+
+
+const AD = { /* ktoolzip: 이 사이트에는 광고 코드를 넣지 않습니다. */
+  started: true, off: true, pc: false, closed: true, popup: false, overlay: false, ready: false,
+  units: {},
+  init(){}, put(){}, show(){}, showSide(){}, done(){}, hideDone(){}, load(){}, sync(){},
+  onScreen(){ return false; } };
+
+function initInApp() {
+  if (!IA.on) return;
+  const app = IA.naver ? (/NAVER\(inapp;\s*blog/i.test(UA) ? '네이버 블로그 앱' : '네이버 앱') : IA.kakao ? '카카오톡' : IA.line ? '라인' : '앱';
+  const copyOnly = IA.ios && !IA.kakao && !IA.line;
+  const chromeIntent = IA.android && !IA.kakao && !IA.line;
+  document.body.classList.add('inapp');
+  $('#iaMsg').textContent = app + ' 안에서는 만든 사진을 저장할 수 없습니다.';
+  $('#doneInapp').classList.remove('hide');
+  $('#iaDesc').innerHTML = '<b>' + app + '</b> 안에서 열렸습니다. 이 화면에서는 ' +
+    '<b>JPG·PDF를 내려받을 수 없고 인쇄 창도 뜨지 않습니다.</b> 사진을 다 꾸며도 저장할 수 없으니 ' +
+    '<b>사진을 넣기 전에</b> 브라우저를 옮겨 주세요.';
+  const steps = copyOnly
+    ? ['아래 <b>주소 복사</b>를 누르세요.',
+       '오른쪽 아래 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르거나, <b>사파리</b> 주소창에 붙여 넣으세요.']
+    : chromeIntent
+      ? ['아래 <b>크롬에서 열기</b>를 누르세요.',
+         '크롬이 없으면 오른쪽 위 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.']
+      : ['아래 <b>다른 브라우저로 열기</b>를 누르세요.',
+         '열리지 않으면 ' + (IA.ios ? '화면의' : '오른쪽 위') + ' <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.'];
+  $('#iaSteps').innerHTML = steps.map(t => '<li>' + t + '</li>').join('');
+  const label = copyOnly ? '주소 복사' : chromeIntent ? '크롬에서 열기' : '다른 브라우저로 열기';
+  $('#iaGo').textContent = label; $('#iaGo2').textContent = label; $('#doneGo').textContent = label;
+  $('#iaSub').textContent = copyOnly
+    ? '사파리에 붙여 넣거나, 오른쪽 아래 메뉴에서 「다른 브라우저로 열기」를 누르세요.'
+    : '사진을 넣기 전에 옮기면 다시 고르지 않아도 됩니다.';
+  let hidden = false;
+  try { hidden = sessionStorage.getItem('photo_print_maker.iahide') === '1'; } catch (e) { /* 무시 */ }
+  if (hidden) document.body.classList.remove('inapp');
+  lockInApp(true);
+}
+function lockInApp(on) {
+  document.body.classList.toggle('ia-lock', on);
+  const w = document.querySelector('.wrap');
+  if (on) w.setAttribute('inert', ''); else w.removeAttribute('inert');
+  if (!on) $('#iaModal').blur();
+}
+function iaCopied() {
+  $('#iaDesc').innerHTML = '주소를 <b>복사했습니다.</b> 이제 <b>사파리</b>를 열고 주소창에 붙여 넣으세요.';
+  $('#iaSteps').innerHTML = '<li>홈 화면에서 <b>사파리</b>를 엽니다.</li>' +
+    '<li>주소창을 길게 눌러 <b>붙여넣기</b> 하세요.</li>' +
+    '<li>또는 이 화면의 <b>메뉴</b> → 「다른 브라우저로 열기」.</li>';
+}
+
+/* ══ 화면 ══ */
+function kindIcons() {
+  $$('#segKind canvas').forEach(cv => {
+    const c = cv.getContext('2d'), k = cv.dataset.ic, W = cv.width;
+    c.clearRect(0, 0, W, W);
+    const pink = '#f06595', sky = '#74c0fc', sun = '#ffd43b', green = '#8ce99a';
+    const pic = (x, y, w, h, i) => {
+      c.fillStyle = [sky, '#ffa8c5', green, '#b197fc'][i % 4]; c.fillRect(x, y, w, h);
+      c.fillStyle = sun; c.beginPath(); c.arc(x + w * .72, y + h * .32, Math.min(w, h) * .14, 0, 7); c.fill();
+      c.fillStyle = 'rgba(40,90,60,.55)'; c.beginPath(); c.moveTo(x, y + h); c.lineTo(x + w * .35, y + h * .5); c.lineTo(x + w * .7, y + h); c.fill();
+    };
+    c.save(); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 5; c.shadowOffsetY = 2;
+    if (k === 'cut') { c.fillStyle = '#fff'; c.fillRect(30, 4, 32, 84); c.restore(); for (let i = 0; i < 4; i++) pic(33, 7 + i * 17.5, 26, 15, i); c.fillStyle = pink; c.fillRect(38, 80, 16, 3); }
+    else if (k === 'inst') { c.fillStyle = '#fff'; c.fillRect(20, 8, 52, 70); c.restore(); pic(25, 13, 42, 44, 0); c.fillStyle = '#999'; c.fillRect(34, 65, 24, 3); }
+    else if (k === 'card') { c.fillStyle = '#fff'; rrect(c, 24, 6, 44, 76, 6); c.fill(); c.restore(); c.save(); rrect(c, 24, 6, 44, 76, 6); c.clip(); pic(24, 6, 44, 76, 3); c.restore(); c.fillStyle = '#fff'; c.fillRect(29, 70, 20, 3); }
+    else { c.fillStyle = '#fff'; c.fillRect(12, 18, 68, 50); c.restore(); pic(15, 21, 62, 44, 2); }
+  });
+}
+function paintKind() {
+  const k = S.kind;
+  $$('#segKind button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  const subs = KIND[k].subs, keys = Object.keys(subs);
+  $('#segSub').innerHTML = keys.length > 1 ? keys.map(s => '<button type="button" data-v="' + s + '" class="' + (s === S.sub[k] ? 'on' : '') + '">' + subs[s].label + '<span class="s">' + subs[s].s + '</span></button>').join('') : '';
+  show('#segSub', keys.length > 1);
+  const d = subs[S.sub[k]];
+  let t = '', cls = 'info';
+  if (k === 'cut') {
+    const n = photos.length, its = items(), empty = n ? its.reduce((s, it) => s + it.pids.filter(x => !x).length, 0) : 0;
+    t = S.sub.cut === 'strip'
+      ? '2×6인치(50.8×152.4mm) 세로 띠에 사진 4장 — 4×6 인화지 한 장에 띠 두 개가 나란히 들어갑니다.'
+      : '4×6인치(101.6×152.4mm) 한 장에 사진 4장을 2×2로 — 인화지 한 장이 그대로 한 장입니다.';
+    if (n) t += ' 지금 사진 ' + n + '장 → 띠 ' + its.length + '개.';
+    if (empty) { t += ' 마지막 띠에 빈 칸이 ' + empty + '개 있습니다 — 사진을 더 넣거나 미리보기에서 칸을 눌러 채우세요.'; cls = 'warn'; }
+  } else if (k === 'inst') t = d.label + ' ' + d.s + 'mm · 사진 부분 ' + d.iw + '×' + d.ih + 'mm — 아래 여백에 글씨가 들어갑니다. 사진 한 장이 한 장이 됩니다.';
+  else if (k === 'card') t = '55×85mm 포토카드 — 사진 한 장이 카드 한 장. A4 한 장에 9장, 4×6 인화지 한 장에 2장이 들어갑니다.';
+  else {
+    t = d.label + '인치(' + d.s + 'mm) — 가로로 찍은 사진은 자동으로 가로 인화가 됩니다.';
+    if (S.sub.print !== 'p44') t += ' 휴대폰 사진(3:4)은 비율이 달라 ' + (S.fit === 'fill' ? '위아래가 조금 잘립니다 — 미리보기에서 끌어 남길 곳을 고르세요.' : '양옆에 흰 여백이 생깁니다.');
+  }
+  const ki = $('#kindInfo'); ki.className = 'rinfo ' + cls; ki.textContent = t;
+}
+function segOn(sel, v) { $$(sel + ' button').forEach(b => b.classList.toggle('on', b.dataset.v === String(v))); }
+function paintSwatches() {
+  const cv = frameColor();
+  $('#swFrame').innerHTML = SWATCH.map(c => '<button type="button" data-c="' + c + '" style="background:' + c + '" class="' + (c === cv ? 'on' : '') + '" aria-label="색 ' + c + '"></button>').join('') +
+    '<label class="' + (SWATCH.includes(cv) ? '' : 'on') + '"><input type="color" id="colorIn" value="' + cv + '" aria-label="색 직접 고르기">직접</label>';
+}
+function paintStyle() {
+  const k = S.kind;
+  show('#rowPrintFit', k === 'print');
+  show('#rowCard', k === 'card');
+  show('#rowFrame', k === 'cut' || k === 'inst' || (k === 'card' && S.back) || (k === 'print' && S.border > 0));
+  show('#patLab', k !== 'print'); show('#segPat', k !== 'print');
+  $('#frameLab').textContent = k === 'card' ? '뒷면 색' : k === 'print' ? '테두리 색' : '틀 색';
+  $('#frameHint').textContent = k === 'card' ? '뒷면 바탕' : k === 'print' ? '' : '진한 색이면 글씨가 흰색으로';
+  show('#rowCutText', k === 'cut'); show('#cutDateBox', S.cutDate);
+  show('#rowCap', k === 'inst' || k === 'card'); show('#rowCardSub', k === 'card');
+  $('#capLab').textContent = k === 'card' ? '이름 글씨' : '사진 아래 글씨';
+  $('#tCap').placeholder = k === 'card' ? '예) HONG GILDONG · 홍길동' : '예) 제주에서 · 2026 여름';
+  show('#rowBack', k === 'card' && S.back);
+  show('#rowFont', k !== 'print');
+  show('#stampBox', S.stamp); show('#stampDate', S.stampSrc === 'custom');
+  segOn('#segFit', S.fit); segOn('#segBorder', S.border); segOn('#segPat', S.pat[k]); segOn('#segFont', S.font);
+  segOn('#segFilter', S.filter); segOn('#segStampFmt', S.stampFmt); segOn('#segStampSrc', S.stampSrc);
+  $('#optRound').checked = S.round; $('#optCardBorder').checked = S.cardBorder; $('#optBack').checked = S.back;
+  $('#optCutDate').checked = S.cutDate; $('#optStamp').checked = S.stamp;
+  paintSwatches();
+}
+function renderThumbs() {
+  $('#photoCount').textContent = photos.length + '장' + (photos.some(p => p.sample) ? ' (예시)' : '');
+  show('#clearBtn', photos.length > 0);
+  $('#drop').classList.toggle('compact', photos.length > 0);
+  $('#dropTxt').textContent = photos.length ? '사진 더 넣기' : '사진 고르기 (여러 장 한 번에)';
+  const box = $('#thumbs');
+  box.innerHTML = '';
+  photos.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'th' + (p.id === selThumb ? ' on' : ''); b.dataset.id = p.id;
+    b.setAttribute('aria-label', (i + 1) + '번 사진 ' + p.name);
+    const c = document.createElement('canvas'); c.width = c.height = 128; c.getContext('2d').drawImage(p.thumb, 0, 0);
+    const n = document.createElement('b'); n.textContent = i + 1;
+    b.append(c, n); box.appendChild(b);
+  });
+  const sp = byId(selThumb);
+  show('#thAct', !!sp);
+  if (sp) {
+    const i = photos.indexOf(sp);
+    $('#thName').textContent = (i + 1) + '번 · ' + sp.name;
+    $('#thPrev').disabled = i === 0; $('#thNext').disabled = i === photos.length - 1;
+  }
+}
+/* ── 미리보기 ── */
+let pvScale = 1, pvRaf = 0;
+const curItems = () => items();
+function curItem() { const its = curItems(); cur = clamp(cur, 0, its.length - 1); return its[cur]; }
+function activePhoto() {
+  if (side === 'back') return null;
+  const it = curItem();
+  return byId(it.kind === 'cut' ? it.pids[selSlot] : it.pids[0]);
+}
+function schedulePv() { if (pvRaf) return; pvRaf = requestAnimationFrame(() => { pvRaf = 0; drawPreview(); }); }
+function drawPreview() {
+  const its = curItems();
+  cur = clamp(cur, 0, its.length - 1);
+  const it = its[cur], g = geom(it);
+  if (!(it.kind === 'card' && S.back)) side = 'front';
+  const box = $('#pvbox');
+  const maxW = Math.max(160, box.clientWidth - 24);
+  /* PC 는 옆 칸 안에 저장 단추까지 들어오게 낮게, 휴대폰은 크게 */
+  const maxH = window.matchMedia('(min-width:980px)').matches ? clamp(window.innerHeight * .4, 240, 370) : Math.max(260, Math.min(window.innerHeight * .62, 540));
+  pvScale = Math.min(maxW / g.w, maxH / g.h, 8);
+  const cssW = g.w * pvScale, cssH = g.h * pvScale, dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  const cv = $('#pv');
+  cv.style.width = cssW.toFixed(1) + 'px'; cv.style.height = cssH.toFixed(1) + 'px';
+  const W = Math.round(cssW * dpr), H = Math.round(cssH * dpr);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const c = cv.getContext('2d');
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
+  drawItem(c, it, pvScale * dpr, { preview: true, sel: selSlot, back: side === 'back' });
+  const unit = KIND[it.kind].unit;
+  $('#pvPos').textContent = (cur + 1) + ' / ' + its.length + (it.kind === 'cut' ? ' 띠' : unit === '장' ? '장' : '');
+  $('#pvPrev').disabled = cur === 0; $('#pvNext').disabled = cur >= its.length - 1;
+  $('#pvState').textContent = fmm(g.w) + '×' + fmm(g.h) + 'mm';
+  show('#segSide', it.kind === 'card' && S.back); segOn('#segSide', side);
+  const p = activePhoto();
+  const hasAny = photos.length > 0;
+  $('#zoom').value = p ? p.crop.z : 1;
+  ['#zoom', '#rotBtn', '#flipBtn', '#ctrBtn'].forEach(s => { $(s).disabled = !p; });
+  show('#tools', side !== 'back');
+  $('#pvHint').innerHTML = side === 'back' ? '뒷면은 꾸미기의 <b>뒷면 색·무늬·글씨</b>로 바뀝니다'
+    : !hasAny ? '왼쪽(휴대폰은 위)에서 <b>사진을 넣으면</b> 여기에 바로 보입니다'
+      : it.kind === 'cut' ? '칸을 <b>눌러 고르고</b>, 끌어서 위치를·두 손가락이나 휠로 크기를 맞추세요'
+        : '사진을 <b>끌어서</b> 위치를, <b>두 손가락·마우스 휠</b>로 크기를 맞추세요';
+  /* 네컷: 고른 칸에 넣을 사진 */
+  show('#pickBox', it.kind === 'cut' && hasAny && side !== 'back');
+  if (it.kind === 'cut' && hasAny) paintPick(it);
+  /* 즉석사진·포토카드: 이 사진만 다른 글씨 */
+  const capOn = (it.kind === 'inst' || it.kind === 'card') && !!p && side !== 'back';
+  show('#itemCapBox', capOn);
+  if (capOn) {
+    $('#itemCapLab').textContent = it.kind === 'card' ? '이 카드만 다른 이름' : '이 사진만 다른 글씨';
+    const ic = $('#itemCap');
+    if (document.activeElement !== ic) ic.value = p.cap;
+    ic.placeholder = S.cap || (it.kind === 'card' ? '예) HONG GILDONG' : '예) 첫 여행');
+  }
+  drawMbarThumb();
+}
+let pickSig = '';
+function paintPick(it) {
+  const cur0 = it.pids[selSlot];
+  const sig = photos.map(p => p.id).join(',') + '|' + cur0 + '|' + selSlot;
+  $('#pickLab').textContent = (selSlot + 1) + '번 칸';
+  if (sig === pickSig) return;
+  pickSig = sig;
+  const box = $('#pick');
+  box.innerHTML = '';
+  photos.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.id = p.id; b.className = p.id === cur0 ? 'on' : '';
+    b.setAttribute('aria-label', (i + 1) + '번 사진을 이 칸에');
+    const c = document.createElement('canvas'); c.width = c.height = 96; c.getContext('2d').drawImage(p.thumb, 0, 0, 96, 96);
+    b.appendChild(c); box.appendChild(b);
+  });
+  const e = document.createElement('button');
+  e.type = 'button'; e.dataset.id = ''; e.textContent = '비우기'; box.appendChild(e);
+}
+function drawMbarThumb() {
+  const src = $('#pv'), m = $('#mbarCv');
+  if (!src.width) return;
+  const h = 92, w = Math.max(1, Math.round(src.width / src.height * h));
+  if (m.width !== w || m.height !== h) { m.width = w; m.height = h; }
+  const c = m.getContext('2d'); c.clearRect(0, 0, w, h); c.drawImage(src, 0, 0, w, h);
+  m.style.width = (w / 2) + 'px';
+}
+/* ── 저장 칸 ── */
+let sheetT = 0, sheetTok = 0;
+function paintOut() {
+  const k = S.kind, out = outOf(), lab = out !== 'a4';
+  const opts = k === 'print'
+    ? [['lab46', '인화용 JPG', '사진마다 한 장'], ['a4', 'A4 집에서 인쇄', 'PDF · 프린터']]
+    : [['lab46', '4×6 인화용', 'JPG'], ['lab57', '5×7 인화용', 'JPG'], ['a4', 'A4 집에서 인쇄', 'PDF · 프린터']];
+  $('#segOut').innerHTML = opts.map(o => '<button type="button" data-v="' + o[0] + '" class="' + (o[0] === out ? 'on' : '') + '">' + o[1] + '<span class="s">' + o[2] + '</span></button>').join('');
+  show('#copiesRow', !(k === 'print' && lab));
+  segOn('#segCopies', S.copies[k]);
+  $('#copiesHint').textContent = k === 'cut' ? '2개면 가운데를 잘라 둘이 한 줄씩' : '같은 사진을 여러 장 뽑을 때';
+  const info = sheetsFor(out), unit = k === 'cut' ? '띠' : '장';
+  const back = needBack();
+  let t = '';
+  if (!info.n) t = '';
+  else if (info.tooBig) t = '이 크기는 ' + PAPER[out].name + '에 들어가지 않습니다.';
+  else if (info.own) t = KIND.print.subs[S.sub.print].label + ' 사진 ' + info.n + '장 — 사진마다 JPG 한 장(300dpi)으로 저장합니다.';
+  else {
+    t = PAPER[out].name + ' ' + info.sheets.length + '장에 ' + (k === 'cut' ? '네컷 띠 ' + info.n + '개' : KIND[k].name + ' ' + info.n + unit) + (info.n !== info.uniq ? '(같은 것 ' + copiesOf(out) + '개씩)' : '') + ' · 한 장에 ' + info.per + '개';
+    if (back) t += lab ? ' · 뒷면 JPG도 따로 ' + info.sheets.length + '장' : ' · 뒷면 쪽이 앞면 쪽 뒤에 하나씩';
+  }
+  const oi = $('#outInfo'); oi.textContent = t; oi.className = 'rinfo ' + (info.tooBig ? 'warn' : 'ok');
+  const nFile = info.sheets.length * (back ? 2 : 1);
+  const sm = $('#saveMain');
+  if (!busy) {
+    sm.innerHTML = lab
+      ? '인화용 JPG 저장<i>' + (info.own ? '사진 ' + nFile + '장' : PAPER[out].name.replace(' 인화지', '') + ' ' + nFile + '장') + ' · 300dpi' + (nFile > 1 ? ' · ZIP' : '') + '</i>'
+      : 'PDF로 저장<i>A4 ' + nFile + '쪽' + (back ? ' (양면)' : '') + '</i>';
+  }
+  show('#doPrint', !lab);
+  const none = !info.n || info.tooBig;
+  sm.disabled = none || busy; $('#doPrint').disabled = none || busy; $('#saveEach').disabled = none || busy;
+  $('#outNote').innerHTML = lab
+    ? (info.own ? '사진관·인화 앱에서 <b>' + KIND.print.subs[S.sub.print].label + '</b>로 주문하세요. 여백 없는 인화는 가장자리가 1~2mm 잘릴 수 있습니다.'
+      : '사진관·인화 앱에서 <b>' + (out === 'lab57' ? '5×7(13×18)' : '4×6(10×15)') + '</b>으로 주문하세요.' + (k === 'cut' ? ' 받은 뒤 가운데 선을 따라 자르면 띠 두 개가 됩니다.' : ' 흐린 모서리 표시를 따라 자르세요.'))
+    : '인쇄 창에서 <b>배율 100%(실제 크기)</b>·<b>포토용지</b>를 고르고, 자를 선 안쪽을 따라 자르세요.' + (back ? ' 양면 인쇄는 <b>긴 쪽 넘기기</b>로.' : '');
+  scheduleSheets();
+}
+function scheduleSheets() { clearTimeout(sheetT); sheetT = setTimeout(drawSheets, 220); }
+async function drawSheets() {
+  const tok = ++sheetTok, out = outOf(), info = sheetsFor(out), box = $('#sheets');
+  if (!info.sheets.length) { box.innerHTML = ''; return; }
+  const dpr = Math.min(2, window.devicePixelRatio || 1), max = 4, figs = [];
+  for (let i = 0; i < Math.min(max, info.sheets.length); i++) {
+    const sh = info.sheets[i], hPx = info.own ? 96 : 132, ppm = hPx * dpr / sh.H;
+    const cv = await renderSheet(sh, ppm, { token: tok, marks: marksFor(out) });
+    if (!cv || tok !== sheetTok) return;
+    cv.style.height = hPx + 'px'; cv.style.width = (sh.W / sh.H * hPx).toFixed(1) + 'px';
+    const f = document.createElement('figure'), cap = document.createElement('figcaption');
+    cap.textContent = (i + 1) + '장';
+    f.append(cv, cap); figs.push(f);
+    await sleep0();
+  }
+  if (tok !== sheetTok) return;
+  box.innerHTML = '';
+  figs.forEach(f => box.appendChild(f));
+  if (info.sheets.length > max) { const f = document.createElement('figure'); f.innerHTML = '<figcaption style="padding-top:50px">+ ' + (info.sheets.length - max) + '장 더</figcaption>'; box.appendChild(f); }
+}
+function sizeTable() {
+  const rows = [];
+  const cnt = (w, h, out, kind) => { const gp = paperGap(out, kind), P = PAPER[out], pk = pack(P.W, P.H, Math.min(w, h), Math.max(w, h), gp.m, gp.g); return pk ? pk.n : 0; };
+  const px = mm => Math.round(mm * PPM);
+  const add = (name, w, h, pic, kind) => rows.push('<tr><td><b>' + name + '</b></td><td class="n">' + fmm(w) + '×' + fmm(h) + 'mm</td><td class="n">' + pic + '</td><td class="n">' + px(w) + '×' + px(h) + '</td><td class="n">' +
+    (kind === 'print' ? '—' : cnt(w, h, 'lab46', kind) + '개') + '</td><td class="n">' + cnt(w, h, 'a4', kind) + '개</td></tr>');
+  add('네컷 1×4 세로 띠', 50.8, 152.4, '44.4×31mm × 4', 'cut');
+  add('네컷 2×2 격자', 101.6, 152.4, '45.3×60.7mm × 4', 'cut');
+  for (const s of ['card', 'sq', 'wide', 'big']) { const d = KIND.inst.subs[s]; add('즉석사진 ' + d.label, d.w, d.h, d.iw + '×' + d.ih + 'mm', 'inst'); }
+  add('포토카드', 55, 85, '전체(테두리 선택)', 'card');
+  for (const s of ['p35', 'p46', 'p57', 'p44']) { const d = KIND.print.subs[s]; add('인화 ' + d.label, d.w, d.h, '전체', 'print'); }
+  $('#sizeBody').innerHTML = rows.join('');
+}
+function refreshAll() {
+  paintKind(); paintStyle(); renderThumbs(); drawPreview(); paintOut(); updateMbar(); saveOpt();
+}
+/* 설정만 바뀌었을 때 */
+function refreshLook() { paintKind(); paintStyle(); drawPreview(); paintOut(); saveOpt(); }
+
+/* 휴대폰: 사진·꾸미기를 만지는 동안 미리보기가 화면 밖이면 아래 바를 띄운다 */
+function updateMbar() {
+  const pr = $('#pvCard').getBoundingClientRect();
+  const inSet = AD.onScreen($('#photoCard')) || AD.onScreen($('#kindCard')) || AD.onScreen($('#styleCard'));
+  const on = photos.length > 0 && inSet && (pr.bottom < 60 || pr.top > window.innerHeight);
+  $('#mbar').classList.toggle('on', on);
+  $('#mbarGo').textContent = pr.bottom < 60 ? '미리보기 ↑' : '미리보기 ↓';
+  $('#mbarTxt').textContent = KIND[S.kind].name + ' · ' + (curItems().length) + (S.kind === 'cut' ? '띠' : '장');
+  AD.sync(on);
+}
+
+/* ══ 저장 ══ */
+function setBusy(on, btn, txt) {
+  busy = on;
+  if (on && btn) btn.innerHTML = txt;
+  if (!on) paintOut();
+  else { $('#saveMain').disabled = true; $('#doPrint').disabled = true; $('#saveEach').disabled = true; }
+}
+const prog = (btn, head) => (i, n) => { btn.innerHTML = head + '<i>' + i + ' / ' + n + '</i>'; return sleep0(); };
+async function a4Pages(p) {
+  const info = sheetsFor('a4'), pages = [], back = needBack(), n = info.sheets.length * (back ? 2 : 1);
+  let i = 0;
+  for (const sh of info.sheets) {
+    for (const b of back ? [false, true] : [false]) {
+      const cv = await renderSheet(sh, PPM, { hi: true, back: b, marks: marksFor('a4') });
+      pages.push({ data: await jpg(cv, .92), w: cv.width, h: cv.height });
+      cv.width = cv.height = 1;
+      await p(++i, n);
+    }
+  }
+  releaseHi();
+  return pages;
+}
+async function saveMain() {
+  if (busy) return;
+  const out = outOf();
+  if (out === 'a4') return savePdf();
+  const btn = $('#saveMain'), k = S.kind, info = sheetsFor(out);
+  if (!info.sheets.length) return;
+  const back = needBack(), n = info.sheets.length * (back ? 2 : 1), p = prog(btn, '인화용 JPG 만드는 중');
+  setBusy(true, btn, '인화용 JPG 만드는 중<i>0 / ' + n + '</i>');
+  try {
+    const files = [], tag = info.own ? '' : '_' + PAPER[out].short;
+    let i = 0;
+    for (const [j, sh] of info.sheets.entries()) {
+      for (const b of back ? [false, true] : [false]) {
+        const cv = await renderSheet(sh, PPM, { hi: true, back: b, marks: marksFor(out) });
+        const size = info.own ? '_' + KIND.print.subs[S.sub.print].label.replace('×', 'x') : '';
+        files.push({ name: BASE[k] + tag + size + '_' + pad2(j + 1) + (b ? '_뒷면' : '') + '.jpg', data: await jpg(cv) });
+        cv.width = cv.height = 1;
+        await p(++i, n);
+      }
+    }
+    releaseHi();
+    const one = files.length === 1;
+    const blob = one ? new Blob([files[0].data], { type: 'image/jpeg' }) : makeZip(files);
+    const name = one ? files[0].name : BASE[k] + tag + '_인화용_' + files.length + '장.zip';
+    if (!download(blob, name)) return;
+    toast('저장했습니다 · ' + name + ' · ' + fmtSize(blob.size), 3400);
+    const paper = info.own ? KIND.print.subs[S.sub.print].label : out === 'lab57' ? '5×7(13×18)' : '4×6(10×15)';
+    AD.done('「' + escH(name) + '」로 저장했습니다 — ' + (one ? 'JPG 1장' : 'JPG ' + files.length + '장을 ZIP 하나로') + ' · ' + fmtSize(blob.size) + '.', '인화용 JPG를 저장했습니다', [
+      '사진관·인화 앱에서 <b>' + paper + '</b> 크기로 주문하세요. 300dpi로 맞춰 두어 크기가 그대로 나옵니다.',
+      '<b>자동 보정</b>은 끄는 편이 틀 색·필터가 화면과 비슷하게 나옵니다.',
+      one ? '가장자리 1~2mm는 인화할 때 잘릴 수 있습니다.' : 'ZIP은 풀어서 JPG를 올리세요 — 휴대폰은 「파일」 앱에서 누르면 풀립니다.'
+    ]);
+  } catch (e) {
+    console.error(e);
+    toast('만들지 못했습니다 · ' + ((e && e.message) || e), 5200);
+  } finally { releaseHi(); setBusy(false); }
+}
+async function savePdf() {
+  const btn = $('#saveMain');
+  setBusy(true, btn, 'PDF 만드는 중<i>…</i>');
+  try {
+    const pages = await a4Pages(prog(btn, 'PDF 만드는 중'));
+    if (!pages.length) return;
+    const blob = buildPdf(pages, 210 * 72 / 25.4, 297 * 72 / 25.4);
+    const name = BASE[S.kind] + '_A4_' + pages.length + '쪽.pdf';
+    if (!download(blob, name)) return;
+    toast('저장했습니다 · ' + name + ' · ' + fmtSize(blob.size), 3400);
+    AD.done('「' + escH(name) + '」로 저장했습니다(A4 ' + pages.length + '쪽 · ' + fmtSize(blob.size) + ').', 'PDF로 저장했습니다', [
+      'PDF를 열어 인쇄할 때 <b>실제 크기(100%)</b>를 고르세요. 「페이지에 맞춤」이면 조금 작아집니다.',
+      '용지 종류를 <b>포토용지</b>로, 품질은 <b>높음</b>으로 두면 사진이 선명합니다.',
+      needBack() ? '뒷면은 <b>긴 쪽 넘기기</b> 양면 인쇄로 — 먼저 일반 종이 한 장으로 앞뒤가 맞는지 보세요.' : '자를 선 안쪽을 따라 자르세요. 포토카드는 모서리 펀치(3.5mm)로 둥글게.'
+    ]);
+  } catch (e) {
+    console.error(e);
+    toast('만들지 못했습니다 · ' + ((e && e.message) || e), 5200);
+  } finally { releaseHi(); setBusy(false); }
+}
+async function doPrint() {
+  if (busy) return;
+  const btn = $('#doPrint');
+  setBusy(true, btn, '인쇄 준비 중<i>…</i>');
+  const urls = [];
+  try {
+    const pages = await a4Pages(prog(btn, '인쇄 준비 중'));
+    const area = $('#printArea');
+    area.innerHTML = '';
+    for (const pg of pages) {
+      const u = URL.createObjectURL(new Blob([pg.data], { type: 'image/jpeg' }));
+      urls.push(u);
+      const im = new Image(); im.src = u; im.alt = '';
+      area.appendChild(im);
+      try { await im.decode(); } catch (e) { /* 그래도 인쇄 */ }
+    }
+    $('#pageStyle').textContent = '@page{size:A4 portrait;margin:0}';
+    setTimeout(() => {
+      try { window.print(); } catch (e) { toast('인쇄 창을 열지 못했습니다'); }
+      AD.done('인쇄 창을 열었습니다 — A4 ' + pages.length + '쪽.', '인쇄 창을 열었습니다', [
+        '인쇄 창에서 <b>배율 100%(실제 크기)</b>·<b>여백 없음</b>을 고르세요.',
+        '용지 종류는 <b>포토용지</b> — 일반 용지로 두면 잉크가 번질 수 있습니다.',
+        needBack() ? '양면은 <b>긴 쪽 넘기기</b>로.' : '자를 선 안쪽을 따라 자르세요.'
+      ]);
+      setTimeout(() => { area.innerHTML = ''; urls.forEach(u => URL.revokeObjectURL(u)); }, 60000);
+    }, 80);
+  } catch (e) {
+    console.error(e);
+    toast('인쇄 준비를 못 했습니다 · ' + ((e && e.message) || e), 5200);
+    urls.forEach(u => URL.revokeObjectURL(u));
+  } finally { releaseHi(); setBusy(false); }
+}
+async function saveEach() {
+  if (busy) return;
+  const btn = $('#saveEach'), k = S.kind, its = filled(), back = needBack();
+  if (!its.length) return;
+  const n = its.length * (back ? 2 : 1), p = prog(btn, '이미지 만드는 중');
+  setBusy(true, btn, '이미지 만드는 중<i>0 / ' + n + '</i>');
+  try {
+    const files = [], png = k === 'card' && S.round;
+    let i = 0;
+    for (const [j, it] of its.entries()) {
+      await ensureHi(it.pids);
+      const g = geom(it);
+      for (const b of back ? [false, true] : [false]) {
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(g.w * PPM); cv.height = Math.round(g.h * PPM);
+        const c = cv.getContext('2d');
+        if (!png) { c.fillStyle = '#ffffff'; c.fillRect(0, 0, cv.width, cv.height); }
+        drawItem(c, it, PPM, { hi: true, back: b });
+        const data = png ? await canvasBytes(cv, 'image/png') : await jpg(cv);
+        files.push({ name: BASE[k] + '_' + pad2(j + 1) + (b ? '_뒷면' : '') + (png ? '.png' : '.jpg'), data });
+        cv.width = cv.height = 1;
+        await p(++i, n);
+      }
+    }
+    releaseHi();
+    const one = files.length === 1;
+    const blob = one ? new Blob([files[0].data], { type: png ? 'image/png' : 'image/jpeg' }) : makeZip(files);
+    const name = one ? files[0].name : BASE[k] + '_한장씩_' + files.length + '개.zip';
+    if (!download(blob, name)) return;
+    toast('저장했습니다 · ' + name + ' · ' + fmtSize(blob.size), 3400);
+    AD.done('「' + escH(name) + '」로 저장했습니다 — ' + KIND[k].name + ' ' + files.length + '개 · ' + fmtSize(blob.size) + '.', '한 장씩 저장했습니다', [
+      '카톡·SNS에는 그대로 올리면 됩니다. 실제 크기(300dpi)로 만들어 문서에 넣어도 크기가 맞습니다.',
+      png ? '포토카드는 <b>모서리가 투명한 PNG</b>입니다 — 배경색 위에 올려도 모서리가 둥글게 보입니다.' : '인화할 때는 「인화용 JPG」가 종이 크기에 맞춰져 있어 더 편합니다.',
+      one ? '다른 사진도 만들려면 사진을 더 넣으세요.' : 'ZIP은 풀어서 쓰세요 — 휴대폰은 「파일」 앱에서 누르면 풀립니다.'
+    ]);
+  } catch (e) {
+    console.error(e);
+    toast('만들지 못했습니다 · ' + ((e && e.message) || e), 5200);
+  } finally { releaseHi(); setBusy(false); }
+}
+
+/* ══ 미리보기에서 사진 맞추기 — 끌기·두 손가락·휠 ══ */
+function slotAt(ev) {
+  const cv = $('#pv'), r = cv.getBoundingClientRect();
+  const mx = (ev.clientX - r.left) / pvScale, my = (ev.clientY - r.top) / pvScale;
+  const g = geom(curItem());
+  return g.slots.findIndex(s => mx >= s.x && mx <= s.x + s.w && my >= s.y && my <= s.y + s.h);
+}
+function clampCrop(p, it, si) {
+  const g = geom(it), sl = g.slots[si], src = p.work;
+  const pl = placement(src, p.crop, sl.w * 10, sl.h * 10, !!g.fit);
+  p.crop.cx = pl.cx; p.crop.cy = pl.cy;
+}
+function initPointer() {
+  const cv = $('#pv'), ptrs = new Map();
+  let drag = null;
+  const dist = () => { const a = [...ptrs.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; };
+  const base = () => { if (!drag) return; const a = [...ptrs.values()][0]; drag.x = a.x; drag.y = a.y; drag.cx = drag.p.crop.cx; drag.cy = drag.p.crop.cy; };
+  cv.addEventListener('pointerdown', e => {
+    if (side === 'back') return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { cv.setPointerCapture(e.pointerId); } catch (er) { /* 무시 */ }
+    if (ptrs.size === 1) {
+      const it = curItem(), si = slotAt(e);
+      if (si < 0) { drag = null; return; }
+      if (it.kind === 'cut' && si !== selSlot) { selSlot = si; schedulePv(); }
+      const p = byId(it.pids[si]);
+      if (!p) { drag = null; if (!photos.length) $('#file').click(); else if (it.kind === 'cut') toast('아래에서 ' + (si + 1) + '번 칸에 넣을 사진을 누르세요'); return; }
+      drag = { p, it, si, x: e.clientX, y: e.clientY, cx: p.crop.cx, cy: p.crop.cy };
+      cv.classList.add('drag');
+    } else if (ptrs.size === 2 && drag) {
+      drag.pinch = { d0: dist(), z0: drag.p.crop.z };
+    }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (!drag) return;
+    const p = drag.p;
+    if (ptrs.size >= 2 && drag.pinch) {
+      p.crop.z = clamp(drag.pinch.z0 * dist() / drag.pinch.d0, 1, 4);
+      clampCrop(p, drag.it, drag.si);
+    } else if (ptrs.size === 1) {
+      const g = geom(drag.it), sl = g.slots[drag.si];
+      const pl = placement(p.work, p.crop, sl.w * pvScale, sl.h * pvScale, !!g.fit);
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      p.crop.cx = drag.cx + (p.crop.flip ? 1 : -1) * dx / (pl.s * pl.pw);
+      p.crop.cy = drag.cy - dy / (pl.s * pl.ph);
+      clampCrop(p, drag.it, drag.si);
+    }
+    schedulePv();
+  });
+  const up = e => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.delete(e.pointerId);
+    if (drag && ptrs.size === 1) { drag.pinch = null; base(); }
+    if (!ptrs.size && drag) { drag = null; cv.classList.remove('drag'); paintOut(); }
+  };
+  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', e => {
+    if (side === 'back') return;
+    const it = curItem(), si = slotAt(e);
+    if (si < 0) return;
+    const p = byId(it.pids[si]);
+    if (!p) return;
+    e.preventDefault();
+    if (it.kind === 'cut') selSlot = si;
+    p.crop.z = clamp(p.crop.z * Math.exp(-e.deltaY * .0015), 1, 4);
+    clampCrop(p, it, si);
+    schedulePv(); clearTimeout(cv.wt); cv.wt = setTimeout(paintOut, 250);
+  }, { passive: false });
+}
+
+/* ══ 연결 ══ */
+function init() {
+  loadOpt();
+  kindIcons(); sizeTable();
+  $('#tTitle').value = S.title; $('#tCutDate').value = S.cutDateText; $('#tCap').value = S.cap;
+  $('#tCardSub').value = S.cardSub; $('#tBack').value = S.backText; $('#stampDate').value = S.stampDate;
+  const locked = () => document.body.classList.contains('ia-lock');
+
+  /* 1. 사진 */
+  $('#file').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+  $('#sampleBtn').addEventListener('click', loadSamples);
+  $('#clearBtn').addEventListener('click', () => { clearPhotos(); toast('사진을 모두 뺐습니다'); });
+  $('#thumbs').addEventListener('click', e => {
+    const b = e.target.closest('.th'); if (!b) return;
+    const id = b.dataset.id;
+    selThumb = selThumb === id ? null : id;
+    if (selThumb) {
+      if (S.kind === 'cut') { syncCut(); const at = cutAssign.indexOf(id); if (at >= 0) { cur = Math.floor(at / 4); selSlot = at % 4; } }
+      else cur = photos.findIndex(p => p.id === id);
+    }
+    renderThumbs(); drawPreview();
+  });
+  $('#thPrev').addEventListener('click', () => { if (selThumb) movePhoto(selThumb, -1); });
+  $('#thNext').addEventListener('click', () => { if (selThumb) movePhoto(selThumb, 1); });
+  $('#thDel').addEventListener('click', () => { if (selThumb) removePhoto(selThumb); });
+  ['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => {
+    if (!e.dataTransfer || ![...(e.dataTransfer.types || [])].includes('Files')) return;
+    e.preventDefault(); if (!locked()) $('#drop').classList.add('over');
+  }));
+  ['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, e => {
+    if (ev === 'drop' || e.relatedTarget === null) $('#drop').classList.remove('over');
+  }));
+  document.addEventListener('drop', e => {
+    if (!e.dataTransfer || !e.dataTransfer.files.length) return;
+    e.preventDefault();
+    if (locked()) return;
+    addFiles(e.dataTransfer.files);
+  });
+  document.addEventListener('paste', e => {
+    if (locked() || !e.clipboardData) return;
+    const fs = [...e.clipboardData.files].filter(f => /^image\//.test(f.type));
+    if (!fs.length) return;
+    e.preventDefault();
+    addFiles(fs.map((f, i) => f.name && f.name !== 'image.png' ? f : new File([f], '붙여넣은 사진 ' + (i + 1) + '.png', { type: f.type, lastModified: Date.now() })));
+  });
+
+  /* 2. 종류 */
+  $('#segKind').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.dataset.k === S.kind) return;
+    S.kind = b.dataset.k; cur = 0; selSlot = 0; side = 'front';
+    refreshAll();
+  });
+  $('#segSub').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.sub[S.kind] = b.dataset.v; refreshLook(); });
+
+  /* 3. 꾸미기 */
+  const seg = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fn(b.dataset.v); refreshLook(); });
+  seg('#segFit', v => { S.fit = v; });
+  seg('#segBorder', v => { S.border = +v; });
+  seg('#segPat', v => { S.pat[S.kind] = v; });
+  seg('#segFont', v => { S.font = v; });
+  seg('#segFilter', v => { S.filter = v; });
+  seg('#segStampFmt', v => { S.stampFmt = v; });
+  seg('#segStampSrc', v => {
+    S.stampSrc = v;
+    if (v === 'custom' && !S.stampDate) { const d = new Date(); S.stampDate = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); $('#stampDate').value = S.stampDate; }
+  });
+  const chk = (id, fn) => $(id).addEventListener('change', e => { fn(e.target.checked); refreshLook(); });
+  chk('#optRound', v => { S.round = v; });
+  chk('#optCardBorder', v => { S.cardBorder = v; });
+  chk('#optBack', v => { S.back = v; if (!v) side = 'front'; });
+  chk('#optCutDate', v => { S.cutDate = v; });
+  chk('#optStamp', v => { S.stamp = v; });
+  $('#swFrame').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b) return; S.frame[S.kind] = b.dataset.c; refreshLook(); });
+  $('#swFrame').addEventListener('input', e => { if (e.target.id !== 'colorIn') return; S.frame[S.kind] = e.target.value; drawPreview(); scheduleSheets(); saveOpt(); });
+  $('#swFrame').addEventListener('change', e => { if (e.target.id === 'colorIn') refreshLook(); });
+  let txT = 0;
+  const txt = (id, key) => $(id).addEventListener('input', e => { S[key] = e.target.value; schedulePv(); clearTimeout(txT); txT = setTimeout(() => { paintOut(); saveOpt(); }, 300); });
+  txt('#tTitle', 'title'); txt('#tCutDate', 'cutDateText'); txt('#tCap', 'cap'); txt('#tCardSub', 'cardSub'); txt('#tBack', 'backText');
+  $('#stampDate').addEventListener('change', e => { S.stampDate = e.target.value; refreshLook(); });
+
+  /* 미리보기 */
+  $('#pvPrev').addEventListener('click', () => { if (cur > 0) { cur--; selSlot = 0; drawPreview(); } });
+  $('#pvNext').addEventListener('click', () => { cur++; selSlot = 0; drawPreview(); });
+  $('#segSide').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; side = b.dataset.v; drawPreview(); });
+  initPointer();
+  $('#zoom').addEventListener('input', e => { const p = activePhoto(); if (!p) return; p.crop.z = +e.target.value; const it = curItem(); clampCrop(p, it, it.kind === 'cut' ? selSlot : 0); schedulePv(); });
+  $('#zoom').addEventListener('change', paintOut);
+  $('#rotBtn').addEventListener('click', () => { const p = activePhoto(); if (!p) return; p.crop.rot = (p.crop.rot + 1) % 4; p.crop.cx = p.crop.cy = .5; refreshLook(); });
+  $('#flipBtn').addEventListener('click', () => { const p = activePhoto(); if (!p) return; p.crop.flip = !p.crop.flip; refreshLook(); });
+  $('#ctrBtn').addEventListener('click', () => { const p = activePhoto(); if (!p) return; Object.assign(p.crop, { z: 1, cx: .5, cy: .5, rot: 0, flip: false }); refreshLook(); });
+  $('#pick').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    syncCut();
+    const at = cur * 4 + selSlot;
+    while (cutAssign.length <= at) cutAssign.push(null);
+    cutAssign[at] = b.dataset.id || null;
+    cutCustom = true;
+    if (b.dataset.id && selSlot < 3) selSlot++;
+    pickSig = '';
+    refreshAll();
+  });
+  $('#itemCap').addEventListener('input', e => { const p = activePhoto(); if (!p) return; p.cap = e.target.value; schedulePv(); clearTimeout(txT); txT = setTimeout(paintOut, 300); });
+
+  /* 저장 */
+  $('#segOut').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.out = b.dataset.v; paintOut(); saveOpt(); });
+  $('#segCopies').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.copies[S.kind] = +b.dataset.v; paintOut(); saveOpt(); });
+  $('#saveMain').addEventListener('click', saveMain);
+  $('#doPrint').addEventListener('click', doPrint);
+  $('#saveEach').addEventListener('click', saveEach);
+
+  $('#doneHide').addEventListener('click', () => AD.hideDone());
+
+  const goOut = () => { const u = externalUrl(); if (u) { location.href = u; return; } copyAddr(true); iaCopied(); };
+  $('#iaGo').addEventListener('click', goOut);
+  $('#iaGo2').addEventListener('click', goOut);
+  $('#doneGo').addEventListener('click', goOut);
+  $('#iaStay').addEventListener('click', () => {
+    lockInApp(false);
+    AD.init();
+    updateMbar();
+    toast('저장은 안 됩니다. 저장하려면 위쪽 「' + $('#iaGo').textContent + '」를 눌러 주세요.', 5200);
+  });
+  $('#iaX').addEventListener('click', () => {
+    document.body.classList.remove('inapp');
+    try { sessionStorage.setItem('photo_print_maker.iahide', '1'); } catch (e) { /* 무시 */ }
+  });
+
+  window.addEventListener('scroll', updateMbar, { passive: true });
+  let rzT;
+  window.addEventListener('resize', () => { updateMbar(); clearTimeout(rzT); rzT = setTimeout(drawPreview, 120); }, { passive: true });
+  for (const id of ['#form', '#side']) {
+    $(id).addEventListener('focusin', updateMbar);
+    $(id).addEventListener('focusout', () => setTimeout(updateMbar, 0));
+  }
+  $('#mbarGo').addEventListener('click', () => $('#pvCard').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  window.addEventListener('beforeunload', e => { if (photos.some(p => !p.sample)) { e.preventDefault(); e.returnValue = ''; } });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { drawPreview(); scheduleSheets(); });
+
+  initInApp();
+  if (!locked()) AD.init();
+  refreshAll();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+</script>
+</body>
+</html>

@@ -1,0 +1,2343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d9488">
+<title>PDF 용량 줄이기 · 목표 용량에 맞춰 압축, 업로드 없이 브라우저에서</title>
+<link rel="canonical" href="https://ktoolzip.com/pdf_compress/">
+<meta name="description" content="PDF 파일 용량을 브라우저 안에서 줄입니다. 5MB·10MB처럼 첨부 용량 제한이 있으면 목표 용량만 적으면 화질을 자동으로 맞춰 줍니다. 스캔한 서류는 보통 70~90%까지 줄어듭니다. 파일을 서버로 올리지 않고 내 브라우저에서만 처리하기 때문에 계약서·증명서·통장사본처럼 남에게 보이면 안 되는 문서도 안전합니다. 설치도 회원가입도 워터마크도 없습니다.">
+<meta property="og:title" content="PDF 용량 줄이기 · 목표 용량에 맞춰 압축, 업로드 없이">
+<meta property="og:description" content="업로드 없이 브라우저 안에서만 처리합니다. 목표 용량(MB)을 적으면 화질을 자동으로 맞춥니다. 줄인 결과를 바로 미리보기로 확인하세요.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ktoolzip.com/pdf_compress/">
+<meta property="og:image" content="https://ktoolzip.com/pdf_compress/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PDF 용량 줄이기 — 5MB·10MB 첨부 제한에 맞춰 화질을 자동으로 낮춰 주는 무료 도구">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%97%9C%3C/text%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  color-scheme:light dark;
+  --bg:#f2f7f6; --card:#fff; --card2:#f5faf9; --fg:#0f1f1d; --muted:#54706c; --line:#dceae7;
+  --accent:#0d9488; --accent2:#2dd4bf; --afg:#fff;
+  --ok:#059669; --okbg:#e8f7f1; --warn:#b45309; --warnbg:#fef4e6; --danger:#dc2626; --dangerbg:#fdecec;
+  --shadow:0 1px 2px rgba(15,31,29,.05),0 8px 24px -14px rgba(15,31,29,.30);
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){
+ :root{
+  --bg:#081615; --card:#122523; --card2:#0d1c1b; --fg:#e6f5f2; --muted:#8fb3ad; --line:#1f3a37;
+  --accent:#2dd4bf; --accent2:#5eead4; --afg:#04211d;
+  --ok:#34d399; --okbg:#0c2b23; --warn:#fbbf24; --warnbg:#2a2110; --danger:#f87171; --dangerbg:#2c1414;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -16px rgba(0,0,0,.8);
+ }
+}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px calc(70px + env(safe-area-inset-bottom))}
+.hide{display:none !important}
+.nw{white-space:nowrap}
+/* ── 인앱 브라우저 안내 띠 ── 앱 안 WebView 는 파일을 내려받지 못한다 */
+.iabar{display:none;align-items:center;gap:10px;margin:10px 0 0;padding:11px 12px;border-radius:12px;
+  background:var(--warnbg);border:1px solid color-mix(in srgb,var(--warn) 34%,transparent);line-height:1.5}
+body.inapp .iabar{display:flex}
+.iabar .ia-t{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--fg)}
+.iabar .ia-t small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.iabar .ia-go{flex:0 0 auto;font:inherit;font-size:12.5px;font-weight:800;color:#fff;border:0;border-radius:999px;
+  padding:9px 14px;min-height:38px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+@media (prefers-color-scheme:dark){.iabar .ia-go{color:var(--afg)}}
+.iabar .ia-x{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;
+  color:var(--muted);font:inherit;font-size:12px;line-height:1;cursor:pointer}
+/* ── 앱 안에서 열었을 때 막는 창 ── 토스트(z-index 99)보다는 아래에 둔다 */
+.iamodal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;
+  background:rgba(4,16,14,.72);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+body.ia-lock{overflow:hidden}
+body.ia-lock .iamodal{display:flex}
+body.ia-lock .wrap{pointer-events:none}
+.iasheet{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  width:100%;max-width:420px;max-height:92vh;overflow:auto;padding:22px 18px 16px;text-align:center}
+.iasheet .iaic{font-size:34px;line-height:1;margin-bottom:10px}
+.iasheet h2{font-size:17.5px;font-weight:800;letter-spacing:-.02em;margin:0 0 10px;line-height:1.45}
+.iap{font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.7;margin:0 0 14px}
+.iap b{color:var(--fg);font-weight:800}
+.iasteps{text-align:left;margin:0 0 16px;padding:12px 14px 12px 32px;border-radius:12px;background:var(--card2);
+  font-size:13px;font-weight:600;color:var(--muted);line-height:1.7}
+.iasteps li+li{margin-top:5px}
+.iasteps b{color:var(--fg);font-weight:800}
+.iabtn{display:block;width:100%;font:inherit;font-size:15px;font-weight:800;color:#fff;border:0;border-radius:12px;
+  padding:14px;min-height:52px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.iabtn{color:var(--afg)}}
+.iafine{margin:12px 0 0;font-size:12px;font-weight:600;color:var(--muted);line-height:1.6}
+.iafine button{font:inherit;font-size:12px;font-weight:700;color:var(--muted);background:none;border:0;padding:6px 8px;
+  text-decoration:underline;cursor:pointer;min-height:36px}
+.dwarn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);font-size:12.5px;font-weight:700;line-height:1.6}
+.dwarn button{font:inherit;font-size:12.5px;font-weight:800;color:var(--accent);background:none;border:0;padding:0;
+  text-decoration:underline;cursor:pointer}
+/* PC 옆 칸 — 미리보기 카드 바로 위 320×50 (좁은 화면에서는 숨긴다) */
+@media (max-width:979px){}
+@media (min-width:980px){
+body.anch .wrap{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+body.anch #toast{bottom:calc(118px + env(safe-area-inset-bottom))}
+
+/* ── 저장 완료 카드 ── 화면을 덮지 않고 본문 흐름 안에 펼친다 */
+#doneCard{border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+.dmsg{margin:0 0 10px;font-size:14px;font-weight:700;line-height:1.6}
+.dsteps{margin:0;padding:0 0 0 20px;font-size:13px;font-weight:600;line-height:1.75;color:var(--muted)}
+.dsteps b{color:var(--fg);font-weight:800}
+
+header{text-align:center;padding:14px 0 2px}
+.logo{display:inline-flex;align-items:center;gap:9px;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.logo .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+.tag{font-size:14.5px;font-weight:600;color:var(--muted);margin:8px 0 0}
+.tag b{color:var(--fg)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.badge{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--okbg);color:var(--ok);border:1px solid transparent}
+.badge.gray{background:var(--card2);color:var(--muted);border-color:var(--line)}
+
+/* ── 두 칸 배치 · 넓은 화면에서 미리보기를 옆에 붙인다 ── */
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}
+@media (min-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr) 430px;align-items:start}
+  .side{position:sticky;top:8px}
+  /* 옆 칸 광고(320×50) 만큼 미리보기를 줄여 카드 전체가 화면 안에 남게 한다 */
+  .side .pvframe{height:calc(100vh - 318px);min-height:300px}
+}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-top:14px}
+.card h2{font-size:12px;font-weight:800;color:var(--muted);margin:0 0 12px;letter-spacing:.07em;
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;margin-right:6px;
+  background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);letter-spacing:0;font-size:11.5px}
+.card h2 .cnt{color:var(--accent);letter-spacing:0}
+.pvinfo{font-size:11.5px;font-weight:700;color:var(--accent);letter-spacing:0;text-align:right;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ── 1. PDF 넣기 ── */
+#drop{border:2px dashed var(--line);border-radius:14px;background:var(--card2);padding:28px 16px;text-align:center;
+  cursor:pointer;transition:.18s}
+#drop:hover,#drop.over,#drop:focus-visible{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--card2));outline:none}
+#drop.over{box-shadow:0 0 0 4px rgba(13,148,136,.16)}
+#drop .big{font-size:38px;line-height:1}
+#drop .t1{font-weight:800;font-size:16.5px;margin-top:8px}
+#drop .t2{color:var(--muted);font-size:12.5px;margin-top:4px}
+#file{display:none}
+
+/* ── 2. 설정 ── */
+.row{margin-top:15px}
+.row:first-child{margin-top:0}
+.lab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:800;margin-bottom:8px}
+.lab .hint{font-weight:500;color:var(--muted);font-size:12px;text-align:right}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 84px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-size:13px;
+  font-weight:700;padding:9px 6px;border-radius:11px;cursor:pointer;min-height:48px;transition:.15s;line-height:1.3}
+.seg button i{display:block;font-style:normal;font-size:11px;font-weight:600;color:var(--muted);margin-top:2px}
+.seg button:hover{border-color:var(--accent)}
+.seg button.on{border-color:transparent;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:var(--shadow)}
+.seg button.on i{color:rgba(255,255,255,.82)}
+@media (prefers-color-scheme:dark){.seg button.on{color:var(--afg)}.seg button.on i{color:rgba(4,33,29,.7)}}
+
+.tgtline{display:flex;gap:8px;align-items:center}
+.tgtline input{font:inherit;font-size:17px;font-weight:800;color:var(--fg);background:var(--card2);border:1px solid var(--line);
+  border-radius:10px;padding:10px 12px;min-height:46px;width:120px;text-align:right;font-variant-numeric:tabular-nums}
+.tgtline input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.tgtline .unit{font-size:14px;font-weight:800;color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.chip{border:1px solid var(--line);background:var(--card2);color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;
+  padding:8px 12px;border-radius:999px;cursor:pointer;min-height:44px}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+
+.chk{display:flex;gap:9px;align-items:flex-start;padding:9px 0;cursor:pointer;font-size:13.5px;font-weight:700}
+.chk input{flex:0 0 auto;width:20px;height:20px;margin:1px 0 0;accent-color:var(--accent)}
+.chk i{display:block;font-style:normal;font-size:12px;font-weight:600;color:var(--muted);margin-top:2px;line-height:1.6}
+
+#prog{display:none;margin-top:14px}
+#prog.show{display:block}
+.bar{height:8px;background:var(--card2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .18s}
+.ptxt{font-size:12.5px;color:var(--muted);margin-top:7px;text-align:center;font-weight:600}
+
+/* ── 3. 결과 목록 ── */
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.mini{border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:13px;font-weight:700;
+  padding:9px 14px;border-radius:999px;cursor:pointer;min-height:42px;transition:.15s}
+.mini:hover{border-color:var(--accent)}
+.mini.danger:hover{border-color:var(--danger);color:var(--danger)}
+
+#list{list-style:none;margin:0;padding:0}
+.item{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.item:last-child{border-bottom:0}
+.item.sel{background:color-mix(in srgb,var(--accent) 7%,transparent);border-radius:10px;padding-left:8px;padding-right:8px}
+.item.bad .fname{color:var(--danger)}
+.idx{flex:0 0 30px;height:30px;margin-top:2px;border-radius:9px;background:var(--card2);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;color:var(--muted);
+  font-variant-numeric:tabular-nums}
+.item.sel .idx{border-color:var(--accent);color:var(--accent)}
+.meta{flex:1;min-width:0}
+.fname{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fsz{font-size:12px;color:var(--muted);margin-top:3px;display:flex;flex-wrap:wrap;gap:2px 7px;align-items:center;
+  font-variant-numeric:tabular-nums}
+.fsz b{color:var(--fg);font-weight:800}
+.cut{font-weight:800;color:var(--ok);background:var(--okbg);border-radius:999px;padding:1px 8px;font-size:11.5px}
+.cut.up{color:var(--warn);background:var(--warnbg)}
+.sub{width:100%;font-size:11.5px;color:var(--muted);margin-top:2px}
+.err{color:var(--danger);font-weight:700}
+.ctl{display:flex;gap:5px;flex:0 0 auto;align-items:center}
+.sq{border:1px solid var(--line);background:var(--card2);color:var(--muted);font:inherit;font-size:15px;font-weight:800;
+  width:40px;height:42px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;padding:0}
+.sq:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.sq.x:hover{border-color:var(--danger);color:var(--danger)}
+.sq.go{border-color:transparent;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.sq.go:disabled{opacity:.35;cursor:default}
+@media (prefers-color-scheme:dark){.sq.go{color:var(--afg)}}
+
+.tot{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.tot div{flex:1 1 30%;min-width:0;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.tot b{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.03em}
+.tot span{display:block;font-size:18px;font-weight:800;margin-top:2px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tot span.big{color:var(--accent)}
+
+.note{border-radius:11px;padding:10px 12px;font-size:12.5px;font-weight:600;line-height:1.65;margin-top:11px}
+.note b{font-weight:800}
+.note.info{background:var(--card2);color:var(--muted);border:1px solid var(--line)}
+.note.warn{background:var(--warnbg);color:var(--warn)}
+.note.bad{background:var(--dangerbg);color:var(--danger)}
+.fine{font-size:12px;font-weight:600;color:var(--muted);line-height:1.65;margin:9px 0 0}
+.fine b{color:var(--fg)}
+
+/* ── 미리보기 · 저장 ── 휴대폰에서는 PDF 뷰어가 손가락 스크롤을 붙잡으므로 저장 단추를 뷰어 위에 둔다 */
+.btn{flex:1 1 130px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-size:14px;font-weight:800;
+  padding:11px 12px;border-radius:12px;cursor:pointer;min-height:48px;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:var(--shadow)}
+.btn.pri:hover:not(:disabled){filter:brightness(1.06)}
+@media (prefers-color-scheme:dark){.btn.pri{color:var(--afg)}}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.actions .btn.pri{flex:2 1 200px}
+.pvtitle{font-size:13px;font-weight:700;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvstate{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0;white-space:nowrap}
+.pvstate.busy{color:var(--accent)}
+.pvempty{margin-top:12px;border:1px dashed var(--line);border-radius:12px;background:var(--card2);padding:34px 16px;text-align:center;
+  font-size:13px;font-weight:700;color:var(--muted);line-height:1.7}
+.pvempty .big{display:block;font-size:30px;line-height:1;margin-bottom:8px}
+.pvframe{width:100%;height:min(66vh,560px);border:1px solid var(--line);border-radius:12px;margin-top:12px;
+  background:var(--card2);display:block}
+.pvframe.dim{opacity:.45;transition:opacity .15s}
+
+.use{list-style:none;margin:0;padding:0}
+.use li{position:relative;padding-left:26px;margin-bottom:13px;font-size:13.5px;font-weight:600;line-height:1.65}
+.use li:last-child{margin-bottom:0}
+.use li::before{content:"▸";position:absolute;left:4px;top:0;color:var(--accent);font-weight:800}
+.use li b{font-weight:800}
+.use li .d{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:3px;line-height:1.7}
+.use li code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:var(--accent)}
+@media (min-width:980px){.use{columns:2;column-gap:28px}.use li{break-inside:avoid}}
+
+details{border-top:1px solid var(--line);padding:12px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;padding:10px 0;margin:-10px 0}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋ ";color:var(--accent);font-weight:800}
+details[open] summary::before{content:"－ "}
+details p{margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.8}
+details p b{color:var(--fg)}
+
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-height:1.8}
+footer b{color:var(--fg)}
+
+/* ── 모바일 하단 바 ── 설정·목록을 보는 동안 미리보기가 화면 아래에 있으면 띄운다 */
+#mbar{position:fixed;left:0;right:0;bottom:0;z-index:50;transform:translateY(115%);transition:transform .22s;
+  background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 22px -14px rgba(0,0,0,.55);
+  padding:9px 14px calc(9px + env(safe-area-inset-bottom))}
+#mbar.on{transform:none}
+#mbar .in{max-width:700px;margin:0 auto;display:flex;align-items:center;gap:10px}
+#mbar .k{flex:1 1 auto;min-width:0;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.03em}
+#mbar .k b{display:block;font-size:13.5px;font-weight:800;color:var(--fg);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mbar .go{flex:0 0 auto;font:inherit;font-size:13px;font-weight:800;color:#fff;padding:10px 15px;border-radius:999px;border:0;cursor:pointer;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));min-height:42px}
+@media (prefers-color-scheme:dark){#mbar .go{color:var(--afg)}}
+@media (min-width:980px){#mbar{display:none}}
+
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#0f1f1d;color:#fff;font-size:13.5px;font-weight:700;line-height:1.5;
+  padding:10px 16px;border-radius:14px;width:max-content;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){#toast{background:#e6f5f2;color:#04211d}}
+
+@media (max-width:430px){
+  .card{padding:14px}
+  .lab{flex-direction:column;align-items:stretch;gap:2px}
+  .lab .hint{text-align:left}
+  .tot div{flex:1 1 0;padding:9px 8px}
+  .tot span{font-size:15px}
+  .pvframe{height:min(62vh,430px)}
+  .idx{flex:0 0 26px;height:26px}
+  .seg button{flex:1 1 70px;font-size:12.5px}
+  .tag{font-size:14px}
+}
+
+/* ══ 주의 문구 ══════════════════════════════════════════
+   화질이 실제로 떨어지는 도구이므로, 무엇이 바뀌고
+   무엇을 책임지지 않는지 페이지 안에서 분명히 밝힌다.
+   ══════════════════════════════════════════════════════ */
+.nbx{border:1px solid var(--warn);border-radius:14px;background:var(--warnbg);padding:14px 15px;margin-top:14px}
+.nbx-h{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;color:var(--warn);margin:0 0 10px}
+.nbx-h .ic{flex:0 0 auto;width:19px;height:19px;border-radius:6px;background:var(--warn);color:var(--warnbg);
+  font-size:12px;font-weight:800;display:grid;place-items:center;line-height:1}
+.nbx ul{list-style:none;margin:0;padding:0}
+.nbx li{position:relative;padding-left:12px;margin-bottom:7px;font-size:12px;font-weight:600;line-height:1.68;color:var(--warn)}
+.nbx li:last-child{margin-bottom:0}
+.nbx li::before{content:"·";position:absolute;left:1px;top:-1px;font-weight:800}
+.nbx li b{font-weight:800}
+.nbx .nbx-f{margin:11px 0 0;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--warn) 32%,transparent);
+  font-size:12px;font-weight:700;line-height:1.72;color:var(--warn)}
+.nbx .nbx-f b{font-weight:800}
+</style>
+<style id="kz-home-style">.kz-home{max-width:1100px;margin:0 auto;padding:10px 16px 0;display:flex;gap:10px;align-items:baseline;font-size:13px;line-height:1.4;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif}.kz-home a{color:inherit;opacity:.72;text-decoration:none;font-weight:700}.kz-home a:hover,.kz-home a:focus-visible{opacity:1;text-decoration:underline}.kz-home span{color:inherit;opacity:.42}</style>
+</head>
+<body>
+<div class="kz-home"><a href="/">🏠 ktoolzip 홈</a><span>무료 웹 도구 모음</span></div>
+<div class="wrap">
+
+
+
+
+<!-- 네이버·카카오 앱 안에서 열렸을 때만 보이는 띠 (body.inapp)
+     WebView 는 파일 저장이 막혀 있어, 파일을 넣기 전에 옮겨 가는 편이 낫다 -->
+<div class="iabar" id="iabar">
+  <div class="ia-t"><span id="iaMsg">앱 안에서 열려서 파일 저장이 안 될 수 있어요.</span>
+    <small id="iaSub">파일을 넣기 전에 옮기면 다시 고르지 않아도 됩니다.</small></div>
+  <button class="ia-go" id="iaGo" type="button">크롬에서 열기</button>
+  <button class="ia-x" id="iaX" type="button" aria-label="안내 닫기">✕</button>
+</div>
+
+<header>
+  <div class="logo"><span class="ico">🗜</span><span>PDF 용량 줄이기</span></div>
+  <p class="tag"><b>목표 용량</b>만 적으면 화질을 자동으로 맞춥니다 · 업로드 없이 브라우저에서 바로</p>
+  <div class="badges">
+    <span class="badge">🔒 파일이 서버로 전송되지 않음</span>
+    <span class="badge gray">무료 · 무제한 · 워터마크 없음</span>
+    <span class="badge gray">5MB · 10MB 첨부 제한 맞춤</span>
+    <span class="badge gray">줄인 결과 바로 미리보기</span>
+  </div>
+</header>
+
+<div class="layout">
+<main id="form">
+
+<!-- 1. PDF 넣기 -->
+<section class="card" id="addCard">
+  <h2><span><span class="n">1</span>PDF 넣기</span><span class="pvinfo" id="addInfo"></span></h2>
+  <div id="drop" tabindex="0" role="button" aria-label="PDF 파일 고르기">
+    <div class="big">📄</div>
+    <div class="t1">PDF를 여기에 놓거나 눌러서 선택</div>
+    <div class="t2">여러 개 한 번에 · 스캔한 서류일수록 많이 줄어듭니다</div>
+  </div>
+  <input type="file" id="file" accept="application/pdf,.pdf" multiple>
+</section>
+
+<!-- 2. 얼마나 줄일까요 -->
+<section class="card" id="setCard">
+  <h2><span><span class="n">2</span>얼마나 줄일까요</span><span class="pvinfo" id="setHint">보통</span></h2>
+
+  <div class="row">
+    <div class="seg" id="segMode">
+      <button type="button" data-m="light">약하게<i>화질 우선</i></button>
+      <button type="button" data-m="normal" class="on">보통<i>권장</i></button>
+      <button type="button" data-m="strong">강하게<i>용량 우선</i></button>
+      <button type="button" data-m="target">목표 용량<i>MB 맞춤</i></button>
+    </div>
+  </div>
+
+  <div class="row hide" id="tgtRow">
+    <div class="lab"><span>이 용량 아래로 맞추기</span><span class="hint">화질을 단계별로 낮추며 목표에 가장 가까운 설정을 찾습니다</span></div>
+    <div class="tgtline">
+      <input type="number" id="tgtVal" value="5" min="0.1" max="500" step="0.1" inputmode="decimal" aria-label="목표 용량(MB)">
+      <span class="unit">MB 이하</span>
+    </div>
+    <div class="chips" id="tgtChips">
+      <button type="button" class="chip" data-t="1">1MB</button>
+      <button type="button" class="chip" data-t="2">2MB</button>
+      <button type="button" class="chip" data-t="3">3MB</button>
+      <button type="button" class="chip on" data-t="5">5MB</button>
+      <button type="button" class="chip" data-t="10">10MB</button>
+      <button type="button" class="chip" data-t="20">20MB</button>
+    </div>
+  </div>
+
+  <div class="row">
+    <label class="chk"><input type="checkbox" id="optGray">
+      <span>회색조(흑백)로 바꾸기<i>색을 빼면 용량이 조금 더 줄고(견본 5개 실측 1~4%), 누렇게 스캔된 종이 색이 사라져 문서가 깔끔해 보입니다. 도장·서명의 붉은색도 회색이 됩니다.</i></span></label>
+    <label class="chk"><input type="checkbox" id="optMeta" checked>
+      <span>문서 정보(작성자·프로그램·수정 이력) 지우기<i>파일 속성에 남는 이름·소속·PC 정보를 함께 지웁니다. 내용은 그대로입니다.</i></span></label>
+  </div>
+
+  <div id="prog"><div class="bar"><i id="bar"></i></div><div class="ptxt" id="ptxt">처리 중…</div></div>
+</section>
+
+<!-- 3. 결과 목록 -->
+<section class="card hide" id="listCard">
+  <h2><span><span class="n">3</span>결과 <span class="cnt" id="cnt">0</span>개</span><span class="pvinfo" id="sumCut"></span></h2>
+  <div class="tools">
+    <button class="mini" id="addMore" type="button">＋ PDF 추가</button>
+    <button class="mini danger" id="clear" type="button">전체 삭제</button>
+  </div>
+  <ul id="list"></ul>
+
+  <div class="tot">
+    <div><b>원본 합계</b><span id="tSrc">–</span></div>
+    <div><b>줄인 뒤</b><span id="tOut" class="big">–</span></div>
+    <div><b>줄어든 비율</b><span id="tCut" class="big">–</span></div>
+  </div>
+
+  <div class="note info" id="listNote">
+    파일을 <b>누르면</b> 미리보기가 그 파일로 바뀝니다. 오른쪽 <b>⬇</b> 로 파일마다 따로 받을 수 있습니다.
+    설정을 바꾸면 <b>바로 다시 줄여서</b> 결과와 미리보기가 갱신됩니다.
+  </div>
+  <div class="note warn hide" id="warnBox"></div>
+</section>
+
+</main>
+
+<aside class="side" id="side">
+  
+  
+  <section class="card pv" id="pvCard">
+    <h2><span>미리보기 · 저장</span><span class="pvstate" id="pvState"></span></h2>
+    <div class="pvtitle" id="pvTitle">줄인 PDF가 여기에 나옵니다</div>
+    <div class="actions">
+      <button class="btn pri" id="dl" type="button" disabled>⬇ 이 PDF 내려받기</button>
+      <button class="btn" id="pvOpen" type="button" disabled>새 창에서 열기</button>
+    </div>
+    <div class="pvempty" id="pvEmpty"><span class="big">🗜</span>PDF를 넣으면 줄인 결과가<br>여기에 바로 나옵니다.</div>
+    <iframe class="pvframe hide" id="pvFrame" title="줄인 PDF 미리보기"></iframe>
+    <p class="fine hide" id="pvNote"></p>
+  </section>
+
+  
+  <section class="card hide" id="doneCard">
+    <h2><span>저장했습니다</span><button class="mini" id="doneHide" type="button">닫기</button></h2>
+    <p class="dmsg" id="doneMsg"></p>
+    <ol class="dsteps">
+      <li>저장한 파일을 <b>열어서</b> 글자·도장·숫자가 또렷한지 확인하세요.</li>
+      <li>제출처의 <b>용량·해상도(dpi) 규정</b>에 맞는지 한 번 더 보세요.</li>
+      <li><b>원본은 지우지 말고</b> 따로 두세요. 줄인 화질은 되돌릴 수 없습니다.</li>
+    </ol>
+    <p class="dwarn hide" id="doneInapp">저장된 파일이 안 보이나요? 앱 안 브라우저는 내려받기가 막혀 있습니다.
+      <button type="button" id="doneGo">다른 브라우저로 열기</button></p>
+    
+  </section>
+</aside>
+</div>
+
+
+
+
+<section class="card">
+  <h2><span>이럴 때 씁니다</span></h2>
+  <ul class="use">
+    <li><b>첨부 용량 제한에 걸렸을 때</b>
+      <span class="d">이메일·민원 사이트·채용 지원서는 보통 <code>5MB</code>·<code>10MB</code> 같은 제한이 있습니다.
+        <b>목표 용량</b>에 그 숫자를 적으면 화질을 단계별로 낮춰 가며 제한 아래로 맞춰 줍니다.
+        조금씩 줄여 보며 다시 올리기를 반복할 필요가 없습니다.</span></li>
+    <li><b>복합기로 스캔한 서류가 너무 클 때</b>
+      <span class="d">복합기는 보통 300dpi 컬러로 스캔해서 A4 한 장이 1~3MB나 됩니다.
+        열 장만 넘겨도 20MB가 넘습니다. 이 도구는 스캔 이미지의 해상도와 화질을 낮춰
+        <b>글자를 읽는 데 지장 없는 선</b>까지 줄입니다.</span></li>
+    <li><b>사진을 붙여 만든 PDF</b>
+      <span class="d">휴대폰 사진(1장 3~5MB)을 그대로 넣어 만든 PDF가 특히 많이 줄어듭니다.
+        보통 <b>70~90%</b>까지 줄어듭니다.</span></li>
+    <li><b>남에게 보이면 안 되는 서류</b>
+      <span class="d">통장사본·주민등록등본·계약서·진단서는 <b>업로드 자체를 하지 않는</b> 이 도구가 맞습니다.
+        페이지를 연 뒤 인터넷을 꺼도 그대로 동작합니다.</span></li>
+    <li><b>파일 속성에 남은 개인정보를 지울 때</b>
+      <span class="d">PDF에는 만든 사람 이름·소속·프로그램 이름이 남습니다.
+        <b>문서 정보 지우기</b>를 켜면 내용은 그대로 두고 그 정보만 지웁니다.</span></li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2><span>자주 묻는 것</span></h2>
+
+  <details>
+    <summary>파일이 정말 서버로 안 올라가나요?</summary>
+    <p>올라가지 않습니다. 이 페이지에는 <b>파일을 어디론가 보내는 코드 자체가 없습니다.</b>
+      선택한 PDF는 브라우저 메모리에서 읽어 브라우저 안에서 줄이고, 결과도 브라우저가 직접 저장합니다.
+      확인하고 싶으면 <b>페이지를 연 뒤 인터넷(와이파이)을 끄고</b> 써 보세요. 그대로 동작합니다.</p>
+  </details>
+
+  <details>
+    <summary>얼마나 줄어드나요?</summary>
+    <p>파일이 무엇으로 채워져 있느냐에 따라 완전히 다릅니다.
+      <b>스캔·사진이 들어간 PDF는 보통 70~90%</b>까지 줄어듭니다.
+      반대로 <b>글자와 표만 있는 PDF는 거의 줄지 않습니다.</b>
+      글자는 이미 아주 작은 데이터(글꼴 + 좌표)라 더 줄일 여지가 없기 때문입니다.
+      그런 파일에는 이미지가 없어 줄일 것이 없다고 표시해 드립니다.</p>
+  </details>
+
+  <details>
+    <summary>글자가 흐려지나요? 검색·복사는 되나요?</summary>
+    <p><b>글자로 입력된 문서라면 글자는 손대지 않습니다.</b> 선명함도 그대로고 검색·복사도 됩니다.
+      이 도구가 줄이는 것은 <b>이미지</b>뿐입니다.
+      다만 <b>스캔한 서류는 페이지 전체가 사진 한 장</b>이라, 그 사진이 줄면 글자도 같이 흐려집니다.
+      강하게 줄일수록 흐려지니 <b>미리보기로 반드시 확인</b>하세요.</p>
+  </details>
+
+  <details>
+    <summary>목표 용량은 어떻게 맞추나요?</summary>
+    <p>해상도와 화질을 12단계로 만들어 두고, <b>목표 아래로 들어가면서 화질이 가장 좋은 단계</b>를 찾습니다.
+      한 번에 맞히지 못하면 결과 크기를 보고 다음 단계를 골라 두세 번 더 시도합니다.
+      가장 강한 단계로도 목표에 못 들어가면 <b>여기까지가 한계</b>라고 알려 드립니다.
+      글자·글꼴처럼 줄일 수 없는 부분이 이미 목표보다 클 때가 그렇습니다.</p>
+  </details>
+
+  <details>
+    <summary>네이버·카카오톡 앱에서 열었더니 저장이 안 돼요</summary>
+    <p>앱 안에서 열리는 화면(인앱 브라우저)은 <b>파일 내려받기 기능이 막혀 있습니다.</b>
+      그래서 앱 안에서 열면 안내 창이 먼저 뜹니다. <b>크롬에서 열기</b>(아이폰은 주소 복사 후 사파리)를 눌러
+      브라우저를 옮긴 다음 파일을 넣어 주세요. 줄인 뒤에 옮기면 파일을 다시 골라야 합니다.</p>
+  </details>
+
+  <details>
+    <summary>암호가 걸린 PDF도 되나요?</summary>
+    <p>안 됩니다. 열 때 비밀번호를 묻는 PDF는 <b>내용이 암호화되어 있어</b> 읽을 수 없습니다.
+      해당 파일에 빨간 표시가 뜹니다. 뷰어에서 <b>암호를 푼 사본으로 저장한 뒤</b> 올려 주세요.</p>
+  </details>
+
+  <details>
+    <summary>얼마나 큰 파일까지 되나요?</summary>
+    <p>개수 제한은 두지 않았습니다. 다만 <b>모든 파일을 메모리에 올려서 처리</b>하기 때문에 기기 메모리가 한계입니다.
+      PC라면 수백 MB도 무리 없고, 스마트폰에서는 <b>합쳐서 100MB 안쪽</b>을 권합니다.
+      너무 크면 브라우저 탭이 멈출 수 있습니다.</p>
+  </details>
+
+  <details>
+    <summary>책갈피·링크·양식은 유지되나요?</summary>
+    <p>문서 구조를 그대로 두고 이미지만 바꾸기 때문에 <b>책갈피(목차)·하이퍼링크·주석·양식 필드는 그대로</b> 남습니다.
+      다만 <b>전자서명은 깨집니다.</b> 전자서명은 파일이 1바이트라도 바뀌면 무효가 되도록 만들어진 것이라
+      어떤 압축 도구를 써도 마찬가지입니다. 서명이 필요하면 줄인 다음에 다시 서명하세요.</p>
+  </details>
+
+  <details>
+    <summary>아이폰·안드로이드에서도 되나요?</summary>
+    <p>됩니다. 파일 선택을 누르면 <b>파일 앱·구글 드라이브·다운로드 폴더</b>에서 PDF를 고를 수 있습니다.
+      결과는 다운로드 폴더(아이폰은 파일 앱)에 저장됩니다.
+      다만 오래된 브라우저에서는 압축 기능이 없어 동작하지 않을 수 있으니 브라우저를 최신으로 올려 주세요.</p>
+  </details>
+</section>
+
+<!-- ══ 주의 문구 ══ -->
+<div class="nbx">
+  <div class="nbx-h"><span class="ic">!</span><span>내려받기 전에 확인하세요</span></div>
+  <ul>
+    <li><b>이 도구는 화질을 실제로 떨어뜨려 용량을 줄입니다.</b> 되돌릴 수 없으니
+      <b>원본 파일은 반드시 따로 보관</b>하세요. 제출·발송 전에는 미리보기에서
+      <b>글자가 읽히는지, 도장·서명·숫자가 알아보이는지</b> 직접 눈으로 확인하셔야 합니다.</li>
+    <li><b>원본 대조가 필요한 서류에는 쓰지 마세요.</b> 계약서 원본, 신분증 사본, 의료·법률 서류처럼
+      선명도 자체가 요구되는 문서는 압축 때문에 <b>반려될 수 있습니다.</b>
+      기관마다 파일 형식·용량·해상도(dpi) 규정이 다르니 <b>제출처 안내를 먼저 확인</b>하세요.</li>
+    <li>전자서명은 무효가 되고, 이미지 종류에 따라 <b>줄이지 못하고 지나가는 것</b>도 있습니다(JPEG2000·팩스 방식·1비트 흑백 등).
+      드물게 만든 프로그램에 따라 <b>일부 이미지가 다르게 보일 수 있습니다.</b>
+      제출 전 <b>개인정보가 필요 이상으로 담기지 않았는지</b>도 함께 확인하세요.</li>
+  </ul>
+  <p class="nbx-f">이 도구는 <b>있는 그대로 제공되며</b>, 이를 사용해 만든 문서로 발생한
+    어떠한 손해에 대해서도 <b>제작자와 운영자는 법적 책임을 지지 않습니다.</b></p>
+</div>
+
+<footer>
+  <b>PDF 용량 줄이기</b> · 업로드 없이 브라우저에서 처리<br>
+  PDF 구조는 ISO 32000 기준으로 직접 해석합니다 · 객체 스트림(/ObjStm) · 증분 업데이트 · 상속 속성 처리<br>
+  이미지 재압축은 브라우저 내장 Canvas · 압축/해제는 CompressionStream 사용 · 외부 라이브러리 없음<br>
+  파일은 어디에도 전송되지 않으며, 페이지를 연 뒤에는 인터넷 없이도 동작합니다.
+</footer>
+</div>
+
+<!-- 앱 안(네이버·카카오톡 등)에서 열렸을 때 사용을 막는 창.
+     WebView 는 파일 내려받기를 못 해서, 다 줄여도 저장이 안 된다 -->
+<div class="iamodal" id="iaModal" role="dialog" aria-modal="true" aria-labelledby="iaTitle">
+  <div class="iasheet">
+    <div class="iaic">📱</div>
+    <h2 id="iaTitle">앱 안에서는 줄인 PDF가 저장되지 않습니다</h2>
+    <p class="iap" id="iaDesc"></p>
+    <ol class="iasteps" id="iaSteps"></ol>
+    <button class="iabtn" id="iaGo2" type="button">크롬에서 열기</button>
+    <p class="iafine"><button type="button" id="iaStay">저장은 안 해도 돼요 · 그냥 볼게요</button></p>
+  </div>
+</div>
+
+
+
+
+<div id="mbar"><div class="in"><div class="k">미리보기 · 저장<b id="mbarTxt">줄인 PDF</b></div><button class="go" id="mbarGo" type="button">미리보기 ↓</button></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ══════════════════════════════════════════════════════════════
+   PDF 용량 줄이기 — 라이브러리 없이 순수 JS
+
+   [무엇을 줄이나]
+     PDF 용량의 대부분은 이미지다. 글자는 글꼴 + 좌표라 이미 작다.
+     그래서 문서 구조는 그대로 두고 이미지 XObject 만 다시 인코딩한다.
+       · 원본 이미지를 캔버스에 그려 크기를 줄이고 JPEG 로 다시 저장한다
+       · 새 데이터가 원본보다 작을 때만 바꾼다(1비트 흑백처럼 되레 커지는 경우가 있다)
+       · 안 쓰는 객체는 카탈로그에서 도달 가능한 것만 복사하면서 자연히 빠진다
+       · 같은 내용의 스트림이 여러 벌 들어 있으면 하나로 합친다
+       · 압축이 안 걸린 스트림은 Deflate 로 압축한다
+
+   [구조는 왜 그대로 두나]
+     페이지 트리를 새로 만들면 책갈피(/Outlines)·링크의 목적지가 끊긴다.
+     그래서 카탈로그에서 시작해 참조를 따라가며 그래프 전체를 그대로 복사하고,
+     이미지 스트림만 갈아 끼운다. 책갈피·주석·양식·링크가 살아남는다.
+
+   [파서는 pdf_merge 와 같은 것을 쓴다]
+     xref/trailer 를 믿지 않고 파일 전체를 순차 스캔한다. 실제 PDF 의 90%가
+     객체 스트림(/ObjStm)을 쓰고 23%가 증분 저장이라, 스캔 + ObjStm 해제가
+     xref 종류를 다 구현하는 것보다 견고했다.
+
+   [화면 배치 — 근로계약서 작성기와 같은 두 칸]
+     왼쪽 = 1 넣기 · 2 설정 · 3 결과 목록 / 오른쪽(PC 고정) = 광고 · 미리보기·저장 · 저장 완료 카드
+     광고 4자리(AD) · 앱 안 브라우저 막는 창(IA) · 모바일 하단 바를 같은 구조로 옮겼다.
+   ══════════════════════════════════════════════════════════════ */
+/* ── 바이트 유틸 ────────────────────────────────── */
+const WS = new Uint8Array(256), DELIM = new Uint8Array(256);
+for (const c of [0, 9, 10, 12, 13, 32]) WS[c] = 1;
+for (const c of '()<>[]{}/%') DELIM[c.charCodeAt(0)] = 1;
+const isWS = c => WS[c] === 1;
+const isDelim = c => DELIM[c] === 1;
+const isReg = c => !WS[c] && !DELIM[c];
+
+function findAll(buf, pat, from = 0) {
+  const out = [], p = typeof pat === 'string' ? new TextEncoder().encode(pat) : pat;
+  let i = from;
+  for (;;) {
+    i = indexOfBytes(buf, p, i);
+    if (i < 0) break;
+    out.push(i); i += 1;
+  }
+  return out;
+}
+function indexOfBytes(buf, pat, from = 0) {
+  const n = buf.length, m = pat.length, first = pat[0];
+  outer: for (let i = Math.max(0, from); i <= n - m; i++) {
+    if (buf[i] !== first) continue;
+    for (let j = 1; j < m; j++) if (buf[i + j] !== pat[j]) continue outer;
+    return i;
+  }
+  return -1;
+}
+function lastIndexOfBytes(buf, pat, from) {
+  const m = pat.length;
+  outer: for (let i = Math.min(from, buf.length - m); i >= 0; i--) {
+    for (let j = 0; j < m; j++) if (buf[i + j] !== pat[j]) continue outer;
+    return i;
+  }
+  return -1;
+}
+const ENC = new TextEncoder();
+
+/* ── 압축 해제 ──────────────────────────────────── */
+async function inflate(bytes) {
+  const tryOne = async (fmt) => {
+    const ds = new DecompressionStream(fmt);
+    const w = ds.writable.getWriter();
+    w.write(bytes); w.close();
+    const parts = []; let total = 0;
+    const rd = ds.readable.getReader();
+    for (;;) {
+      const { done, value } = await rd.read();
+      if (done) break;
+      parts.push(value); total += value.length;
+    }
+    const out = new Uint8Array(total); let o = 0;
+    for (const p of parts) { out.set(p, o); o += p.length; }
+    return out;
+  };
+  try { return await tryOne('deflate'); }
+  catch (e) { return await tryOne('deflate-raw'); }
+}
+
+/* PNG 예측기(Predictor 10~15) 되돌리기 — xref 스트림과 일부 ObjStm 이 쓴다 */
+function unpredict(data, pred, colors, bpc, columns) {
+  if (pred < 10) return data;
+  const bpp = Math.max(1, (colors * bpc) >> 3);
+  const rowLen = Math.ceil(colors * bpc * columns / 8);
+  const rows = Math.floor(data.length / (rowLen + 1));
+  const out = new Uint8Array(rows * rowLen);
+  let prev = new Uint8Array(rowLen);
+  for (let r = 0; r < rows; r++) {
+    const ft = data[r * (rowLen + 1)];
+    const src = data.subarray(r * (rowLen + 1) + 1, r * (rowLen + 1) + 1 + rowLen);
+    const cur = new Uint8Array(rowLen);
+    for (let i = 0; i < rowLen; i++) {
+      const a = i >= bpp ? cur[i - bpp] : 0, b = prev[i], c = i >= bpp ? prev[i - bpp] : 0;
+      let v = src[i];
+      if (ft === 1) v += a;
+      else if (ft === 2) v += b;
+      else if (ft === 3) v += (a + b) >> 1;
+      else if (ft === 4) {
+        const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+        v += (pa <= pb && pa <= pc) ? a : (pb <= pc ? b : c);
+      }
+      cur[i] = v & 255;
+    }
+    out.set(cur, r * rowLen); prev = cur;
+  }
+  return out;
+}
+
+/* ── 객체 모델 ─────────────────────────────────── */
+// {t:'num',s} {t:'str',b,hex} {t:'name',s} {t:'bool',v} {t:'null'}
+// {t:'ref',n,g} {t:'arr',v:[]} {t:'dict',m:[[name,val]…]} {t:'stream',d:dict,data}
+
+class Lexer {
+  constructor(buf, pos = 0) { this.b = buf; this.p = pos; }
+  skip() {
+    const b = this.b;
+    for (;;) {
+      while (this.p < b.length && isWS(b[this.p])) this.p++;
+      if (b[this.p] === 0x25) { // %
+        while (this.p < b.length && b[this.p] !== 10 && b[this.p] !== 13) this.p++;
+      } else return;
+    }
+  }
+  parse() {
+    this.skip();
+    const b = this.b, c = b[this.p];
+    if (this.p >= b.length) return { t: 'null' };
+    if (c === 0x2f) return this.name();
+    if (c === 0x28) return this.litStr();
+    if (c === 0x3c) {
+      if (b[this.p + 1] === 0x3c) return this.dict();
+      return this.hexStr();
+    }
+    if (c === 0x5b) return this.arr();
+    if (c === 0x5d || c === 0x3e || c === 0x7d || c === 0x29) { this.p++; return { t: 'null' }; }
+    // 키워드 / 숫자
+    const s = this.token();
+    if (s === 'true') return { t: 'bool', v: true };
+    if (s === 'false') return { t: 'bool', v: false };
+    if (s === 'null' || s === '') return { t: 'null' };
+    if (/^[+-]?[\d.]+$/.test(s)) {
+      // "N G R" 참조인지 앞을 내다본다
+      if (/^\d+$/.test(s)) {
+        const save = this.p;
+        this.skip(); const p2 = this.p; const s2 = this.token();
+        if (/^\d+$/.test(s2)) {
+          this.skip(); const s3 = this.token();
+          if (s3 === 'R') return { t: 'ref', n: parseInt(s, 10), g: parseInt(s2, 10) };
+        }
+        this.p = save;
+      }
+      return { t: 'num', s };
+    }
+    return { t: 'kw', s };
+  }
+  token() {
+    const b = this.b, st = this.p;
+    while (this.p < b.length && isReg(b[this.p])) this.p++;
+    if (this.p === st) { this.p++; return String.fromCharCode(b[st]); }
+    let s = '';
+    for (let i = st; i < this.p; i++) s += String.fromCharCode(b[i]);
+    return s;
+  }
+  name() {
+    const b = this.b, st = this.p; this.p++;
+    while (this.p < b.length && isReg(b[this.p])) this.p++;
+    let s = '';
+    for (let i = st; i < this.p; i++) s += String.fromCharCode(b[i]);
+    return { t: 'name', s };
+  }
+  litStr() {
+    const b = this.b; this.p++;
+    const out = []; let depth = 1;
+    while (this.p < b.length) {
+      const c = b[this.p];
+      if (c === 0x5c) { out.push(c); this.p++; if (this.p < b.length) { out.push(b[this.p]); this.p++; } continue; }
+      if (c === 0x28) depth++;
+      if (c === 0x29) { depth--; if (depth === 0) { this.p++; break; } }
+      out.push(c); this.p++;
+    }
+    return { t: 'str', b: Uint8Array.from(out), hex: false };
+  }
+  hexStr() {
+    const b = this.b; this.p++;
+    const out = [];
+    while (this.p < b.length && b[this.p] !== 0x3e) { out.push(b[this.p]); this.p++; }
+    this.p++;
+    return { t: 'str', b: Uint8Array.from(out), hex: true };
+  }
+  arr() {
+    const b = this.b; this.p++;
+    const v = [];
+    for (;;) {
+      this.skip();
+      if (this.p >= b.length) break;
+      if (b[this.p] === 0x5d) { this.p++; break; }
+      const before = this.p;
+      const x = this.parse();
+      if (this.p === before) { this.p++; continue; }
+      if (x.t === 'kw') continue;
+      v.push(x);
+    }
+    return { t: 'arr', v };
+  }
+  dict() {
+    const b = this.b; this.p += 2;
+    const m = [];
+    for (;;) {
+      this.skip();
+      if (this.p >= b.length) break;
+      if (b[this.p] === 0x3e && b[this.p + 1] === 0x3e) { this.p += 2; break; }
+      if (b[this.p] !== 0x2f) { // 이름이 아니면 한 칸 건너뛴다(깨진 사전 방어)
+        const before = this.p; this.parse();
+        if (this.p === before) this.p++;
+        continue;
+      }
+      const k = this.name().s;
+      const v = this.parse();
+      m.push([k, v.t === 'kw' ? { t: 'null' } : v]);
+    }
+    return { t: 'dict', m };
+  }
+}
+
+const dget = (d, k) => {
+  if (!d || d.t !== 'dict') return null;
+  for (const [kk, vv] of d.m) if (kk === k) return vv;
+  return null;
+};
+const dset = (d, k, v) => {
+  for (const e of d.m) if (e[0] === k) { e[1] = v; return; }
+  d.m.push([k, v]);
+};
+const ddel = (d, k) => { d.m = d.m.filter(e => e[0] !== k); };
+const numv = x => (x && x.t === 'num') ? parseFloat(x.s) : null;
+
+/* ── 직렬화 ────────────────────────────────────── */
+function ser(x, out) {
+  switch (x.t) {
+    case 'num': out.push(ENC.encode(x.s)); break;
+    case 'bool': out.push(ENC.encode(x.v ? 'true' : 'false')); break;
+    case 'null': out.push(ENC.encode('null')); break;
+    case 'name': out.push(ENC.encode(x.s)); break;
+    case 'ref': out.push(ENC.encode(x.n + ' ' + x.g + ' R')); break;
+    case 'str':
+      if (x.hex) { out.push(ENC.encode('<')); out.push(x.b); out.push(ENC.encode('>')); }
+      else { out.push(ENC.encode('(')); out.push(x.b); out.push(ENC.encode(')')); }
+      break;
+    case 'arr':
+      out.push(ENC.encode('['));
+      x.v.forEach((e, i) => { if (i) out.push(ENC.encode(' ')); ser(e, out); });
+      out.push(ENC.encode(']'));
+      break;
+    case 'dict':
+      out.push(ENC.encode('<<'));
+      for (const [k, v] of x.m) { out.push(ENC.encode(k + ' ')); ser(v, out); out.push(ENC.encode(' ')); }
+      out.push(ENC.encode('>>'));
+      break;
+    case 'stream':
+      ser(x.d, out);
+      out.push(ENC.encode('\nstream\n'));
+      out.push(x.data);
+      out.push(ENC.encode('\nendstream'));
+      break;
+    default: out.push(ENC.encode('null'));
+  }
+}
+
+/* ── 문서 읽기 ─────────────────────────────────── */
+class PDFDoc {
+  constructor(bytes, name) { this.b = bytes; this.name = name; this.objs = new Map(); }
+
+  static async load(bytes, name) {
+    const d = new PDFDoc(bytes, name);
+    if (indexOfBytes(bytes, ENC.encode('%PDF-'), 0) < 0 || bytes.length < 32)
+      throw new Error('PDF 파일이 아닙니다');
+    if (d.isEncrypted()) throw new Error('암호가 걸린 PDF입니다. 암호를 먼저 푼 뒤 올려 주세요');
+    d.scan();
+    await d.expandObjStms();
+    d.findRoot();
+    return d;
+  }
+
+  isEncrypted() {
+    // trailer 나 xref 스트림 사전에 /Encrypt 가 있으면 암호화
+    const pos = findAll(this.b, 'trailer');
+    for (const p of pos) {
+      const lx = new Lexer(this.b, p + 7);
+      const t = lx.parse();
+      if (dget(t, '/Encrypt')) return true;
+    }
+    return indexOfBytes(this.b, ENC.encode('/Encrypt')) >= 0
+        && indexOfBytes(this.b, ENC.encode('/Type /XRef')) < 0
+        ? true
+        : this.encryptInXrefStream();
+  }
+  encryptInXrefStream() {
+    const p = indexOfBytes(this.b, ENC.encode('/Encrypt'));
+    if (p < 0) return false;
+    // 객체 스캔 전이므로 보수적으로: /Encrypt 뒤가 참조면 암호화로 본다
+    const lx = new Lexer(this.b, p + 8);
+    const v = lx.parse();
+    return v.t === 'ref' || v.t === 'dict';
+  }
+
+  /* 파일 전체를 순차로 훑어 "N G obj … " 를 모두 찾는다. 뒤에 나온 것이 이긴다. */
+  scan() {
+    const b = this.b, n = b.length;
+    let i = 0;
+    while (i < n - 3) {
+      // 'obj' 찾기
+      const j = indexOfBytes(b, ENC.encode('obj'), i);
+      if (j < 0) break;
+      // 앞이 "N G " 형태인지
+      let k = j - 1;
+      while (k >= 0 && isWS(b[k])) k--;
+      let ge = k + 1; while (k >= 0 && b[k] >= 48 && b[k] <= 57) k--;
+      const gs = k + 1;
+      if (gs === ge) { i = j + 3; continue; }
+      while (k >= 0 && isWS(b[k])) k--;
+      let ne = k + 1; while (k >= 0 && b[k] >= 48 && b[k] <= 57) k--;
+      const ns = k + 1;
+      if (ns === ne) { i = j + 3; continue; }
+      if (ns > 0 && isReg(b[ns - 1])) { i = j + 3; continue; }
+      let numS = '', genS = '';
+      for (let t = ns; t < ne; t++) numS += String.fromCharCode(b[t]);
+      for (let t = gs; t < ge; t++) genS += String.fromCharCode(b[t]);
+      const num = parseInt(numS, 10), gen = parseInt(genS, 10);
+      if (!isFinite(num)) { i = j + 3; continue; }
+
+      const lx = new Lexer(b, j + 3);
+      let val;
+      try { val = lx.parse(); } catch (e) { i = j + 3; continue; }
+      let end = lx.p;
+
+      // 스트림인가?
+      lx.skip();
+      if (b[lx.p] === 0x73 && b[lx.p+1] === 0x74 && b[lx.p+2] === 0x72 &&
+          b[lx.p+3] === 0x65 && b[lx.p+4] === 0x61 && b[lx.p+5] === 0x6d && val.t === 'dict') {
+        let ds = lx.p + 6;
+        if (b[ds] === 13) ds++;
+        if (b[ds] === 10) ds++;
+        let len = null;
+        const L = dget(val, '/Length');
+        if (L && L.t === 'num') len = parseInt(L.s, 10);
+        let de = -1;
+        if (len !== null && ds + len <= n) {
+          // /Length 를 믿되 endstream 이 실제로 뒤따르는지 확인
+          const probe = new Lexer(b, ds + len); probe.skip();
+          if (indexOfBytes(b, ENC.encode('endstream'), probe.p) === probe.p) de = ds + len;
+        }
+        if (de < 0) {
+          de = indexOfBytes(b, ENC.encode('endstream'), ds);
+          if (de < 0) { i = j + 3; continue; }
+          let e2 = de;
+          if (b[e2 - 1] === 10) e2--;
+          if (b[e2 - 1] === 13) e2--;
+          de = e2;
+        }
+        val = { t: 'stream', d: val, data: b.subarray(ds, de) };
+        end = indexOfBytes(b, ENC.encode('endstream'), de);
+        end = end < 0 ? de : end + 9;
+      }
+      this.objs.set(num, { gen, v: val, off: ns });
+      i = Math.max(end, j + 3);
+    }
+  }
+
+  /* /ObjStm 안에 든 객체들을 꺼내 목록에 더한다 (실제 PDF의 90%가 이걸 쓴다) */
+  async expandObjStms() {
+    const stms = [];
+    for (const [num, o] of this.objs) {
+      if (o.v.t === 'stream') {
+        const ty = dget(o.v.d, '/Type');
+        if (ty && ty.t === 'name' && ty.s === '/ObjStm') stms.push([o.off || 0, o.v]);
+      }
+    }
+    for (const [stOff, st] of stms) {
+      let data;
+      try { data = await this.decodeStream(st); } catch (e) { continue; }
+      const N = numv(dget(st.d, '/N')), First = numv(dget(st.d, '/First'));
+      if (!N || First === null) continue;
+      const head = new Lexer(data, 0);
+      const pairs = [];
+      for (let k = 0; k < N; k++) {
+        head.skip(); const a = head.token();
+        head.skip(); const b2 = head.token();
+        const nn = parseInt(a, 10), off = parseInt(b2, 10);
+        if (!isFinite(nn) || !isFinite(off)) break;
+        pairs.push([nn, off]);
+      }
+      for (const [nn, off] of pairs) {
+        // 같은 번호가 이미 있으면 '파일에서 더 뒤에 놓인 쪽'이 최신이다.
+        // 증분 업데이트(실제 PDF의 23%)에서 본문 추가분과 ObjStm 갱신분이 섞이는 경우를 가른다.
+        const prev = this.objs.get(nn);
+        if (prev && (prev.off || 0) > stOff) continue;
+        try {
+          const lx = new Lexer(data, First + off);
+          this.objs.set(nn, { gen: 0, v: lx.parse(), off: stOff });
+        } catch (e) { /* 무시 */ }
+      }
+    }
+  }
+
+  async decodeStream(st) {
+    let data = st.data;
+    let filt = dget(st.d, '/Filter');
+    let parms = dget(st.d, '/DecodeParms') || dget(st.d, '/DP');
+    if (!filt) return data;
+    const filters = filt.t === 'arr' ? filt.v : [filt];
+    const parmList = parms ? (parms.t === 'arr' ? parms.v : [parms]) : [];
+    for (let i = 0; i < filters.length; i++) {
+      const f = filters[i];
+      if (f.t !== 'name') continue;
+      if (f.s === '/FlateDecode' || f.s === '/Fl') {
+        data = await inflate(data);
+        const pm = this.resolve(parmList[i] || (filters.length === 1 ? parmList[0] : null));
+        if (pm && pm.t === 'dict') {
+          const pred = numv(dget(pm, '/Predictor')) || 1;
+          if (pred >= 10) {
+            data = unpredict(data, pred,
+              numv(dget(pm, '/Colors')) || 1,
+              numv(dget(pm, '/BitsPerComponent')) || 8,
+              numv(dget(pm, '/Columns')) || 1);
+          }
+        }
+      } else if (f.s === '/ASCIIHexDecode' || f.s === '/AHx') {
+        const out = []; let hi = -1;
+        for (const c of data) {
+          let v = -1;
+          if (c >= 48 && c <= 57) v = c - 48;
+          else if (c >= 97 && c <= 102) v = c - 87;
+          else if (c >= 65 && c <= 70) v = c - 55;
+          else if (c === 0x3e) break; else continue;
+          if (hi < 0) hi = v; else { out.push(hi * 16 + v); hi = -1; }
+        }
+        if (hi >= 0) out.push(hi * 16);
+        data = Uint8Array.from(out);
+      } else {
+        throw new Error('지원하지 않는 필터 ' + f.s);
+      }
+    }
+    return data;
+  }
+
+  resolve(x) {
+    let guard = 0;
+    while (x && x.t === 'ref' && guard++ < 64) {
+      const o = this.objs.get(x.n);
+      x = o ? o.v : null;
+    }
+    return x;
+  }
+
+  findRoot() {
+    // 1) trailer 사전들 중 마지막 /Root
+    const pos = findAll(this.b, 'trailer');
+    for (let i = pos.length - 1; i >= 0; i--) {
+      const t = new Lexer(this.b, pos[i] + 7).parse();
+      const r = dget(t, '/Root');
+      if (r) { this.root = this.resolve(r); if (this.root) return; }
+    }
+    // 2) xref 스트림 사전의 /Root
+    for (const [, o] of this.objs) {
+      if (o.v.t === 'stream') {
+        const ty = dget(o.v.d, '/Type');
+        if (ty && ty.s === '/XRef') {
+          const r = dget(o.v.d, '/Root');
+          if (r) { this.root = this.resolve(r); if (this.root) return; }
+        }
+      }
+    }
+    // 3) /Type /Catalog 직접 찾기
+    for (const [, o] of this.objs) {
+      const d = o.v.t === 'dict' ? o.v : null;
+      if (d) { const ty = dget(d, '/Type'); if (ty && ty.s === '/Catalog') { this.root = d; return; } }
+    }
+    throw new Error('문서 구조(Catalog)를 찾지 못했습니다');
+  }
+
+  /* 페이지 트리를 훑어 페이지 객체 목록을 만든다. 상속 속성은 여기서 확정한다. */
+  pages() {
+    const INHERIT = ['/Resources', '/MediaBox', '/CropBox', '/Rotate'];
+    const out = [];
+    const seen = new Set();
+    const walk = (node, inh, depth) => {
+      node = this.resolve(node);
+      if (!node || depth > 64 || out.length > 20000) return;
+      const d = node.t === 'stream' ? node.d : node;
+      if (d.t !== 'dict') return;
+      const inh2 = Object.assign({}, inh);
+      for (const k of INHERIT) { const v = dget(d, k); if (v) inh2[k] = v; }
+      const ty = dget(d, '/Type');
+      const kids = dget(d, '/Kids');
+      if (kids && (!ty || ty.s !== '/Page')) {
+        const arr = this.resolve(kids);
+        if (arr && arr.t === 'arr') {
+          for (const k of arr.v) {
+            const key = k.t === 'ref' ? 'r' + k.n : null;
+            if (key) { if (seen.has(key)) continue; seen.add(key); }
+            walk(k, inh2, depth + 1);
+          }
+        }
+        return;
+      }
+      if (ty && ty.s === '/Page') out.push({ dict: d, inh: inh2 });
+    };
+    const rootPages = dget(this.root, '/Pages');
+    if (rootPages) walk(rootPages, {}, 0);
+    if (!out.length) {
+      // 페이지 트리가 깨진 경우: /Type /Page 를 직접 긁는다
+      for (const [, o] of this.objs) {
+        const d = o.v.t === 'dict' ? o.v : null;
+        if (d) { const ty = dget(d, '/Type'); if (ty && ty.s === '/Page') out.push({ dict: d, inh: {} }); }
+      }
+    }
+    return out;
+  }
+}
+
+
+/* ── 압축(Deflate) ────────────────────────────────
+   해제와 마찬가지로 브라우저 내장 스트림을 쓴다. 외부 라이브러리 없음. */
+async function deflateBytes(bytes) {
+  const cs = new CompressionStream('deflate');
+  const w = cs.writable.getWriter();
+  w.write(bytes); w.close();
+  const parts = []; let total = 0;
+  const rd = cs.readable.getReader();
+  for (;;) {
+    const { done, value } = await rd.read();
+    if (done) break;
+    parts.push(value); total += value.length;
+  }
+  const out = new Uint8Array(total); let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+function concatBytes(parts) {
+  let n = 0; for (const p of parts) n += p.length;
+  const out = new Uint8Array(n); let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+function serBytes(v) { const parts = []; ser(v, parts); return concatBytes(parts); }
+
+/* ── PDF 문자열 → 실제 바이트 ──────────────────────
+   Lexer 는 원문을 그대로 담아 두므로(재직렬화를 위해) 값이 필요할 때 푼다.
+   /Indexed 색공간의 팔레트가 이 형태로 들어온다. */
+function strBytes(x) {
+  if (!x || x.t !== 'str') return null;
+  if (x.hex) {
+    const out = []; let hi = -1;
+    for (const c of x.b) {
+      let v = -1;
+      if (c >= 48 && c <= 57) v = c - 48;
+      else if (c >= 97 && c <= 102) v = c - 87;
+      else if (c >= 65 && c <= 70) v = c - 55;
+      else continue;
+      if (hi < 0) hi = v; else { out.push(hi * 16 + v); hi = -1; }
+    }
+    if (hi >= 0) out.push(hi * 16);
+    return Uint8Array.from(out);
+  }
+  const out = [];
+  for (let i = 0; i < x.b.length; i++) {
+    const c = x.b[i];
+    if (c !== 0x5c) { out.push(c); continue; }
+    const d = x.b[++i];
+    if (d === undefined) break;
+    if (d === 0x6e) out.push(10);
+    else if (d === 0x72) out.push(13);
+    else if (d === 0x74) out.push(9);
+    else if (d === 0x62) out.push(8);
+    else if (d === 0x66) out.push(12);
+    else if (d >= 48 && d <= 55) {           // 8진수 최대 3자리
+      let v = d - 48, k = 0;
+      while (k < 2 && x.b[i + 1] >= 48 && x.b[i + 1] <= 55) { v = v * 8 + (x.b[++i] - 48); k++; }
+      out.push(v & 255);
+    } else if (d === 10) { /* 줄바꿈 이어붙이기 */ }
+    else out.push(d);
+  }
+  return Uint8Array.from(out);
+}
+
+/* ── 색공간 ────────────────────────────────────────
+   캔버스에 그리려면 결국 RGB 로 바꿔야 한다.
+   확실히 해석되는 것만 처리하고 나머지는 건드리지 않는다(원본 유지). */
+async function csInfo(doc, cs, depth) {
+  cs = doc.resolve(cs);
+  if (!cs || (depth || 0) > 4) return null;
+  if (cs.t === 'name') {
+    if (cs.s === '/DeviceRGB' || cs.s === '/RGB') return { n: 3, kind: 'rgb' };
+    if (cs.s === '/DeviceGray' || cs.s === '/G' || cs.s === '/CalGray') return { n: 1, kind: 'gray' };
+    if (cs.s === '/DeviceCMYK' || cs.s === '/CMYK') return { n: 4, kind: 'cmyk' };
+    return null;
+  }
+  if (cs.t === 'arr' && cs.v.length) {
+    const fam = doc.resolve(cs.v[0]);
+    if (!fam || fam.t !== 'name') return null;
+    if (fam.s === '/ICCBased') {
+      const st = doc.resolve(cs.v[1]);
+      const d = st && st.t === 'stream' ? st.d : st;
+      const N = d ? numv(doc.resolve(dget(d, '/N'))) : null;
+      if (N === 1) return { n: 1, kind: 'gray' };
+      if (N === 3) return { n: 3, kind: 'rgb' };
+      if (N === 4) return { n: 4, kind: 'cmyk' };
+      // /N 이 없으면 대체 색공간을 본다
+      return await csInfo(doc, dget(d, '/Alternate'), (depth || 0) + 1);
+    }
+    if (fam.s === '/CalRGB') return { n: 3, kind: 'rgb' };
+    if (fam.s === '/CalGray') return { n: 1, kind: 'gray' };
+    if (fam.s === '/DeviceN' || fam.s === '/Separation') return null;   // 틴트 변환 필요 → 건드리지 않음
+    if (fam.s === '/Indexed' || fam.s === '/I') {
+      const base = await csInfo(doc, cs.v[1], (depth || 0) + 1);
+      if (!base || base.kind === 'indexed') return null;
+      const lk = doc.resolve(cs.v[3]);
+      let pal = null;
+      if (lk && lk.t === 'str') pal = strBytes(lk);
+      else if (lk && lk.t === 'stream') { try { pal = await doc.decodeStream(lk); } catch (e) { return null; } }
+      if (!pal) return null;
+      return { n: 1, kind: 'indexed', base, pal };
+    }
+  }
+  return null;
+}
+
+/* 비트 단위로 눌러 담긴 표본을 편다(줄마다 바이트 경계에서 다시 시작한다) */
+function readComponents(raw, w, h, n, bpc) {
+  if (bpc === 8) {
+    if (raw.length < w * h * n) return null;
+    return raw;
+  }
+  if (bpc !== 1 && bpc !== 2 && bpc !== 4) return null;
+  const rowBits = w * n * bpc, rowBytes = Math.ceil(rowBits / 8);
+  if (raw.length < rowBytes * h) return null;
+  const out = new Uint8Array(w * h * n);
+  const mask = (1 << bpc) - 1;
+  let o = 0;
+  for (let y = 0; y < h; y++) {
+    const base = y * rowBytes;
+    let bit = 0;
+    for (let k = 0; k < w * n; k++) {
+      const byte = raw[base + (bit >> 3)];
+      const shift = 8 - bpc - (bit & 7);
+      out[o++] = (byte >> shift) & mask;
+      bit += bpc;
+    }
+  }
+  return out;
+}
+
+/* ── 이미지 목록 ──────────────────────────────────
+   /SMask · /Mask 로 쓰이는 이미지는 건드리지 않는다.
+   투명도 채널을 JPEG(RGB)로 바꾸면 투명이 깨지기 때문이다. */
+function reachableSet(doc, rootNum) {
+  const seen = new Set(), q = [rootNum];
+  seen.add(rootNum);
+  const walk = (v, depth) => {
+    if (!v || depth > 64) return;
+    if (v.t === 'ref') { if (!seen.has(v.n)) { seen.add(v.n); q.push(v.n); } return; }
+    if (v.t === 'arr') { for (const e of v.v) walk(e, depth + 1); return; }
+    if (v.t === 'dict') { for (const [, e] of v.m) walk(e, depth + 1); return; }
+    if (v.t === 'stream') { walk(v.d, depth + 1); return; }
+  };
+  while (q.length) {
+    const n = q.pop();
+    const o = doc.objs.get(n);
+    if (o) walk(o.v, 0);
+  }
+  return seen;
+}
+function listImages(doc, reach) {
+  const all = [], maskNums = new Set();
+  for (const [num, o] of doc.objs) {
+    if (o.v.t !== 'stream') continue;
+    if (reach && !reach.has(num)) continue;          // 옛 판본(증분 저장)은 어차피 빠진다
+    const sub = dget(o.v.d, '/Subtype');
+    if (!sub || sub.t !== 'name' || sub.s !== '/Image') continue;
+    all.push({ num, st: o.v });
+  }
+  for (const { st } of all) {
+    for (const k of ['/SMask', '/Mask']) {
+      const v = dget(st.d, k);
+      if (v && v.t === 'ref') maskNums.add(v.n);
+    }
+  }
+  return all.filter(x => !maskNums.has(x.num));
+}
+
+/* ── 캔버스 ────────────────────────────────────────
+   아이폰 사파리는 캔버스 면적(가로×세로)이 1,670만 픽셀을 넘으면
+   에러 없이 빈 이미지를 만든다. 그래서 목표 크기를 그 아래로 눌러 둔다.
+   캔버스는 두 장만 만들어 돌려 쓴다(메모리). */
+const AREA_MAX = 16000000;
+function newCanvas(w, h) {
+  if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, h);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; return c;
+}
+function releaseCanvas(cv) { try { cv.width = 0; cv.height = 0; } catch (e) {} }
+function toJPEG(cv, q) {
+  if (cv.convertToBlob) return cv.convertToBlob({ type: 'image/jpeg', quality: q });
+  return new Promise(res => cv.toBlob(res, 'image/jpeg', q));
+}
+
+/* 원본 이미지를 "캔버스에 그릴 수 있는 것"으로 만든다. 못 하면 null(=건드리지 않음). */
+async function decodeImg(doc, st, maxPx) {
+  const d = st.d;
+  const im = doc.resolve(dget(d, '/ImageMask'));
+  if (im && im.t === 'bool' && im.v) return null;                 // 1비트 스텐실 마스크
+  const W = numv(doc.resolve(dget(d, '/Width'))), H = numv(doc.resolve(dget(d, '/Height')));
+  if (!W || !H || W < 1 || H < 1) return null;
+  if (W * H < 10000) return null;                                 // 100×100 미만은 손대 봐야 이득이 없다
+  const mk = doc.resolve(dget(d, '/Mask'));
+  if (mk && mk.t === 'arr') return null;                          // 색상 키 마스킹 — 표본 값이 바뀌면 안 된다
+  const dec = doc.resolve(dget(d, '/Decode'));
+  if (dec && dec.t === 'arr') return null;                        // 반전 등 표본 해석이 다른 경우
+
+  const filt = doc.resolve(dget(d, '/Filter'));
+  const fl = filt ? (filt.t === 'arr' ? filt.v : [filt]).map(x => (x && x.t === 'name') ? x.s : '?') : [];
+  const last = fl.length ? fl[fl.length - 1] : null;
+  const bpc = numv(doc.resolve(dget(d, '/BitsPerComponent'))) || 8;
+
+  /* ① JPEG 은 브라우저에게 그대로 맡긴다(CMYK JPEG 은 대개 여기서 실패 → 건너뜀) */
+  if (last === '/DCTDecode' && fl.length === 1) {
+    const blob = new Blob([st.data], { type: 'image/jpeg' });
+    // 줄일 크기를 미리 알려 주면 브라우저가 해독하면서 함께 줄여 준다.
+    // 8.7백만 화소짜리를 통째로 들고 있지 않아도 되고(동시 처리 때 메모리가 몇 배로 든다), 더 빠르다.
+    let sc = 1;
+    if (maxPx && Math.max(W, H) > maxPx) sc = maxPx / Math.max(W, H);
+    if (W * H * sc * sc > AREA_MAX) sc = Math.sqrt(AREA_MAX / (W * H));
+    try {
+      const bmp = (sc < 1)
+        ? await createImageBitmap(blob, { resizeWidth: Math.max(1, Math.round(W * sc)), resizeHeight: Math.max(1, Math.round(H * sc)), resizeQuality: 'high' })
+        : await createImageBitmap(blob);
+      return { src: bmp, release: () => { try { bmp.close(); } catch (e) {} } };
+    } catch (e) { return null; }
+  }
+
+  /* ② Flate 로 눌러 담긴 생 표본은 직접 RGBA 로 편다 */
+  if ((last === '/FlateDecode' || last === '/Fl') && W * H <= AREA_MAX) {
+    const info = await csInfo(doc, dget(d, '/ColorSpace'), 0);
+    if (!info) return null;
+    if ((info.kind === 'rgb' || info.kind === 'cmyk') && bpc !== 8) return null;
+    let raw;
+    try { raw = await doc.decodeStream(st); } catch (e) { return null; }
+    const comp = readComponents(raw, W, H, info.n, bpc);
+    if (!comp) return null;
+    const px = new Uint8ClampedArray(W * H * 4);
+    const N = W * H;
+    if (info.kind === 'rgb') {
+      for (let i = 0, s = 0, o = 0; i < N; i++) { px[o++] = comp[s++]; px[o++] = comp[s++]; px[o++] = comp[s++]; px[o++] = 255; }
+    } else if (info.kind === 'gray') {
+      const mx = (1 << bpc) - 1;
+      for (let i = 0, o = 0; i < N; i++) { const g = bpc === 8 ? comp[i] : Math.round(comp[i] * 255 / mx); px[o++] = g; px[o++] = g; px[o++] = g; px[o++] = 255; }
+    } else if (info.kind === 'cmyk') {
+      for (let i = 0, s = 0, o = 0; i < N; i++) {
+        const c = comp[s++], m = comp[s++], y = comp[s++], k = comp[s++];
+        px[o++] = 255 - Math.min(255, c + k); px[o++] = 255 - Math.min(255, m + k); px[o++] = 255 - Math.min(255, y + k); px[o++] = 255;
+      }
+    } else if (info.kind === 'indexed') {
+      const bn = info.base.n, pal = info.pal;
+      for (let i = 0, o = 0; i < N; i++) {
+        const p = comp[i] * bn;
+        if (bn === 3) { px[o++] = pal[p] || 0; px[o++] = pal[p + 1] || 0; px[o++] = pal[p + 2] || 0; }
+        else if (bn === 1) { const g = pal[p] || 0; px[o++] = g; px[o++] = g; px[o++] = g; }
+        else { const c = pal[p] || 0, m = pal[p + 1] || 0, y = pal[p + 2] || 0, k = pal[p + 3] || 0;
+               px[o++] = 255 - Math.min(255, c + k); px[o++] = 255 - Math.min(255, m + k); px[o++] = 255 - Math.min(255, y + k); }
+        px[o++] = 255;
+      }
+    } else return null;
+    try {
+      const cv = newCanvas(W, H);
+      cv.getContext('2d').putImageData(new ImageData(px, W, H), 0, 0);
+      return { src: cv, release: () => releaseCanvas(cv) };
+    } catch (e) { return null; }
+  }
+  return null;   // JPX(JPEG2000) · CCITT 팩스 · JBIG2 등은 그대로 둔다
+}
+
+/* 줄이고 다시 JPEG 으로 굽는다 */
+async function reencode(src, maxPx, q, gray) {
+  const sw = src.width, sh = src.height;
+  if (!sw || !sh) return null;
+  let scale = Math.min(1, maxPx / Math.max(sw, sh));
+  let w = Math.max(1, Math.round(sw * scale)), h = Math.max(1, Math.round(sh * scale));
+  while (w * h > AREA_MAX && w > 1 && h > 1) { w = Math.max(1, Math.round(w * 0.8)); h = Math.max(1, Math.round(h * 0.8)); }
+  const cv = newCanvas(w, h);
+  const ctx = cv.getContext('2d', { alpha: false, willReadFrequently: !!gray });
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);          // JPEG 에는 투명이 없다
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(src, 0, 0, w, h);
+  if (gray) {
+    const id = ctx.getImageData(0, 0, w, h), a = id.data;
+    for (let i = 0; i < a.length; i += 4) {
+      const g = (a[i] * 77 + a[i + 1] * 150 + a[i + 2] * 29) >> 8;
+      a[i] = a[i + 1] = a[i + 2] = g;
+    }
+    ctx.putImageData(id, 0, 0);
+  }
+  const blob = await toJPEG(cv, q);
+  releaseCanvas(cv);
+  if (!blob) return null;
+  return { bytes: new Uint8Array(await blob.arrayBuffer()), w, h };
+}
+
+/* 바꿔 끼울 이미지 스트림 사전 — 원본에서 살릴 항목만 가져온다 */
+const IMG_KEEP = new Set(['/Type', '/Subtype', '/SMask', '/Interpolate', '/Intent', '/Name', '/StructParent', '/OC']);
+function newImageDict(st, enc) {
+  const m = [];
+  for (const [k, v] of st.d.m) if (IMG_KEEP.has(k)) m.push([k, v]);
+  const d = { t: 'dict', m };
+  dset(d, '/Type', { t: 'name', s: '/XObject' });
+  dset(d, '/Subtype', { t: 'name', s: '/Image' });
+  dset(d, '/Width', { t: 'num', s: String(enc.w) });
+  dset(d, '/Height', { t: 'num', s: String(enc.h) });
+  dset(d, '/ColorSpace', { t: 'name', s: '/DeviceRGB' });
+  dset(d, '/BitsPerComponent', { t: 'num', s: '8' });
+  dset(d, '/Filter', { t: 'name', s: '/DCTDecode' });
+  return d;
+}
+
+/* ── 다시 쓰기 ─────────────────────────────────────
+   카탈로그에서 시작해 참조를 따라가며 그래프를 그대로 옮긴다.
+   재귀가 아니라 큐로 도는 이유: 책갈피처럼 /Next 로 수천 개가 이어진 문서에서
+   재귀로 내려가면 호출 스택이 넘친다.                                    */
+async function rebuild(doc, rootNum, infoNum, repl, opt) {
+  const outObjs = [];
+  const alloc = () => { outObjs.push(null); return outObjs.length; };
+  const map = new Map();
+  const queue = [];
+  const mapRef = (n) => {
+    let nn = map.get(n);
+    if (nn !== undefined) return nn;
+    nn = alloc(); map.set(n, nn); queue.push([nn, n]);
+    return nn;
+  };
+  const DROP = opt.stripMeta ? new Set(['/Metadata', '/PieceInfo']) : null;
+  const shallow = (v, depth) => {
+    if (!v || depth > 64) return { t: 'null' };
+    switch (v.t) {
+      case 'ref': return { t: 'ref', n: mapRef(v.n), g: 0 };
+      case 'arr': return { t: 'arr', v: v.v.map(e => shallow(e, depth + 1)) };
+      case 'dict': {
+        const m = [];
+        for (const [k, e] of v.m) {
+          if (k === '/Length') continue;                 // 항상 새로 적는다(간접 참조 제거)
+          if (DROP && DROP.has(k)) continue;
+          m.push([k, shallow(e, depth + 1)]);
+        }
+        return { t: 'dict', m };
+      }
+      case 'stream': {
+        const m = [];
+        for (const [k, e] of v.d.m) {
+          if (k === '/Length') continue;
+          if (DROP && DROP.has(k)) continue;
+          m.push([k, shallow(e, depth + 1)]);
+        }
+        return { t: 'stream', d: { t: 'dict', m }, data: v.data };
+      }
+      default: return v;
+    }
+  };
+
+  const newRoot = mapRef(rootNum);
+  const newInfo = (!opt.stripMeta && infoNum) ? mapRef(infoNum) : 0;
+  while (queue.length) {
+    const [nn, srcNum] = queue.shift();
+    const rp = repl.get(srcNum);
+    if (rp) { outObjs[nn - 1] = { t: 'stream', d: shallow(rp.d, 0), data: rp.data }; continue; }
+    const src = doc.objs.get(srcNum);
+    outObjs[nn - 1] = src ? shallow(src.v, 0) : { t: 'null' };
+  }
+
+  /* 압축이 안 걸린 스트림은 눌러 담는다 */
+  for (let i = 0; i < outObjs.length; i++) {
+    const o = outObjs[i];
+    if (!o || o.t !== 'stream') continue;
+    if (dget(o.d, '/Filter')) continue;
+    if (o.data.length < 80) continue;
+    try {
+      const z = await deflateBytes(o.data);
+      if (z.length < o.data.length) { o.data = z; dset(o.d, '/Filter', { t: 'name', s: '/FlateDecode' }); }
+    } catch (e) { /* 그대로 둔다 */ }
+  }
+
+  const st2 = dedupStreams(outObjs, [newRoot, newInfo]);
+  return await serializeDoc(st2.objs, st2.refs[0], st2.refs[1]);
+}
+
+/* 같은 내용의 스트림이 여러 벌 들어 있으면 하나로 합친다.
+   합친 PDF·워드 문서에서 같은 로고·글꼴이 페이지마다 따로 들어 있는 경우가 있다. */
+function hashBytes(b) {
+  let h = 0x811c9dc5;
+  const step = b.length > 4096 ? Math.max(1, Math.floor(b.length / 2048)) : 1;
+  for (let i = 0; i < b.length; i += step) { h ^= b[i]; h = (h * 0x01000193) >>> 0; }
+  for (let i = Math.max(0, b.length - 64); i < b.length; i++) { h ^= b[i]; h = (h * 0x01000193) >>> 0; }
+  return h >>> 0;
+}
+function sameBytes(a, b) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+function dedupStreams(objs, keepRefs) {
+  const M = objs.length;
+  const canon = new Int32Array(M + 1);
+  for (let i = 0; i <= M; i++) canon[i] = i;
+  const buckets = new Map();
+  for (let i = 1; i <= M; i++) {
+    const o = objs[i - 1];
+    if (!o || o.t !== 'stream' || o.data.length < 512) continue;
+    const key = o.data.length + ':' + hashBytes(o.data);
+    let arr = buckets.get(key);
+    if (!arr) { buckets.set(key, [i]); continue; }
+    let hit = 0;
+    const ds = serBytes(o.d);
+    for (const j of arr) {
+      const p = objs[j - 1];
+      if (sameBytes(p.data, o.data) && sameBytes(serBytes(p.d), ds)) { hit = j; break; }
+    }
+    if (hit) { canon[i] = hit; objs[i - 1] = null; } else arr.push(i);
+  }
+  /* 번호를 다시 촘촘하게 매기고 참조를 고쳐 쓴다 */
+  const final = new Int32Array(M + 1);
+  const out = [];
+  for (let i = 1; i <= M; i++) if (canon[i] === i && objs[i - 1]) { out.push(objs[i - 1]); final[i] = out.length; }
+  const fix = (v, depth) => {
+    if (!v || depth > 64) return;
+    if (v.t === 'ref') { v.n = final[canon[v.n]] || 0; return; }
+    if (v.t === 'arr') { for (const e of v.v) fix(e, depth + 1); return; }
+    if (v.t === 'dict') { for (const [, e] of v.m) fix(e, depth + 1); return; }
+    if (v.t === 'stream') { fix(v.d, depth + 1); return; }
+  };
+  for (const o of out) fix(o, 0);
+  return { objs: out, refs: keepRefs.map(r => (r ? (final[canon[r]] || 0) : 0)) };
+}
+
+/* ── 파일로 쓰기 ───────────────────────────────────
+   스트림이 아닌 객체는 객체 스트림(/ObjStm)에 몰아넣고 교차참조도 스트림으로 쓴다.
+   원본의 90%가 이미 이 방식이라, 옛 방식(xref 표)으로 쓰면 구조만으로 파일이 커진다. */
+async function serializeDoc(objs, rootNum, infoNum) {
+  const M = objs.length;
+  if (!M || !rootNum) throw new Error('문서 구조를 다시 만들지 못했습니다');
+  const isStream = i => objs[i - 1] && objs[i - 1].t === 'stream';
+
+  const groups = [];
+  let cur = [], curLen = 0;
+  for (let i = 1; i <= M; i++) {
+    if (!objs[i - 1] || isStream(i)) continue;
+    const b = serBytes(objs[i - 1]);
+    if (cur.length >= 160 || curLen + b.length > 300000) { groups.push(cur); cur = []; curLen = 0; }
+    cur.push([i, b]); curLen += b.length + 14;
+  }
+  if (cur.length) groups.push(cur);
+
+  const stmNum = [];
+  for (let g = 0; g < groups.length; g++) stmNum.push(M + 1 + g);
+  const xrefNum = M + groups.length + 1;
+  const maxNum = xrefNum;
+
+  const loc = new Array(maxNum + 1).fill(null);       // {t:1,off} 또는 {t:2,s,i}
+  const chunks = []; let len = 0;
+  const push = b => { chunks.push(b); len += b.length; };
+  push(ENC.encode('%PDF-1.7\n%\xE2\xE3\xCF\xD3\n'));
+
+  const writeObj = (num, val) => {
+    loc[num] = { t: 1, off: len };
+    push(ENC.encode(num + ' 0 obj\n'));
+    const parts = []; ser(val, parts);
+    for (const p of parts) push(p);
+    push(ENC.encode('\nendobj\n'));
+  };
+
+  for (let i = 1; i <= M; i++) {
+    if (!isStream(i)) continue;
+    const o = objs[i - 1];
+    dset(o.d, '/Length', { t: 'num', s: String(o.data.length) });
+    writeObj(i, o);
+  }
+  for (let g = 0; g < groups.length; g++) {
+    const list = groups[g];
+    let head = '', off = 0;
+    for (const [num, b] of list) { head += num + ' ' + off + ' '; off += b.length + 1; }
+    const headB = ENC.encode(head);
+    const body = [];
+    for (const [, b] of list) { body.push(b); body.push(ENC.encode('\n')); }
+    const raw = concatBytes([headB].concat(body));
+    let data = raw, filt = null;
+    try { const z = await deflateBytes(raw); if (z.length < raw.length) { data = z; filt = '/FlateDecode'; } } catch (e) {}
+    const d = { t: 'dict', m: [
+      ['/Type', { t: 'name', s: '/ObjStm' }],
+      ['/N', { t: 'num', s: String(list.length) }],
+      ['/First', { t: 'num', s: String(headB.length) }],
+      ['/Length', { t: 'num', s: String(data.length) }]
+    ] };
+    if (filt) dset(d, '/Filter', { t: 'name', s: filt });
+    writeObj(stmNum[g], { t: 'stream', d, data });
+    list.forEach(([num], idx) => { loc[num] = { t: 2, s: stmNum[g], i: idx }; });
+  }
+
+  /* 교차참조 스트림 — W [1 4 2] */
+  const rows = new Uint8Array((maxNum + 1) * 7);
+  const setRow = (n, a, b, c) => {
+    const o = n * 7;
+    rows[o] = a;
+    rows[o + 1] = (b >>> 24) & 255; rows[o + 2] = (b >>> 16) & 255; rows[o + 3] = (b >>> 8) & 255; rows[o + 4] = b & 255;
+    rows[o + 5] = (c >>> 8) & 255; rows[o + 6] = c & 255;
+  };
+  setRow(0, 0, 0, 65535);
+  for (let n = 1; n <= maxNum; n++) {
+    const L = loc[n];
+    if (!L) { setRow(n, 0, 0, 65535); continue; }
+    if (L.t === 1) setRow(n, 1, L.off, 0); else setRow(n, 2, L.s, L.i);
+  }
+  const xoff = len;
+  let xdata = rows, xfilt = null;
+  try { const z = await deflateBytes(rows); if (z.length < rows.length) { xdata = z; xfilt = '/FlateDecode'; } } catch (e) {}
+  const rnd = new Uint8Array(16);
+  (self.crypto && self.crypto.getRandomValues) ? self.crypto.getRandomValues(rnd) : rnd.forEach((v, i) => rnd[i] = (Math.random() * 256) | 0);
+  const hex = Array.from(rnd).map(v => v.toString(16).padStart(2, '0')).join('');
+  const xd = { t: 'dict', m: [
+    ['/Type', { t: 'name', s: '/XRef' }],
+    ['/Size', { t: 'num', s: String(maxNum + 1) }],
+    ['/W', { t: 'arr', v: [{ t: 'num', s: '1' }, { t: 'num', s: '4' }, { t: 'num', s: '2' }] }],
+    ['/Root', { t: 'ref', n: rootNum, g: 0 }],
+    ['/ID', { t: 'arr', v: [{ t: 'str', b: ENC.encode(hex), hex: true }, { t: 'str', b: ENC.encode(hex), hex: true }] }],
+    ['/Length', { t: 'num', s: String(xdata.length) }]
+  ] };
+  if (infoNum) dset(xd, '/Info', { t: 'ref', n: infoNum, g: 0 });
+  if (xfilt) dset(xd, '/Filter', { t: 'name', s: xfilt });
+  writeObj(xrefNum, { t: 'stream', d: xd, data: xdata });
+  push(ENC.encode('startxref\n' + xoff + '\n%%EOF\n'));
+
+  return concatBytes(chunks);
+}
+
+/* 카탈로그·문서정보의 객체 번호를 찾는다(참조를 새로 걸려면 번호가 필요하다) */
+function objNumOf(doc, val) {
+  if (!val) return 0;
+  for (const [n, o] of doc.objs) if (o.v === val) return n;
+  return 0;
+}
+function findInfoNum(doc) {
+  const pos = findAll(doc.b, 'trailer');
+  for (let i = pos.length - 1; i >= 0; i--) {
+    const t = new Lexer(doc.b, pos[i] + 7).parse();
+    const r = dget(t, '/Info');
+    if (r && r.t === 'ref') return r.n;
+  }
+  for (const [, o] of doc.objs) {
+    if (o.v.t === 'stream') {
+      const ty = dget(o.v.d, '/Type');
+      if (ty && ty.s === '/XRef') { const r = dget(o.v.d, '/Info'); if (r && r.t === 'ref') return r.n; }
+    }
+  }
+  return 0;
+}
+
+/* ── 압축 단계 ─────────────────────────────────────
+   해상도(긴 변 픽셀)와 JPEG 품질을 12단계로 묶어 두고, 목표 용량 모드는
+   "목표 아래로 들어가면서 화질이 가장 좋은 단계"를 이분 탐색으로 찾는다. */
+const LADDER = [
+  { px: 3200, q: .92 }, { px: 2600, q: .88 }, { px: 2200, q: .82 }, { px: 2000, q: .75 },
+  { px: 1800, q: .68 }, { px: 1600, q: .62 }, { px: 1400, q: .56 }, { px: 1200, q: .50 },
+  { px: 1100, q: .44 }, { px: 1000, q: .38 }, { px: 860, q: .32 }, { px: 720, q: .26 }
+];
+const MODE_STEP = { light: 1, normal: 3, strong: 7 };
+
+/* 이미지만 다시 굽는다 — 목표 용량을 찾는 동안 문서 재조립을 매번 하지 않으려고 나눠 두었다 */
+/* 몇 장을 동시에 구울지 — JPEG 인코딩은 주 스레드 밖에서 돌아가서
+   동시에 굽는 것만으로 3배 가까이 빨라진다(PC 실측 4장 4.7초 → 1.5초).
+   대신 굽는 동안 장마다 캔버스를 하나씩 들고 있어야 하므로 메모리를 그만큼 더 쓴다.
+   아이폰은 캔버스 면적 합계에 한계가 있어 보수적으로 잡는다. */
+function concLimit() {
+  const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+              (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (iOS) return 2;
+  const m = navigator.deviceMemory || 4;
+  return m <= 2 ? 1 : (m <= 4 ? 2 : 3);
+}
+
+async function encodeOne(f, im, L, opt) {
+  if (f.noDecode.has(im.num)) return null;              // 해독이 안 되는 이미지는 단계를 바꿔도 그대로다
+  let dec = null;
+  try { dec = await decodeImg(f.doc, im.st, L.px); } catch (e) { dec = null; }
+  if (!dec) { f.noDecode.add(im.num); return null; }
+  let enc = null;
+  try { enc = await reencode(dec.src, L.px, L.q, opt.gray); } catch (e) { enc = null; }
+  dec.release();
+  if (enc && enc.bytes.length < im.st.data.length) return { num: im.num, d: newImageDict(im.st, enc), data: enc.bytes };
+  return null;                                          // 새로 구운 게 더 크면 원본을 그대로 둔다
+}
+
+/* 이미지만 다시 굽는다 — 목표 용량을 찾는 동안 문서 재조립을 매번 하지 않으려고 나눠 두었다 */
+async function encodePass(f, step, opt, onProg, token) {
+  const s = Math.max(0, Math.min(LADDER.length - 1, step));
+  const L = LADDER[s];
+  const repl = new Map();
+  let changed = 0, skipped = 0, varBytes = 0;
+  if (!f.noDecode) f.noDecode = new Set();
+  const n = f.imgs.length;
+  const got = new Array(n).fill(null);
+  let next = 0, done = 0;
+  const worker = async () => {
+    for (;;) {
+      const i = next++;
+      if (i >= n) return;
+      if (token && token.cancelled) throw new Error('cancel');
+      got[i] = await encodeOne(f, f.imgs[i], L, opt);
+      onProg && onProg(++done, n);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(concLimit(), n)) }, worker));
+  if (token && token.cancelled) throw new Error('cancel');
+  for (let i = 0; i < n; i++) {
+    const g = got[i];
+    if (g) { repl.set(g.num, { d: g.d, data: g.data }); varBytes += g.data.length; changed++; }
+    else skipped++;
+  }
+  onProg && onProg(n, n);
+  return { repl, changed, skipped, varBytes, step: s };
+}
+async function compressAt(f, step, opt, onProg, token) {
+  const p = await encodePass(f, step, opt, onProg, token);
+  const bytes = await rebuild(f.doc, f.rootNum, f.infoNum, p.repl, opt);
+  return { bytes, changed: p.changed, skipped: p.skipped, step: p.step, varBytes: p.varBytes };
+}
+
+/* ── 목표 용량 찾기 ────────────────────────────────
+   단계를 하나 시험할 때마다 문서 전체를 다시 굽기 때문에, 이분 탐색(4~5회)은 너무 느리다.
+   대신 한 번 구워 본 결과로 다음 단계를 **예측**한다.
+     JPEG 용량 ≈ 픽셀 수 × 품질^1.4  → 단계 사이의 예상 비율을 그 값으로 잡는다.
+   예측이 빗나갈 수 있으므로 고른 단계는 반드시 다시 구워 확인하고,
+   목표를 넘으면 새 측정값으로 다시 예측한다(최대 5회).
+   이미지가 없는 문서는 어느 단계든 결과가 같으므로 한 번에 끝낸다. */
+const wgt = s => LADDER[s].px * LADDER[s].px * Math.pow(LADDER[s].q, 1.4);
+function predictStep(from, varBytes, budget) {
+  if (!varBytes || budget <= 0) return LADDER.length - 1;
+  const r = budget / varBytes, w0 = wgt(from);
+  for (let s = 0; s < LADDER.length; s++) if (wgt(s) / w0 <= r) return s;
+  return LADDER.length - 1;
+}
+async function fitTarget(f, target, opt, onProg, token) {
+  const tried = new Map();
+  const run = async (s) => {
+    if (tried.has(s)) return tried.get(s);
+    const r = await compressAt(f, s, opt, onProg, token);
+    tried.set(s, r);
+    return r;
+  };
+  let cur = await run(MODE_STEP.normal);
+  let best = cur.bytes.length <= target ? cur : null;
+  for (let it = 0; it < 4; it++) {
+    if (!cur.varBytes) break;                                   // 줄일 이미지가 없다
+    if (best && best.bytes.length >= target * 0.75) break;      // 이미 목표의 3/4 이상을 쓰고 있다
+    const fixed = Math.max(0, cur.bytes.length - cur.varBytes); // 글자·글꼴처럼 못 줄이는 부분
+    let next = predictStep(cur.step, cur.varBytes, target - fixed);
+    if (best && next >= best.step) next = best.step - 1;        // 이미 맞은 단계보다 나빠질 이유가 없다
+    if (next < 0 || next > LADDER.length - 1 || tried.has(next)) break;
+    cur = await run(next);
+    if (cur.bytes.length <= target && (!best || cur.step < best.step)) best = cur;
+  }
+  if (best) return { r: best, miss: false, tries: tried.size };
+  const last = await run(LADDER.length - 1);
+  return { r: last, miss: last.bytes.length > target, tries: tried.size };
+}
+
+/* ══════════════════════════════════════════════════════════════
+   화면 · 조작
+   설정을 바꾸면 곧바로 다시 압축해 결과와 미리보기를 갱신한다.
+   ══════════════════════════════════════════════════════════════ */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+let files = [];
+let uid = 0;
+let selId = 0;
+let runToken = null, buildTimer = null, lastSig = null, lastMs = 0;
+let loadingFiles = false, pvShown = false;
+let pending = false;      /* 설정을 바꿔 다시 줄이기를 기다리는 중 — 남은 결과는 옛 설정의 것 */
+
+let toastT;
+function toast(msg, ms) {
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2400);
+}
+function fmtSize(n) {
+  if (n === null || n === undefined) return '–';
+  if (n < 1024) return n + 'B';
+  if (n < 999.5 * 1024) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + 'KB';  // 반올림해서 1000KB 로 찍히는 구간은 MB 로
+  return (n / 1048576).toFixed(n < 10485760 ? 2 : 1) + 'MB';
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function outNameOf(f) {
+  let n = f.name.replace(/\.pdf$/i, '');
+  n = n.replace(/[\\/:*?"<>|]/g, '_');
+  return (n || 'document') + '_압축.pdf';
+}
+
+/* ── 설정 읽기 ── */
+function curOpt() {
+  return {
+    mode: $('#segMode button.on').dataset.m,
+    target: Math.max(.05, parseFloat($('#tgtVal').value) || 5) * 1048576,
+    gray: $('#optGray').checked,
+    stripMeta: $('#optMeta').checked
+  };
+}
+function sig() {
+  const o = curOpt();
+  return files.map(f => f.id).join(',') + '|' + o.mode + '|' + (o.mode === 'target' ? o.target : '') + '|' + (o.gray ? 'G' : '') + (o.stripMeta ? 'M' : '');
+}
+
+/* ── 목록 그리기 ── */
+function render() {
+  $('#listCard').classList.toggle('hide', !files.length);
+  $('#cnt').textContent = files.length;
+  const nOk = files.filter(f => !f.err).length;
+  $('#addInfo').textContent = files.length ? ('PDF ' + files.length + '개' + (nOk < files.length ? ' · 읽지 못함 ' + (files.length - nOk) : '')) : '';
+  const ul = $('#list');
+  ul.innerHTML = '';
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    const li = document.createElement('li');
+    li.className = 'item' + (f.err ? ' bad' : '') + (f.id === selId ? ' sel' : '');
+    li.dataset.id = f.id;
+    let info;
+    if (f.err) info = '<span class="err">' + esc(f.err) + '</span>';
+    else if (f.out) {
+      const cut = 1 - f.out.length / f.size;
+      const cls = cut <= 0.005 ? 'cut up' : 'cut';
+      info = fmtSize(f.size) + ' → <b>' + fmtSize(f.out.length) + '</b> ' +
+        '<span class="' + cls + '">' + (cut >= 0 ? '−' : '+') + Math.abs(Math.round(cut * 100)) + '%</span>' +
+        '<span class="sub">' + esc(f.msg || '') + '</span>';
+    } else info = fmtSize(f.size) + ' · <span style="opacity:.7">' + (f.busy || '대기 중') + '</span>';
+    /* 내려받기는 링크(a href=blob:)가 아니라 단추로 둔다 — 앱 안 브라우저에서 링크는 조용히 죽는다 */
+    li.innerHTML =
+      '<div class="idx">' + (i + 1) + '</div>' +
+      '<div class="meta"><div class="fname">' + esc(f.name) + '</div><div class="fsz">' + info + '</div></div>' +
+      '<div class="ctl">' +
+        '<button class="sq go" type="button" data-dl="' + f.id + '"' + (f.out && !pending ? '' : ' disabled') +
+          ' title="내려받기" aria-label="' + esc(outNameOf(f)) + ' 내려받기">⬇</button>' +
+        '<button class="sq x" type="button" data-x="' + f.id + '" title="빼기" aria-label="' + esc(f.name) + ' 빼기">✕</button>' +
+      '</div>';
+    ul.appendChild(li);
+  }
+  paintTotals();
+}
+function paintTotals() {
+  let src = 0, out = 0, done = 0;
+  for (const f of files) { if (f.err) continue; src += f.size; if (f.out) { out += f.out.length; done++; } }
+  $('#tSrc').textContent = src ? fmtSize(src) : '–';
+  const all = done && done === files.filter(f => !f.err).length;
+  if (all) {
+    $('#tOut').textContent = fmtSize(out);
+    const cut = src ? 1 - out / src : 0;
+    $('#tCut').textContent = (cut >= 0 ? '−' : '+') + Math.abs(Math.round(cut * 100)) + '%';
+    $('#sumCut').textContent = fmtSize(src) + ' → ' + fmtSize(out);
+    $('#mbarTxt').textContent = 'PDF ' + done + '개 · ' + fmtSize(src) + ' → ' + fmtSize(out);
+  } else {
+    $('#tOut').textContent = '–'; $('#tCut').textContent = '–'; $('#sumCut').textContent = '';
+    $('#mbarTxt').textContent = '줄인 PDF';
+  }
+}
+
+/* ── 미리보기 = 내려받을 파일 ──────────────────────
+   PDF를 픽셀로 그리려면 콘텐츠 스트림 해석기와 글꼴 래스터라이저가 필요하다(pdf.js 급).
+   대신 브라우저에 이미 들어 있는 PDF 뷰어에 blob 을 태운다.
+   보여 주는 문서와 저장할 문서가 같은 바이트라, 미리보기가 곧 결과물이다. */
+function pvState(txt, busy) {
+  $('#pvState').textContent = txt || '';
+  $('#pvState').classList.toggle('busy', !!busy);
+  $('#pvFrame').classList.toggle('dim', !!busy);
+}
+function pvEmpty(html) {
+  const fr = $('#pvFrame');
+  fr.classList.add('hide'); fr.removeAttribute('src'); fr.removeAttribute('data-u');
+  $('#pvEmpty').classList.remove('hide');
+  $('#pvEmpty').innerHTML = html;
+  $('#pvNote').classList.add('hide');
+  $('#dl').disabled = true;
+  $('#pvOpen').disabled = true;
+}
+function showPreview() {
+  const f = files.find(x => x.id === selId) || files.find(x => x.out) || files[0];
+  if (!f) {
+    $('#pvTitle').textContent = '줄인 PDF가 여기에 나옵니다';
+    pvState('');
+    pvEmpty('<span class="big">🗜</span>PDF를 넣으면 줄인 결과가<br>여기에 바로 나옵니다.');
+    return;
+  }
+  selId = f.id;
+  $('#pvTitle').textContent = outNameOf(f);
+  if (f.err) {
+    pvEmpty('<span class="big">⚠️</span><span class="err">' + esc(f.name) + '</span><br>' + esc(f.err));
+    return;
+  }
+  if (!f.url) {
+    pvEmpty('<span class="big">⏳</span>줄이는 중입니다…');
+    return;
+  }
+  const fr = $('#pvFrame'), note = $('#pvNote');
+  const can = (navigator.pdfViewerEnabled !== false);
+  $('#pvEmpty').classList.toggle('hide', can);
+  if (!can) $('#pvEmpty').innerHTML = '<span class="big">📄</span>이 브라우저는 PDF를 화면 안에 못 보여 줍니다.<br><b>새 창에서 열기</b>로 확인하세요.';
+  fr.classList.toggle('hide', !can);
+  if (can) { if (fr.getAttribute('data-u') !== f.url) { fr.src = f.url + '#toolbar=1&navpanes=0&view=FitH'; fr.setAttribute('data-u', f.url); } }
+  else fr.removeAttribute('src');
+  note.classList.remove('hide');
+  note.innerHTML = '<b>여기 보이는 그대로 저장됩니다</b> (' + fmtSize(f.size) + ' → ' + fmtSize(f.out.length) + '). ' +
+    '글자·도장·숫자가 알아보이는지 확인하세요. 휴대폰에서 첫 장만 보이면 <b>새 창에서 열기</b>를 쓰세요.';
+  $('#dl').disabled = pending || !f.out;   /* 다시 줄이는 중이면 옛 결과를 받지 못하게 */
+  $('#pvOpen').disabled = false;
+}
+
+/* ── 다시 압축 ── */
+function scheduleRun(force) {
+  if (!files.length) return;
+  const s = sig();
+  if (!force && s === lastSig) return;
+  lastSig = s;
+  clearTimeout(buildTimer);
+  pvState('다시 줄이는 중…', true);
+  /* 기다리는 동안(디바운스) 남아 있는 결과는 바꾸기 전 설정의 것이다 — 받지 못하게 잠근다.
+     새 결과가 나오면 showPreview·render 가 다시 연다 */
+  pending = true;
+  $('#dl').disabled = true;
+  $$('#list [data-dl]').forEach(b => { b.disabled = true; });
+  buildTimer = setTimeout(runAll, lastMs > 1200 ? 1200 : 420);
+}
+async function runAll() {
+  if (runToken) runToken.cancelled = true;
+  const token = runToken = { cancelled: false };
+  pending = false;          /* 이제부터는 결과를 비우고 새로 만든다(out=null 이 단추를 잠근다) */
+  const opt = curOpt();
+  const targets = files.filter(f => !f.err);
+  if (!targets.length) { showPreview(); pvState(''); return; }
+  const t0 = performance.now();
+  showProg(true, '줄이는 중…');
+  for (const f of targets) { f.out = null; f.msg = ''; f.busy = '대기 중'; }
+  render();
+  let idx = 0;
+  for (const f of targets) {
+    if (token.cancelled) return;
+    idx++;
+    const head = targets.length > 1 ? '(' + idx + '/' + targets.length + ') ' : '';
+    const onProg = (i, n) => {
+      const base = (idx - 1) / targets.length, span = 1 / targets.length;
+      setProg(base + span * (n ? i / n : 1), head + f.name + ' — 이미지 ' + i + '/' + n);
+    };
+    f.busy = '줄이는 중…'; render();
+    try {
+      let res, miss = false;
+      if (opt.mode === 'target') {
+        const fit = await fitTarget(f, opt.target, opt, onProg, token);
+        res = fit.r; miss = fit.miss;
+      } else {
+        res = await compressAt(f, MODE_STEP[opt.mode], opt, onProg, token);
+      }
+      if (token.cancelled) return;
+      if (f.url) URL.revokeObjectURL(f.url);
+      f.out = res.bytes;
+      f.blob = new Blob([res.bytes], { type: 'application/pdf' });
+      f.url = URL.createObjectURL(f.blob);
+      f.busy = '';
+      const L = LADDER[res.step];
+      const parts = [];
+      if (!f.imgs.length) parts.push('이미지가 없는 문서라 줄일 것이 거의 없습니다');
+      else parts.push('이미지 ' + f.imgs.length + '개 중 ' + res.changed + '개 다시 압축' + (res.skipped ? ' · ' + res.skipped + '개는 그대로' : ''));
+      if (f.imgs.length) parts.push('긴 변 ' + L.px + 'px · 품질 ' + Math.round(L.q * 100) + '%');
+      if (miss) parts.push('가장 강하게 줄여도 목표 아래로 못 갑니다');
+      else if (opt.mode === 'target') parts.push('목표 ' + fmtSize(opt.target) + ' 안에 들어감');
+      if (res.bytes.length >= f.size) parts.push('원본이 더 작습니다 — 원본을 그대로 쓰세요');
+      f.msg = parts.join(' · ');
+    } catch (e) {
+      if (token.cancelled || (e && e.message === 'cancel')) return;
+      f.err = '줄이는 중에 문제가 생겼습니다 — ' + ((e && e.message) || e);
+    }
+    render();
+  }
+  lastMs = performance.now() - t0;
+  showProg(false);
+  setProg(0, '');
+  pvState('줄인 결과');
+  if (!selId || !files.some(f => f.id === selId)) selId = targets[0].id;
+  render();
+  showPreview();
+  paintWarn();
+  /* 처음 한 번만 결과로 데려간다. PC 는 결과가 이미 옆 칸에 보이므로 움직이지 않는다 */
+  if (!pvShown && !loadingFiles) {
+    pvShown = true;
+    const r = $('#pvCard').getBoundingClientRect();
+    if (r.top > window.innerHeight * 0.55 || r.bottom < 60) {
+      try { $('#pvCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { $('#pvCard').scrollIntoView(); }
+    }
+  }
+  updateMbar();
+}
+function paintWarn() {
+  const w = $('#warnBox');
+  const msgs = [];
+  const total = files.reduce((a, f) => a + f.size, 0);
+  if (total > 150 * 1048576) msgs.push('넣은 파일이 ' + fmtSize(total) + '입니다. 휴대폰에서는 멈출 수 있으니 나눠서 처리하세요.');
+  const noGain = files.filter(f => !f.err && f.out && f.out.length >= f.size * 0.995);
+  if (noGain.length) msgs.push('<b>' + noGain.length + '개</b>는 거의 줄지 않았습니다. 글자·표만 있는 문서이거나, 이미 줄여 둔 파일입니다. 이런 파일은 <b>원본을 그대로 쓰는 편이 낫습니다.</b>');
+  const missed = files.filter(f => !f.err && f.msg && f.msg.indexOf('목표 아래로 못') >= 0);
+  if (missed.length) msgs.push('<b>' + missed.length + '개</b>는 가장 강한 설정으로도 목표 용량에 못 들어갔습니다. 글꼴·글자처럼 줄일 수 없는 부분이 이미 목표보다 큽니다. <b>회색조로 바꾸기</b>를 켜면 조금 더 줄어듭니다.');
+  w.classList.toggle('hide', !msgs.length);
+  w.innerHTML = msgs.join('<br>');
+}
+function showProg(on, txt) {
+  $('#prog').classList.toggle('show', !!on);
+  if (txt) $('#ptxt').textContent = txt;
+}
+function setProg(p, txt) {
+  $('#bar').style.width = Math.round(Math.max(0, Math.min(1, p)) * 100) + '%';
+  if (txt) $('#ptxt').textContent = txt;
+}
+
+/* ── 파일 추가 ── */
+async function addFiles(fl) {
+  const arr = Array.from(fl).filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
+  if (!arr.length) { toast('PDF 파일만 넣을 수 있어요'); return; }
+  loadingFiles = true;
+  showProg(true, '파일을 읽는 중…');
+  for (let i = 0; i < arr.length; i++) {
+    const f = arr[i];
+    setProg(i / arr.length, f.name + ' 읽는 중…');
+    const rec = { id: ++uid, name: f.name, size: f.size, out: null, blob: null, url: null, msg: '', busy: '' };
+    try {
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      rec.doc = await PDFDoc.load(bytes, f.name);
+      rec.rootNum = objNumOf(rec.doc, rec.doc.root);
+      if (!rec.rootNum) throw new Error('문서 구조(Catalog)를 찾지 못했습니다');
+      rec.infoNum = findInfoNum(rec.doc);
+      const reach = reachableSet(rec.doc, rec.rootNum);
+      rec.imgs = listImages(rec.doc, reach);
+      rec.pages = rec.doc.pages().length;
+    } catch (e) {
+      rec.err = (e && e.message) ? e.message : '읽을 수 없는 PDF입니다';
+    }
+    files.push(rec);
+    if (!selId) selId = rec.id;
+    render();
+    await new Promise(r => setTimeout(r, 0));
+  }
+  setProg(1, '');
+  showProg(false);
+  loadingFiles = false;
+  const nbad = files.filter(f => f.err).length;
+  toast(nbad ? arr.length + '개 중 ' + nbad + '개를 읽지 못했어요' : arr.length + '개를 불러왔어요');
+  showPreview();
+  scheduleRun(true);
+}
+
+/* ════════════════════════════════════════════════════════════
+   앱 안 브라우저(네이버·카카오톡·라인 등) 대응
+   앱 안 화면은 OS 가 주는 WebView 라 내려받기 기능이 없다.
+   이 도구는 파일을 브라우저에서 만들어 blob: 으로 넘기는데, WebView 는 그걸 받지 못하고
+   아무 일도 일어나지 않고 끝난다(카카오 공식 안내: a[download] 는 안드로이드만,
+   iOS 는 data: 주소 방식). 서버가 없는 도구라 응답 헤더로 내려줄 수도 없다.
+     ① 앱 안에서 열리면 사용을 막는 창을 띄워 브라우저를 옮기게 한다
+        (다 줄인 뒤에 저장이 안 되는 걸 알면 파일을 다시 골라야 한다)
+     ② 그래도 저장을 누르면 blob: 대신 data: 주소로 시도한다(10MB 까지)
+     ③ 아이폰은 사파리를 강제로 열 수 없어 주소 복사 + 메뉴 안내로 간다
+   ════════════════════════════════════════════════════════════ */
+const UA = navigator.userAgent || '';
+const IA = {
+  naver: /NAVER\(inapp/i.test(UA),
+  kakao: /KAKAOTALK/i.test(UA),
+  line: /\bLine\//i.test(UA),
+  ios: /iPhone|iPad|iPod/i.test(UA),
+  android: /Android/i.test(UA)
+};
+IA.on = IA.naver || IA.kakao || IA.line ||
+  /Instagram|FBAN|FBAV|FB_IAB|DaumApps|everytimeApp|band\/|KAKAOSTORY/i.test(UA) ||
+  (IA.android && /;\s*wv\)/i.test(UA));   /* 안드로이드 WebView 표시 */
+const IA_MAX = 10 * 1048576;               /* data: 주소는 base64 라 4/3 배로 커진다 — 그 이상은 막는다 */
+
+/* 다른 브라우저로 넘기기. 앱마다 길이 달라 순서대로 고른다 */
+function externalUrl() {
+  const url = location.href;
+  if (IA.kakao) return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+  if (IA.line) return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'openExternalBrowser=1';
+  /* 안드로이드는 크롬을 직접 연다. 크롬이 없으면 fallback 주소로 되돌아온다 */
+  if (IA.android) return 'intent://' + url.replace(/^https?:\/\//i, '') +
+    '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+  return '';          /* 아이폰은 사파리를 강제로 열 수 없다 */
+}
+function copyAddr(guide) {
+  const url = location.href;
+  const done = () => toast(guide ? '주소를 복사했습니다. 사파리를 열고 붙여 넣거나, 메뉴에서 「다른 브라우저로 열기」를 누르세요.' : '주소를 복사했습니다.', 5200);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, () => fallbackCopy(url, done)); return; }
+  } catch (e) { /* 아래로 */ }
+  fallbackCopy(url, done);
+}
+function fallbackCopy(text, done) {
+  const t = document.createElement('textarea');
+  t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+  try { document.execCommand('copy'); done(); } catch (e) { toast('주소를 길게 눌러 복사해 주세요.', 4200); }
+  t.remove();
+}
+
+/* 저장은 전부 이 한 곳을 거친다. 막혔으면 false */
+function download(blob, name) {
+  if (IA.on) return downloadInApp(blob, name);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return true;
+}
+/* 앱 안에서는 blob: 이 통하지 않아 data: 주소로 바꿔 넘긴다 */
+function downloadInApp(blob, name) {
+  if (blob.size > IA_MAX) {
+    toast('앱 안에서는 10MB가 넘는 파일을 저장할 수 없습니다. 위쪽 「' + $('#iaGo').textContent + '」를 눌러 주세요.', 5600);
+    return false;
+  }
+  const go = href => {
+    const a = document.createElement('a');
+    a.href = href; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  const fr = new FileReader();
+  fr.onload = () => { try { go(fr.result); } catch (e) { /* 안내로 넘어간다 */ } };
+  fr.onerror = () => toast('앱 안에서는 저장이 막혀 있습니다. 위쪽 「' + $('#iaGo').textContent + '」를 눌러 주세요.', 5200);
+  fr.readAsDataURL(blob);
+  return true;
+}
+
+/* 줄인 PDF 저장 — 목록의 ⬇ 와 미리보기의 「내려받기」가 같이 쓴다 */
+function saveFile(f) {
+  if (!f || !f.out || pending) { toast('아직 줄이는 중이에요'); return; }
+  const blob = f.blob || new Blob([f.out], { type: 'application/pdf' });
+  if (!download(blob, outNameOf(f))) return;
+  const cut = Math.round((1 - f.out.length / f.size) * 100);
+  toast('저장했습니다 · ' + fmtSize(f.out.length) + (cut > 0 ? ' (−' + cut + '%)' : ''));
+  AD.done('줄인 PDF를 저장했습니다 (' + fmtSize(f.size) + ' → ' + fmtSize(f.out.length) + '). 보내기 전에 이것만 확인하세요.');
+}
+
+
+const AD = { /* ktoolzip: 이 사이트에는 광고 코드를 넣지 않습니다. */
+  started: true, off: true, pc: false, closed: true, popup: false, overlay: false, ready: false,
+  units: {},
+  init(){}, put(){}, show(){}, showSide(){}, done(){}, hideDone(){}, load(){}, sync(){},
+  onScreen(){ return false; } };
+
+/* 앱 안에서 열렸으면 사용을 막고 창을 띄운다.
+   띠만 띄워 두면 파일을 넣고 다 줄인 뒤에야 저장이 안 되는 걸 알게 되는데,
+   브라우저를 옮기는 순간 파일을 처음부터 다시 골라야 한다 */
+function initInApp() {
+  if (!IA.on) return;
+  const app = IA.naver ? '네이버 앱' : IA.kakao ? '카카오톡' : IA.line ? '라인' : '앱';
+  const copyOnly = IA.ios && !IA.kakao && !IA.line;   /* 아이폰은 사파리를 강제로 열 수 없다 */
+  /* 카카오·라인은 앱의 자체 통로(kakaotalk:// · openExternalBrowser)로 기본 브라우저가 열린다.
+     크롬을 콕 집어 여는 것은 안드로이드 intent:// 뿐이라 단추 문구와 순서를 나눈다 */
+  const chromeIntent = IA.android && !IA.kakao && !IA.line;
+
+  document.body.classList.add('inapp');
+  $('#iaMsg').textContent = app + ' 안에서는 줄인 PDF가 저장되지 않습니다.';
+  $('#doneInapp').classList.remove('hide');
+
+  $('#iaDesc').innerHTML = '<b>' + app + '</b> 안에서 열렸습니다. 이 화면에서는 ' +
+    '<b>줄인 PDF를 내려받을 수 없습니다.</b> 다 줄여도 받을 수 없으니 ' +
+    '<b>파일을 넣기 전에</b> 브라우저를 옮겨 주세요.';
+  const steps = copyOnly
+    ? ['아래 <b>주소 복사</b>를 누르세요.',
+       '오른쪽 아래 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르거나, <b>사파리</b> 주소창에 붙여 넣으세요.']
+    : chromeIntent
+      ? ['아래 <b>크롬에서 열기</b>를 누르세요.',
+         '크롬이 없으면 오른쪽 위 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.']
+      : ['아래 <b>다른 브라우저로 열기</b>를 누르세요.',
+         '열리지 않으면 ' + (IA.ios ? '화면의' : '오른쪽 위') + ' <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.'];
+  $('#iaSteps').innerHTML = steps.map(t => '<li>' + t + '</li>').join('');
+  const label = copyOnly ? '주소 복사' : chromeIntent ? '크롬에서 열기' : '다른 브라우저로 열기';
+  $('#iaGo').textContent = label;
+  $('#iaGo2').textContent = label;
+  $('#doneGo').textContent = label;
+  $('#iaSub').textContent = copyOnly
+    ? '사파리에 붙여 넣거나, 오른쪽 아래 메뉴에서 「다른 브라우저로 열기」를 누르세요.'
+    : '파일을 넣기 전에 옮기면 다시 고르지 않아도 됩니다.';
+
+  /* 윗머리 띠를 ✕ 로 닫았으면 새로 고쳐도 띠는 다시 띄우지 않는다(막는 창은 열 때마다 뜬다) */
+  let hidden = false;
+  try { hidden = sessionStorage.getItem('pdf_compress.iahide') === '1'; } catch (e) { /* 무시 */ }
+  if (hidden) document.body.classList.remove('inapp');
+  lockInApp(true);
+}
+/* 창이 떠 있는 동안에는 뒤쪽 화면을 아예 만지지 못하게 한다 */
+function lockInApp(on) {
+  document.body.classList.toggle('ia-lock', on);
+  const w = document.querySelector('.wrap');
+  if (on) w.setAttribute('inert', ''); else w.removeAttribute('inert');
+  if (!on) $('#iaModal').blur();
+}
+/* 아이폰에서 주소를 복사했으면 창 안에서 바로 알려 준다 — 토스트는 창 위에 잠깐 떴다 사라진다 */
+function iaCopied() {
+  $('#iaDesc').innerHTML = '주소를 <b>복사했습니다.</b> 이제 <b>사파리</b>를 열고 주소창에 붙여 넣으세요.';
+  $('#iaSteps').innerHTML = '<li>홈 화면에서 <b>사파리</b>를 엽니다.</li>' +
+    '<li>주소창을 길게 눌러 <b>붙여넣기</b> 하세요.</li>' +
+    '<li>또는 이 화면의 <b>메뉴</b> → 「다른 브라우저로 열기」.</li>';
+}
+
+/* 휴대폰: 설정·목록을 보는 동안 미리보기가 화면 아래에 있으면 아래 바를 띄운다 */
+function updateMbar() {
+  const has = files.some(f => f.out);
+  const r = $('#pvCard').getBoundingClientRect();
+  const on = has && $('#form').getBoundingClientRect().top < 0 && r.top > window.innerHeight;
+  $('#mbar').classList.toggle('on', on);
+  AD.sync(on);
+}
+
+/* ── 이벤트 ── */
+function resetAll() {
+  if (runToken) runToken.cancelled = true;
+  clearTimeout(buildTimer);
+  for (const f of files) if (f.url) URL.revokeObjectURL(f.url);
+  files = []; selId = 0; lastSig = null; pvShown = false; pending = false;
+  showProg(false); setProg(0, '');
+  $('#warnBox').classList.add('hide');
+  render();
+  showPreview();
+  pvState('');
+  AD.hideDone();
+}
+function init() {
+  const drop = $('#drop'), inp = $('#file');
+  drop.addEventListener('click', () => inp.click());
+  drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inp.click(); } });
+  inp.addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+  $('#addMore').addEventListener('click', () => inp.click());
+  $('#clear').addEventListener('click', resetAll);
+
+  /* 화면 어디에 놓아도 받는다(막는 창이 떠 있으면 받지 않는다) */
+  const locked = () => document.body.classList.contains('ia-lock');
+  ['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => {
+    e.preventDefault(); if (!locked()) drop.classList.add('over');
+  }));
+  ['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, e => {
+    e.preventDefault();
+    if (ev === 'drop' || e.relatedTarget === null) drop.classList.remove('over');
+  }));
+  document.addEventListener('drop', e => {
+    if (locked()) return;
+    if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+  });
+
+  $('#list').addEventListener('click', e => {
+    const x = e.target.closest('[data-x]');
+    if (x) {
+      e.stopPropagation();
+      const id = +x.dataset.x;
+      const f = files.find(v => v.id === id);
+      if (f && f.url) URL.revokeObjectURL(f.url);
+      files = files.filter(v => v.id !== id);
+      if (!files.length) { resetAll(); updateMbar(); return; }
+      if (selId === id) selId = files[0].id;
+      lastSig = sig();
+      render();
+      showPreview();
+      paintWarn();
+      updateMbar();
+      return;
+    }
+    const d = e.target.closest('[data-dl]');
+    if (d) { e.stopPropagation(); saveFile(files.find(v => v.id === +d.dataset.dl)); return; }
+    const li = e.target.closest('.item');
+    if (!li) return;
+    selId = +li.dataset.id;
+    render();
+    showPreview();
+  });
+
+  $('#segMode').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    $$('#segMode button').forEach(x => x.classList.toggle('on', x === b));
+    $('#tgtRow').classList.toggle('hide', b.dataset.m !== 'target');
+    $('#setHint').textContent = b.textContent.replace(/(화질 우선|권장|용량 우선|MB 맞춤)/, '').trim();
+    scheduleRun();
+  });
+  $('#tgtChips').addEventListener('click', e => {
+    const b = e.target.closest('.chip');
+    if (!b) return;
+    $$('#tgtChips .chip').forEach(x => x.classList.toggle('on', x === b));
+    $('#tgtVal').value = b.dataset.t;
+    scheduleRun();
+  });
+  $('#tgtVal').addEventListener('input', () => {
+    const v = parseFloat($('#tgtVal').value);
+    $$('#tgtChips .chip').forEach(x => x.classList.toggle('on', parseFloat(x.dataset.t) === v));
+    scheduleRun();
+  });
+  $('#optGray').addEventListener('change', () => scheduleRun());
+  $('#optMeta').addEventListener('change', () => scheduleRun());
+
+  $('#dl').addEventListener('click', () => saveFile(files.find(x => x.id === selId)));
+  $('#pvOpen').addEventListener('click', () => {
+    const f = files.find(x => x.id === selId);
+    if (!f || !f.url) { toast('아직 준비 중이에요'); return; }
+    if (IA.on) { toast('앱 안에서는 새 창으로 열 수 없습니다. 위쪽 「' + $('#iaGo').textContent + '」를 눌러 주세요.', 5200); return; }
+    window.open(f.url, '_blank');
+  });
+
+  $('#doneHide').addEventListener('click', () => AD.hideDone());
+
+  // 앱 안 브라우저 — 막는 창·윗머리 띠·저장 완료 카드의 「다른 브라우저로 열기」
+  const goOut = () => { const u = externalUrl(); if (u) { location.href = u; return; } copyAddr(true); iaCopied(); };
+  $('#iaGo').addEventListener('click', goOut);
+  $('#iaGo2').addEventListener('click', goOut);
+  $('#doneGo').addEventListener('click', goOut);
+  /* 못 고치는 경우(앱 판별이 틀렸거나 그냥 보기만 할 때)를 위한 좁은 문 */
+  $('#iaStay').addEventListener('click', () => {
+    lockInApp(false);
+    AD.init();          /* 창이 떠 있는 동안 미뤄 둔 광고를 이제 부른다 */
+    updateMbar();
+    toast('저장은 안 됩니다. 줄인 PDF를 받으려면 위쪽 「' + $('#iaGo').textContent + '」를 눌러 주세요.', 5200);
+  });
+  $('#iaX').addEventListener('click', () => {
+    document.body.classList.remove('inapp');
+    try { sessionStorage.setItem('pdf_compress.iahide', '1'); } catch (e) { /* 무시 */ }
+  });
+
+  // 휴대폰: 미리보기가 화면 아래면 아래 바를 띄운다(광고 오버형은 그 반대일 때만 올라온다)
+  window.addEventListener('scroll', updateMbar, { passive: true });
+  window.addEventListener('resize', updateMbar, { passive: true });
+  $('#form').addEventListener('focusin', updateMbar);
+  $('#form').addEventListener('focusout', () => setTimeout(updateMbar, 0));
+  $('#mbarGo').addEventListener('click', () => $('#pvCard').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+
+  /* 브라우저가 갖춰야 할 것 */
+  const ok = typeof DecompressionStream !== 'undefined' && typeof CompressionStream !== 'undefined' && typeof createImageBitmap !== 'undefined';
+  if (!ok) {
+    drop.innerHTML = '<div class="big">⚠️</div><div class="t1">이 브라우저에서는 동작하지 않습니다</div>' +
+      '<div class="t2">PDF 압축에 필요한 기능(CompressionStream)이 없습니다. 크롬·사파리·엣지를 최신으로 올려 주세요.</div>';
+    drop.style.pointerEvents = 'none';
+  }
+
+  initInApp();
+  /* 앱 안에서 막는 창이 떠 있으면 광고는 창을 닫을 때 부른다 — 창 뒤에 깔린 광고는 보는 사람 없이 노출만 잡힌다 */
+  if (!document.body.classList.contains('ia-lock')) AD.init();
+  render();
+  showPreview();
+  updateMbar();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+</script>
+</body>
+</html>

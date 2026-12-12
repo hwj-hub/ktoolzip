@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3557c9">
+<title>직소퍼즐 온라인 — 내 사진으로 퍼즐 만들기 · 12~300조각 (무료 · 설치 없이)</title>
+<link rel="canonical" href="https://ktoolzip.com/jigsaw_puzzle/">
+<meta name="description" content="내 사진이나 기본 그림으로 바로 맞추는 무료 온라인 직소퍼즐. 12·24·48·96·150·300조각, 진짜 퍼즐 모양 조각과 네모 조각, 돌리기 모드, 흐린 밑그림·테두리 조각만 보기·정리·힌트, 맞춘 조각끼리 붙이기, 확대·전체 화면, 이어서 맞추기와 친구에게 같은 퍼즐 도전 링크까지. 사진은 이 기기 밖으로 보내지 않고, 가입·설치 없이 휴대폰에서도 돼요.">
+<meta property="og:title" content="직소퍼즐 온라인 — 내 사진으로 퍼즐 만들기">
+<meta property="og:description" content="사진 한 장이면 12~300조각 직소퍼즐 완성. 진짜 퍼즐 모양 조각, 밑그림·테두리만 보기·힌트, 친구 도전 링크. 설치·가입 없이 무료.">
+<meta property="og:type" content="website">
+<!-- 링크 미리보기 그림: 스크래퍼는 절대 주소만 읽으므로 배포 주소로 적는다. 그림은 make_thumbnail.py 가 만든 og-image.png(1200×630) -->
+<meta property="og:image" content="https://ktoolzip.com/jigsaw_puzzle/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="직소퍼즐 — 눈 오는 밤 마을 그림을 퍼즐 조각으로 맞추는 장면">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%233557c9'/%3E%3Cpath d='M22 30h18c-6-14 26-14 20 0h18v18c14-6 14 26 0 20v12H60c6 14-26 14-20 0H22V62c-14 6-14-26 0-20z' fill='%23ffd166'/%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  color-scheme:light dark;
+  --bg:#f1f2f6; --card:#fff; --card2:#f6f7fa; --fg:#191b22; --muted:#596070; --line:#e0e3ea;
+  --accent:#3557c9; --accent2:#4b6fe0; --afg:#fff;
+  --ok:#0f766e; --okbg:#e6f3f1; --warn:#b45309; --warnbg:#fef4e6; --danger:#c81e1e; --dangerbg:#fdecec;
+  --info:#475569; --infobg:#eef1f6;
+  --shadow:0 1px 2px rgba(20,24,40,.06),0 8px 24px -14px rgba(20,24,40,.34);
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){
+ :root{
+  --bg:#0d0f14; --card:#171a21; --card2:#12141a; --fg:#eef0f6; --muted:#aab1c0; --line:#2c313c;
+  --accent:#8ea8ff; --accent2:#a9bcff; --afg:#0b1330;
+  --ok:#34d399; --okbg:#0f2a22; --warn:#fbbf24; --warnbg:#2a2110; --danger:#f87171; --dangerbg:#2c1414;
+  --info:#c3ccd8; --infobg:#1f242e;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -16px rgba(0,0,0,.8);
+ }
+}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1280px;margin:0 auto;padding:0 14px calc(70px + env(safe-area-inset-bottom))}
+.hide{display:none !important}
+.nw{white-space:nowrap}
+body.anch .wrap{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+body.anch #toast{bottom:calc(118px + env(safe-area-inset-bottom))}
+
+/* ── 완성 카드 ── 화면을 덮지 않고 본문 흐름 안에 펼친다 */
+#doneCard{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.res{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--card2)}
+.res .ri{flex:0 0 auto;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:26px;
+  background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.res b{display:block;font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.4}
+.res span{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.dmsg{margin:10px 0 0;font-size:13.5px;font-weight:600;line-height:1.7;color:var(--muted)}
+.dmsg b{color:var(--fg)}
+
+header{text-align:center;padding:10px 0 0}
+.logo{display:inline-flex;align-items:center;gap:9px;font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0}
+.logo .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+.logo .ico svg{width:26px;height:26px}
+.tag{font-size:14px;font-weight:600;color:var(--muted);margin:6px 0 0;text-wrap:balance}
+.tag b{color:var(--fg)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.badge{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--okbg);color:var(--ok);border:1px solid transparent}
+.badge.gray{background:var(--card2);color:var(--muted);border-color:var(--line)}
+@media (max-width:599px){.badges{display:none}}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}
+@media (min-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr) 360px;align-items:start}
+  .side{position:sticky;top:8px;max-height:100vh;overflow:auto;padding-bottom:10px;scrollbar-width:thin}
+}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-top:14px}
+.card h2{font-size:12px;font-weight:800;color:var(--muted);margin:0 0 12px;letter-spacing:.07em;
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 .opt{font-size:10.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;letter-spacing:.02em}
+
+.row{margin-top:14px}
+.row:first-of-type{margin-top:0}
+.lab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:800;margin-bottom:7px}
+.lab .hint{font-weight:500;color:var(--muted);font-size:12px;text-align:right}
+.lab>span:first-child{flex:0 0 auto}
+.seg{display:flex;gap:5px;flex-wrap:wrap}
+.seg button{flex:1 1 0;border:1px solid var(--line);background:var(--card2);color:var(--muted);font:inherit;
+  font-size:13.5px;font-weight:800;padding:8px 6px;border-radius:10px;cursor:pointer;min-height:46px;transition:.15s;min-width:0}
+.seg button:hover{border-color:var(--accent)}
+.seg button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.seg button .s{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:1px;line-height:1.35}
+.seg button.on .s{color:var(--accent)}
+.seg.cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.fine{font-size:12px;font-weight:600;color:var(--muted);line-height:1.65;margin:9px 0 0}
+.fine b{color:var(--fg)}
+.mini{border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:13px;font-weight:700;
+  padding:8px 14px;border-radius:999px;cursor:pointer;min-height:42px;transition:.15s}
+.mini:hover{border-color:var(--accent)}
+.btn{flex:1 1 130px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-size:14px;font-weight:800;
+  padding:11px 12px;border-radius:12px;cursor:pointer;min-height:48px;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.pri{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.btn.pri{color:var(--afg)}}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions .btn.pri{flex-basis:100%}
+
+/* ── 그림 고르기 ── */
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.pics button{position:relative;border:2px solid var(--line);background:var(--card2);border-radius:12px;padding:0;cursor:pointer;overflow:hidden;
+  aspect-ratio:4/3;font:inherit;color:var(--fg);transition:.15s;min-height:46px}
+.pics button canvas,.pics button img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.pics button span{position:absolute;left:0;right:0;bottom:0;font-size:11px;font-weight:800;padding:12px 4px 4px;color:#fff;text-align:center;
+  background:linear-gradient(transparent,rgba(0,0,0,.62));line-height:1.25}
+.pics button.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
+.pics button.on::after{content:'✓';position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;
+  font-size:13px;font-weight:800;display:grid;place-items:center}
+.pics .ph{grid-column:1/-1;aspect-ratio:auto;min-height:56px;display:flex;align-items:center;justify-content:center;gap:10px;border-style:dashed;padding:8px 12px;
+  font-size:14.5px;font-weight:800;color:var(--accent)}
+.pics .ph .pv{position:relative;width:56px;height:42px;border-radius:7px;overflow:hidden;flex:0 0 auto;background:var(--line)}
+.pics .ph .pv img{position:absolute;inset:0}
+.pics .ph small{display:block;font-size:11.5px;font-weight:600;color:var(--muted)}
+.pics .ph>span:last-child{min-width:0}
+.pics .ph small{overflow-wrap:anywhere}
+.pics .ph.on{padding-right:36px}
+.pics .ph.on::after{top:50%;transform:translateY(-50%)}
+
+/* ══ 퍼즐판 ══ */
+#game{padding:10px;position:relative}
+.gbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 8px}
+.gbar .gt{flex:1 1 auto;min-width:0;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gbar .gt small{font-size:12px;font-weight:700;color:var(--muted);margin-left:4px}
+.gbar .clk{flex:0 0 auto;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;padding:4px 10px;border-radius:999px;background:var(--card2);border:1px solid var(--line)}
+.gbar .clk.pause{color:var(--muted)}
+.prog{height:8px;border-radius:999px;background:var(--card2);border:1px solid var(--line);overflow:hidden;margin:0 2px 8px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+#stage{position:relative;width:100%;height:clamp(380px,calc(100svh - 250px),860px);border-radius:12px;overflow:hidden;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#2b3038}
+@media (min-width:980px){#stage{height:clamp(460px,calc(100vh - 260px),900px)}}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#cv.grabbing{cursor:grabbing}
+.zm{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.zm button{width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(15,18,26,.55);color:#fff;font:inherit;
+  font-size:19px;font-weight:800;cursor:pointer;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);line-height:1}
+.zm button:disabled{opacity:.35;cursor:default}
+.peekc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,12,18,.72);z-index:3;cursor:pointer;padding:14px}
+.peekc img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.peekc span{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#fff;font-size:12.5px;font-weight:700;opacity:.85}
+.stat{margin:8px 2px 0;min-height:42px;padding:10px 12px;border-radius:12px;background:var(--card2);
+  font-size:14px;font-weight:700;line-height:1.5;text-align:center;display:block}
+.stat b{font-weight:800}
+.stat.aim{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.stat.end{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.ctrls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:8px 2px 0}
+.ctrls button{border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-size:11.5px;font-weight:800;border-radius:12px;
+  min-height:52px;padding:5px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.25;transition:.15s}
+.ctrls button i{font-style:normal;font-size:18px;line-height:1.1}
+.ctrls button:hover:not(:disabled){border-color:var(--accent)}
+.ctrls button:disabled{opacity:.4;cursor:default}
+.ctrls button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.cfm{margin:8px 2px 0;padding:11px 12px;border-radius:12px;background:var(--warnbg);
+  border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);font-size:13.5px;font-weight:700;line-height:1.55}
+.cfm .cb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cfm .cb button{flex:1 1 90px;font:inherit;font-size:13.5px;font-weight:800;border-radius:10px;min-height:44px;cursor:pointer;
+  border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.cfm .cb button.go{background:var(--warn);border-color:var(--warn);color:#fff}
+@media (prefers-color-scheme:dark){.cfm .cb button.go{color:#201400}}
+/* 전체 화면 — 브라우저 전체 화면이 안 되는 휴대폰(아이폰 등)도 같은 모양이 되게 카드를 화면에 꽉 채운다 */
+body.fs{overflow:hidden}
+body.fs #game{position:fixed;inset:0;z-index:60;margin:0;border-radius:0;border:0;display:flex;flex-direction:column;
+  padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--card)}
+body.fs #stage{flex:1 1 auto;height:auto;min-height:0}
+body.fs .stat{display:none}
+
+/* ── 안내 ── */
+#guide h3.wh{font-size:15.5px;font-weight:800;margin:22px 0 8px;letter-spacing:-.01em}
+#guide h3.wh span{font-size:12px;font-weight:700;color:var(--muted);margin-left:6px}
+#guide .gp{font-size:14px;font-weight:500;line-height:1.85;margin:8px 0 0}
+#guide .gp b{font-weight:800}
+.tbw{overflow-x:auto;margin:0 -2px;-webkit-overflow-scrolling:touch}
+table.kt{width:100%;border-collapse:collapse;font-size:13px;line-height:1.6}
+table.kt th,table.kt td{border:1px solid var(--line);padding:8px 9px;vertical-align:middle;text-align:left}
+table.kt th{background:var(--card2);font-weight:800;white-space:nowrap}
+table.kt td b{font-weight:800}
+table.kt td.k{font-weight:800;white-space:nowrap;width:1%}
+.steps{list-style:none;margin:0;padding:0;counter-reset:st}
+.steps li{position:relative;padding-left:32px;margin-bottom:12px;font-size:14px;font-weight:600;line-height:1.7;counter-increment:st}
+.steps li:last-child{margin-bottom:0}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;
+  font-size:12px;font-weight:800;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.steps li b{font-weight:800}
+.steps li .d{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+details{border-top:1px solid var(--line);padding:12px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;padding:10px 0;margin:-10px 0}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋ ";color:var(--accent);font-weight:800}
+details[open] summary::before{content:"－ "}
+details p{margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.8}
+details p b{color:var(--fg)}
+details p a{color:var(--accent)}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-height:1.8}
+footer b{color:var(--fg)}
+footer a{color:inherit;display:inline-block;padding:3px 0}
+.nbx{border:1px solid var(--warn);border-radius:14px;background:var(--warnbg);padding:14px 15px;margin-top:14px}
+.nbx-h{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;color:var(--warn);margin:0 0 10px}
+.nbx-h .ic{flex:0 0 auto;font-size:14px}
+.nbx ul{list-style:none;margin:0;padding:0}
+.nbx li{position:relative;padding-left:12px;margin-bottom:7px;font-size:12px;font-weight:600;line-height:1.68;color:var(--warn)}
+.nbx li:last-child{margin-bottom:0}
+.nbx li::before{content:"·";position:absolute;left:1px;top:-1px;font-weight:800}
+.nbx li b{font-weight:800}
+.nbx .nbx-f{margin:11px 0 0;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--warn) 32%,transparent);
+  font-size:12px;font-weight:700;line-height:1.72;color:var(--warn)}
+.nbx .nbx-f b{font-weight:800}
+#toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#1a1d26;color:#fff;font-size:13.5px;font-weight:700;line-height:1.5;
+  padding:10px 16px;border-radius:14px;width:max-content;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){#toast{background:#e9ecf4;color:#1a1d26}}
+body.drop #stage::after{content:'여기에 사진을 놓으세요';position:absolute;inset:10px;border:3px dashed #fff;border-radius:12px;display:grid;place-items:center;
+  color:#fff;font-size:18px;font-weight:800;background:rgba(53,87,201,.45);z-index:4}
+@media (max-width:430px){
+  .tag .t2{display:none}
+  .ctrls{gap:4px}
+  .ctrls button{min-height:50px;font-size:10.5px;border-radius:10px}
+  .lab{flex-direction:column;align-items:stretch;gap:2px}
+  .lab .hint{text-align:left}
+  .card{padding:14px}
+  #game{padding:8px}
+  .wrap{padding-left:10px;padding-right:10px}
+  .tag{font-size:13px}
+  .logo{font-size:20px}
+}
+</style>
+<style id="kz-home-style">.kz-home{max-width:1100px;margin:0 auto;padding:10px 16px 0;display:flex;gap:10px;align-items:baseline;font-size:13px;line-height:1.4;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif}.kz-home a{color:inherit;opacity:.72;text-decoration:none;font-weight:700}.kz-home a:hover,.kz-home a:focus-visible{opacity:1;text-decoration:underline}.kz-home span{color:inherit;opacity:.42}</style>
+</head>
+<body>
+<div class="kz-home"><a href="/">🏠 ktoolzip 홈</a><span>무료 웹 도구 모음</span></div>
+<div class="wrap">
+
+
+
+
+<header>
+  <h1 class="logo"><span class="ico"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 30h18c-6-14 26-14 20 0h18v18c14-6 14 26 0 20v12H60c6 14-26 14-20 0H22V62c-14 6-14-26 0-20z" fill="#ffd166"/></svg></span><span>직소퍼즐 온라인</span></h1>
+  <p class="tag"><b>내 사진으로 바로 만드는 퍼즐</b><span class="t2"> · <span class="nw">12~300조각</span> · <span class="nw">설치·가입 없이 무료</span></span></p>
+  <div class="badges">
+    <span class="badge">● 내 사진 · 기본 그림 6가지</span>
+    <span class="badge gray">진짜 퍼즐 모양 · 돌리기 모드</span>
+    <span class="badge gray">밑그림 · 테두리만 · 힌트</span>
+    <span class="badge gray">사진은 이 기기 밖으로 안 나가요</span>
+  </div>
+</header>
+
+<div class="layout">
+<main id="main">
+  <section class="card" id="game" aria-label="퍼즐판">
+    <div class="gbar">
+      <div class="gt" id="gTitle">퍼즐 준비 중<small></small></div>
+      <div class="clk" id="clk" title="걸린 시간">0:00</div>
+    </div>
+    <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+    <div id="stage">
+      <canvas id="cv" aria-label="퍼즐판 — 조각을 끌어서 제자리에 놓으세요"></canvas>
+      <div class="zm">
+        <button type="button" id="zIn" aria-label="크게 보기">＋</button>
+        <button type="button" id="zOut" aria-label="작게 보기">－</button>
+        <button type="button" id="zFit" aria-label="한눈에 보기">⤢</button>
+      </div>
+      <div class="peekc hide" id="peek"><img id="peekImg" alt="완성 그림 미리보기"><span>다시 누르면 닫혀요</span></div>
+    </div>
+    <div class="stat" id="stat" role="status" aria-live="polite"></div>
+    <div class="ctrls">
+      <button type="button" id="bPeek"><i>👁️</i>그림 보기</button>
+      <button type="button" id="bGhost" aria-pressed="false"><i>🖼️</i>밑그림</button>
+      <button type="button" id="bEdge" aria-pressed="false"><i>🧩</i>테두리만</button>
+      <button type="button" id="bTidy"><i>🧹</i>정리</button>
+      <button type="button" id="bHint"><i>💡</i>힌트</button>
+      <button type="button" id="bFull" aria-pressed="false"><i>⛶</i>전체 화면</button>
+    </div>
+    <div class="cfm hide" id="cfmGame"></div>
+  </section>
+</main>
+<aside id="side" class="side">
+  
+  
+  <!-- 완성 카드 — 퍼즐을 다 맞추면 펼친다 -->
+  <section class="card hide" id="doneCard">
+    <h2><span>완성</span><button class="mini" id="doneHide" type="button">닫기</button></h2>
+    <div class="res"><span class="ri">🎉</span><div><b id="resT"></b><span id="resS"></span></div></div>
+    <p class="dmsg" id="doneMsg"></p>
+    <div class="actions">
+      <button class="btn pri" id="bMore" type="button">▶ 조각 더 많게 한 판</button>
+      <button class="btn" id="bOther" type="button">🎲 다른 그림으로</button>
+      <button class="btn" id="bImg" type="button">💾 완성 그림 저장</button>
+      <button class="btn" id="bChal" type="button">🔗 친구에게 도전장</button>
+    </div>
+    <p class="fine hide" id="chalNote">내 사진 퍼즐은 사진이 이 기기 안에만 있어서 링크로 보낼 수 없어요. 기본 그림 퍼즐은 도전 링크를 보낼 수 있어요.</p>
+    
+  </section>
+  <section class="card" id="setCard">
+    <h2><span>새 퍼즐 만들기</span><span class="opt">고르고 시작</span></h2>
+    <div class="row">
+      <span class="lab"><span>그림</span><span class="hint">내 사진 또는 기본 그림</span></span>
+      <div class="pics" id="pics">
+        <button type="button" class="ph" id="bPhoto" data-v="photo"><span class="pv hide" id="photoPv"></span><span style="position:static;background:none;color:inherit;padding:0;font-size:inherit">📷 내 사진으로 만들기<small id="photoSub">사진을 고르거나 여기로 끌어다 놓기</small></span></button>
+      </div>
+      <input type="file" id="file" accept="image/*" hidden>
+    </div>
+    <div class="row">
+      <span class="lab"><span>조각 수</span><span class="hint" id="cntHint"></span></span>
+      <div class="seg cnt" data-seg="n">
+        <button type="button" data-v="12">12<span class="s">아이도 쉽게</span></button>
+        <button type="button" data-v="24">24<span class="s">가볍게</span></button>
+        <button type="button" data-v="48">48<span class="s">보통</span></button>
+        <button type="button" data-v="96">96<span class="s">도전</span></button>
+        <button type="button" data-v="150">150<span class="s">어렵게</span></button>
+        <button type="button" data-v="300">300<span class="s">큰 화면 추천</span></button>
+      </div>
+    </div>
+    <div class="row">
+      <span class="lab"><span>조각 모양</span></span>
+      <div class="seg" data-seg="shape">
+        <button type="button" data-v="j">🧩 퍼즐 모양<span class="s">볼록·오목 조각</span></button>
+        <button type="button" data-v="s">⬛ 네모<span class="s">모양 힌트 없음</span></button>
+      </div>
+    </div>
+    <div class="row">
+      <span class="lab"><span>조각 돌리기</span><span class="hint">켜면 누를 때마다 90°</span></span>
+      <div class="seg" data-seg="rot">
+        <button type="button" data-v="0">끄기<span class="s">모두 바로 놓임</span></button>
+        <button type="button" data-v="1">켜기<span class="s">돌아간 조각 섞임</span></button>
+      </div>
+    </div>
+    <div class="row">
+      <span class="lab"><span>탁자 색</span><span class="hint">그림과 잘 구별되는 색으로</span></span>
+      <div class="seg" data-seg="tbl">
+        <button type="button" data-v="slate">회색</button>
+        <button type="button" data-v="felt">초록</button>
+        <button type="button" data-v="wood">나무</button>
+        <button type="button" data-v="light">밝게</button>
+      </div>
+    </div>
+    <div class="actions"><button class="btn pri" id="bStart" type="button">▶ 퍼즐 시작</button></div>
+    <p class="fine">맞추던 퍼즐은 이 브라우저에 저장돼서 창을 닫았다 열어도 이어서 맞출 수 있어요. 고른 사진은 <b>어디에도 올라가지 않아요.</b></p>
+  </section>
+</aside>
+</div>
+
+<section class="card" id="guide">
+  <h2><span>직소퍼즐 이렇게 맞춰요</span></h2>
+  <p class="gp" style="margin-top:0"><b>직소퍼즐</b>은 한 장의 그림을 볼록·오목한 조각으로 잘라 흩어 놓고 다시 맞추는 퍼즐이에요. 이 도구는 <b>내 사진</b>이나 기본 그림 여섯 가지로 12조각부터 300조각까지 바로 만들어 줘요. 조각을 판 위 제자리 가까이 가져가면 <b>착 붙어서 고정</b>되고, 판 밖에서도 서로 맞는 조각끼리는 <b>붙어서 한 덩어리</b>로 같이 움직여요.</p>
+
+  <h3 class="wh">이렇게 쓰세요</h3>
+  <ol class="steps sm">
+    <li><b>그림 고르기</b> — 「📷 내 사진으로 만들기」로 가족·여행·반려동물 사진을 고르거나, 기본 그림 가운데 하나를 눌러요.<span class="d">사진은 이 기기 안에서만 잘라 쓰고 어디에도 올리지 않아요.</span></li>
+    <li><b>조각 수 정하기</b> — 처음이면 24나 48, 아이와 함께면 12가 좋아요. 사진 가로세로 비율에 맞춰 조각 수가 조금 달라질 수 있어요(예: 96 → 99조각).</li>
+    <li><b>맞추기</b> — 조각을 손가락이나 마우스로 끌어 가운데 판의 제자리로 옮겨요. 가까이 가면 「딸깍」 하고 붙어요.<span class="d">두 손가락으로 벌리거나 ＋ 단추로 크게 볼 수 있어요. 크게 본 상태에서는 빈 곳을 끌어 화면을 옮겨요.</span></li>
+    <li><b>막히면</b> — 「👁️ 그림 보기」로 완성 그림을 잠깐 보고, 「🖼️ 밑그림」을 켜면 판에 흐린 그림이 깔려요. 「💡 힌트」는 맞출 조각 하나와 그 자리를 반짝여 알려 줘요.</li>
+    <li><b>다 맞추면</b> — 걸린 시간과 최고 기록이 나오고, 완성 그림을 저장하거나 같은 퍼즐로 친구에게 도전장을 보낼 수 있어요.</li>
+  </ol>
+
+  <h3 class="wh">조각 수와 걸리는 시간 <span>어른 기준 어림</span></h3>
+  <div class="tbw"><table class="kt">
+    <tr><th>조각 수</th><th>어울리는 사람</th><th>걸리는 시간</th></tr>
+    <tr><td class="k">12 · 24</td><td>유아·초등 저학년, 잠깐 쉬는 시간</td><td>1~5분</td></tr>
+    <tr><td class="k">48</td><td>처음 해 보는 어른, 초등 고학년</td><td>5~12분</td></tr>
+    <tr><td class="k">96</td><td>퍼즐을 좋아하는 사람</td><td>15~30분</td></tr>
+    <tr><td class="k">150 · 300</td><td>오래 집중하고 싶을 때 · 태블릿이나 PC 추천</td><td>30분~1시간 넘게</td></tr>
+  </table></div>
+  <p class="fine">그림에 하늘·바다처럼 같은 색이 넓게 퍼져 있으면 훨씬 어려워져요. 돌리기를 켜면 조각마다 방향까지 맞춰야 해서 한층 더 어려워요.</p>
+
+  <h3 class="wh">빨리 맞추는 요령 다섯 가지</h3>
+  <ol class="steps sm">
+    <li><b>테두리부터</b> — 「🧩 테두리만」을 켜면 한쪽이 반듯한 바깥 조각만 남아요. 네 귀퉁이와 테두리를 먼저 맞추면 판의 크기와 방향이 잡혀요.</li>
+    <li><b>색깔끼리 모으기</b> — 하늘·지붕·나무처럼 색이 비슷한 조각을 판 옆에 따로 모아 두세요. 「🧹 정리」를 누르면 흩어진 조각을 가지런히 줄 세워 줘요.</li>
+    <li><b>눈에 띄는 것부터</b> — 글자·얼굴·밝은 물건처럼 특징이 뚜렷한 곳은 자리를 찾기 쉬워요.</li>
+    <li><b>모양으로 찾기</b> — 퍼즐 모양 조각은 볼록·오목이 맞아야 붙어요. 비슷한 색이 많을 때는 빈자리의 모양을 보고 맞는 조각을 고르세요.</li>
+    <li><b>덩어리로 옮기기</b> — 판 밖에서 맞춘 조각들은 붙어서 한 덩어리가 돼요. 덩어리째 판으로 옮기면 한 번에 여러 조각이 고정돼요.</li>
+  </ol>
+  <details>
+    <summary>내 사진은 어디로 가나요?</summary>
+    <p>어디로도 가지 않아요. 사진을 고르면 이 브라우저 안에서 바로 그림으로 읽어 조각을 만들어요. 서버가 없어서 올릴 곳도 없어요. 이어서 맞추기를 위해 줄인 사진이 <b>이 브라우저 저장소</b>에만 남고, 새 퍼즐을 시작하면 바뀌어요.</p>
+  </details>
+  <details>
+    <summary>어떤 사진이 퍼즐로 좋은가요?</summary>
+    <p>색이 여러 가지이고 물건이 골고루 있는 사진이 좋아요. 하늘만 넓은 사진이나 흐린 사진은 조각끼리 구별이 어려워요. 아이폰의 <b>HEIC</b> 사진이 안 열리면 <a href="https://ktoolzip.com/image_converter/" target="_blank" rel="noopener">JPG 변환</a>으로 바꾼 뒤 골라 주세요.</p>
+  </details>
+  <details>
+    <summary>조각이 판에 안 붙어요.</summary>
+    <p>제자리에서 조금 떨어져 있거나, 돌리기 모드에서 방향이 다르면 붙지 않아요. 조각을 눌러 바르게 돌린 뒤 다시 옮겨 보세요. 맞는 이웃 조각끼리는 판 밖에서도 붙어요.</p>
+  </details>
+  <details>
+    <summary>조각이 너무 작아요.</summary>
+    <p>두 손가락으로 벌리거나 오른쪽 위 <b>＋</b> 단추로 크게 보세요. 「⛶ 전체 화면」을 누르면 퍼즐판이 화면을 가득 채워요. 휴대폰에서 150·300조각은 조각이 작아서 태블릿이나 PC를 추천해요.</p>
+  </details>
+  <details>
+    <summary>맞추던 퍼즐이 사라졌어요.</summary>
+    <p>맞추던 퍼즐은 이 브라우저에만 저장돼요. 같은 기기·같은 브라우저로 다시 열면 이어서 맞출 수 있어요. 시크릿 창이거나 브라우저 기록을 지우면 함께 지워져요. 아주 큰 사진은 저장 공간이 모자라 이어하기가 안 될 수 있어요.</p>
+  </details>
+  <details>
+    <summary>친구에게 도전장은 어떻게 보내나요?</summary>
+    <p>기본 그림 퍼즐을 다 맞춘 뒤 「🔗 친구에게 도전장」을 누르면 같은 그림·같은 조각 수·같은 조각 모양으로 시작하는 링크와 내 기록이 복사돼요. 받은 사람은 링크를 열면 바로 같은 퍼즐을 맞추고 내 기록과 비교할 수 있어요. 기록은 링크 글자에 담겨 있어서 서버에 저장되지 않아요.</p>
+  </details>
+  <details>
+    <summary>인터넷이 없어도 되나요?</summary>
+    <p>네. 페이지를 한 번 열면 그림 그리기·조각 자르기·맞추기가 모두 이 기기 안에서 돌아가서 인터넷 없이도 돼요.</p>
+  </details>
+</section>
+
+<div class="nbx">
+  <div class="nbx-h"><span class="ic">📌</span>알아 두세요</div>
+  <ul>
+    <li>기본 그림 여섯 가지는 이 도구가 직접 그린 그림이에요. 내 사진으로 만들 때는 <b>내가 찍었거나 쓸 권리가 있는 사진</b>을 써 주세요.</li>
+    <li>고른 사진과 맞추던 퍼즐은 이 브라우저에만 남고 어디로도 보내지 않아요. 공용 컴퓨터에서는 다 맞춘 뒤 새 퍼즐을 시작해 두면 사진이 바뀌어요.</li>
+    <li>오래 화면을 보면 눈이 피로해요. 아이와 함께할 때는 중간중간 쉬어 가세요.</li>
+  </ul>
+  <p class="nbx-f">이 도구는 <b>있는 그대로 제공되며</b>, 사용 중 생긴 일에 대해 <b>제작자와 운영자는 법적 책임을 지지 않습니다.</b></p>
+</div>
+<footer>
+  <b>직소퍼즐 온라인</b> · 직소퍼즐 · 온라인 직소퍼즐 · 사진으로 퍼즐 만들기 · 내 사진 퍼즐 · 무료 퍼즐 게임 · 그림 맞추기 · 조각 퍼즐<br>
+  함께 보면 좋은 도구: <a href="https://ktoolzip.com/photo_mosaic/" target="_blank" rel="noopener">사진 모자이크</a> · <a href="https://ktoolzip.com/coloring_page/" target="_blank" rel="noopener">색칠공부 도안 만들기</a> · <a href="https://ktoolzip.com/sudoku/" target="_blank" rel="noopener">스도쿠</a> · <a href="https://ktoolzip.com/nonogram/" target="_blank" rel="noopener">네모로직</a> · <a href="https://ktoolzip.com/maze_maker/" target="_blank" rel="noopener">미로찾기 만들기</a><br>
+  그림과 조각은 이 도구가 바로 그리고 자릅니다(2026년 12월) · 12~300조각 · 퍼즐 모양·네모 조각<br>
+  고른 사진과 맞추던 퍼즐은 어디에도 전송되지 않으며, 페이지를 연 뒤에는 인터넷 없이도 동작합니다 · 외부 라이브러리 없음
+</footer>
+</div>
+
+
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ════════════════════════════════════════════════════════════
+   직소퍼즐 온라인 — 라이브러리 없이 순수 JS · 캔버스
+   그림(기본 그림 6가지는 직접 그림 · 내 사진) → 볼록·오목 조각 자르기(같은 경계 곡선을 두 조각이 나눠 씀) →
+   흩어 놓기 · 끌어 옮기기 · 이웃끼리 붙이기(덩어리) · 판에 고정 · 돌리기 · 확대/이동 · 밑그림 · 테두리만 · 정리 · 힌트 ·
+   이어서 맞추기(localStorage) · 도전 링크(#j=) · 완성 그림 저장
+   고른 사진과 맞춘 상태는 이 브라우저 밖으로 보내지 않는다
+   ════════════════════════════════════════════════════════════ */
+const $ = id => document.getElementById(id);
+let toastT = 0;
+function toast(msg, ms) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2600);
+}
+const KP = 'jigsaw_puzzle.';
+const lsGet = k => { try { return localStorage.getItem(KP + k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(KP + k, v); return true; } catch (e) { return false; } };
+const lsDel = k => { try { localStorage.removeItem(KP + k); } catch (e) { /* 무시 */ } };
+function fallbackCopy(s, done) {
+  const ta = document.createElement('textarea');
+  ta.value = s; ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  ta.remove();
+  if (ok) done(); else toast('복사가 막혀 있어요. 길게 눌러 직접 복사해 주세요.', 3600);
+}
+function copyText(s, msg) {
+  const done = () => toast(msg, 3200);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) { navigator.clipboard.writeText(s).then(done, () => fallbackCopy(s, done)); return; }
+  } catch (e) { /* 아래로 */ }
+  fallbackCopy(s, done);
+}
+/* 받침 따라 조사 */
+function hasJong(w) {
+  const ch = String(w).slice(-1);
+  if (/[0-9]/.test(ch)) return { 0: 1, 1: 1, 2: 0, 3: 1, 4: 0, 5: 0, 6: 1, 7: 1, 8: 1, 9: 0 }[ch];
+  const c = ch.charCodeAt(0) - 0xAC00;
+  return c >= 0 && c <= 11171 ? c % 28 : 0;
+}
+const eul = w => w + (hasJong(w) ? '을' : '를');
+const fmtT = ms => {
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60;
+  return h ? h + ':' + String(m).padStart(2, '0') + ':' + String(ss).padStart(2, '0') : m + ':' + String(ss).padStart(2, '0');
+};
+const fmtK = ms => {
+  const s = Math.max(1, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60;
+  const a = [];
+  if (h) a.push(h + '시간');
+  if (m) a.push(m + '분');
+  if (ss || !a.length) a.push(ss + '초');
+  return a.join(' ');
+};
+/* 씨앗 난수 — 같은 씨앗이면 같은 조각 모양·같은 흩어짐(도전 링크) */
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* ══════════════════ 기본 그림 — 1600×1200 좌표로 직접 그린다 ══════════════════ */
+function ell(g, x, y, rx, ry, rot) { g.beginPath(); g.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2); g.fill(); }
+function circ(g, x, y, r) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); }
+function vgrad(g, y0, y1, stops) { const gr = g.createLinearGradient(0, y0, 0, y1); stops.forEach((c, i) => gr.addColorStop(i / (stops.length - 1), c)); return gr; }
+/* 산등성이 — 사인 몇 개를 겹친 선 아래를 채운다 */
+function ridge(g, R, base, amp, color, x0, x1, to) {
+  const f = [0.002 + R() * 0.002, 0.006 + R() * 0.005, 0.017 + R() * 0.012], p = [R() * 7, R() * 7, R() * 7];
+  g.fillStyle = color; g.beginPath(); g.moveTo(x0, to);
+  for (let x = x0; x <= x1; x += 8) {
+    const y = base - amp * (0.62 * Math.sin(x * f[0] + p[0]) + 0.28 * Math.sin(x * f[1] + p[1]) + 0.12 * Math.sin(x * f[2] + p[2]));
+    g.lineTo(x, y);
+  }
+  g.lineTo(x1, to); g.closePath(); g.fill();
+}
+function cloud(g, R, x, y, s, col, sh) {
+  g.fillStyle = sh; for (let i = 0; i < 6; i++) ell(g, x + (i - 2.5) * 34 * s, y + 14 * s, 44 * s, 22 * s);
+  g.fillStyle = col;
+  for (let i = 0; i < 7; i++) circ(g, x + (i - 3) * 30 * s + R() * 10, y - Math.sin(i / 6 * Math.PI) * 30 * s, (28 + Math.sin(i / 6 * Math.PI) * 26) * s);
+}
+function pine(g, x, y, h, col, snow) {
+  g.fillStyle = col;
+  for (let i = 0; i < 3; i++) {
+    const t = y - h * (0.2 + i * 0.26), w = h * (0.42 - i * 0.1);
+    g.beginPath(); g.moveTo(x, t - h * 0.34); g.lineTo(x + w, t + h * 0.12); g.lineTo(x - w, t + h * 0.12); g.closePath(); g.fill();
+    if (snow) { g.fillStyle = snow; g.beginPath(); g.moveTo(x, t - h * 0.34); g.lineTo(x + w * 0.45, t - h * 0.12); g.lineTo(x - w * 0.45, t - h * 0.12); g.closePath(); g.fill(); g.fillStyle = col; }
+  }
+  g.fillStyle = '#3b2616'; g.fillRect(x - h * 0.05, y - h * 0.1, h * 0.1, h * 0.12);
+}
+const SCENES = [
+  { id: 'snow', name: '눈 오는 밤 마을', paint(g, R) {
+    g.fillStyle = vgrad(g, 0, 800, ['#07102b', '#142a5c', '#2f4d8c', '#5b6fae']); g.fillRect(0, 0, 1600, 1200);
+    /* 오로라 띠 */
+    for (let k = 0; k < 3; k++) {
+      g.strokeStyle = ['rgba(80,230,170,.16)', 'rgba(120,200,255,.14)', 'rgba(190,120,255,.12)'][k]; g.lineWidth = 60 - k * 12; g.beginPath();
+      for (let x = -20; x <= 1620; x += 20) g.lineTo(x, 170 + k * 40 + Math.sin(x * 0.004 + k) * 60);
+      g.stroke();
+    }
+    for (let i = 0; i < 260; i++) { g.fillStyle = 'rgba(255,255,240,' + (0.35 + R() * 0.65) + ')'; circ(g, R() * 1600, R() * 560, 0.8 + R() * 2.2); }
+    const mx = 1290, my = 170, rg = g.createRadialGradient(mx, my, 40, mx, my, 300);
+    rg.addColorStop(0, 'rgba(255,250,215,.55)'); rg.addColorStop(1, 'rgba(255,250,215,0)'); g.fillStyle = rg; g.fillRect(900, 0, 700, 520);
+    g.fillStyle = '#fff6d8'; circ(g, mx, my, 82);
+    g.fillStyle = 'rgba(210,195,150,.55)'; circ(g, mx - 25, my - 18, 15); circ(g, mx + 28, my + 20, 11); circ(g, mx + 6, my - 40, 8); circ(g, mx - 30, my + 34, 7);
+    ridge(g, R, 560, 120, '#3e4f86', 0, 1600, 1200);
+    ridge(g, R, 640, 90, '#55679f', 0, 1600, 1200);
+    /* 눈 덮인 땅 */
+    g.fillStyle = vgrad(g, 700, 1200, ['#c9d6f2', '#e9effc', '#f7f9ff']);
+    g.beginPath(); g.moveTo(0, 760); for (let x = 0; x <= 1600; x += 20) g.lineTo(x, 745 + Math.sin(x * 0.006) * 18); g.lineTo(1600, 1200); g.lineTo(0, 1200); g.fill();
+    for (let i = 0; i < 9; i++) pine(g, 60 + i * 190 + R() * 60, 760 + R() * 20, 120 + R() * 60, '#1f4a3a', '#eef3ff');
+    /* 집들 */
+    const walls = ['#c0483f', '#e1a43a', '#3f7fbf', '#7a4fa0', '#3c9a6b', '#d86b9a', '#b8763d'];
+    let x = 30;
+    for (let i = 0; i < 7; i++) {
+      const w = 170 + R() * 50, h = 150 + R() * 70, base = 1000 + R() * 30, top = base - h;
+      g.fillStyle = walls[i]; g.fillRect(x, top, w, h);
+      g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(x + w * 0.72, top, w * 0.28, h);
+      /* 지붕과 눈 */
+      g.fillStyle = '#4a2c2a'; g.beginPath(); g.moveTo(x - 16, top + 4); g.lineTo(x + w / 2, top - 85); g.lineTo(x + w + 16, top + 4); g.closePath(); g.fill();
+      g.fillStyle = '#f4f7ff'; g.beginPath(); g.moveTo(x - 18, top + 6); g.lineTo(x + w / 2, top - 88); g.lineTo(x + w + 18, top + 6); g.lineTo(x + w + 6, top + 16); g.lineTo(x + w / 2, top - 66); g.lineTo(x - 6, top + 16); g.closePath(); g.fill();
+      g.fillStyle = '#5a3a30'; g.fillRect(x + w * 0.68, top - 72, 22, 50);
+      g.fillStyle = '#f4f7ff'; g.fillRect(x + w * 0.68 - 3, top - 78, 28, 9);
+      g.fillStyle = 'rgba(220,225,240,.35)'; for (let s = 0; s < 4; s++) circ(g, x + w * 0.68 + 11 + s * 14, top - 92 - s * 26, 10 + s * 5);
+      /* 창문 불빛 */
+      for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) {
+        const wx = x + 22 + c * (w / 2 - 6), wy = top + 26 + r * (h / 2 - 8);
+        const lg = g.createRadialGradient(wx + 18, wy + 18, 2, wx + 18, wy + 18, 46); lg.addColorStop(0, 'rgba(255,214,110,.55)'); lg.addColorStop(1, 'rgba(255,214,110,0)');
+        g.fillStyle = lg; g.fillRect(wx - 30, wy - 30, 96, 96);
+        g.fillStyle = R() < 0.8 ? '#ffd76a' : '#3a3550'; g.fillRect(wx, wy, 36, 36);
+        g.fillStyle = 'rgba(80,50,30,.7)'; g.fillRect(wx + 16.5, wy, 3, 36); g.fillRect(wx, wy + 16.5, 36, 3);
+      }
+      g.fillStyle = '#3b2418'; g.fillRect(x + w / 2 - 20, base - 62, 40, 62);
+      x += w + 46 + R() * 20;
+    }
+    /* 큰 트리 */
+    const tx = 1460, ty = 1150;
+    pine(g, tx, ty, 330, '#1d5b3c', null);
+    const lights = ['#ff5a5a', '#ffd166', '#6fd3ff', '#b28dff', '#7dff9a'];
+    for (let i = 0; i < 46; i++) { const t = R(), yy = ty - 40 - t * 260, ww = (1 - t) * 120 + 10; g.fillStyle = lights[i % 5]; circ(g, tx + (R() * 2 - 1) * ww, yy, 7); }
+    g.fillStyle = '#ffd166'; g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? 14 : 34; g.lineTo(tx + Math.cos(a) * rr, ty - 340 + Math.sin(a) * rr); } g.fill();
+    /* 눈사람 */
+    g.fillStyle = '#ffffff'; circ(g, 1190, 1110, 62); circ(g, 1190, 1020, 44);
+    g.fillStyle = '#222'; circ(g, 1176, 1012, 5); circ(g, 1204, 1012, 5); g.fillStyle = '#ff8a2a'; g.beginPath(); g.moveTo(1190, 1022); g.lineTo(1230, 1030); g.lineTo(1190, 1034); g.fill();
+    g.fillStyle = '#d23a3a'; g.fillRect(1150, 1048, 80, 14);
+    for (let i = 0; i < 420; i++) { g.fillStyle = 'rgba(255,255,255,' + (0.5 + R() * 0.5) + ')'; circ(g, R() * 1600, R() * 1200, 1.5 + R() * 3.5); }
+  } },
+  { id: 'balloon', name: '하늘 위 열기구', paint(g, R) {
+    g.fillStyle = vgrad(g, 0, 1200, ['#2f7fd1', '#64aef0', '#b6e1ff', '#e3f4ff']); g.fillRect(0, 0, 1600, 1200);
+    const rg = g.createRadialGradient(220, 170, 20, 220, 170, 340); rg.addColorStop(0, 'rgba(255,250,210,.9)'); rg.addColorStop(1, 'rgba(255,250,210,0)'); g.fillStyle = rg; g.fillRect(0, 0, 700, 600);
+    g.fillStyle = '#fff8cf'; circ(g, 220, 170, 70);
+    for (let i = 0; i < 9; i++) cloud(g, R, R() * 1600, 120 + R() * 640, 0.6 + R() * 0.9, 'rgba(255,255,255,.92)', 'rgba(170,200,230,.5)');
+    ridge(g, R, 930, 70, '#7fbf6a', 0, 1600, 1200);
+    ridge(g, R, 1000, 60, '#4f9a4c', 0, 1600, 1200);
+    g.fillStyle = vgrad(g, 1040, 1200, ['#3d8a3e', '#2f6e33']); g.beginPath(); g.moveTo(0, 1070); for (let x = 0; x <= 1600; x += 20) g.lineTo(x, 1060 + Math.sin(x * 0.01) * 14); g.lineTo(1600, 1200); g.lineTo(0, 1200); g.fill();
+    for (let i = 0; i < 24; i++) { const x = R() * 1600, y = 1000 + R() * 150, s = 24 + R() * 22; g.fillStyle = ['#2e6b34', '#3f7f3a', '#285f2e'][i % 3]; circ(g, x, y - s, s); g.fillStyle = '#4a3020'; g.fillRect(x - 3, y - 6, 6, 16); }
+    /* 밭 줄무늬 */
+    for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? 'rgba(240,210,90,.35)' : 'rgba(120,180,80,.3)'; g.beginPath(); g.moveTo(600 + i * 60, 1200); g.lineTo(760 + i * 22, 1060); g.lineTo(780 + i * 22, 1060); g.lineTo(660 + i * 60, 1200); g.fill(); }
+    const pals = [['#e63946', '#ffd166'], ['#118ab2', '#ffffff'], ['#8338ec', '#ff006e'], ['#06d6a0', '#073b4c'], ['#fb8500', '#219ebc'], ['#ef476f', '#ffd6e0'], ['#2a9d8f', '#e9c46a']];
+    const spots = [[330, 520, 120], [700, 300, 160], [1130, 470, 190], [1420, 230, 95], [520, 860, 80], [960, 800, 70], [1360, 760, 110]];
+    spots.forEach((s, i) => {
+      const [cx, cy, r] = s, pal = pals[i];
+      const path = new Path2D();
+      path.moveTo(cx, cy + r * 1.3);
+      path.bezierCurveTo(cx - r * 0.35, cy + r * 1.05, cx - r * 1.05, cy + r * 0.5, cx - r, cy - r * 0.08);
+      path.bezierCurveTo(cx - r * 0.97, cy - r * 0.72, cx - r * 0.52, cy - r * 1.06, cx, cy - r * 1.06);
+      path.bezierCurveTo(cx + r * 0.52, cy - r * 1.06, cx + r * 0.97, cy - r * 0.72, cx + r, cy - r * 0.08);
+      path.bezierCurveTo(cx + r * 1.05, cy + r * 0.5, cx + r * 0.35, cy + r * 1.05, cx, cy + r * 1.3);
+      g.save(); g.clip(path);
+      for (let k = -5; k <= 5; k++) {
+        g.fillStyle = (k & 1) ? pal[1] : pal[0];
+        g.beginPath(); g.ellipse(cx + k * r * 0.21, cy, r * 0.12, r * 1.6, 0, 0, Math.PI * 2); g.fill();
+        g.fillRect(cx + k * r * 0.21 - r * 0.105, cy - r * 1.2, r * 0.21, r * 2.6);
+      }
+      g.fillStyle = pal[0]; g.fillRect(cx - r, cy + r * 0.62, r * 2, r * 0.16);
+      const sh = g.createRadialGradient(cx - r * 0.4, cy - r * 0.45, r * 0.1, cx, cy, r * 1.4);
+      sh.addColorStop(0, 'rgba(255,255,255,.4)'); sh.addColorStop(0.5, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(0,0,0,.35)');
+      g.fillStyle = sh; g.fillRect(cx - r * 1.2, cy - r * 1.2, r * 2.4, r * 2.6);
+      g.restore();
+      g.strokeStyle = 'rgba(70,50,30,.8)'; g.lineWidth = Math.max(1.5, r * 0.02);
+      g.beginPath(); g.moveTo(cx - r * 0.28, cy + r * 1.22); g.lineTo(cx - r * 0.18, cy + r * 1.55); g.moveTo(cx + r * 0.28, cy + r * 1.22); g.lineTo(cx + r * 0.18, cy + r * 1.55); g.stroke();
+      g.fillStyle = '#8b5a2b'; g.fillRect(cx - r * 0.2, cy + r * 1.55, r * 0.4, r * 0.26);
+      g.fillStyle = '#6b4220'; g.fillRect(cx - r * 0.2, cy + r * 1.55, r * 0.4, r * 0.05);
+    });
+    for (let i = 0; i < 7; i++) { const x = 900 + R() * 600, y = 120 + R() * 200; g.strokeStyle = 'rgba(40,50,70,.6)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 14, y - 6); g.quadraticCurveTo(x - 6, y - 10, x, y); g.quadraticCurveTo(x + 6, y - 10, x + 14, y - 6); g.stroke(); }
+  } },
+  { id: 'sea', name: '바다와 등대', paint(g, R) {
+    g.fillStyle = vgrad(g, 0, 640, ['#ff9a62', '#ffc58a', '#ffe3b3', '#cfe9f2']); g.fillRect(0, 0, 1600, 640);
+    const rg = g.createRadialGradient(560, 560, 20, 560, 560, 380); rg.addColorStop(0, 'rgba(255,240,190,.95)'); rg.addColorStop(1, 'rgba(255,200,140,0)'); g.fillStyle = rg; g.fillRect(100, 150, 900, 500);
+    g.fillStyle = '#fff1c2'; circ(g, 560, 560, 90);
+    for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(255,' + (170 + R() * 60 | 0) + ',140,.5)'; ell(g, R() * 1600, 120 + R() * 330, 140 + R() * 220, 14 + R() * 10); }
+    ridge(g, R, 615, 40, '#8a7aa8', 0, 520, 660);
+    g.fillStyle = vgrad(g, 620, 1200, ['#3c86b8', '#1f6a9c', '#11507c', '#0a3558']); g.fillRect(0, 620, 1600, 580);
+    g.fillStyle = 'rgba(255,230,170,.75)'; for (let i = 0; i < 60; i++) { const y = 640 + i * 9, w = 220 * (1 - i / 70) * (0.5 + R()); g.fillRect(560 - w / 2 + (R() - 0.5) * 40, y, w, 3); }
+    for (let i = 0; i < 260; i++) {
+      const y = 640 + Math.pow(R(), 1.6) * 560, s = 0.4 + (y - 640) / 560 * 2.2, x = R() * 1600;
+      g.strokeStyle = R() < 0.5 ? 'rgba(255,255,255,.55)' : 'rgba(120,190,230,.6)'; g.lineWidth = 1.5 * s;
+      g.beginPath(); g.arc(x, y + 10 * s, 14 * s, Math.PI * 1.15, Math.PI * 1.85); g.stroke();
+    }
+    /* 오른쪽 절벽 */
+    g.fillStyle = '#6b5a4a'; g.beginPath(); g.moveTo(1040, 1200); g.lineTo(1080, 900); g.lineTo(1140, 830); g.lineTo(1220, 690); g.lineTo(1600, 650); g.lineTo(1600, 1200); g.fill();
+    g.fillStyle = '#857160'; g.beginPath(); g.moveTo(1100, 1200); g.lineTo(1150, 960); g.lineTo(1260, 820); g.lineTo(1600, 780); g.lineTo(1600, 1200); g.fill();
+    for (let i = 0; i < 30; i++) { g.fillStyle = ['#5a4a3c', '#9a8370', '#4c3d31'][i % 3]; ell(g, 1120 + R() * 480, 840 + R() * 340, 20 + R() * 40, 12 + R() * 22, R()); }
+    g.fillStyle = '#5fa04a'; g.beginPath(); g.moveTo(1205, 700); g.quadraticCurveTo(1400, 640, 1600, 646); g.lineTo(1600, 690); g.quadraticCurveTo(1400, 680, 1215, 730); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 40; i++) ell(g, 1060 + R() * 90 + (R() * 40), 1000 + R() * 200, 12 + R() * 22, 5 + R() * 6);
+    /* 등대 */
+    const lx = 1390, base = 700, top = 340;
+    for (let i = 0; i < 6; i++) {
+      const y0 = base - (base - top) * i / 6, y1 = base - (base - top) * (i + 1) / 6, w0 = 70 - 26 * i / 6, w1 = 70 - 26 * (i + 1) / 6;
+      g.fillStyle = i % 2 ? '#f5f2ea' : '#d83a34'; g.beginPath(); g.moveTo(lx - w0, y0); g.lineTo(lx + w0, y0); g.lineTo(lx + w1, y1); g.lineTo(lx - w1, y1); g.fill();
+    }
+    g.fillStyle = 'rgba(0,0,0,.12)'; g.beginPath(); g.moveTo(lx + 20, base); g.lineTo(lx + 70, base); g.lineTo(lx + 44, top); g.lineTo(lx + 12, top); g.fill();
+    g.fillStyle = '#2c2c34'; g.fillRect(lx - 60, top - 14, 120, 16);
+    g.fillStyle = '#ffe9a3'; g.fillRect(lx - 34, top - 80, 68, 66);
+    g.strokeStyle = '#2c2c34'; g.lineWidth = 5; g.strokeRect(lx - 34, top - 80, 68, 66); g.beginPath(); g.moveTo(lx, top - 80); g.lineTo(lx, top - 14); g.stroke();
+    g.fillStyle = '#d83a34'; g.beginPath(); g.moveTo(lx - 46, top - 80); g.lineTo(lx, top - 128); g.lineTo(lx + 46, top - 80); g.fill();
+    const bm = g.createLinearGradient(lx, 0, 700, 0); bm.addColorStop(0, 'rgba(255,240,170,.5)'); bm.addColorStop(1, 'rgba(255,240,170,0)');
+    g.fillStyle = bm; g.beginPath(); g.moveTo(lx - 30, top - 60); g.lineTo(720, top - 200); g.lineTo(720, top + 40); g.closePath(); g.fill();
+    g.fillStyle = '#f5f2ea'; g.fillRect(lx + 60, base - 70, 120, 70); g.fillStyle = '#d83a34'; g.beginPath(); g.moveTo(lx + 50, base - 70); g.lineTo(lx + 120, base - 115); g.lineTo(lx + 190, base - 70); g.fill();
+    /* 돛단배 */
+    [[300, 840, 1], [760, 760, 0.6], [140, 1010, 1.4]].forEach(([x, y, s], i) => {
+      g.fillStyle = '#6b3f22'; g.beginPath(); g.moveTo(x - 70 * s, y); g.lineTo(x + 70 * s, y); g.lineTo(x + 50 * s, y + 24 * s); g.lineTo(x - 50 * s, y + 24 * s); g.fill();
+      g.fillStyle = ['#ffffff', '#ffd166', '#ff6b6b'][i]; g.beginPath(); g.moveTo(x, y - 6 * s); g.lineTo(x, y - 140 * s); g.lineTo(x + 70 * s, y - 10 * s); g.fill();
+      g.fillStyle = ['#7ec8e3', '#ffffff', '#ffe3e3'][i]; g.beginPath(); g.moveTo(x - 6 * s, y - 10 * s); g.lineTo(x - 6 * s, y - 110 * s); g.lineTo(x - 56 * s, y - 12 * s); g.fill();
+      g.strokeStyle = '#3a2a1a'; g.lineWidth = 3 * s; g.beginPath(); g.moveTo(x - 3 * s, y); g.lineTo(x - 3 * s, y - 145 * s); g.stroke();
+    });
+    for (let i = 0; i < 6; i++) { const x = 200 + R() * 800, y = 120 + R() * 260; g.strokeStyle = 'rgba(60,50,60,.7)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 16, y - 6); g.quadraticCurveTo(x - 7, y - 12, x, y); g.quadraticCurveTo(x + 7, y - 12, x + 16, y - 6); g.stroke(); }
+  } },
+  { id: 'tulip', name: '튤립 꽃밭 풍차', paint(g, R) {
+    g.fillStyle = vgrad(g, 0, 600, ['#4a90e2', '#86bff2', '#cde8ff']); g.fillRect(0, 0, 1600, 620);
+    for (let i = 0; i < 6; i++) cloud(g, R, R() * 1600, 90 + R() * 300, 0.6 + R() * 0.7, 'rgba(255,255,255,.95)', 'rgba(160,190,230,.45)');
+    ridge(g, R, 560, 40, '#8fc77a', 0, 1600, 700);
+    /* 풍차 */
+    const wx = 1180, wy = 300;
+    g.fillStyle = '#b5523c'; g.beginPath(); g.moveTo(wx - 70, 610); g.lineTo(wx + 70, 610); g.lineTo(wx + 40, wy); g.lineTo(wx - 40, wy); g.fill();
+    g.fillStyle = '#e9e2d0'; g.fillRect(wx - 18, 520, 36, 90); g.fillStyle = '#5a3a2a'; g.fillRect(wx - 12, 540, 24, 70);
+    g.fillStyle = '#4a3a34'; g.beginPath(); g.moveTo(wx - 52, wy + 6); g.lineTo(wx, wy - 60); g.lineTo(wx + 52, wy + 6); g.fill();
+    for (let k = 0; k < 4; k++) {
+      g.save(); g.translate(wx, wy - 6); g.rotate(0.35 + k * Math.PI / 2);
+      g.fillStyle = '#6b4a3a'; g.fillRect(-5, 0, 10, 250);
+      g.fillStyle = 'rgba(245,240,225,.95)'; g.fillRect(6, 40, 52, 200);
+      g.strokeStyle = '#6b4a3a'; g.lineWidth = 3; for (let j = 0; j < 6; j++) { g.beginPath(); g.moveTo(6, 40 + j * 40); g.lineTo(58, 40 + j * 40); g.stroke(); }
+      g.restore();
+    }
+    g.fillStyle = '#333'; circ(g, wx, wy - 6, 12);
+    for (let i = 0; i < 5; i++) { g.fillStyle = '#3f7d3a'; circ(g, 200 + i * 60 + R() * 20, 585, 26 + R() * 12); }
+    /* 꽃밭 줄 — 소실점으로 모인다 */
+    const vx = 800, vy = 560, cols = ['#e63946', '#ffd166', '#c77dff', '#ff8fab', '#ffffff', '#fb8500', '#e63946', '#ffd166', '#9d4edd', '#ff70a6', '#ffbe0b', '#f72585'];
+    const N = 12;
+    g.fillStyle = '#4b8c3c'; g.fillRect(0, 640, 1600, 560);
+    for (let i = 0; i < N; i++) {
+      const xa = -1400 + i * (4400 / N), xb = -1400 + (i + 1) * (4400 / N);
+      g.fillStyle = i % 2 ? '#3e7b35' : '#4b8c3c';
+      g.beginPath(); g.moveTo(vx + (xa - vx) * 0.02, 600); g.lineTo(xa, 1200); g.lineTo(xb, 1200); g.lineTo(vx + (xb - vx) * 0.02, 600); g.fill();
+      const lane = (i + 0.5) / N;
+      for (let j = 0; j < 140; j++) {
+        const t = Math.pow(R(), 0.8), y = 600 + t * 600, half = (xb - xa) / 2 * t * 0.85;
+        const cx = vx + ((-1400 + lane * 4400) - vx) * t + (R() * 2 - 1) * half, s = 2 + t * 16;
+        g.fillStyle = cols[i]; ell(g, cx, y - s * 0.6, s * 0.7, s);
+        if (t > 0.55) { g.fillStyle = 'rgba(0,0,0,.18)'; ell(g, cx + s * 0.25, y - s * 0.5, s * 0.3, s * 0.8); g.fillStyle = '#2f6b2a'; g.fillRect(cx - 1, y, 2, s * 0.8); }
+      }
+    }
+    /* 앞쪽 큰 튤립 */
+    for (let i = 0; i < 9; i++) {
+      const x = 60 + i * 190 + R() * 40, y = 1130 + R() * 40, s = 34 + R() * 10, c = cols[(i * 5) % cols.length];
+      g.strokeStyle = '#2f6b2a'; g.lineWidth = 6; g.beginPath(); g.moveTo(x, y + 80); g.lineTo(x, y); g.stroke();
+      g.fillStyle = '#3f8a35'; ell(g, x + 18, y + 50, 10, 30, 0.5);
+      g.fillStyle = c; g.beginPath(); g.moveTo(x - s, y - s * 1.3); g.lineTo(x - s * 0.5, y - s * 0.7); g.lineTo(x, y - s * 1.45); g.lineTo(x + s * 0.5, y - s * 0.7); g.lineTo(x + s, y - s * 1.3); g.quadraticCurveTo(x + s * 1.05, y, x, y); g.quadraticCurveTo(x - s * 1.05, y, x - s, y - s * 1.3); g.fill();
+    }
+  } },
+  { id: 'fish', name: '바닷속 친구들', paint(g, R) {
+    g.fillStyle = vgrad(g, 0, 1200, ['#3fc1d8', '#1b8db5', '#0f5f8f', '#0a3d66']); g.fillRect(0, 0, 1600, 1200);
+    for (let i = 0; i < 7; i++) { const x = R() * 1600; g.fillStyle = 'rgba(255,255,255,.07)'; g.beginPath(); g.moveTo(x - 40, 0); g.lineTo(x + 40, 0); g.lineTo(x + 260, 1200); g.lineTo(x + 120, 1200); g.fill(); }
+    g.fillStyle = vgrad(g, 1000, 1200, ['#e8cf96', '#d1b075']); g.beginPath(); g.moveTo(0, 1040); for (let x = 0; x <= 1600; x += 20) g.lineTo(x, 1030 + Math.sin(x * 0.008) * 20); g.lineTo(1600, 1200); g.lineTo(0, 1200); g.fill();
+    /* 산호와 해초 */
+    const cor = ['#ff6f91', '#ff9671', '#ffc75f', '#c34a36', '#d65db1'];
+    for (let i = 0; i < 9; i++) {
+      const x = 70 + i * 180 + R() * 60, y = 1060;
+      g.strokeStyle = cor[i % 5]; g.lineCap = 'round';
+      const br = (x0, y0, a, l, w, d) => { if (d > 4 || l < 12) return; const x1 = x0 + Math.cos(a) * l, y1 = y0 + Math.sin(a) * l; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); br(x1, y1, a - 0.45 - R() * 0.2, l * 0.72, w * 0.72, d + 1); br(x1, y1, a + 0.45 + R() * 0.2, l * 0.72, w * 0.72, d + 1); };
+      br(x, y, -Math.PI / 2 + (R() - 0.5) * 0.4, 70 + R() * 40, 16, 0);
+    }
+    for (let i = 0; i < 14; i++) { const x = R() * 1600; g.strokeStyle = ['#2f9e5a', '#46b36b', '#1f7a45'][i % 3]; g.lineWidth = 10; g.beginPath(); g.moveTo(x, 1080); for (let k = 1; k <= 8; k++) g.lineTo(x + Math.sin(k * 0.9 + i) * 22, 1080 - k * 32); g.stroke(); }
+    /* 물고기 */
+    const fish = (x, y, s, c1, c2, dir) => {
+      g.save(); g.translate(x, y); g.scale(dir * s, s);
+      g.fillStyle = c1; g.beginPath(); g.moveTo(-60, 0); g.lineTo(-95, -30); g.lineTo(-90, 0); g.lineTo(-95, 30); g.closePath(); g.fill();
+      ell(g, 0, 0, 70, 40);
+      g.fillStyle = c2; for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(-20 + k * 24, 0, 7, 38 - k * 6, 0, 0, Math.PI * 2); g.fill(); }
+      g.fillStyle = c1; g.beginPath(); g.moveTo(-10, -36); g.lineTo(20, -60); g.lineTo(30, -32); g.fill();
+      g.fillStyle = '#fff'; circ(g, 42, -8, 11); g.fillStyle = '#111'; circ(g, 45, -8, 6);
+      g.restore();
+    };
+    fish(320, 300, 1.2, '#ff8c1a', '#ffffff', 1); fish(1150, 240, 1.0, '#ffd23f', '#3a86ff', -1); fish(780, 560, 1.5, '#ff4d6d', '#ffe3e8', 1);
+    fish(1350, 640, 0.9, '#7bdff2', '#f15bb5', -1); fish(250, 760, 0.8, '#b8f2a0', '#0b6e4f', 1); fish(1030, 860, 1.1, '#9b5de5', '#fee440', -1);
+    for (let i = 0; i < 16; i++) fish(R() * 1600, 120 + R() * 400, 0.25 + R() * 0.15, '#cfe8ff', '#7fb3e0', R() < 0.5 ? 1 : -1);
+    /* 불가사리·조개 */
+    g.fillStyle = '#ff7b54'; g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? 22 : 56; g.lineTo(520 + Math.cos(a) * rr, 1110 + Math.sin(a) * rr); } g.fill();
+    g.fillStyle = '#ffe0f0'; g.beginPath(); g.arc(1220, 1130, 40, Math.PI, 0); g.fill(); g.strokeStyle = '#e8a0c0'; g.lineWidth = 3; for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(1220, 1130); g.lineTo(1220 + Math.cos(Math.PI + k * Math.PI / 4) * 40, 1130 + Math.sin(Math.PI + k * Math.PI / 4) * 40); g.stroke(); }
+    for (let i = 0; i < 60; i++) { g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.beginPath(); g.arc(R() * 1600, R() * 1000, 3 + R() * 9, 0, Math.PI * 2); g.stroke(); }
+  } },
+  { id: 'mosaic', name: '무지개 조각 무늬', paint(g, R) {
+    const S = 100;
+    for (let y = 0; y < 12; y++) for (let x = 0; x < 16; x++) {
+      const h = (x * 19 + y * 9 + R() * 14) % 360, h2 = (h + 14) % 360;
+      const l1 = 46 + R() * 18, l2 = 40 + R() * 18;
+      g.fillStyle = 'hsl(' + h + ',78%,' + l1 + '%)'; g.beginPath();
+      if ((x + y) % 2) { g.moveTo(x * S, y * S); g.lineTo(x * S + S, y * S); g.lineTo(x * S, y * S + S); } else { g.moveTo(x * S, y * S); g.lineTo(x * S + S, y * S); g.lineTo(x * S + S, y * S + S); }
+      g.fill();
+      g.fillStyle = 'hsl(' + h2 + ',74%,' + l2 + '%)'; g.beginPath();
+      if ((x + y) % 2) { g.moveTo(x * S + S, y * S); g.lineTo(x * S + S, y * S + S); g.lineTo(x * S, y * S + S); } else { g.moveTo(x * S, y * S); g.lineTo(x * S + S, y * S + S); g.lineTo(x * S, y * S + S); }
+      g.fill();
+    }
+    const ring = (cx, cy, rs, col) => { rs.forEach((r, i) => { g.strokeStyle = col[i % col.length]; g.lineWidth = 26; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); }); };
+    ring(420, 420, [90, 150, 210], ['rgba(255,255,255,.55)', 'rgba(20,20,40,.35)']);
+    ring(1180, 780, [70, 130, 190, 250], ['rgba(20,20,40,.35)', 'rgba(255,255,255,.5)']);
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? 50 : 120; g.lineTo(1200 + Math.cos(a) * rr, 260 + Math.sin(a) * rr); } g.fill();
+    g.fillStyle = 'rgba(20,20,40,.55)'; g.beginPath(); g.moveTo(300, 1000); g.bezierCurveTo(300, 930, 400, 930, 400, 1000); g.bezierCurveTo(400, 930, 500, 930, 500, 1000); g.bezierCurveTo(500, 1060, 400, 1110, 400, 1140); g.bezierCurveTo(400, 1110, 300, 1060, 300, 1000); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.6)'; for (let i = 0; i < 5; i++) circ(g, 700 + i * 90, 180 + (i % 2) * 60, 26);
+  } }
+];
+function paintScene(i, w, h) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const g = cv.getContext('2d'); g.scale(w / 1600, h / 1200);
+  SCENES[i].paint(g, rng(1000 + i * 7919));
+  return cv;
+}
+
+/* ══════════════════ 퍼즐 상태 ══════════════════ */
+const S = {
+  img: null,          /* 그림(캔버스) */
+  src: null,          /* {t:'s', i} 기본 그림 · {t:'p'} 내 사진 */
+  cols: 0, rows: 0, shape: 'j', rot: 0, seed: 1, tbl: 'slate',
+  bw: 1000, bh: 750, cw: 0, ch: 0, T: 0, pad: 0, bx: 0, by: 0, TW: 0, TH: 0,
+  E: null, P: [], G: new Map(), Z: [],
+  el: 0, t0: 0, run: false, mv: 0, hi: 0, done: false, peeked: 0,
+  ghost: false, edge: false, chal: null
+};
+const V = { s: 1, fs: 1, ox: 0, oy: 0, W: 0, H: 0, dpr: 1 };
+let ctx = null, hitCtx = null, lockCv = null, lockSc = 0, cacheSc = 0, needDraw = false, hintFx = null, celebrate = null;
+
+/* 조각 경계 — 한 경계 곡선을 양쪽 조각이 함께 써서 꼭 맞는다.
+   (u: 경계를 따라 0~1, v: 볼록하게 튀어나오는 쪽으로, T=짧은 변 길이에 곱함) */
+const TAB = [[0.35, 0, 0.40, 0.02, 0.37, 0.08], [0.32, 0.18, 0.38, 0.26, 0.50, 0.26], [0.62, 0.26, 0.68, 0.18, 0.63, 0.08], [0.60, 0.02, 0.65, 0, 1, 0]];
+function makeEdges(R) {
+  const mk = () => ({ d: R() < 0.5 ? 1 : -1, s: (R() - 0.5) * 0.1, w: 0.9 + R() * 0.2, z: 0.88 + R() * 0.22 });
+  const h = [], v = [];
+  for (let r = 0; r < S.rows - 1; r++) { h.push([]); for (let c = 0; c < S.cols; c++) h[r].push(mk()); }
+  for (let r = 0; r < S.rows; r++) { v.push([]); for (let c = 0; c < S.cols - 1; c++) v[r].push(mk()); }
+  return { h, v };
+}
+function edgeSegs(e) {
+  return TAB.map((sg, si) => {
+    const o = [];
+    for (let k = 0; k < 6; k += 2) {
+      let u = sg[k], v = sg[k + 1];
+      if (!(si === 3 && k === 4)) { u = 0.5 + e.s + (u - 0.5) * e.w; v = v * e.z; }
+      o.push(u, v * e.d);
+    }
+    return o;
+  });
+}
+function addEdge(P, e, map, rev) {
+  if (!e || S.shape === 's') { const q = rev ? map(0, 0) : map(1, 0); P.lineTo(q[0], q[1]); return; }
+  const sg = edgeSegs(e);
+  if (!rev) { for (const s of sg) { const a = map(s[0], s[1]), b = map(s[2], s[3]), c = map(s[4], s[5]); P.bezierCurveTo(a[0], a[1], b[0], b[1], c[0], c[1]); } return; }
+  for (let i = sg.length - 1; i >= 0; i--) {
+    const s = sg[i], st = i === 0 ? [0, 0] : [sg[i - 1][4], sg[i - 1][5]];
+    const a = map(s[2], s[3]), b = map(s[0], s[1]), c = map(st[0], st[1]);
+    P.bezierCurveTo(a[0], a[1], b[0], b[1], c[0], c[1]);
+  }
+}
+/* 조각 외곽선 — 칸 가운데가 원점, 시계 방향(위 → 오른쪽 → 아래 → 왼쪽) */
+function piecePath(r, c) {
+  const P = new Path2D(), cw = S.cw, ch = S.ch, T = S.T, x0 = -cw / 2, y0 = -ch / 2, E = S.E;
+  P.moveTo(x0, y0);
+  addEdge(P, r > 0 ? E.h[r - 1][c] : null, (u, v) => [x0 + u * cw, y0 + v * T], false);
+  addEdge(P, c < S.cols - 1 ? E.v[r][c] : null, (u, v) => [x0 + cw + v * T, y0 + u * ch], false);
+  addEdge(P, r < S.rows - 1 ? E.h[r][c] : null, (u, v) => [x0 + u * cw, y0 + ch + v * T], true);
+  addEdge(P, c > 0 ? E.v[r][c - 1] : null, (u, v) => [x0 + v * T, y0 + u * ch], true);
+  P.closePath();
+  return P;
+}
+const rotv = (x, y, k) => k === 1 ? [-y, x] : k === 2 ? [-x, -y] : k === 3 ? [y, -x] : [x, y];
+const home = p => [S.bx + (p.c + 0.5) * S.cw, S.by + (p.r + 0.5) * S.ch];
+const isEdge = p => p.r === 0 || p.c === 0 || p.r === S.rows - 1 || p.c === S.cols - 1;
+
+/* 조각 수 → 가로·세로 칸 (그림 비율에 맞춰 조각이 정사각형에 가깝게) */
+function gridFor(n, w, h) {
+  const a = w / h;
+  let cols = Math.max(2, Math.round(Math.sqrt(n * a))), rows = Math.max(2, Math.round(n / cols));
+  return [cols, rows];
+}
+
+/* ══════════════════ 새 퍼즐 ══════════════════ */
+function newPuzzle(img, src, n, shape, rot, seed, keep) {
+  S.img = img; S.src = src; S.shape = shape; S.rot = rot ? 1 : 0; S.seed = seed >>> 0;
+  [S.cols, S.rows] = gridFor(n, img.width, img.height);
+  S.bw = 1000; S.bh = 1000 * img.height / img.width;
+  S.cw = S.bw / S.cols; S.ch = S.bh / S.rows; S.T = Math.min(S.cw, S.ch);
+  S.pad = S.shape === 's' ? S.T * 0.06 : S.T * 0.32;
+  const R = rng(S.seed);
+  S.E = makeEdges(R);
+  layoutTable(keep);
+  S.P = []; S.G = new Map(); S.Z = [];
+  for (let r = 0; r < S.rows; r++) for (let c = 0; c < S.cols; c++) {
+    const i = r * S.cols + c;
+    S.P.push({ i, r, c, x: 0, y: 0, k: 0, g: i, lk: false, path: piecePath(r, c), bmp: null, flat: null });
+    S.G.set(i, [i]);
+  }
+  if (!keep) scatter(R);
+  S.Z = S.P.map(p => p.i);
+  S.el = 0; S.t0 = 0; S.run = false; S.mv = 0; S.hi = 0; S.done = false; S.peeked = 0;
+  hintFx = null; celebrate = null;
+  cacheSc = 0; lockCv = null;
+}
+/* 탁자 — 화면 비율에 맞춰 판 넓이의 약 3배, 판은 가운데(세로 화면은 위쪽) */
+function layoutTable(keep) {
+  if (keep) return;
+  const st = $('stage'), A = Math.max(0.45, Math.min(2.6, st.clientWidth / Math.max(1, st.clientHeight)));
+  const Ab = S.bw * S.bh, m = S.pad + S.T * 0.15;
+  let TH = Math.sqrt(3.0 * Ab / A), TW = TH * A;
+  if (TW < S.bw * 1.1 + 2 * m) { TW = S.bw * 1.1 + 2 * m; TH = TW / A; }
+  if (TH < S.bh * 1.1 + 2 * m) { TH = S.bh * 1.1 + 2 * m; TW = TH * A; }
+  S.TW = TW; S.TH = TH;
+  S.bx = (TW - S.bw) / 2;
+  S.by = A < 0.9 ? Math.max(m, (TH - S.bh) * 0.1) : (TH - S.bh) / 2;
+}
+/* 흩어 놓기 — 판과 겹치지 않는 곳에서, 이미 놓인 조각과 가장 덜 겹치는 자리를 여러 후보 중에 고른다 */
+function scatter(R) {
+  const hw = S.cw / 2 + S.pad * 0.5, hh = S.ch / 2 + S.pad * 0.5, placed = [];
+  const bx0 = S.bx - S.pad * 0.6, bx1 = S.bx + S.bw + S.pad * 0.6, by0 = S.by - S.pad * 0.6, by1 = S.by + S.bh + S.pad * 0.6;
+  const order = S.P.map(p => p.i);
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  for (const idx of order) {
+    const p = S.P[idx];
+    let best = null, bestScore = 1e9;
+    for (let t = 0; t < 26; t++) {
+      const x = hw + R() * (S.TW - 2 * hw), y = hh + R() * (S.TH - 2 * hh);
+      if (x + hw > bx0 && x - hw < bx1 && y + hh > by0 && y - hh < by1) continue;
+      let sc = 0;
+      for (const q of placed) { const dx = Math.abs(q[0] - x), dy = Math.abs(q[1] - y); if (dx < S.cw * 1.05 && dy < S.ch * 1.05) sc += (S.cw * 1.05 - dx) * (S.ch * 1.05 - dy); }
+      if (sc < bestScore) { bestScore = sc; best = [x, y]; if (sc === 0) break; }
+    }
+    if (!best) best = [hw + R() * (S.TW - 2 * hw), Math.random() < 0.5 ? hh + R() * Math.max(1, by0 - 2 * hh) : Math.min(S.TH - hh, by1 + hh + R() * Math.max(1, S.TH - by1 - 2 * hh))];
+    p.x = best[0]; p.y = best[1]; p.k = S.rot ? Math.floor(R() * 4) : 0;
+    placed.push(best);
+  }
+}
+
+/* ══════════════════ 조각 그림(비트맵) — 화면 배율에 맞춰 한 번씩 굽는다 ══════════════════ */
+function bakeAll() {
+  const sc = Math.min(V.s * V.dpr, 700 / (S.T + 2 * S.pad));
+  cacheSc = sc;
+  for (const p of S.P) bake(p, sc);
+  bakeLock();
+}
+function bake(p, sc) {
+  const W = Math.max(2, Math.ceil((S.cw + 2 * S.pad) * sc)), H = Math.max(2, Math.ceil((S.ch + 2 * S.pad) * sc));
+  const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+  const flat = p.flat && p.flat.width === W && p.flat.height === H ? p.flat : mk();
+  const g = flat.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
+  g.setTransform(W / (S.cw + 2 * S.pad), 0, 0, H / (S.ch + 2 * S.pad), W / 2, H / 2);
+  g.save(); g.clip(p.path);
+  g.drawImage(S.img, -(p.c + 0.5) * S.cw, -(p.r + 0.5) * S.ch, S.bw, S.bh);
+  /* 입체감 — 안쪽 왼위는 밝게, 오른아래는 어둡게 */
+  const bv = S.T * 0.035;
+  g.lineWidth = bv * 2;
+  g.save(); g.translate(bv, bv); g.strokeStyle = 'rgba(255,255,255,.38)'; g.stroke(p.path); g.restore();
+  g.save(); g.translate(-bv, -bv); g.strokeStyle = 'rgba(0,0,0,.32)'; g.stroke(p.path); g.restore();
+  g.restore();
+  g.lineWidth = Math.max(0.6 / sc, S.T * 0.008); g.strokeStyle = 'rgba(0,0,0,.35)'; g.stroke(p.path);
+  p.flat = flat;
+  /* 그림자 붙인 판 — 흩어진 조각용 */
+  const bmp = p.bmp && p.bmp.width === W && p.bmp.height === H ? p.bmp : mk();
+  const b = bmp.getContext('2d');
+  b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, W, H);
+  b.shadowColor = 'rgba(0,0,0,.5)'; b.shadowBlur = Math.max(2, S.T * 0.05 * sc);
+  b.drawImage(flat, 0, 0);
+  b.shadowColor = 'transparent';
+  p.bmp = bmp;
+}
+/* 판에 고정된 조각은 한 장에 모아 그린다(매 장면 수백 장을 다시 그리지 않게) */
+function bakeLock() {
+  const sc = cacheSc, pad = S.pad;
+  const W = Math.ceil((S.bw + 2 * pad) * sc), H = Math.ceil((S.bh + 2 * pad) * sc);
+  if (!lockCv || lockCv.width !== W || lockCv.height !== H) { lockCv = document.createElement('canvas'); lockCv.width = W; lockCv.height = H; }
+  const g = lockCv.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
+  g.setTransform(sc, 0, 0, sc, -(S.bx - pad) * sc, -(S.by - pad) * sc);
+  for (const p of S.P) if (p.lk) g.drawImage(p.flat, p.x - S.cw / 2 - pad, p.y - S.ch / 2 - pad, S.cw + 2 * pad, S.ch + 2 * pad);
+  lockSc = sc;
+}
+
+/* ══════════════════ 화면 ══════════════════ */
+const TABLES = {
+  slate: ['#3a404b', '#262a32'], felt: ['#2f7a59', '#1a4c37'], wood: ['#8a6440', '#5b3f25'], light: ['#e9e4da', '#cfc7b8']
+};
+function resize() {
+  const st = $('stage'), cv = $('cv');
+  V.dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  V.W = st.clientWidth; V.H = st.clientHeight;
+  cv.width = Math.round(V.W * V.dpr); cv.height = Math.round(V.H * V.dpr);
+  if (!S.img) return;
+  const keepZoom = V.fs ? V.s / V.fs : 1;
+  V.fs = Math.min(V.W / S.TW, V.H / S.TH);
+  V.s = V.fs * keepZoom;
+  if (keepZoom <= 1.001) { V.ox = (V.W - S.TW * V.s) / 2; V.oy = (V.H - S.TH * V.s) / 2; }
+  clampView();
+  rebakeSoon(true);
+  draw();
+}
+function clampView() {
+  const sw = S.TW * V.s, sh = S.TH * V.s, m = 30;
+  V.ox = sw <= V.W ? (V.W - sw) / 2 : Math.min(m, Math.max(V.W - sw - m, V.ox));
+  V.oy = sh <= V.H ? (V.H - sh) / 2 : Math.min(m, Math.max(V.H - sh - m, V.oy));
+  $('zOut').disabled = V.s <= V.fs * 1.001;
+  $('zFit').disabled = V.s <= V.fs * 1.001;
+  $('zIn').disabled = V.s >= V.fs * 6;
+}
+let rbT = 0;
+function rebakeSoon(now) {
+  const want = V.s * V.dpr;
+  if (cacheSc && Math.abs(want - cacheSc) / cacheSc < 0.3 && !now) return;
+  clearTimeout(rbT);
+  rbT = setTimeout(() => { if (S.img) { bakeAll(); draw(); } }, now ? 0 : 160);
+}
+function zoomAt(f, sx, sy) {
+  const ns = Math.max(V.fs, Math.min(V.fs * 6, V.s * f));
+  if (ns === V.s) return;
+  const wx = (sx - V.ox) / V.s, wy = (sy - V.oy) / V.s;
+  V.s = ns; V.ox = sx - wx * ns; V.oy = sy - wy * ns;
+  clampView(); rebakeSoon(false); draw();
+}
+const toWorld = (sx, sy) => [(sx - V.ox) / V.s, (sy - V.oy) / V.s];
+function draw() {
+  if (needDraw) return;
+  needDraw = true;
+  requestAnimationFrame(render);
+}
+function hiddenByEdge(p) {
+  if (!S.edge || p.lk) return false;
+  return !S.G.get(p.g).some(i => isEdge(S.P[i]));
+}
+function render(now) {
+  needDraw = false;
+  const cv = $('cv'), g = ctx;
+  if (!g) return;
+  const tb = TABLES[S.tbl] || TABLES.slate;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const bg = g.createRadialGradient(cv.width / 2, cv.height / 2, 10, cv.width / 2, cv.height / 2, Math.max(cv.width, cv.height) * 0.75);
+  bg.addColorStop(0, tb[0]); bg.addColorStop(1, tb[1]);
+  g.fillStyle = bg; g.fillRect(0, 0, cv.width, cv.height);
+  if (!S.img) return;
+  const k = V.s * V.dpr;
+  g.setTransform(k, 0, 0, k, V.ox * V.dpr, V.oy * V.dpr);
+  const light = S.tbl === 'light';
+  /* 판 */
+  g.fillStyle = light ? 'rgba(0,0,0,.10)' : 'rgba(0,0,0,.28)';
+  g.fillRect(S.bx, S.by, S.bw, S.bh);
+  g.lineWidth = 2 / k * V.dpr; g.strokeStyle = light ? 'rgba(0,0,0,.25)' : 'rgba(255,255,255,.28)';
+  g.strokeRect(S.bx, S.by, S.bw, S.bh);
+  if (S.ghost && !S.done) { g.globalAlpha = 0.26; g.drawImage(S.img, S.bx, S.by, S.bw, S.bh); g.globalAlpha = 1; }
+  const pad = S.pad, cw = S.cw, ch = S.ch;
+  if (S.done && celebrate) {
+    const t = Math.min(1, (now - celebrate.t0) / 900);
+    if (lockCv) g.drawImage(lockCv, S.bx - pad, S.by - pad, S.bw + 2 * pad, S.bh + 2 * pad);
+    g.globalAlpha = t; g.drawImage(S.img, S.bx, S.by, S.bw, S.bh); g.globalAlpha = 1;
+  } else if (lockCv) g.drawImage(lockCv, S.bx - pad, S.by - pad, S.bw + 2 * pad, S.bh + 2 * pad);
+  /* 흩어진 조각 */
+  for (const idx of S.Z) {
+    const p = S.P[idx];
+    if (p.lk || !p.bmp || hiddenByEdge(p)) continue;
+    if (p.k) { g.save(); g.translate(p.x, p.y); g.rotate(p.k * Math.PI / 2); g.drawImage(p.bmp, -cw / 2 - pad, -ch / 2 - pad, cw + 2 * pad, ch + 2 * pad); g.restore(); }
+    else g.drawImage(p.bmp, p.x - cw / 2 - pad, p.y - ch / 2 - pad, cw + 2 * pad, ch + 2 * pad);
+  }
+  /* 힌트 — 조각과 제자리를 반짝인다 */
+  let more = false;
+  if (hintFx) {
+    const t = (now - hintFx.t0) / 1000;
+    if (t > 3.2) hintFx = null;
+    else {
+      more = true;
+      const p = S.P[hintFx.i], a = 0.55 + 0.45 * Math.sin(t * 9), [hx, hy] = home(p);
+      g.lineWidth = Math.max(3 / k * V.dpr, S.T * 0.05);
+      g.strokeStyle = 'rgba(255,209,102,' + a + ')';
+      g.save(); g.translate(p.x, p.y); g.rotate(p.k * Math.PI / 2); g.stroke(p.path); g.restore();
+      g.setLineDash([S.T * 0.12, S.T * 0.08]);
+      g.save(); g.translate(hx, hy); g.stroke(p.path); g.restore();
+      g.setLineDash([]);
+    }
+  }
+  /* 다 맞추면 꽃가루 */
+  if (celebrate) {
+    const t = (now - celebrate.t0) / 1000;
+    if (t < 3) {
+      more = true;
+      g.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
+      for (const c of celebrate.bits) {
+        const x = c.x * V.W + Math.sin(t * c.w + c.p) * 18, y = c.y0 * V.H + t * c.v * V.H;
+        if (y > V.H + 20) continue;
+        g.save(); g.translate(x, y); g.rotate(t * c.w); g.fillStyle = c.col; g.fillRect(-c.s / 2, -c.s / 4, c.s, c.s / 2); g.restore();
+      }
+    }
+  }
+  if (more) draw();
+}
+
+/* ══════════════════ 덩어리 · 붙이기 · 고정 ══════════════════ */
+function moveGroup(gid, dx, dy) { for (const i of S.G.get(gid)) { S.P[i].x += dx; S.P[i].y += dy; } }
+function bringTop(gid) {
+  const set = new Set(S.G.get(gid));
+  S.Z = S.Z.filter(i => !set.has(i)).concat(S.Z.filter(i => set.has(i)));
+}
+/* a 덩어리에 b 덩어리를 합친다 — 자리는 a 의 첫 조각 기준으로 정확히 다시 맞춰 오차가 쌓이지 않게 */
+function merge(ga, gb) {
+  const A = S.G.get(ga), B = S.G.get(gb), anc = S.P[A[0]];
+  for (const i of B) { S.P[i].g = ga; A.push(i); }
+  S.G.delete(gb);
+  for (const i of A) {
+    const p = S.P[i], v = rotv((p.c - anc.c) * S.cw, (p.r - anc.r) * S.ch, anc.k);
+    p.x = anc.x + v[0]; p.y = anc.y + v[1]; p.k = anc.k;
+  }
+  const lk = A.some(i => S.P[i].lk);
+  if (lk) for (const i of A) { const p = S.P[i], h = home(p); p.x = h[0]; p.y = h[1]; p.k = 0; p.lk = true; }
+  return ga;
+}
+const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+/* 놓았을 때 — 이웃 조각과 맞으면 붙이고, 판의 제자리 가까이면 고정한다. 붙었으면 true */
+function drop(gid) {
+  const tol = S.T * 0.28, tol2 = tol * tol;
+  let any = false, guard = 0, locked = false;
+  let again = true;
+  while (again && guard++ < 12) {
+    again = false;
+    const mem = S.G.get(gid);
+    search:
+    for (const i of mem) {
+      const p = S.P[i];
+      for (const [dr, dc] of DIRS) {
+        const r = p.r + dr, c = p.c + dc;
+        if (r < 0 || c < 0 || r >= S.rows || c >= S.cols) continue;
+        const q = S.P[r * S.cols + c];
+        if (q.g === gid || q.k !== p.k || hiddenByEdge(q)) continue;
+        const e = rotv(dc * S.cw, dr * S.ch, p.k), dx = (q.x - p.x) - e[0], dy = (q.y - p.y) - e[1];
+        if (dx * dx + dy * dy < tol2) {
+          const wasLk = q.lk;
+          moveGroup(gid, dx, dy);
+          gid = merge(q.g, gid);
+          if (wasLk) locked = true;
+          any = again = true;
+          break search;
+        }
+      }
+    }
+  }
+  const mem = S.G.get(gid);
+  if (!S.P[mem[0]].lk) {
+    for (const i of mem) {
+      const p = S.P[i];
+      if (p.k) continue;
+      const h = home(p), dx = h[0] - p.x, dy = h[1] - p.y;
+      if (dx * dx + dy * dy < tol2) {
+        for (const j of mem) { const m = S.P[j], hm = home(m); m.x = hm[0]; m.y = hm[1]; m.lk = true; }
+        any = locked = true;
+        break;
+      }
+    }
+  }
+  if (any) {
+    if (locked) bakeLock();
+    snd(locked ? 'lock' : 'snap');
+    progress();
+  }
+  return any;
+}
+function rotateGroup(gid, pivot) {
+  const px = pivot.x, py = pivot.y;
+  for (const i of S.G.get(gid)) {
+    const p = S.P[i], v = rotv(p.x - px, p.y - py, 1);
+    p.x = px + v[0]; p.y = py + v[1]; p.k = (p.k + 1) % 4;
+  }
+}
+function keepIn(gid, p) {
+  /* 잡은 조각이 탁자 밖으로 나가지 않게 */
+  const m = S.T * 0.3;
+  let dx = 0, dy = 0;
+  if (p.x < m) dx = m - p.x; else if (p.x > S.TW - m) dx = S.TW - m - p.x;
+  if (p.y < m) dy = m - p.y; else if (p.y > S.TH - m) dy = S.TH - m - p.y;
+  if (dx || dy) moveGroup(gid, dx, dy);
+}
+
+/* ══════════════════ 시간 · 진행 ══════════════════ */
+const elapsed = () => S.el + (S.run ? performance.now() - S.t0 : 0);
+function startClock() { if (S.run || S.done) return; S.run = true; S.t0 = performance.now(); $('clk').classList.remove('pause'); }
+function stopClock() { if (!S.run) return; S.el += performance.now() - S.t0; S.run = false; }
+setInterval(() => { if (S.img) $('clk').textContent = fmtT(elapsed()); }, 500);
+function lockedCount() { let n = 0; for (const p of S.P) if (p.lk) n++; return n; }
+function progress() {
+  const n = lockedCount(), N = S.P.length;
+  $('progBar').style.width = (N ? n / N * 100 : 0) + '%';
+  $('gTitle').querySelector('small').textContent = n + ' / ' + N + '조각';
+  if (n === N && N && !S.done) finish();
+}
+function statMsg(html, cls) { const s = $('stat'); s.className = 'stat' + (cls ? ' ' + cls : ''); s.innerHTML = html; }
+function defaultStat() {
+  if (S.done) return;
+  const n = lockedCount();
+  if (S.rot) statMsg(n ? '조각을 <b>누르면 90° 돌아가요.</b> 바르게 돌려야 판에 붙어요.' : '돌리기 모드예요. 조각을 <b>누르면 90°</b> 돌고, <b>끌면</b> 옮겨져요.');
+  else if (!n) statMsg('조각을 <b>끌어서</b> 가운데 판의 제자리로 옮겨요. 가까이 가면 <b>착 붙어요.</b>');
+  else statMsg('잘하고 있어요! 맞는 조각끼리는 판 밖에서도 <b>붙어서 같이 움직여요.</b>');
+}
+
+/* ══════════════════ 소리 ══════════════════ */
+let AC = null, sound = lsGet('snd') !== '0';
+function snd(kind) {
+  if (!sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    const t = AC.currentTime, o = AC.createOscillator(), gn = AC.createGain();
+    o.connect(gn); gn.connect(AC.destination);
+    if (kind === 'done') {
+      [523, 659, 784, 1047].forEach((f, i) => { const oo = AC.createOscillator(), gg = AC.createGain(); oo.type = 'triangle'; oo.frequency.value = f; oo.connect(gg); gg.connect(AC.destination); gg.gain.setValueAtTime(0.0001, t + i * 0.12); gg.gain.exponentialRampToValueAtTime(0.18, t + i * 0.12 + 0.02); gg.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.12 + 0.5); oo.start(t + i * 0.12); oo.stop(t + i * 0.12 + 0.55); });
+      o.disconnect(); return;
+    }
+    o.type = 'square'; o.frequency.setValueAtTime(kind === 'lock' ? 1200 : 760, t); o.frequency.exponentialRampToValueAtTime(kind === 'lock' ? 600 : 420, t + 0.05);
+    gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(0.09, t + 0.005); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    o.start(t); o.stop(t + 0.08);
+  } catch (e) { /* 소리 없이 */ }
+}
+
+/* ══════════════════ 손가락 · 마우스 ══════════════════ */
+const PT = new Map();
+let drag = null, pan = null, pinch = null;
+function pick(wx, wy) {
+  for (let z = S.Z.length - 1; z >= 0; z--) {
+    const p = S.P[S.Z[z]];
+    if (p.lk || hiddenByEdge(p)) continue;
+    const d = rotv(wx - p.x, wy - p.y, (4 - p.k) % 4);
+    if (Math.abs(d[0]) > S.cw / 2 + S.pad || Math.abs(d[1]) > S.ch / 2 + S.pad) continue;
+    if (hitCtx.isPointInPath(p.path, d[0], d[1])) return p;
+  }
+  /* 손가락은 굵다 — 조금 빗나가도 가장 가까운 조각을 집는다 */
+  let best = null, bd = (S.T * 0.62) ** 2;
+  for (let z = S.Z.length - 1; z >= 0; z--) {
+    const p = S.P[S.Z[z]];
+    if (p.lk || hiddenByEdge(p)) continue;
+    const dd = (wx - p.x) ** 2 + (wy - p.y) ** 2;
+    if (dd < bd) { bd = dd; best = p; }
+  }
+  return best;
+}
+function ptPos(e) { const r = $('cv').getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+function onDown(e) {
+  if (!S.img || S.done) { if (S.done) toast('다 맞췄어요! 새 퍼즐을 골라 보세요.'); return; }
+  closePeek();
+  $('cv').setPointerCapture(e.pointerId);
+  const [x, y] = ptPos(e);
+  PT.set(e.pointerId, { x, y });
+  if (PT.size === 2) {
+    if (drag) endDrag(true);
+    pan = null;
+    const a = [...PT.values()];
+    pinch = { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), mx: (a[0].x + a[1].x) / 2, my: (a[0].y + a[1].y) / 2 };
+    return;
+  }
+  if (PT.size > 2) return;
+  const [wx, wy] = toWorld(x, y), p = pick(wx, wy);
+  if (p) {
+    drag = { id: e.pointerId, gid: p.g, pid: p.i, sx: x, sy: y, lx: wx, ly: wy, moved: false, ox: p.x - wx, oy: p.y - wy };
+    bringTop(p.g); startClock();
+    $('cv').classList.add('grabbing');
+    draw();
+  } else pan = { id: e.pointerId, sx: x, sy: y, ox: V.ox, oy: V.oy, moved: false };
+}
+function onMove(e) {
+  if (!PT.has(e.pointerId)) return;
+  const [x, y] = ptPos(e);
+  PT.set(e.pointerId, { x, y });
+  if (pinch && PT.size >= 2) {
+    const a = [...PT.values()], d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), mx = (a[0].x + a[1].x) / 2, my = (a[0].y + a[1].y) / 2;
+    V.ox += mx - pinch.mx; V.oy += my - pinch.my;
+    zoomAt(d / Math.max(1, pinch.d), mx, my);
+    clampView(); draw();
+    pinch.d = d; pinch.mx = mx; pinch.my = my;
+    return;
+  }
+  if (drag && e.pointerId === drag.id) {
+    if (!drag.moved && Math.hypot(x - drag.sx, y - drag.sy) > 6) drag.moved = true;
+    if (!drag.moved) return;
+    const [wx, wy] = toWorld(x, y), p = S.P[drag.pid];
+    moveGroup(drag.gid, wx + drag.ox - p.x, wy + drag.oy - p.y);
+    keepIn(drag.gid, p);
+    draw();
+  } else if (pan && e.pointerId === pan.id) {
+    if (Math.hypot(x - pan.sx, y - pan.sy) > 4) pan.moved = true;
+    V.ox = pan.ox + (x - pan.sx); V.oy = pan.oy + (y - pan.sy);
+    clampView(); draw();
+  }
+}
+function endDrag(cancel) {
+  const d = drag; drag = null;
+  $('cv').classList.remove('grabbing');
+  if (!d) return;
+  const p = S.P[d.pid];
+  if (!d.moved && !cancel) {
+    if (S.rot && !p.lk) { rotateGroup(d.gid, p); S.mv++; drop(p.g); }
+  } else if (d.moved) { S.mv++; drop(p.g); }
+  if (!S.done) defaultStat();
+  saveSoon(); draw();
+}
+function onUp(e) {
+  if (!PT.has(e.pointerId)) return;
+  PT.delete(e.pointerId);
+  if (drag && e.pointerId === drag.id) endDrag(e.type === 'pointercancel');
+  if (pan && e.pointerId === pan.id) pan = null;
+  if (PT.size < 2) pinch = null;
+}
+
+/* ══════════════════ 정리 · 힌트 · 그림 보기 ══════════════════ */
+function tidy() {
+  if (!S.img || S.done) return;
+  /* 낱개 조각만 줄 세운다(테두리 조각 먼저). 붙여 둔 덩어리는 그대로 */
+  const singles = S.P.filter(p => !p.lk && S.G.get(p.g).length === 1);
+  if (!singles.length) { toast('줄 세울 낱개 조각이 없어요.'); return; }
+  singles.sort((a, b) => (isEdge(b) - isEdge(a)) || (Math.random() - 0.5));
+  const blocks = [];
+  for (const [gid, mem] of S.G) {
+    if (mem.length < 2 || S.P[mem[0]].lk) continue;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const i of mem) { const p = S.P[i]; x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
+    const m = S.T * 0.9; blocks.push([x0 - m, y0 - m, x1 + m, y1 + m]);
+  }
+  const bx0 = S.bx - S.pad, bx1 = S.bx + S.bw + S.pad, by0 = S.by - S.pad, by1 = S.by + S.bh + S.pad;
+  /* 칸 간격 — 볼록한 부분끼리는 조금 겹쳐도 되니 조각 폭의 1.5배에서 줄여 가며 다 들어가는 간격을 찾는다 */
+  for (let f = 1.5; f >= 0.95; f -= 0.05) {
+    const sx = S.cw * f + S.pad * 0.35, sy = S.ch * f + S.pad * 0.35, slots = [];
+    for (let y = sy / 2 + S.pad * 0.3; y + sy / 2 <= S.TH; y += sy) for (let x = sx / 2 + S.pad * 0.3; x + sx / 2 <= S.TW; x += sx) {
+      if (x + sx / 2 > bx0 && x - sx / 2 < bx1 && y + sy / 2 > by0 && y - sy / 2 < by1) continue;
+      if (blocks.some(b => x > b[0] && x < b[2] && y > b[1] && y < b[3])) continue;
+      slots.push([x, y]);
+    }
+    if (slots.length >= singles.length || f < 1) {
+      singles.forEach((p, i) => { const s = slots[i % Math.max(1, slots.length)]; if (s) { p.x = s[0]; p.y = s[1]; } });
+      break;
+    }
+  }
+  const set = new Set(singles.map(p => p.i));
+  S.Z = S.Z.filter(i => !set.has(i)).concat(singles.map(p => p.i).reverse());
+  toast(singles.length + '조각을 줄 세웠어요' + (singles.some(isEdge) ? ' · 테두리 조각이 앞쪽이에요' : ''));
+  saveSoon(); draw();
+}
+function hint() {
+  if (!S.img || S.done) return;
+  const loose = S.P.filter(p => !p.lk);
+  if (!loose.length) return;
+  const edgesLeft = loose.filter(isEdge);
+  const nearLocked = loose.filter(p => DIRS.some(([dr, dc]) => { const r = p.r + dr, c = p.c + dc; return r >= 0 && c >= 0 && r < S.rows && c < S.cols && S.P[r * S.cols + c].lk; }));
+  const pool = edgesLeft.length && lockedCount() < (2 * (S.cols + S.rows) - 4) * 0.8 ? edgesLeft : nearLocked.length ? nearLocked : loose;
+  const p = pool[Math.floor(Math.random() * pool.length)];
+  if (hiddenByEdge(p)) setEdge(false);
+  bringTop(p.g);
+  hintFx = { i: p.i, t0: performance.now() };
+  S.hi++; startClock();
+  statMsg(p.k ? '반짝이는 조각을 점선 자리로! 이 조각은 <b>' + (4 - p.k) + '번 눌러 바르게 돌려야</b> 붙어요.' : '반짝이는 조각을 <b>점선으로 표시한 자리</b>로 옮겨 보세요.', 'aim');
+  /* 크게 본 상태면 조각이 보이도록 화면을 옮긴다 */
+  if (V.s > V.fs * 1.01) { V.ox = V.W / 2 - p.x * V.s; V.oy = V.H / 2 - p.y * V.s; clampView(); }
+  saveSoon(); draw();
+}
+function openPeek() { if (!S.img) return; $('peekImg').src = S.img.toDataURL('image/jpeg', 0.85); $('peek').classList.remove('hide'); S.peeked++; }
+function closePeek() { $('peek').classList.add('hide'); }
+function setGhost(v) { S.ghost = v; $('bGhost').setAttribute('aria-pressed', String(v)); lsSet('ghost', v ? '1' : '0'); draw(); }
+function setEdge(v) { S.edge = v; $('bEdge').setAttribute('aria-pressed', String(v)); draw(); }
+
+/* ══════════════════ 전체 화면 ══════════════════ */
+function setFull(on) {
+  document.body.classList.toggle('fs', on);
+  $('bFull').setAttribute('aria-pressed', String(on));
+  $('bFull').innerHTML = on ? '<i>✕</i>닫기' : '<i>⛶</i>전체 화면';
+  try {
+    if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    if (!on && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  } catch (e) { /* 화면 채우기만 */ }
+  setTimeout(resize, 60); setTimeout(resize, 400);
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('fs')) setFull(false); });
+
+/* ══════════════════ 완성 ══════════════════ */
+function finish() {
+  S.done = true; stopClock();
+  const ms = elapsed(), N = S.P.length;
+  const cols = ['#ffd166', '#ef476f', '#06d6a0', '#118ab2', '#ff9f1c', '#c77dff', '#ffffff'];
+  celebrate = { t0: performance.now(), bits: Array.from({ length: 120 }, () => ({ x: Math.random(), y0: -0.2 - Math.random() * 0.5, v: 0.35 + Math.random() * 0.5, w: 2 + Math.random() * 5, p: Math.random() * 6, s: 6 + Math.random() * 8, col: cols[Math.floor(Math.random() * cols.length)] })) };
+  snd('done');
+  const key = recKey(), best = +lsGet('best.' + key) || 0, isBest = !best || ms < best;
+  if (isBest) lsSet('best.' + key, String(Math.round(ms)));
+  $('resT').textContent = N + '조각 완성! ' + fmtK(ms);
+  $('resS').textContent = picName() + ' · ' + (S.shape === 's' ? '네모 조각' : '퍼즐 모양') + (S.rot ? ' · 돌리기' : '') + ' · 움직임 ' + S.mv + '번 · 힌트 ' + S.hi + '번';
+  let msg = isBest ? (best ? '<b>새 최고 기록이에요!</b> 전에는 ' + fmtK(best) + '였어요.' : '이 조건의 <b>첫 기록</b>이에요. 다시 하면 기록을 줄여 볼 수 있어요.') : '이 조건의 최고 기록은 <b>' + fmtK(best) + '</b>이에요.';
+  if (S.chal && S.chal.t) msg += S.chal.t * 1000 > ms ? ' 친구 기록 ' + fmtK(S.chal.t * 1000) + '보다 <b>' + fmtK(S.chal.t * 1000 - ms) + ' 빨랐어요!</b>' : ' 친구 기록은 ' + fmtK(S.chal.t * 1000) + '이에요. 아쉽게 <b>' + fmtK(ms - S.chal.t * 1000) + ' 늦었어요.</b>';
+  $('doneMsg').innerHTML = msg;
+  const photo = S.src.t === 'p';
+  $('bChal').classList.toggle('hide', photo); $('chalNote').classList.toggle('hide', !photo);
+  $('bMore').textContent = nextCount() ? '▶ ' + nextCount() + '조각으로 한 판 더' : '▶ 같은 그림 한 판 더';
+  statMsg('🎉 <b>' + N + '조각을 ' + fmtK(ms) + ' 만에 다 맞췄어요!</b>', 'end');
+  $('progBar').style.width = '100%';
+  /* 완성 그림이 잘 보이게 판에 맞춰 크게 */
+  V.s = Math.max(V.fs, Math.min(V.W / (S.bw * 1.08), V.H / (S.bh * 1.08)));
+  V.ox = V.W / 2 - (S.bx + S.bw / 2) * V.s; V.oy = V.H / 2 - (S.by + S.bh / 2) * V.s;
+  clampView(); bakeAll();
+  lsDel('save'); lsDel('img');
+  if (document.body.classList.contains('fs')) setTimeout(() => setFull(false), 1800);
+  setTimeout(() => AD.done(), document.body.classList.contains('fs') ? 1900 : 700);
+  draw();
+}
+const COUNTS = [12, 24, 48, 96, 150, 300];
+let curN = 24;
+function nextCount() { const i = COUNTS.indexOf(curN); return i >= 0 && i < COUNTS.length - 1 ? COUNTS[i + 1] : 0; }
+const recKey = () => (S.src.t === 's' ? SCENES[S.src.i].id : 'photo') + '.' + curN + '.' + S.shape + '.' + S.rot;
+const picName = () => S.src.t === 's' ? SCENES[S.src.i].name : '내 사진';
+
+/* 완성 그림 — 원래 그림 위에 조각 선을 옅게, 아래에 기록 한 줄 */
+function saveImage() {
+  if (!S.img) return;
+  const k = Math.min(1, 1600 / Math.max(S.img.width, S.img.height)), W = Math.round(S.img.width * k), H = Math.round(S.img.height * k), band = Math.round(Math.max(64, W * 0.07));
+  const c = document.createElement('canvas'); c.width = W; c.height = H + band;
+  const g = c.getContext('2d');
+  g.drawImage(S.img, 0, 0, W, H);
+  const f = W / S.bw;
+  g.lineWidth = Math.max(1, W / 900); g.strokeStyle = 'rgba(255,255,255,.28)';
+  for (const p of S.P) { g.save(); g.setTransform(f, 0, 0, f, (p.c + 0.5) * S.cw * f, (p.r + 0.5) * S.ch * f); g.lineWidth = Math.max(1, W / 900) / f; g.stroke(p.path); g.restore(); }
+  g.fillStyle = '#1a1d26'; g.fillRect(0, H, W, band);
+  g.fillStyle = '#ffd166'; g.font = '800 ' + Math.round(band * 0.36) + 'px "Malgun Gothic","Apple SD Gothic Neo",sans-serif'; g.textBaseline = 'middle';
+  const d = new Date(), ds = d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate();
+  g.fillText('🧩 ' + S.P.length + '조각 완성', band * 0.3, H + band / 2);
+  g.fillStyle = '#ffffff'; g.font = '700 ' + Math.round(band * 0.3) + 'px "Malgun Gothic","Apple SD Gothic Neo",sans-serif'; g.textAlign = 'right';
+  g.fillText(fmtK(S.done ? elapsed() : elapsed()) + ' · ' + ds, W - band * 0.3, H + band / 2);
+  const name = 'jigsaw_puzzle_' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '.jpg';
+  c.toBlob(b => { if (b) download(b, name); else toast('그림을 만들지 못했어요.'); }, 'image/jpeg', 0.9);
+}
+/* 앱 안 브라우저(네이버·카카오톡 등)는 blob: 내려받기가 막혀 data: 주소로 넘긴다 */
+const INAPP = /NAVER\(inapp|KAKAOTALK|Line\/|Instagram|FBAN|FBAV|FB_IAB|DaumApps|everytimeApp|band\/|KAKAOSTORY|; wv\)/.test(navigator.userAgent);
+function download(blob, name) {
+  const go = href => { const a = document.createElement('a'); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+  if (INAPP) {
+    if (blob.size > 10 * 1024 * 1024) { toast('앱 안에서는 큰 그림을 저장할 수 없어요. 크롬·사파리에서 열어 주세요.', 4200); return; }
+    const fr = new FileReader(); fr.onload = () => { go(fr.result); toast('저장이 안 되면 화면의 메뉴에서 「다른 브라우저로 열기」 뒤 다시 눌러 주세요.', 5200); }; fr.readAsDataURL(blob); return;
+  }
+  const u = URL.createObjectURL(blob); go(u); setTimeout(() => URL.revokeObjectURL(u), 4000);
+  toast('완성 그림을 저장했어요 · ' + name);
+}
+function challenge() {
+  if (S.src.t !== 's') return;
+  const base = location.href.split('#')[0];
+  const t = S.done ? Math.round(elapsed() / 1000) : 0;
+  const link = base + '#j=' + [S.src.i, curN, S.shape, S.rot, S.seed, t].join('.');
+  const txt = '🧩 직소퍼즐 「' + SCENES[S.src.i].name + '」 ' + S.P.length + '조각' + (t ? '을 ' + fmtK(t * 1000) + ' 만에 맞췄어요! 같은 퍼즐로 도전해 보세요 👉 ' : ' 같이 맞춰요 👉 ') + link;
+  copyText(txt, '도전장 링크를 복사했어요. 메신저나 문자에 붙여 넣어 보내세요.');
+}
+
+/* ══════════════════ 이어서 맞추기 — 이 브라우저에만 ══════════════════ */
+let svT = 0;
+function saveSoon() { clearTimeout(svT); svT = setTimeout(saveNow, 500); }
+function saveNow() {
+  if (!S.img || S.done) return;
+  const d = { v: 1, src: S.src, n: curN, shape: S.shape, rot: S.rot, seed: S.seed, tbl: S.tbl, TW: S.TW, TH: S.TH, bx: S.bx, by: S.by,
+    el: Math.round(elapsed()), mv: S.mv, hi: S.hi, chal: S.chal,
+    P: S.P.map(p => [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, p.k, p.g, p.lk ? 1 : 0]) };
+  if (!lsSet('save', JSON.stringify(d)) && !saveNow.warned) { saveNow.warned = true; toast('저장 공간이 모자라 이어하기 저장을 못 했어요.'); }
+}
+function storePhoto(cv) {
+  const k = Math.min(1, 1400 / Math.max(cv.width, cv.height));
+  const c = document.createElement('canvas'); c.width = Math.round(cv.width * k); c.height = Math.round(cv.height * k);
+  c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height);
+  const ok = lsSet('img', c.toDataURL('image/jpeg', 0.82));
+  if (!ok) { lsDel('img'); toast('사진이 커서 이어하기 저장은 안 돼요. 맞추기는 그대로 할 수 있어요.', 3600); }
+  return c;
+}
+function restore() {
+  let d = null;
+  try { d = JSON.parse(lsGet('save') || 'null'); } catch (e) { d = null; }
+  if (!d || d.v !== 1 || !Array.isArray(d.P)) return false;
+  const fin = img => {
+    curN = d.n; S.tbl = d.tbl || S.tbl;
+    S.TW = d.TW; S.TH = d.TH; S.bx = d.bx; S.by = d.by;
+    newPuzzle(img, d.src, d.n, d.shape, d.rot, d.seed, true);
+    if (d.P.length !== S.P.length) { lsDel('save'); return false; }
+    S.G = new Map();
+    d.P.forEach((a, i) => { const p = S.P[i]; p.x = a[0]; p.y = a[1]; p.k = a[2]; p.g = a[3]; p.lk = !!a[4]; if (!S.G.has(p.g)) S.G.set(p.g, []); S.G.get(p.g).push(i); });
+    /* 덩어리 안 자리를 다시 정확히 */
+    for (const [gid, mem] of S.G) { if (mem.length > 1) { const tmp = mem.slice(); S.G.set(gid, [tmp[0]]); S.P[tmp[0]].g = gid; for (const j of tmp.slice(1)) { S.G.set(-1 - j, [j]); S.P[j].g = -1 - j; merge(gid, -1 - j); } } }
+    S.Z = S.P.filter(p => p.lk).map(p => p.i).concat(S.P.filter(p => !p.lk).map(p => p.i));
+    S.el = d.el || 0; S.mv = d.mv || 0; S.hi = d.hi || 0; S.chal = d.chal || null;
+    afterStart(true);
+    toast('맞추던 퍼즐을 이어서 보여 드려요 · ' + lockedCount() + '/' + S.P.length + '조각');
+    return true;
+  };
+  if (d.src && d.src.t === 's' && SCENES[d.src.i]) return fin(paintScene(d.src.i, 1600, 1200));
+  const u = lsGet('img');
+  if (!u) return false;
+  const im = new Image();
+  im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); if (!fin(c)) startDefault(); };
+  im.onerror = () => { lsDel('save'); lsDel('img'); startDefault(); };
+  im.src = u;
+  return true;
+}
+
+/* ══════════════════ 설정 카드 ══════════════════ */
+const SET = { pic: 'snow', n: 24, shape: 'j', rot: '0', tbl: 'slate' };
+let photoCv = null;
+function segInit() {
+  try { const o = JSON.parse(lsGet('set') || '{}'); for (const k in SET) if (o[k] != null && k !== 'pic') SET[k] = o[k]; } catch (e) { /* 기본값 */ }
+  document.querySelectorAll('.seg[data-seg]').forEach(sg => {
+    const key = sg.dataset.seg;
+    sg.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      SET[key] = key === 'n' ? +b.dataset.v : b.dataset.v;
+      segPaint();
+      lsSet('set', JSON.stringify(SET));
+      if (key === 'tbl' && S.img) { S.tbl = SET.tbl; draw(); saveSoon(); }
+    });
+  });
+  segPaint();
+}
+function segPaint() {
+  document.querySelectorAll('.seg[data-seg]').forEach(sg => {
+    const v = String(SET[sg.dataset.seg]);
+    sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  });
+  document.querySelectorAll('#pics button').forEach(b => b.classList.toggle('on', b.dataset.v === SET.pic));
+  const img = SET.pic === 'photo' ? photoCv : { width: 4, height: 3 };
+  if (img) { const [c, r] = gridFor(SET.n, img.width, img.height); $('cntHint').textContent = '이 그림이면 ' + c + '×' + r + ' = ' + (c * r) + '조각'; }
+  else $('cntHint').textContent = '';
+}
+function buildPics() {
+  const box = $('pics');
+  SCENES.forEach((sc, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.v = sc.id; b.setAttribute('aria-label', sc.name);
+    const cv = paintScene(i, 240, 180);
+    b.appendChild(cv);
+    const sp = document.createElement('span'); sp.textContent = sc.name; b.appendChild(sp);
+    box.appendChild(b);
+  });
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.v === 'photo') { $('file').click(); return; }
+    SET.pic = b.dataset.v; segPaint();
+  });
+  segPaint();
+}
+function loadPhoto(file) {
+  if (!file || !/^image\//.test(file.type || 'image/')) { toast('사진 파일을 골라 주세요.'); return; }
+  const u = URL.createObjectURL(file), im = new Image();
+  im.onload = () => {
+    URL.revokeObjectURL(u);
+    const k = Math.min(1, 2000 / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.max(2, Math.round(im.naturalWidth * k)); c.height = Math.max(2, Math.round(im.naturalHeight * k));
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+    if (c.width / c.height > 4 || c.height / c.width > 4) { toast('너무 길쭉한 사진이에요. 가로세로가 4배 안쪽인 사진을 골라 주세요.', 3600); return; }
+    photoCv = c; SET.pic = 'photo';
+    const pv = $('photoPv'); pv.innerHTML = ''; const ti = new Image(); ti.src = c.toDataURL('image/jpeg', 0.7); ti.alt = ''; pv.appendChild(ti); pv.classList.remove('hide');
+    const fn = file.name || '사진';
+    $('photoSub').textContent = (fn.length > 22 ? fn.slice(0, 10) + '…' + fn.slice(-9) : fn) + ' · ' + c.width + '×' + c.height + ' · 다시 누르면 다른 사진';
+    segPaint();
+    toast('사진을 골랐어요. 조각 수를 정하고 「▶ 퍼즐 시작」을 누르세요.', 3200);
+    $('bStart').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  im.onerror = () => { URL.revokeObjectURL(u); toast('이 사진은 이 브라우저에서 열 수 없어요(HEIC 등). JPG·PNG로 바꿔 주세요.', 4200); };
+  im.src = u;
+}
+function startFromSet() {
+  if (S.img && !S.done && (S.mv > 0 || lockedCount() > 0)) {
+    confirmBar('맞추던 퍼즐(' + lockedCount() + '/' + S.P.length + '조각)은 지워지고 새 퍼즐이 시작돼요.', '새로 시작', doStart);
+    $('game').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  doStart();
+}
+function doStart() {
+  let img, src;
+  if (SET.pic === 'photo') { if (!photoCv) { $('file').click(); return; } img = storePhoto(photoCv) && photoCv; src = { t: 'p' }; }
+  else { const i = SCENES.findIndex(s => s.id === SET.pic); img = paintScene(Math.max(0, i), 1600, 1200); src = { t: 's', i: Math.max(0, i) }; lsDel('img'); }
+  curN = SET.n; S.tbl = SET.tbl; S.chal = null;
+  newPuzzle(img, src, SET.n, SET.shape, SET.rot === '1', (Math.random() * 4294967296) >>> 0);
+  afterStart(false);
+  setTimeout(() => $('game').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+}
+function afterStart(restored) {
+  AD.hideDone();
+  $('cfmGame').classList.add('hide');
+  setEdge(false);
+  $('gTitle').firstChild.textContent = picName() + ' ';
+  $('clk').textContent = fmtT(elapsed()); $('clk').classList.add('pause');
+  V.fs = 0; V.s = 1;
+  resize(); bakeAll(); progress(); defaultStat();
+  if (S.chal && S.chal.t && !restored) statMsg('친구가 이 퍼즐을 <b>' + fmtK(S.chal.t * 1000) + '</b> 만에 맞췄어요. 더 빨리 맞춰 보세요!', 'aim');
+  if (!restored) saveNow();
+  draw();
+}
+function confirmBar(text, yes, fn) {
+  const b = $('cfmGame');
+  b.innerHTML = '';
+  const p = document.createElement('div'); p.textContent = text; b.appendChild(p);
+  const cb = document.createElement('div'); cb.className = 'cb';
+  const y = document.createElement('button'); y.type = 'button'; y.className = 'go'; y.textContent = yes;
+  const n = document.createElement('button'); n.type = 'button'; n.textContent = '그대로 두기';
+  y.onclick = () => { b.classList.add('hide'); fn(); }; n.onclick = () => b.classList.add('hide');
+  cb.append(y, n); b.appendChild(cb); b.classList.remove('hide');
+}
+function startDefault() {
+  const i = 0;
+  curN = 24; S.tbl = SET.tbl;
+  newPuzzle(paintScene(i, 1600, 1200), { t: 's', i }, 24, 'j', false, (Math.random() * 4294967296) >>> 0);
+  afterStart(false);
+}
+/* 도전 링크 #j=그림.조각수.모양.돌리기.씨앗.기록(초) */
+function fromHash() {
+  const m = /#j=(\d+)\.(\d+)\.([js])\.([01])\.(\d+)(?:\.(\d+))?/.exec(location.hash);
+  if (!m || !SCENES[+m[1]] || COUNTS.indexOf(+m[2]) < 0) return false;
+  const go = () => {
+    curN = +m[2]; S.tbl = SET.tbl;
+    newPuzzle(paintScene(+m[1], 1600, 1200), { t: 's', i: +m[1] }, +m[2], m[3], m[4] === '1', +m[5]);
+    S.chal = { t: +(m[6] || 0) };
+    afterStart(false);
+    history.replaceState(null, '', location.href.split('#')[0]);
+  };
+  return go;
+}
+
+
+const AD = { /* ktoolzip: 이 사이트에는 광고 코드를 넣지 않습니다. */
+  started: true, off: true, pc: false, closed: true, popup: false, overlay: false, ready: false,
+  units: {},
+  init(){}, put(){}, show(){}, showSide(){}, done(){}, hideDone(){}, load(){}, sync(){},
+  onScreen(){ return false; } };
+const WORK_CARDS = ['game', 'setCard', 'doneCard'];
+
+/* ══════════════════ 시작 ══════════════════ */
+function init() {
+  const cv = $('cv');
+  ctx = cv.getContext('2d');
+  hitCtx = document.createElement('canvas').getContext('2d');
+  segInit(); buildPics();
+  S.tbl = SET.tbl;
+  setGhost(lsGet('ghost') === '1');
+  cv.addEventListener('pointerdown', onDown);
+  cv.addEventListener('pointermove', onMove);
+  cv.addEventListener('pointerup', onUp);
+  cv.addEventListener('pointercancel', onUp);
+  cv.addEventListener('lostpointercapture', onUp);
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  /* 휠 — 크게 본 상태이거나 Ctrl 을 누를 때만 확대·축소(그 밖에는 페이지가 내려가게 둔다) */
+  cv.addEventListener('wheel', e => {
+    if (!S.img || !(e.ctrlKey || V.s > V.fs * 1.001 || document.body.classList.contains('fs'))) return;
+    e.preventDefault();
+    const [x, y] = ptPos(e);
+    zoomAt(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0018)), x, y);
+  }, { passive: false });
+  $('zIn').onclick = () => zoomAt(1.4, V.W / 2, V.H / 2);
+  $('zOut').onclick = () => zoomAt(1 / 1.4, V.W / 2, V.H / 2);
+  $('zFit').onclick = () => { V.s = V.fs; clampView(); rebakeSoon(true); draw(); };
+  $('bPeek').onclick = () => { if ($('peek').classList.contains('hide')) openPeek(); else closePeek(); };
+  $('peek').onclick = closePeek;
+  $('bGhost').onclick = () => setGhost(!S.ghost);
+  $('bEdge').onclick = () => { setEdge(!S.edge); toast(S.edge ? '테두리 조각만 보여요. 다시 누르면 모두 보여요.' : '모든 조각을 보여요.'); };
+  $('bTidy').onclick = tidy;
+  $('bHint').onclick = hint;
+  $('bFull').onclick = () => setFull(!document.body.classList.contains('fs'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('peek').classList.contains('hide')) closePeek(); else if (document.body.classList.contains('fs')) setFull(false); } });
+  $('bStart').onclick = startFromSet;
+  $('file').onchange = e => { const f = e.target.files && e.target.files[0]; if (f) loadPhoto(f); e.target.value = ''; };
+  $('doneHide').onclick = () => AD.hideDone();
+  $('bMore').onclick = () => { const nx = nextCount(); if (nx) SET.n = nx; SET.pic = S.src.t === 'p' ? 'photo' : SCENES[S.src.i].id; if (S.src.t === 'p' && !photoCv) photoCv = S.img; segPaint(); doStart(); };
+  $('bOther').onclick = () => { const cur = S.src.t === 's' ? S.src.i : -1; let i; do { i = Math.floor(Math.random() * SCENES.length); } while (i === cur && SCENES.length > 1); SET.pic = SCENES[i].id; segPaint(); doStart(); };
+  $('bImg').onclick = saveImage;
+  $('bChal').onclick = challenge;
+  /* 사진 끌어다 놓기 · 붙여넣기 */
+  let dragDepth = 0;
+  window.addEventListener('dragenter', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { dragDepth++; document.body.classList.add('drop'); } });
+  window.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) document.body.classList.remove('drop'); });
+  window.addEventListener('dragover', e => e.preventDefault());
+  window.addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; document.body.classList.remove('drop'); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) loadPhoto(f); });
+  window.addEventListener('paste', e => { const it = [...(e.clipboardData ? e.clipboardData.items : [])].find(x => x.type.startsWith('image/')); if (it) loadPhoto(it.getAsFile()); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { stopClock(); saveNow(); } });
+  window.addEventListener('pagehide', saveNow);
+  let rzT = 0;
+  window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(resize, 120); });
+  window.addEventListener('scroll', () => AD.sync(), { passive: true });
+  resize();
+  const link = fromHash();
+  const hasSave = !!lsGet('save');
+  if (link) {
+    if (hasSave && restore()) confirmBar('친구가 보낸 도전 퍼즐이 있어요. 시작하면 맞추던 퍼즐은 지워져요.', '도전 퍼즐 시작', link);
+    else link();
+  } else if (!(hasSave && restore())) startDefault();
+  window.addEventListener('hashchange', () => { const l = fromHash(); if (l) { if (S.img && !S.done && S.mv) confirmBar('도전 퍼즐을 시작하면 맞추던 퍼즐은 지워져요.', '도전 퍼즐 시작', l); else l(); } });
+  AD.init();
+  AD.sync();
+}
+init();
+</script>
+</body>
+</html>
