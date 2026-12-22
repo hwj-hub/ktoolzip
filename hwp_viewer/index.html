@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#2256d8">
 <title>한글 뷰어 · HWP·HWPX 파일 열기와 PDF 변환, 설치 없이 브라우저에서</title>
 <link rel="canonical" href="https://ktoolzip.com/hwp_viewer/">
-<meta name="description" content="한컴오피스 없이 HWP·HWPX 한글 파일을 브라우저에서 바로 열어 보고 PDF로 저장합니다. 한글이 저장해 둔 줄 배치대로 쪽을 나눠 표·그림·머리말·쪽 번호까지 원본 모양 그대로 보여 주고, PDF는 글자를 윤곽선으로 넣어 어느 컴퓨터에서 열어도 똑같이 보입니다. 인쇄, 쪽마다 그림(JPG) 저장, 글자 복사도 됩니다. 파일은 서버로 올라가지 않고 내 브라우저 안에서만 처리하며 설치·회원가입이 필요 없습니다.">
+<meta name="description" content="한컴오피스 없이 HWP·HWPX 한글 파일을 브라우저에서 바로 열어 보고 PDF로 저장합니다. 한글이 저장해 둔 줄 위치를 따라 쪽을 나누고 표·그림·머리말·쪽 번호까지 보여 줍니다. 여러 쪽 표를 원본과 다르게 나눴을 것 같으면 저장 전에 알려 줍니다. PDF는 글자를 윤곽선으로 넣어 어느 컴퓨터에서 열어도 똑같이 보입니다. 인쇄, 쪽마다 그림(JPG) 저장, 글자 복사도 됩니다. 파일은 서버로 올라가지 않고 내 브라우저 안에서만 처리하며 설치·회원가입이 필요 없습니다.">
 <meta property="og:title" content="한글 뷰어 · HWP·HWPX 열기와 PDF 변환">
-<meta property="og:description" content="한컴오피스 없이 한글 파일을 브라우저에서 열고 PDF로 저장합니다. 표·그림·쪽 번호까지 원본 배치 그대로 · 파일은 서버로 전송되지 않습니다.">
+<meta property="og:description" content="한컴오피스 없이 한글 파일을 브라우저에서 열고 PDF로 저장합니다. 한글이 저장해 둔 줄 위치를 따라 쪽을 나누고, 여러 쪽 표가 원본과 다를 것 같으면 저장 전에 알려 줍니다 · 파일은 서버로 전송되지 않습니다.">
 <meta property="og:type" content="website">
 <!-- 링크 미리보기 그림: 스크래퍼는 절대 주소만 읽으므로 배포 주소로 적는다. make_thumbnail.py 가 만든 og-image.png(1200×630) -->
 <meta property="og:image" content="https://ktoolzip.com/hwp_viewer/og-image.png">
@@ -206,6 +206,19 @@ body.nodoc #viewCard,body.nodoc #infoCard,body.nodoc #saveCard,body.nodoc .side{
 .pg.wait::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
   border:3px solid #d6dbe6;border-top-color:#2256d8;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* 원본과 다를 수 있는 쪽 안내 */
+.pgnote{padding:10px 14px;background:var(--warnbg);color:var(--warn);border-bottom:1px solid var(--line);font-size:12.5px;font-weight:600;line-height:1.65}
+.pgnote p{margin:0}
+.pgnote p+p{margin-top:6px}
+.pgnote b{font-weight:800}
+#saveWarn{margin:13px 0 12px}
+.askbox{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--fg);box-shadow:var(--shadow);
+  width:calc(100% - 36px);max-width:440px;max-height:86vh;overflow:auto;padding:20px 18px 16px}
+.askbox::backdrop{background:rgba(8,12,24,.62)}
+.askbox h2{font-size:16.5px;font-weight:800;letter-spacing:-.02em;margin:0 0 10px;color:var(--fg);display:block}
+.askbox p{font-size:13.5px;font-weight:600;line-height:1.7;color:var(--muted);margin:0 0 9px}
+.askbox p b{color:var(--fg);font-weight:800}
+.askrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .vmsg{padding:40px 16px;text-align:center;color:var(--muted);font-size:13.5px;font-weight:700;line-height:1.7}
 .vmsg b{color:var(--fg)}
 .vmsg.err{color:var(--danger)}
@@ -307,7 +320,9 @@ body.mb #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 /* 인쇄: 인쇄는 PDF 를 만들어 브라우저 PDF 보기로 넘기므로 이 페이지 자체는 인쇄하지 않는다 */
 @media print{body *{visibility:hidden}}
 </style>
-<style id="kz-home-style">.kz-home{display:inline-flex;gap:8px;align-items:baseline;margin:10px 16px 0;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.86);color:#16202c;font-size:12.5px;line-height:1.4;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;box-shadow:0 1px 3px rgba(16,24,40,.10)}.kz-home a{color:inherit;opacity:.8;text-decoration:none;font-weight:700}.kz-home a:hover,.kz-home a:focus-visible{opacity:1;text-decoration:underline}.kz-home span{color:inherit;opacity:.5}@media (prefers-color-scheme:dark){.kz-home{background:rgba(18,22,28,.72);color:#e8edf3;box-shadow:0 1px 3px rgba(0,0,0,.35)}}</style>
+<style id="kz-top-style">.kz-top{box-sizing:border-box;width:100%;max-width:1180px;margin:0 auto;padding:10px 14px 0;font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:left}.kz-top a{color:inherit;text-decoration:none;border:0}.kz-bar{display:flex;align-items:center;gap:10px;box-sizing:border-box;padding:6px 8px 6px 14px;border-radius:14px;background:rgba(255,255,255,.88);color:#16202c;box-shadow:0 1px 3px rgba(16,24,40,.12)}.kz-brand{flex:none;font-size:14.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}.kz-nav{display:flex;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.kz-nav::-webkit-scrollbar{display:none}.kz-nav a{flex:none;padding:7px 9px;border-radius:9px;font-weight:600;white-space:nowrap;opacity:.84}.kz-nav a:hover,.kz-nav a:focus-visible,.kz-nav a.on{opacity:1;background:rgba(127,127,127,.17)}.kz-crumb{display:flex;flex-wrap:wrap;gap:2px 6px;margin:9px 4px 0;font-size:12.5px;color:inherit;opacity:.78}.kz-crumb a:hover,.kz-crumb a:focus-visible{text-decoration:underline}.kz-crumb i{font-style:normal;opacity:.55}:where(h1.logo){margin:0;line-height:inherit}@media (prefers-color-scheme:dark){.kz-bar{background:rgba(24,29,37,.86);color:#e8edf3;box-shadow:0 1px 3px rgba(0,0,0,.4)}}@media print{.kz-top{display:none!important}}</style>
+<style id="kzx-style">.kzx{text-align:left}.kzx h2{text-align:left}.kzx h3{margin:20px 0 6px;padding:0;border:0;background:none;font-size:15.5px;font-weight:800;line-height:1.5;letter-spacing:-.01em;color:inherit}.kzx p,.kzx.kzx li{font-size:14.5px;line-height:1.78;color:inherit}.kzx p{margin:8px 0 0}.kzx.kzx ol,.kzx.kzx ul{margin:8px 0 0;padding:0 0 0 1.35em}.kzx.kzx ol{list-style:decimal}.kzx.kzx ul{list-style:disc}.kzx.kzx li{display:list-item;margin:0 0 5px;padding:0;border:0;background:none}.kzx.kzx li::before{content:none}.kzx-t{margin:12px 0 0;overflow-x:auto;-webkit-overflow-scrolling:touch}.kzx .kzx-t table{width:100%;min-width:0;margin:0;border-collapse:collapse;border:0;background:none;font-size:13.8px;line-height:1.55;table-layout:auto}.kzx .kzx-t th,.kzx .kzx-t td{position:static;padding:9px 10px;border:0;border-bottom:1px solid rgba(127,127,127,.26);background:none;color:inherit;text-align:right;vertical-align:top;white-space:normal;font-variant-numeric:tabular-nums;word-break:keep-all}.kzx .kzx-t th:first-child,.kzx .kzx-t td:first-child{text-align:left}.kzx .kzx-t.txt th,.kzx .kzx-t.txt td{text-align:left}.kzx .kzx-t thead th{font-weight:700;border-bottom:1.5px solid rgba(127,127,127,.5)}.kzx .kzx-t tbody th{font-weight:600}.kzx .kzx-t .kzx-sum th,.kzx .kzx-t .kzx-sum td{font-weight:800}.kzx figure{margin:16px 0 0;padding:0}.kzx figure img{display:block;width:100%;max-width:620px;height:auto;margin:0;border:1px solid rgba(127,127,127,.28);border-radius:12px;background:#fff}.kzx figcaption{margin:7px 0 0;font-size:13px;line-height:1.6;opacity:.76}.kzx a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;word-break:keep-all}.kzx .kzx-date{margin-top:10px;font-size:13px;opacity:.76}@media (max-width:560px){.kzx .kzx-t table{font-size:12.2px;letter-spacing:-.02em}.kzx .kzx-t th,.kzx .kzx-t td{padding:8px 4px}.kzx .kzx-t.wide table{min-width:560px}}@media print{.kzx{display:none!important}}</style>
+<style id="kz-more-style">.kz-more{display:block;clear:both;box-sizing:border-box;width:100%;max-width:1180px;margin:34px auto 0;padding:0 16px;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:inherit;text-align:left}.kz-more h2{display:block;margin:0 0 11px;padding:0;border:0;background:none;font-size:16.5px;font-weight:800;line-height:1.4;letter-spacing:-.01em;color:inherit}.kz-more ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:0;padding:0;list-style:none}.kz-more li{display:block;margin:0;padding:0}.kz-more li::before{content:none}.kz-more li a{display:block;box-sizing:border-box;height:100%;padding:12px 14px;border:1px solid rgba(127,127,127,.3);border-radius:12px;color:inherit;text-decoration:none}.kz-more li a:hover,.kz-more li a:focus-visible{border-color:currentColor}.kz-more li b{display:block;font-size:14.5px;font-weight:700;color:inherit}.kz-more li span{display:block;margin-top:2px;font-size:12.8px;line-height:1.55;opacity:.74}.kz-more .kz-g{margin:13px 2px 0;font-size:13.5px}.kz-more .kz-g a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}@media print{.kz-more{display:none!important}}</style>
 <style id="kz-foot-style">.kz-foot{display:block;clear:both;box-sizing:border-box;width:100%;max-width:760px;margin:32px auto 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom));text-align:center;font:13px/1.9 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:inherit;border-top:1px solid rgba(127,127,127,.25);background:none}.kz-foot .kz-foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;margin:0;padding:0}.kz-foot a{color:inherit;opacity:.75;text-decoration:none;font-weight:600;border:0;background:none}.kz-foot a:hover,.kz-foot a:focus-visible{opacity:1;text-decoration:underline}.kz-foot .kz-foot-note{margin:4px 0 0;padding:0;opacity:.55;font-size:12px}@media print{.kz-foot{display:none!important}}</style>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1345196570709592" crossorigin="anonymous"></script>
   <!-- Google tag (gtag.js) -->
@@ -318,9 +333,10 @@ body.mb #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
     gtag('js', new Date());
     gtag('config', 'G-KDB6TD377K');
   </script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://ktoolzip.com/"},{"@type":"ListItem","position":2,"name":"문서·PDF","item":"https://ktoolzip.com/#c-doc"},{"@type":"ListItem","position":3,"name":"한글 뷰어"}]}</script>
 </head>
 <body class="nodoc">
-<div class="kz-home"><a href="/">🏠 ktoolzip 홈</a><span>무료 웹 도구 모음</span></div>
+<div class="kz-top"><div class="kz-bar"><a class="kz-brand" href="/">ktoolzip</a><nav class="kz-nav" aria-label="도구 분류"><a href="/#c-doc" class="on">문서·PDF</a><a href="/#c-zip">압축 파일</a><a href="/#c-office">엑셀·업무</a><a href="/#c-form">서류 양식</a><a href="/#c-calc">계산기</a><a href="/#c-media">사진·영상</a><a href="/guides/">활용 가이드</a><a href="/about">소개</a></nav></div><nav class="kz-crumb" aria-label="현재 위치"><a href="/">홈</a><i>›</i><a href="/#c-doc">문서·PDF</a><i>›</i><span aria-current="page">한글 뷰어</span></nav></div>
 <div class="wrap">
 
 
@@ -336,8 +352,8 @@ body.mb #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 </div>
 
 <header>
-  <div class="logo"><span class="ico">📄</span><span>한글 뷰어 · HWP PDF 변환</span></div>
-  <p class="tag">한컴오피스 없이 <b>HWP·HWPX</b> 파일을 열어 보고 <b>PDF</b>로 저장 · 한글이 저장해 둔 쪽 배치 그대로</p>
+  <h1 class="logo"><span class="ico">📄</span><span>한글 뷰어 · HWP PDF 변환</span></h1>
+  <p class="tag">한컴오피스 없이 <b>HWP·HWPX</b> 파일을 열어 보고 <b>PDF</b>로 저장 · 한글이 저장해 둔 줄 위치를 따라 쪽 나눔</p>
   <div class="badges">
     <span class="badge">🔒 파일이 서버로 전송되지 않음</span>
     <span class="badge gray">설치·회원가입 없음</span>
@@ -371,6 +387,7 @@ body.mb #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
       <span class="zv" id="zVal">맞춤</span>
       <button class="ib" id="zIn" type="button" aria-label="크게">＋</button>
     </div>
+    <div class="pgnote hide" id="pgNote" role="status"></div>
     <div id="pages"><div class="vmsg">문서를 넣으면 여기에 쪽마다 보여 줍니다</div></div>
   </section>
 
@@ -397,6 +414,7 @@ body.mb #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
         </div>
         <input type="text" id="pick" class="hide" placeholder="예: 1-3, 5" inputmode="numeric" spellcheck="false" aria-label="저장할 쪽">
       </div>
+      <p class="note warn hide" id="saveWarn"></p>
       <div class="actions">
         <button class="btn primary" id="btnPdf" type="button">⬇ PDF로 저장</button>
         <button class="btn" id="btnPrint" type="button">🖨️ 인쇄</button>
@@ -435,7 +453,7 @@ body.mb #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
     <li>한글 파일을 넣습니다
       <span class="d">HWP(한글 2002~2024)와 HWPX(한글 2022부터 기본 저장 형식), 국가법령정보센터에서 받은 법령 HWP(한글 XML)까지 엽니다. 여러 개를 한 번에 넣어도 됩니다.</span></li>
     <li>쪽을 넘겨 가며 확인합니다
-      <span class="d">한글이 파일에 저장해 둔 줄바꿈·쪽 나눔 위치를 그대로 따르므로 쪽 수와 줄이 원본과 같게 나옵니다.</span></li>
+      <span class="d">한글이 파일에 저장해 둔 줄 위치를 따라 쪽을 나눕니다. HWP로 올라온 법령 별표 115개를 공식 PDF와 견줬을 때 114개는 쪽 수가 같았습니다. 표를 원본과 다른 자리에서 나눴을 것 같은 쪽이 있으면 화면 위쪽과 저장 전에 알려 드립니다.</span></li>
     <li>PDF·인쇄·그림으로 저장합니다
       <span class="d">전체나 필요한 쪽만 골라 PDF 로 저장하고, 바로 인쇄하거나 쪽마다 JPG 그림으로도 받습니다.</span></li>
   </ol>
@@ -458,17 +476,58 @@ body.mb #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 </section>
 </div>
 
+<!-- kz:case -->
+<section class="card kzx" id="kz-case" aria-labelledby="kz-case-h">
+<h2 id="kz-case-h">공공기관 서식 세 개를 열어 본 결과</h2>
+<p>기관 누리집에 공개된 한글 파일 세 개를 열고 PDF로 저장했습니다. 그런 다음 기관이 함께 제공하는 PDF나 누리집 문서뷰어와 나란히 놓고 견줬습니다.</p>
+<div class="kzx-t"><table>
+<thead><tr><th scope="col">서식</th><th scope="col">쪽수</th><th scope="col">저장한 PDF</th><th scope="col">기관 쪽 화면과 비교</th></tr></thead>
+<tbody>
+<tr><th scope="row">표준근로계약서<br>고용노동부 · HWP 68KB</th><td>7쪽</td><td>345KB<br>1.3초</td><td>문서뷰어도 7쪽</td></tr>
+<tr><th scope="row">민원 위임장<br>별지 제3호서식 · HWP 38KB</th><td>1쪽</td><td>74KB<br>0.2초</td><td>PDF도 1쪽, 공백 뺀 글자 401자 일치</td></tr>
+<tr><th scope="row">요가·필라테스 표준약관<br>공정거래위원회 · HWPX 208KB</th><td>10쪽</td><td>468KB<br>2.2초</td><td>문서뷰어도 10쪽</td></tr>
+</tbody></table></div>
+<p class="kzx-date">시험 조건: 애플 실리콘 맥(8코어, macOS 26.2), 크로미엄 159 브라우저, 한양·휴먼 계열 글꼴이 설치되지 않은 상태, 2026년 12월 22일</p>
+<p>쪽수는 세 문서 모두 같았습니다. 한글 파일에는 줄마다 어디에 놓였는지가 적혀 있고, 이 도구가 그 값을 읽어 쪽을 나누기 때문입니다. 저장한 PDF에서 글자를 뽑아 보니 표 안의 글자까지 모두 선택되고 검색됐습니다.</p>
+<figure><img src="/hwp_viewer/example.webp" width="1080" height="1190" loading="lazy" decoding="async" alt="한글 뷰어로 민원 처리에 관한 법률 시행규칙 별지 제3호서식 위임장을 연 화면. 위임하는 사람, 위임받는 사람, 민원사항 표가 보임"><figcaption>위임장 서식을 연 화면입니다. 표의 선 굵기와 회색 글씨까지 나옵니다.</figcaption></figure>
+<h3>원본과 다르게 보인 점</h3>
+<ul>
+<li><b>글꼴</b>: 시험한 컴퓨터에 한양신명조·휴먼명조 같은 글꼴이 없어 비슷한 글꼴로 바뀌었습니다. 위임장 제목이 원본보다 가늘고, 글자 폭이 좁아 줄이 조금 일찍 끝납니다.</li>
+<li><b>분수 수식</b>: 약관 5쪽의 환급금 계산식이 위아래로 나뉜 분수가 아니라 ‘(이미이용한횟수) / (계약상이용횟수)’처럼 한 줄로 나왔습니다.</li>
+</ul>
+<figure><img src="/hwp_viewer/example2.webp" width="1080" height="540" loading="lazy" decoding="async" alt="위임장 유의사항 부분 비교. 위는 국가법령정보센터 PDF, 아래는 이 도구로 저장한 PDF. 둘 다 둘째 줄이 번호 뒤 글자에 맞춰 들어가 있고, 아래쪽은 글자 폭이 좁아 줄이 조금 일찍 끝남"><figcaption>위임장 아래쪽 유의사항을 견준 그림입니다. 줄이 바뀌는 자리와 둘째 줄이 시작하는 자리는 같고, 글꼴만 다릅니다.</figcaption></figure>
+<h3>표가 여러 쪽으로 이어지는 문서</h3>
+<p>국가법령정보센터에 한글 파일과 PDF가 함께 올라온 별표 115개를 더 열어 쪽수와 글자를 맞춰 봤습니다. 114개는 쪽수가 같았고, 수식이 든 별표 하나만 공식 PDF보다 한 쪽 많았습니다. 수식 표기를 빼면 저장한 PDF에서 빠진 글자는 없었습니다.</p>
+<p>벤처투자 촉진에 관한 법률 시행규칙 별표 1은 12쪽짜리입니다. 저장한 PDF도 12쪽이었고, 공백 뺀 글자 5,625자가 쪽마다 같았습니다. 그래도 저장 단추를 누르면 ‘5~12쪽 표가 원본과 다르게 보일 수 있습니다’라고 먼저 묻습니다. 파일에 적힌 줄 위치가 표 크기와 맞지 않아 도구가 직접 맞춘 쪽이라는 뜻입니다.</p>
+<p>안내가 뜨지 않은 별표 두 개에서도 쪽이 바뀌는 자리의 한 줄이 앞뒤 쪽으로 옮겨져 있었습니다. 긴 표가 든 문서는 쪽이 바뀌는 곳을 한 번 확인하세요. 제출할 서류인데 기관이 올린 PDF가 따로 있으면 그 파일을 쓰는 편이 안전합니다.</p>
+<p>위임장이나 근로계약서처럼 표와 빈칸으로 된 서식은 열어 보고 인쇄하기에 무리가 없었습니다. 수식이 있는 약관은 기관이 올린 PDF가 있으면 그쪽을 쓰는 편이 낫습니다. 수식이 든 파일을 열면 문서 정보 칸에 원본과 대조하라는 안내가 뜨니 먼저 확인하세요.</p>
+</section>
+<section class="card kzx" id="kz-src" aria-labelledby="kz-src-h">
+<h2 id="kz-src-h">근거 자료</h2>
+<ul>
+<li><a href="https://www.hancom.com/support/downloadCenter/hwpOwpml" target="_blank" rel="noopener">한컴 · HWP/OWPML 형식 공개 자료</a>: HWP 5.0 문서 형식과 수식·배포용 문서 형식 공개</li>
+<li><a href="https://cdn.hancom.com/link/docs/%ED%95%9C%EA%B8%80%EB%AC%B8%EC%84%9C%ED%8C%8C%EC%9D%BC%ED%98%95%EC%8B%9D_5.0_revision1.3.pdf" target="_blank" rel="noopener">한컴 · 한글 문서 파일 형식 5.0(PDF)</a>: 4.3.4절 ‘문단의 레이아웃’에 줄의 세로 위치와 높이를 저장한다고 나옵니다</li>
+<li><a href="https://tech.hancom.com/hwpxformat/" target="_blank" rel="noopener">한컴테크 · HWPX 포맷 구조</a>: HWPX는 국가 표준 KS X 6101을 따르는 XML 문서 묶음</li>
+<li>시험한 서식: <a href="https://www.moel.go.kr/info/etc/dataroom/view.do?bbs_seq=20250300356" target="_blank" rel="noopener">고용노동부 개정 표준근로계약서</a>, <a href="https://www.law.go.kr/법령/민원처리에관한법률시행규칙" target="_blank" rel="noopener">민원 처리에 관한 법률 시행규칙 별지 제3호서식</a>, <a href="https://www.ftc.go.kr/www/selectBbsNttView.do?bordCd=201&amp;key=202&amp;nttSn=47762" target="_blank" rel="noopener">공정거래위원회 표준약관 제10083호</a></li>
+<li>별표 115개를 받은 곳: <a href="https://www.law.go.kr/LSW/lsBylSc.do?menuId=9&amp;subMenuId=55&amp;tabMenuId=261" target="_blank" rel="noopener">국가법령정보센터 법령별표</a></li>
+<li>12쪽짜리 별표: <a href="https://www.law.go.kr/법령/벤처투자촉진에관한법률시행규칙" target="_blank" rel="noopener">벤처투자 촉진에 관한 법률 시행규칙 별표 1</a></li>
+</ul>
+<p class="kzx-date">시험하고 자료를 확인한 날: 2026년 12월 22일</p>
+</section>
+<!-- /kz:case -->
 <section class="card">
   <h2><span>자주 묻는 것</span></h2>
   <details><summary>한컴오피스 무료 뷰어와 무엇이 다른가요?</summary>
     <p>한컴 뷰어는 컴퓨터에 <b>설치</b>해야 합니다. 이 도구는 브라우저에서 열기만 하면 되고, 맥·크롬북·휴대폰에서도 같습니다.
-      대신 한컴 전용 글꼴이 없는 기기에서는 <b>비슷한 글꼴로 대신 그립니다.</b> 줄바꿈과 쪽 나눔은 한글이 저장해 둔 위치를 따르므로 쪽 수는 원본과 같습니다.</p></details>
+      대신 한컴 전용 글꼴이 없는 기기에서는 <b>비슷한 글꼴로 대신 그립니다.</b> 줄바꿈과 쪽 나눔은 한글이 저장해 둔 위치를 따르지만, 파일 상태에 따라 쪽 수나 줄이 원본과 다를 수 있습니다.</p></details>
   <details><summary>PDF 에서 글자를 복사할 수 있나요?</summary>
     <p>됩니다. 글자를 그림으로 굽지 않고 <b>윤곽선 글꼴</b>로 넣어서 확대해도 선명하고, 선택·복사·검색이 됩니다.
       받는 사람 컴퓨터에 한글 글꼴이 없어도 똑같이 보입니다.</p></details>
   <details><summary>원본과 다르게 보이는 부분이 있어요</summary>
     <p>수식·차트·글맵시·양식 개체(단추·입력칸) 같은 특수 개체는 <b>간략히 그리거나 빠질 수 있습니다.</b>
-      문서 정보 칸에 그런 개체가 있는지 알려 드립니다. 제출 전에는 원본을 연 화면과 한 번 대조해 보세요.</p></details>
+      문서 정보 칸에 그런 개체가 있는지 알려 드립니다. <b>각주·미주는 아직 그리지 않으며</b>, 있으면 화면 위쪽에 몇 개인지 적어 드립니다.</p>
+    <p>여러 쪽에 걸친 표는 파일에 적힌 줄 위치를 따라 나눕니다. 글을 고친 뒤 줄 위치가 다시 계산되지 않은 파일은 나눌 자리를 알 수 없어 직접 나누며,
+      그런 쪽은 <b>「5~12쪽 표가 원본과 다르게 보일 수 있습니다」</b>처럼 화면과 저장 전에 알려 드립니다. 안내가 없어도 쪽이 바뀌는 자리에서 한두 줄이 앞뒤 쪽으로 옮겨지거나 칸 간격이 조금 다를 수 있으니, 제출 전에는 원본을 연 화면과 한 번 대조해 보세요.</p></details>
   <details><summary>암호가 걸린 문서도 열리나요?</summary>
     <p>열리지 않습니다. 문서 암호·DRM(문서 보안)이 걸린 파일은 한글에서 암호를 푼 뒤 다시 저장해 넣어 주세요.
       배포용 문서(읽기 전용)는 열 수 있습니다.</p></details>
@@ -500,7 +559,9 @@ body.mb #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
   <b>한글 뷰어 · HWP PDF 변환</b> · 업로드 없이 브라우저에서 처리<br>
   HWP 5.x(복합 문서·레코드)·HWPX(OWPML)·HWPML 2.x 직접 해석 · 한글이 저장한 줄 배치(LINE_SEG)로 쪽 짜기<br>
   PDF 는 글자 윤곽선(Type3)·그림 원본(JPEG) 그대로 · 외부 라이브러리 없음<br>
-  파일은 어디에도 전송되지 않으며, 페이지를 연 뒤에는 인터넷 없이도 동작합니다.
+  파일은 어디에도 전송되지 않으며, 페이지를 연 뒤에는 인터넷 없이도 동작합니다.<br>
+  <!-- 한컴 「한글 문서 파일 형식 5.0」 저작권 항목이 요구하는 문구. 원문의 옛한글 ᄒᆞᆫ글 은 맥·아이폰에서 낱자로 흩어져 보여 한글로 적는다 -->
+  본 제품은 한글과컴퓨터의 한글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.
 </footer>
 </div>
 <!-- 앱 안에서 열었을 때 막는 창 — .wrap 바깥에 둔다(.wrap 에 inert 를 걸기 때문) -->
@@ -514,6 +575,14 @@ body.mb #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
     <p class="iafine"><button type="button" id="iaStay">저장은 안 해도 돼요 · 보기만 할게요</button></p>
   </div>
 </div>
+<!-- 원본과 다르게 보일 수 있는 쪽을 저장·인쇄하기 직전에 묻는 창 -->
+<dialog class="askbox" id="askBox" aria-labelledby="askTitle">
+  <form method="dialog">
+    <h2 id="askTitle">저장하기 전에 확인하세요</h2>
+    <div id="askMsg"></div>
+    <div class="askrow"><button class="btn" value="no">취소</button><button class="btn primary" id="askYes" value="yes" autofocus>그대로 저장</button></div>
+  </form>
+</dialog>
 <div id="toast"></div>
 
 <!-- 휴대폰 아래 저장 막대 — 쪽을 넘기는 동안 저장 단추가 멀어지지 않게 -->
@@ -1320,15 +1389,22 @@ function hwpCtrl(ctx, i) {
           const n = lr.u16(); lr.u16();
           const lp = lr.u32();
           if (t.rows == null) {                    /* 표 레코드보다 앞선 목록 = 캡션 */
+            const cp = lr.left() >= 10 ? lr.u32() : 3;
+            if (lr.left() >= 6) lr.u32();
+            const gap = lr.left() >= 2 ? lr.u16() : 850;
             const res = hwpParaList(ctx, k, n);
-            t.caption = { paras: res.paras, props: lp };
+            t.caption = { paras: res.paras, props: lp, side: ['LEFT', 'RIGHT', 'TOP', 'BOTTOM'][cp & 3], gap };
             continue;
           }
-          const cell = { valign: (lp >> 5) & 3, col: lr.u16(), row: lr.u16(), cs: lr.u16() || 1, rs: lr.u16() || 1, w: lr.u32(), h: lr.u32() };
+          const cell = { valign: (lp >> 5) & 3, col: lr.u16(), row: lr.u16(), cs: lr.u16() || 1, rs: lr.u16() || 1, w: lr.u32(), h: Math.max(0, lr.i32()) };
           cell.pad = [lr.u16(), lr.u16(), lr.u16(), lr.u16()];
           /* 0xFFFF = 표의 안쪽 여백을 따른다 */
           const tp = t.pad || [510, 510, 141, 141];
           cell.pad = cell.pad.map((v, q) => v === 0xFFFF ? tp[q] : v);
+          /* '안 여백 지정'을 켜지 않은 칸은 칸에 적힌 값이 아니라 표의 안쪽 여백을 쓴다(법령 별표를 공식 PDF 와 견줘 확인).
+             여러 쪽에 걸친 표가 있는 문서에서만 이 값으로 바꾼다 — layoutDocument */
+          if (!((lp >>> 16) & 1)) cell.pad2 = tp.slice();
+          cell.header = !!((lp >>> 18) & 1);       /* 제목 셀 — 다음 쪽에서 되풀이하는 줄 */
           cell.bf = lr.u16();
           const res = hwpParaList(ctx, k, n);
           cell.paras = res.paras;
@@ -1843,7 +1919,8 @@ function xTable(el, ctx) {
   const t = { kind: 'tbl', obj: xObj(el), cells: [], caption: xCaption(el, ctx) };
   t.rows = xn(el, 'rowCnt', 0); t.cols = xn(el, 'colCnt', 0); t.spacing = xn(el, 'cellSpacing', 0);
   t.bf = xn(el, 'borderFillIDRef', 0);
-  t.split = ({ NONE: 0, CELL: 1, TABLE: 2 })[xa(el, 'pageBreak', 'CELL')] ?? 1;
+  /* CELL = 칸 안의 글도 나눔(HWP 의 '나눔'), TABLE = 줄(행) 사이에서만('셀 단위로 나눔') — KS X 6101 */
+  t.split = ({ NONE: 0, TABLE: 1, CELL: 2 })[xa(el, 'pageBreak', 'CELL')] ?? 2;
   t.repeatHeader = xb(el, 'repeatHeader');
   const im = xkid(el, 'inMargin');
   t.pad = [xn(im, 'left', 510), xn(im, 'right', 510), xn(im, 'top', 141), xn(im, 'bottom', 141)];
@@ -2209,7 +2286,7 @@ function hTable(el, ctx) {
   const t = { kind: 'tbl', obj: hObj(el), cells: [], caption: hCaption(el, ctx) };
   t.rows = xn(el, 'RowCount', 0); t.cols = xn(el, 'ColCount', 0); t.spacing = xn(el, 'CellSpacing', 0);
   t.bf = xn(el, 'BorderFill', 0);
-  t.split = ({ None: 0, Cell: 1, Table: 2 })[xa(el, 'PageBreak', 'Cell')] ?? 1;
+  t.split = ({ None: 0, Table: 1, Cell: 2 })[xa(el, 'PageBreak', 'Cell')] ?? 2;
   t.repeatHeader = xb(el, 'RepeatHeader');
   const im = xkid(el, 'INSIDEMARGIN');
   t.pad = [xn(im, 'Left', 510), xn(im, 'Right', 510), xn(im, 'Top', 141), xn(im, 'Bottom', 141)];
@@ -2687,8 +2764,8 @@ function synthFlow(doc, sec) {
         const paraTop = y;
         for (const c of floats) {
           const o = c.obj, top = paraTop + (o.vo || 0) + o.om[2];
-          const plan = c.kind === 'tbl' ? planTableSplit(c, top, bodyH) : [{ a: 0, b: o.h, y: top }];
-          if (plan.length > 1) afterY = Math.max(afterY || 0, planBottom(c, plan) + o.om[3]);
+          const F = c.kind === 'tbl' ? tableFlow(c, top, bodyH, bodyH) : null;
+          if (F && F.end.k > 0) afterY = Math.max(afterY || 0, F.end.y + o.om[3]);
           else {
             const z = { top: top - o.om[2], bottom: top + o.h + o.om[3] };
             zone = zone ? { top: Math.min(zone.top, z.top), bottom: Math.max(zone.bottom, z.bottom) } : z;
@@ -2911,9 +2988,17 @@ function paraHead(L, para, ps) {
   return { text: txt, cs: level.cs, dist: level.dist };
 }
 
+/* 줄에 걸린 들여쓰기 폭. 글이 그 안에 도저히 안 들어가면(좁은 칸 등) 건드리지 않는다 */
+function lineIndent(ls, ps, natural) {
+  const ind = ls.flags & 0x100000 ? Math.abs(ps.indent || 0) : 0;
+  if (!ind || !(ls.w > 0)) return 0;
+  const room = ls.w - ind;
+  return room > 0 && (natural <= room * 1.25 || natural > ls.w * 1.25) ? ind : 0;
+}
 /* 줄 하나 그리기: 글자 위치를 재고 줄 폭에 맞춘다 */
 function layLine(L, dl, para, li, ox, oy, opt) {
   const doc = L.doc, ls = para.ls[li], t = para.text;
+  ls.on = true;                                    /* 어느 쪽엔가 그린 줄 — undrawnChars 가 본다 */
   const ps = doc.paraShapes[para.ps] || { align: 0 };
   const s0 = ls.start, s1 = li + 1 < para.ls.length ? para.ls[li + 1].start : t.length;
   const lastLine = li + 1 >= para.ls.length;
@@ -2967,8 +3052,10 @@ function layLine(L, dl, para, li, ox, oy, opt) {
   while (end > 0 && items[end - 1].k === 'ch' && items[end - 1].space) end--;
   let natural = 0;
   for (let i = 0; i < end; i++) natural += items[i].w;
-  let x0 = ox + ls.x;
-  const avail = ls.w > 0 ? ls.w : natural;
+  /* 들여쓰기·내어쓰기가 걸린 줄(flags 20번 비트)은 저장된 x·w 에 그 폭이 들어 있지 않다 — 문단 모양의 값만큼 안쪽에서 시작한다 */
+  const ind = lineIndent(ls, ps, natural);
+  let x0 = ox + ls.x + ind;
+  const avail = ls.w > 0 ? ls.w - ind : natural;
   let headW = 0;
   if (head) {
     const st = charStyle(doc, head.cs != null && head.cs < doc.charShapes.length ? head.cs : csAt(s0), 0);
@@ -2981,7 +3068,10 @@ function layLine(L, dl, para, li, ox, oy, opt) {
   if (align === 0 && (lastLine || endsWithBreak)) align = 1;     /* 양쪽 정렬의 마지막 줄은 왼쪽 */
   const room = avail - headW;
   let scale = 1, extraSpace = 0, extraChar = 0;
-  const nSpace = items.slice(0, end).filter(i => i.k === 'ch' && i.space).length;
+  /* 들여쓴 줄에서는 맨 앞 빈칸을 늘리지 않는다 — 한글도 그대로 두며, 늘리면 줄 시작이 오른쪽으로 밀린다 */
+  let lead = 0;
+  if (ind) while (lead < end && items[lead].k === 'ch' && items[lead].space) lead++;
+  const nSpace = items.slice(lead, end).filter(i => i.k === 'ch' && i.space).length;
   if (natural > room + 1) scale = room / natural;                  /* 우리 글꼴이 더 넓으면 줄에 맞게 줄인다 */
   else if (align === 0 || align === 4 || align === 5) {
     const extra = room - natural;
@@ -3002,7 +3092,7 @@ function layLine(L, dl, para, li, ox, oy, opt) {
   const objs = [];
   for (let i = 0; i < items.length; i++) {
     const it = items[i];
-    const w = it.w * scale + (it.k === 'ch' && it.space && i < end ? extraSpace : 0) + (i < end - 1 ? extraChar : 0);
+    const w = it.w * scale + (it.k === 'ch' && it.space && i >= lead && i < end ? extraSpace : 0) + (i < end - 1 ? extraChar : 0);
     if (it.k === 'ch') {
       /* 빈칸은 앞 묶음에 붙인다(언어 칸이 달라도) — PDF 에서 띄어쓰기가 한 줄 글자와 함께 복사된다 */
       if (!run || (run.st !== it.st && !(it.space && run.st.cs === it.st.cs))) { flush(); run = { st: it.st, chars: [] }; }
@@ -3023,6 +3113,7 @@ function layLine(L, dl, para, li, ox, oy, opt) {
     const ob = o.ctrl.obj;
     const oyTop = Math.max(top + ob.om[2], top + ls.h - ob.h - ob.om[3]);
     const r = { x: o.x + ob.om[0], y: oyTop, w: ob.w, h: ob.h };
+    if (o.ctrl._flow) continue;                       /* 쪽보다 큰 표 — 여러 쪽에 나눠 따로 그린다 */
     L.drawObj(dl, o.ctrl, r, { inline: true, lineTop: top, lineH: ls.h });
   }
 }
@@ -3091,6 +3182,19 @@ function fillRect(L, dl, x, y, w, h, fill) {
 }
 
 /* ════ 표 ════ */
+/* 행 경계를 '칸에 저장된 높이'와 '내용 높이' 중 큰 쪽으로 다시 잰다 */
+function contentRows(t, rows, sp, content) {
+  const R = new Array(rows).fill(0), need = c => Math.max(c.h || 0, content(c)) + sp;
+  for (const c of t.cells) if (c.rs === 1) R[c.row] = Math.max(R[c.row], need(c));
+  for (const c of t.cells.filter(c => c.rs > 1).sort((a, b) => a.rs - b.rs || a.row - b.row)) {
+    let sum = 0;
+    for (let r = c.row; r < c.row + c.rs; r++) sum += R[r];
+    if (sum < need(c)) R[c.row + c.rs - 1] += need(c) - sum;
+  }
+  const Y = [0];
+  for (let r = 0; r < rows; r++) Y.push(Y[r] + R[r]);
+  return Y;
+}
 function tableGrid(t) {
   if (t._grid) return t._grid;
   const cols = Math.max(t.cols || 0, ...t.cells.map(c => c.col + c.cs)), rows = Math.max(t.rows || 0, ...t.cells.map(c => c.row + c.rs));
@@ -3125,7 +3229,11 @@ function tableGrid(t) {
       const auto = new Array(rows).fill(false);
       for (const c of t.cells) if (c.rs === 1 && (c.h || 0) < content(c) - 10) auto[c.row] = true;
       const n = auto.filter(Boolean).length;
-      if (n) { const add = (want - total) / n; let acc = 0; for (let r = 0; r < rows; r++) { if (auto[r]) acc += add; Y[r + 1] += acc; } }
+      /* 행마다 내용이 들어가는 높이를 더해 저장된 표 높이와 맞으면 한글도 그렇게 그린 표다.
+         고루 나누면 글이 많은 행은 모자라서 아래 문단과 겹친다 */
+      const fit = n ? contentRows(t, rows, sp, content) : null;
+      if (fit && Math.abs(fit[rows] - want) <= 60) for (let r = 0; r <= rows; r++) Y[r] = fit[r];
+      else if (n) { const add = (want - total) / n; let acc = 0; for (let r = 0; r < rows; r++) { if (auto[r]) acc += add; Y[r + 1] += acc; } }
     }
   }
   /* 칸 높이도 표 높이도 없는 문서(0) — 내용이 절반도 안 들어가는 행은 내용만큼 늘린다 */
@@ -3162,7 +3270,7 @@ function listHeight(paras) {
   let h = 0;
   for (const p of paras) {
     for (const l of p.ls) h = Math.max(h, l.y + l.h);
-    const top = p.ls[0] ? p.ls[0].y : 0;
+    const top = p.ls[0] ? p.ls[0].y - (p._up || 0) : 0;
     for (const c of p.ctrls) {
       const o = c.obj;
       if (!o || o.tac || o.wrap !== 1 || o.vrel !== 2) continue;
@@ -3183,80 +3291,280 @@ function cellLayout(t, g, c) {
   else if (c.valign === 2) oy += Math.max(0, room - ch);
   return { top, bot, oy, ch };
 }
-function lineOfPos(p, pos) { let li = 0; for (let i = 0; i < p.ls.length; i++) if (p.ls[i].start <= pos) li = i; return li; }
-/* 표 안 모든 글줄의 세로 구간(표 좌표) — 행 안에서 쪼갤 때 글줄을 자르지 않으려고. 안쪽 표까지 */
-function tableLineIv(t, depth) {
-  if (t._iv) return t._iv;
-  const g = tableGrid(t), iv = [];
-  const addList = (paras, oy) => {
-    for (const p of paras) {
-      for (const l of p.ls) iv.push([oy + l.y, oy + l.y + l.h]);
-      const ptop = p.ls[0] ? p.ls[0].y : 0;
-      if ((depth || 0) > 6) continue;
-      for (const [pos, c] of p.ctrlAt) {
-        if (c.kind !== 'tbl' || !c.obj) continue;
-        let ty;
-        if (c.obj.tac) { const l = p.ls[lineOfPos(p, pos)] || p.ls[0]; ty = oy + (l ? Math.max(l.y + c.obj.om[2], l.y + l.h - c.obj.h - c.obj.om[3]) : 0); }
-        else { const vo = c.obj.flow ? Math.max(0, c.obj.vo) : c.obj.vo; ty = oy + ptop + vo + c.obj.om[2]; }
-        for (const [a, b] of tableLineIv(c, (depth || 0) + 1)) iv.push([ty + a, ty + b]);
+/* ════ 쪽을 넘는 표 ════
+   한글은 표를 행 차례대로 쪽에 흘려 넣는다. 파일에는 칸 안 줄의 위치가 '그 쪽에서 그 칸 내용이 시작하는 자리'부터
+   적혀 있어서, 줄 위치가 위로 돌아가는 자리가 곧 쪽이 넘어간 자리다. 그대로 따르면 원본과 같은 자리에서 나뉜다
+   (법령 별표 15개를 국가법령정보센터 PDF 와 견줘 확인).
+   · 쪽 끝 = 본문 높이 − 표 바깥 여백 − FLOW_EDGE. 안쪽 표는 한 겹마다 칸 여백·바깥 여백·FLOW_EDGE 를 더 뺀다.
+     바깥 표의 행은 그보다 FLOW_EDGE 까지 더 내려가도 같은 쪽에 남는다(공식 PDF 37쪽짜리 별표로 확인)
+   · 나뉜 행의 앞 조각은 칸 높이가 남아 있는 만큼 쪽 끝까지 차지하고, 그만큼 뺀 나머지가 다음 쪽으로 간다
+   · 줄 위치가 묵은 행(글은 늘었는데 다시 계산하지 않은 파일)과 줄 정보를 직접 만든 문서는 여기서 직접 나눈다.
+     그 쪽부터는 원본과 다를 수 있으므로 from 에 적어 두고 화면과 저장 전에 알린다
+   단위는 HWPUNIT, y 는 쪽 본문 위쪽 기준, k 는 표가 시작한 쪽을 0 으로 센 쪽 번호.
+   줄마다 fk(쪽)·fy(위치)·fg(칸 조각)를 적어 두고 그릴 때 쓴다 */
+const FLOW_EDGE = 101, FLOW_TOL = 12, FLOW_STALE = 2500;
+/* 한 줄이 여러 조각으로 저장되면(그림 옆 글) 첫 조각만 줄머리다 */
+const isLineHead = l => !!(l.flags & 0x20000) || !(l.flags & 0x60000);
+const turnsUp = (last, l) => !!last && isLineHead(l) && (l.y < last.y || (l.y === last.y && last.h + last.sp > 0));
+/* '자리 차지' 개체가 붙은 문단은 한글이 첫 줄을 개체 아래로 밀어서 저장한다. 개체는 밀리기 전 자리에 있으므로
+   밀린 만큼을 _up 에 적어 둔다(칸·글상자 안. 본문 문단은 anchorParaTop 이 한다) */
+function markPush(doc, paras) {
+  let last = null, after = 0;
+  for (const p of paras) {
+    const l0 = p.ls[0], ps = doc.paraShapes[p.ps] || {};
+    p._up = 0;
+    if (l0) {
+      let push = 0;
+      for (const c of p.ctrls) { const o = c.obj; if (o && !o.tac && o.wrap === 1 && o.vrel === 2) { push = Math.max(0, o.vo) + o.om[2] + o.h + o.om[3]; break; } }
+      if (push > 0) {
+        const end = (last && !turnsUp(last, l0) ? last.y + last.h + last.sp + after : 0) + (ps.before || 0);
+        if (l0.y - end >= push * 0.8) p._up = l0.y - end;
+      }
+      last = p.ls[p.ls.length - 1]; after = ps.after || 0;
+    }
+    for (const c of p.ctrls) {
+      if (c.kind === 'tbl') c.cells.forEach(x => markPush(doc, x.paras));
+      else if (c.kind === 'gso' && c.shape) { const w = s => { if (s.text) markPush(doc, s.text.paras); (s.children || []).forEach(w); }; w(c.shape); }
+    }
+  }
+}
+/* 칸 안 줄 위치가 위로 돌아가는 곳이 있나(안쪽 표까지) */
+function tableTurns(t) {
+  for (const c of t.cells) {
+    let last = null;
+    for (const p of c.paras) {
+      for (const l of p.ls) { if (turnsUp(last, l)) return true; last = l; }
+      for (const n of p.ctrls) if (n.kind === 'tbl' && tableTurns(n)) return true;
+    }
+  }
+  return false;
+}
+function dropFlow(t) {
+  for (const c of t.cells) for (const p of c.paras) for (const n of p.ctrls) if (n.kind === 'tbl') { n._flow = null; dropFlow(n); }
+}
+/* 칸 하나의 글을 k 쪽 top 자리부터 흘린다. cont = 다음 쪽에서 이어지는 자리, limit = 글이 내려갈 수 있는 끝.
+   force 면 저장된 자리와 상관없이 limit 을 넘는 줄부터 다음 쪽으로 보낸다. 조각 목록 [{ k, base, bot, sh }] */
+function flowCell(c, k, top, cont, limit, force, X) {
+  const segs = [{ k, base: top, bot: top, n: 0, sh: 0 }];
+  let seg = segs[0], last = null, inner = null, loose = force;
+  const turn = (kk, base) => { seg = { k: kk, base, bot: cont, n: 0, sh: 0 }; segs.push(seg); };
+  for (const p of c.paras) {
+    let under = null;                 /* 이 문단에 붙은 앞 표(자리 차지)가 끝난 자리 — 다음 표는 그 아래에 놓인다 */
+    for (let li = 0; li < p.ls.length; li++) {
+      const l = p.ls[li], back = turnsUp(last, l);
+      /* 직접 옮길 때는 개체가 밀어낸 만큼(up)을 남겨 개체가 줄 위에 그대로 들어가게 한다 */
+      const up = li === 0 && p._up && cont + p._up + l.h <= limit ? p._up : 0;
+      if (inner && (inner.p !== p || back)) {
+        /* 여러 쪽에 걸친 안쪽 표 다음 줄 — 표가 끝난 쪽에서 이어진다 */
+        const far = cont + l.y + l.h > limit + X.tol;                    /* 저장된 자리가 쪽 끝을 넘는다 */
+        if (!far && l.y + 200 >= inner.y - cont) turn(inner.k, cont);
+        else if (inner.y + l.h > limit + X.tol) {
+          segs.push({ k: inner.k, base: cont, bot: inner.y, n: 0, sh: 0 });       /* 안쪽 표의 마지막 조각 자리 */
+          turn(inner.k + 1, far ? cont - l.y : cont);
+          if (far) X.mark(inner.k);
+        }
+        else { turn(inner.k, inner.y - l.y); X.mark(inner.k); }
+        inner = null;
+      } else if (back) {
+        const pitch = last.y + last.h + last.sp;
+        /* 자리가 넉넉한데 위로 돌아갔다 = 묵은 줄 위치. 같은 쪽에 이어 붙인다(직접 나눌 때는 언제나) */
+        if (force || X.single || limit - (seg.base + pitch + l.h) > FLOW_STALE) { seg.base += pitch - l.y + up; loose = true; X.mark(seg.k); X.fixed = true; }
+        else turn(seg.k + 1, cont);
+      }
+      if (loose && seg.n && seg.base + l.y + l.h > limit + X.tol) { turn(seg.k + 1, cont - l.y + up); X.mark(seg.k - 1); }
+      last = l; seg.n++;
+      l.fk = seg.k; l.fy = seg.base + l.y; l.fg = seg;
+      seg.bot = Math.max(seg.bot, l.fy + l.h);
+      const e = li + 1 < p.ls.length ? p.ls[li + 1].start : Infinity, l0 = p.ls[0];
+      for (const [pos, n] of p.ctrlAt) {
+        const o = n.obj;
+        if (pos < l.start || pos >= e || !o) continue;
+        const vo = o.flow ? Math.max(0, o.vo) : o.vo, at = Math.max(l0.fg === segs[0] ? top : cont, l0.fy - (p._up || 0));
+        if (n.kind === 'tbl') {
+          n._flow = null;
+          /* '글자처럼'·'글 앞뒤' 표는 한글이 나누지 않는다. 쪽을 넘어 글이 잘릴 때만 이어 보여 준다 */
+          const odd = (o.tac || o.wrap > 1) && (tableTurns(n) || (o.tac ? l.fy : at + vo) + o.om[2] + tableLow(n) > limit + X.tol);
+          const tall = o.tac && (odd || l.h > limit - cont + X.tol);
+          if (!tall && !odd && (o.tac || o.wrap > 1)) { dropFlow(n); continue; }      /* 앞 쪽에서 나눠 봤던 흔적까지 지운다 */
+          if (tall || odd) X.mark(l.fk);
+          const tol = X.tol;
+          X.tol = FLOW_TOL;
+          let nk = tall ? l.fk : l0.fk, ny = tall ? l.fy : at + vo;
+          if (!o.tac && o.wrap === 1 && under && (under.k > nk || (under.k === nk && under.y > ny))) { nk = under.k; ny = under.y; }
+          const N = flowTable(n, nk, ny + o.om[2], cont + o.om[2], limit - o.om[3] - FLOW_EDGE, X);
+          X.tol = tol;
+          n._flow = N; N.host = segs;
+          const eb = N.end.y + o.om[3];
+          if (!o.tac && o.wrap === 1) under = { k: N.end.k, y: eb };
+          if (N.end.k > seg.k) {
+            if (N.k0 <= seg.k) seg.bot = Math.max(tall ? seg.base : seg.bot, (N.part[seg.k - N.k0] || 0) + o.om[3]);
+            for (let q = Math.max(seg.k + 1, N.k0); q < N.end.k; q++) segs.push({ k: q, base: cont, bot: N.part[q - N.k0] + o.om[3], n: 0, sh: 0 });
+            inner = { p, k: N.end.k, y: eb };
+          } else seg.bot = Math.max(seg.bot, eb);
+        } else if (!o.tac && o.wrap === 1 && o.vrel === 2 && l0.fg === seg) seg.bot = Math.max(seg.bot, at + vo + o.om[2] + o.h + o.om[3]);
       }
     }
-  };
-  for (const c of t.cells) addList(c.paras, cellLayout(t, g, c).oy);
-  t._iv = iv;
-  return iv;
+  }
+  if (inner && inner.k > seg.k) segs.push({ k: inner.k, base: cont, bot: inner.y, n: 0, sh: 0 });
+  return segs;
 }
-/* lo 보다 크고 limit 이하인 자리 중, 글줄을 가르지 않는 가장 아래 자리. 없으면 -1 */
-function safeCut(t, lo, limit) {
-  const g = tableGrid(t), iv = tableLineIv(t);
-  const cands = new Set();
-  for (let r = 0; r <= g.rows; r++) if (g.Y[r] > lo + 1 && g.Y[r] <= limit) cands.add(g.Y[r]);
-  if (t.split >= 1) for (const [a, b] of iv) { if (b > lo + 1 && b <= limit) cands.add(b); if (a > lo + 1 && a <= limit) cands.add(a); }
-  const sorted = [...cands].sort((p, q) => q - p);
-  for (const p of sorted) if (!iv.some(([a, b]) => a < p - 2 && b > p + 2)) return p;
-  for (let r = g.rows; r > 0; r--) if (g.Y[r] > lo + 1 && g.Y[r] <= limit) return g.Y[r];   /* 행 경계라면 그냥 */
-  return -1;
-}
-/* 표를 쪽 높이(bodyH)에 맞춰 나누는 계획 — 쪽 짜기·줄 만들기·그리기가 같은 계획을 쓴다.
-   조각 = 표 좌표의 세로 구간 [a,b) + 그 쪽에서의 위치 y(본문 위쪽 기준).
-   '셀 단위로 나눔'은 행 경계에서만, '나눔'은 행 안에서도 글줄 사이에서 자른다.
-   첫 쪽에 아무것도 안 들어가면 첫 조각은 비워 두고 다음 쪽부터 */
-function planTableSplit(t, top, bodyH, hint) {
-  const g = tableGrid(t), H = g.Y[g.rows];
-  if (!t.split || top + H <= bodyH + 60 || top < 0) return [{ a: 0, b: H, y: top }];
-  const hdrRows = t.repeatHeader ? Math.max(0, ...t.cells.filter(c => c.header).map(c => c.row + c.rs)) : 0;
-  const hdrH = hdrRows ? g.Y[hdrRows] : 0;
-  const parts = [];
-  let a = 0, y = top, first = true, guard = 0;
-  while (a < H - 1 && guard++ < 2000) {
-    const useHdr = !first && hdrRows > 0 && a >= hdrH;
-    const hh = useHdr ? hdrH : 0;
-    const limit = a + (bodyH - y - hh) + 60;
-    const mk = b => { const p = { a, b, y }; if (useHdr) { p.hdr = hdrRows; p.dy = hh; } return p; };
-    if (limit >= H) { parts.push(mk(H)); break; }
-    let cut = safeCut(t, a, limit);
-    /* 한컴은 쪽을 넘는 표의 높이를 '첫 쪽에 들어간 부분'으로 저장해 두는 일이 있다 — 그 자리가 맞으면 그대로 */
-    if (first && !t._synth && t.obj && t.obj.h > a + 200 && t.obj.h <= limit && t.obj.h < H - 100) cut = t.obj.h;
-    if (cut <= a) {
-      if (first && y > 0) { parts.push({ a, b: a, y, empty: true }); y = 0; first = false; continue; }
-      cut = Math.min(H, a + Math.max(1000, bodyH - y - hh));       /* 어쩔 수 없이 글줄을 자른다 */
+function flowTable(t, k0, y0, cont, limit, X) {
+  const rows = Math.max(t.rows || 0, ...t.cells.map(c => c.row + c.rs)), sp = t.spacing || 0;
+  const byRow = Array.from({ length: rows }, () => []), endAt = Array.from({ length: rows }, () => []);
+  for (const c of t.cells) { byRow[c.row].push(c); if (c.rs > 1) endAt[c.row + c.rs - 1].push(c); }
+  /* 제목 줄 반복: '제목 셀'로 지정한 행을 다음 쪽 맨 위에 되풀이한다. 맨 윗줄부터 이어진 제목 줄만 해당한다
+     (중간 행만 제목 셀로 지정된 별표는 공식 PDF 에서도 되풀이되지 않는다) */
+  let h1 = 0;
+  if (t.repeatHeader) for (const c of t.cells.filter(c => c.header).sort((a, b) => a.row - b.row)) if (c.row <= h1) h1 = Math.max(h1, c.row + c.rs);
+  const F = { k0, y0, cont, limit, sp, S: [], E: [], part: [], segs: new Map(), end: null, h0: 0, h1, hdrH: 0 };
+  F.top = r => cont + (F.hdrH && r >= F.h1 ? F.hdrH : 0);
+  const used = new Map(), left = c => (c.h || 0) - (used.get(c) || 0);      /* 여러 행을 합친 칸: 아직 못 채운 높이 */
+  const setPart = (k, y) => { F.part[k - k0] = Math.max(F.part[k - k0] || -1e9, y); };
+  let cur = { k: k0, y: y0 };
+  for (let r = 0; r < rows; r++) {
+    const cells = byRow[r], one = cells.filter(c => c.rs === 1), ends = endAt[r], ct = F.top(r);
+    const over = t.cells.filter(c => c.rs > 1 && c.row <= r && c.row + c.rs > r);
+    const put = (c, force) => F.segs.set(c, flowCell(c, cur.k, cur.y + c.pad[2], ct + c.pad[2], limit - c.pad[3], force, X));
+    const spill = c => F.segs.get(c).some(g => g.bot + c.pad[3] > limit + X.tol);
+    const lastK = c => F.segs.get(c)[F.segs.get(c).length - 1].k;
+    const bot = k => { let y = -1e9; for (const c of one.concat(ends)) for (const g of F.segs.get(c)) if (g.k === k) y = Math.max(y, g.bot + c.pad[3]); return y; };
+    const H = () => Math.max(0, ...one.map(c => c.h || 0), ...ends.map(left));
+    let tail = false;
+    for (let turn = 0; turn < 2; turn++) {
+      const keep = X.save();
+      cells.forEach(c => put(c, false));
+      const turned = one.some(c => lastK(c) > cur.k);                         /* 저장된 자리에서 나뉘는 행 */
+      const text = cells.some(spill), high = !turned && cur.y + H() > limit + X.tol;
+      if (!text && !high) break;
+      const atTop = cur.y <= ct + 1;
+      const fits = cells.every(c => { const l = c.paras[0] && c.paras[0].ls[0]; return !l || cur.y + c.pad[2] + l.y + l.h + c.pad[3] <= limit + X.tol; });
+      /* 표 높이는 첫 쪽에 놓인 만큼만 저장된다 — 행이 통째로 넘어갔는지 나뉘었는지 거기서 안다 */
+      const seen = cur.k === 0 && k0 === 0 && t.obj && !t._synth ? t.obj.h : null;
+      /* 글이 넘치는데 저장된 쪽 넘김이 없다 = 한글은 이 행을 통째로 다음 쪽에 놓았다(X.whole. 묵은 파일은 그렇게 볼 수 없다) */
+      const whole = !fits || (!turned && (t.split !== 2 || (text && X.whole) || (seen != null && Math.abs(seen - (cur.y - y0)) <= 60)));
+      if (text && whole && fits && t.split === 2) X.used = true;
+      if (whole && !atTop) { X.load(keep); setPart(cur.k, cur.y); cur = { k: cur.k + 1, y: ct }; continue; }
+      /* 정상 문서에서는 글이 쪽 끝을 넘는 일이 없다 — 넘친 칸만 직접 나눈다 */
+      if (text) { X.mark(cur.k); cells.filter(spill).forEach(c => put(c, true)); }
+      tail = high;
+      break;
     }
-    parts.push(mk(cut));
-    a = cut; y = 0; first = false;
+    F.S[r] = { k: cur.k, y: cur.y };
+    let kE = Math.max(cur.k, ...one.concat(ends).map(lastK)), u = 0;
+    /* 글은 이 쪽에 다 들어가고 칸 높이만 한 줄이 안 되게 넘치면, 행을 쪽 끝에서 줄이고 남은 높이는 넘기지 않는다
+       (공식 PDF 에서 잰 11곳이 모두 그랬고, 한 줄보다 많이 남는 행은 다음 쪽으로 이어졌다) */
+    const rest = cur.y + H() - limit, foot = c => { const q = c.paras[c.paras.length - 1], l = q && q.ls[q.ls.length - 1]; return (l ? l.h : 0) + c.pad[2] + c.pad[3]; };
+    if (tail && kE === cur.k && rest < Math.max(0, ...one.concat(ends).map(foot))) {
+      const y = Math.max(limit, bot(kE));
+      const h = H();
+      for (const c of over) used.set(c, (used.get(c) || 0) + h);
+      cur = { k: kE, y: y + sp };
+      F.E[r] = { k: kE, y: cur.y };
+      setPart(kE, cur.y);
+      continue;
+    }
+    if (tail && kE === cur.k) kE++;
+    const full = H(), kT = kE;
+    for (let k = cur.k; k < kE; k++) {
+      const a = k === cur.k ? cur.y : ct;
+      let ph = Math.max(0, bot(k) - a, Math.min(limit - a, full - u));
+      for (const c of over) ph = Math.max(ph, Math.min(limit - a, left(c)));
+      u += ph; setPart(k, a + ph);
+      for (const c of over) used.set(c, (used.get(c) || 0) + ph);
+      if (k === kE - 1 && ct + full - u > limit + X.tol && limit - ct > 1000 && kE < kT + 3) kE++;     /* 한 쪽보다 높은 칸. 글 없는 쪽은 3쪽까지만 */
+    }
+    const a = kE > cur.k ? ct : cur.y;
+    cur = { k: kE, y: Math.max(a, bot(kE), kE === kT + 3 ? Math.min(limit, a + full - u) : a + full - u) + sp };
+    for (const c of over) used.set(c, (used.get(c) || 0) + cur.y - a);
+    F.E[r] = { k: cur.k, y: cur.y };
+    setPart(cur.k, cur.y);
+    if (F.h1 && r === F.h1 - 1 && F.S[F.h0].k === cur.k) { const hh = cur.y - F.S[F.h0].y; if (hh < (limit - cont) / 2) F.hdrH = hh; }
   }
-  /* 한컴이 배치한 문서: 표가 끝나는 쪽의 첫 줄 위치 = 남은 표 높이. 마지막 경계를 거기에 맞춘다
-     (한컴은 행 안에서도 자른다 — 그 자리를 계산으로 똑같이 찾기는 어렵다) */
-  if (hint != null && parts.length >= 2) {
-    const last = parts[parts.length - 1], prev = parts[parts.length - 2];
-    const want = H - Math.max(0, hint - (last.dy || 0));
-    if (want > prev.a + 200 && want < H - 100 && want - prev.a <= bodyH - prev.y + 2500) { prev.b = want; last.a = want; }
+  F.end = cur;
+  /* 칸 조각마다 세로 맞춤 */
+  for (const c of t.cells) for (const g of F.segs.get(c)) {
+    const v = flowSpan(F, c.row, c.row + c.rs - 1, g.k);
+    if (!v || !c.valign) continue;
+    const room = v.b - v.a - c.pad[2] - c.pad[3] - Math.max(0, g.bot - v.a - c.pad[2]);
+    g.sh = c.valign === 1 ? Math.max(0, room / 2) : c.valign === 2 ? Math.max(0, room) : 0;
   }
-  return parts;
+  return F;
 }
-/* 계획의 마지막 조각 아래끝(그 쪽 본문 위쪽 기준) */
-function planBottom(t, plan) {
-  const pt = plan[plan.length - 1];
-  return pt.y + (pt.dy || 0) + pt.b - pt.a;
+/* r0~r1 행이 k 쪽에서 차지하는 세로 구간. 그 쪽에 없으면 null */
+function flowSpan(F, r0, r1, k) {
+  const s = F.S[r0], e = F.E[r1];
+  if (!s || !e || k < s.k || k > e.k) return null;
+  const a = s.k === k ? s.y : F.top(r0), b = (e.k === k ? e.y : F.part[k - F.k0]) - (e.k === k ? F.sp : 0);
+  return b - a > 0.5 ? { a, b, cut: s.k !== k || e.k !== k } : null;
+}
+/* 표가 실제로 내려가는 끝(표 위쪽 기준) — 저장된 행 높이와 칸 안 글 가운데 더 아래쪽 */
+function tableLow(t) {
+  const g = tableGrid(t);
+  let low = g.Y[g.rows];
+  for (const c of t.cells) {
+    const top = g.Y[c.row] + c.pad[2];
+    low = Math.max(low, top + listHeight(c.paras));
+    for (const p of c.paras) for (const [pos, n] of p.ctrlAt) {
+      if (n.kind !== 'tbl' || !n.obj || !p.ls.length) continue;
+      const l = n.obj.tac ? p.ls.reduce((a, q) => q.start <= pos ? q : a, p.ls[0]) : p.ls[0];
+      low = Math.max(low, top + l.y + (n.obj.tac ? 0 : Math.max(0, n.obj.vo) - (p._up || 0)) + n.obj.om[2] + tableLow(n));
+    }
+  }
+  return low;
+}
+/* 행마다 칸 높이와 글 높이 가운데 큰 쪽을 더한 표 높이 */
+function tableGrown(t) {
+  const g = tableGrid(t), h = Array.from({ length: g.rows }, (x, r) => g.Y[r + 1] - g.Y[r]);
+  for (const c of t.cells) {
+    if (c.rs > 1 || c.row >= g.rows) continue;
+    const pd = c.pad2 || c.pad;
+    let b = 0;
+    for (const p of c.paras) for (const l of p.ls) b = Math.max(b, l.y + l.h);
+    h[c.row] = Math.max(h[c.row], b + pd[2] + pd[3] + (t.spacing || 0));
+  }
+  return h.reduce((a, b) => a + b, 0);
+}
+/* 본문에 놓인 표 하나. 한 쪽에 다 들어가면 null(지금까지처럼 그린다). edge = 종이 아래 끝(본문 위쪽 기준) */
+function tableFlow(t, y, bodyH, edge) {
+  const g = tableGrid(t), o = t.obj, turns = tableTurns(t), grown = tableGrown(t);
+  /* 칸 높이가 글보다 한참 낮게 저장돼 있고, 글에 맞게 늘리면 쪽을 넘는 표도 흘려 넣는다(그대로 그리면 글이 아래 줄과 겹친다) */
+  const low = grown - g.Y[g.rows] > FLOW_STALE && y + grown > bodyH + 60;
+  if (y + g.Y[g.rows] <= bodyH + 60 && y + tableLow(t) <= edge && !turns && !low) { dropFlow(t); return null; }
+  const once = (whole, single) => {
+    const X = { from: Infinity, fixed: false, tol: FLOW_EDGE, whole, single, used: false, mark(k) { this.from = Math.min(this.from, k); }, save() { return [this.from, this.fixed]; }, load(s) { this.from = s[0]; this.fixed = s[1]; } };
+    X.F = flowTable(t, 0, y, o.om[2], bodyH - o.om[3] - FLOW_EDGE, X);
+    /* 저장된 표 높이 = 첫 쪽에 놓인 높이. 다르면 원본과 다른 자리에서 나뉜 것이다. 표 전체 높이가 적혀 있으면 나눔 기록이 없는 것이라 따지지 않는다 */
+    const p0 = X.F.part[0] - y, all = g.Y[g.rows];
+    X.off = t._synth || (o.h > 0 && Math.abs(p0 - o.h) > 150 && !(o.h > p0 && Math.abs(o.h - all) <= 1000));
+    return X;
+  };
+  /* 쪽 넘김이 없는 행을 통째로 넘겨서 파일의 기록과 끝까지 맞으면 그대로 두고, 어긋나면 묵은 파일로 보고 줄 단위로 나눈다 */
+  let X = once(true);
+  if (X.used && (X.from < Infinity || X.off)) X = once(false);
+  /* 이어 붙이면 한 쪽에 다 들어가는 표는 한글도 나누지 않는다 — 쪽이 넘어간 기록이 묵은 것이다 */
+  if (X.F.end.k && turns) { const one = once(false, true); if (!one.F.end.k) X = one; else X = once(X.whole); }
+  const F = X.F;
+  if (!F.end.k && !X.fixed && y + tableLow(t) <= edge) { dropFlow(t); return null; }
+  if (X.off) X.mark(0);
+  F.from = X.from;
+  return F;
+}
+/* 본문 표의 위쪽 자리(본문 위쪽 기준) */
+function flowTop(o, paraTop, bodyY) {
+  if (o.vrel === 2) { const y = paraTop + o.vo; return (o.flow ? Math.max(0, y) : y) + (o.valign === 0 ? o.om[2] : 0); }
+  return o.vrel === 1 ? o.vo : o.vo - bodyY;
+}
+/* 글자처럼 취급한 표를 줄에서 떼어 이어 그릴 때의 가로 자리 */
+function tacLeft(doc, p, l, o, ox) {
+  const al = (doc.paraShapes[p.ps] || {}).align;
+  return ox + l.x + o.om[0] + Math.max(0, l.w - o.w - o.om[0] - o.om[1]) * (al === 3 ? 0.5 : al === 2 ? 1 : 0);
+}
+/* 셀이 좁으면 한컴은 여백을 줄여 글자 칸을 확보한다 — 줄 폭으로 거꾸로 맞춘다 */
+function cellSidePad(c, cw) {
+  let [pl, pr] = c.pad, need = 0;
+  for (const p of c.paras) for (const l of p.ls) need = Math.max(need, l.x + l.w);
+  if (need > cw - pl - pr + 2 && pl + pr > 0) { const k = Math.max(0, cw - need) / (pl + pr); pl *= k; pr *= k; }
+  return [pl, pr];
 }
 
 class Layout {
@@ -3266,6 +3574,7 @@ class Layout {
     this.numState = new Map();
     this.autoCnt = {};
     this.imgKeys = new Set();
+    this.loose = [];                       /* 표를 원본과 다른 자리에서 나눴을 수 있는 쪽(0부터) */
   }
   binKey(b) {
     const doc = this.doc;
@@ -3308,11 +3617,9 @@ class Layout {
   /* 셀·글상자 안의 떠 있는 개체(글자처럼 취급 아님) — 문단 기준으로 단순 배치 */
   drawFloats(dl, p, ox, oy, width) {
     for (const c of p.ctrls) {
-      if (!c.obj || c.obj.tac) continue;
-      const o = c.obj, top = oy + (p.ls[0] ? p.ls[0].y : 0);
-      let x = ox + o.ho + o.om[0];
-      if (o.halign === 1) x = ox + (width - o.w) / 2;
-      else if (o.halign === 2) x = ox + width - o.w - o.om[1] - o.ho;
+      if (!c.obj || c.obj.tac || c._flow) continue;
+      const o = c.obj, top = oy + (p.ls[0] ? p.ls[0].y - (p._up || 0) : 0);
+      const x = this.floatLeft(o, ox, width);
       let y = top + o.vo + o.om[2];
       if (o.flow && o.vrel === 2) {
         y = Math.max(y, oy + o.om[2]);            /* 세로만 — 가로 음수 오프셋은 한컴도 그대로 둔다 */
@@ -3320,24 +3627,105 @@ class Layout {
       this.drawObj(dl, c, { x, y, w: o.w, h: o.h }, {});
     }
   }
+  floatLeft(o, ox, width) {
+    if (o.halign === 1) return ox + (width - o.w) / 2;
+    if (o.halign === 2) return ox + width - o.w - o.om[1] - o.ho;
+    return ox + o.ho + o.om[0];
+  }
   /* 개체 하나 그리기 */
   drawObj(dl, c, r, opt) {
     if (c.kind === 'tbl') this.drawTable(dl, c, r.x, r.y, opt);
     else if (c.kind === 'gso') this.drawGso(dl, c, r);
     else if (c.kind === 'eq') this.drawEq(dl, c, r);
-    if (c.caption && c.caption.paras && c.caption.paras.length) {
-      const ch = listHeight(c.caption.paras);
-      const below = !c.caption.side || c.caption.side === 'BOTTOM';
-      this.drawParas(dl, c.caption.paras, r.x, below ? r.y + r.h + (c.caption.gap || 850) : r.y - ch - (c.caption.gap || 850), r.w);
+    this.drawCaption(dl, c, r.x, r.y, r.w, r.y + r.h);
+  }
+  /* 캡션 — 개체 위쪽 y0, 아래쪽 y1. at 을 주면 그 자리('TOP'·'BOTTOM')일 때만 */
+  drawCaption(dl, c, x, y0, w, y1, at) {
+    const cp = c.caption;
+    if (!cp || !cp.paras || !cp.paras.length) return;
+    const below = !cp.side || cp.side === 'BOTTOM', gap = cp.gap || 850;
+    if (at && at !== (below ? 'BOTTOM' : 'TOP')) return;
+    this.drawParas(dl, cp.paras, x, below ? y1 + gap : y0 - listHeight(cp.paras) - gap, w);
+  }
+  /* 표 — 한 쪽에 다 들어가는 표. 쪽을 넘는 표는 drawFlow */
+  drawTable(dl, t, x, y) {
+    const g = tableGrid(t);
+    if (tableTurns(t)) this.turned = true;            /* 여러 쪽 표인데 나누지 못한 자리(글상자 안 등) — checkDoc 이 알린다 */
+    this.drawTableRange(dl, t, g, x, y, 0, g.Y[g.rows]);
+  }
+  /* 쪽을 넘는 표의 k 번째 쪽 — by 는 그 쪽 본문 위쪽(안쪽 표면 바깥 칸의 세로 맞춤까지 더한 값) */
+  drawFlow(dl, t, F, k, x, by) {
+    const w = tableGrid(t).X[tableGrid(t).cols];
+    if (k === F.k0) this.drawCaption(dl, t, x, by + F.y0, w, 0, 'TOP');
+    if (F.hdrH && k > F.S[F.h0].k && F.end.k >= k) this.drawFlowCells(dl, t, F, F.S[F.h0].k, x, by + F.cont - F.S[F.h0].y, c => c.row >= F.h0 && c.row < F.h1);
+    this.drawFlowCells(dl, t, F, k, x, by, null);
+    if (k === F.end.k) this.drawCaption(dl, t, x, 0, w, by + F.end.y, 'BOTTOM');
+  }
+  drawFlowCells(dl, t, F, k, x, by, pick) {
+    const g = tableGrid(t), bfs = this.doc.borderFills, sp = t.spacing || 0;
+    const vis = [];
+    for (const c of t.cells) {
+      if (pick && !pick(c)) continue;
+      const v = flowSpan(F, c.row, c.row + c.rs - 1, k), has = F.segs.get(c).some(s => s.k === k && s.n);
+      if (!v && !has) continue;
+      vis.push({ c, v, cx: x + g.X[c.col], cw: g.X[c.col + c.cs] - g.X[c.col] - sp, cy: v ? by + v.a : 0, chh: v ? v.b - v.a : 0 });
+    }
+    for (const v of vis) { const bf = bfs[v.c.bf]; if (v.v && bf && bf.fill) fillRect(this, dl, v.cx, v.cy, v.cw, v.chh, bf.fill); }
+    const zones = [];
+    if (!pick) for (const z of t.zones || []) {
+      const q = this.zoneSpan(t, g, z), v = q && flowSpan(F, z.r0, q.re - 1, k);
+      if (v) zones.push({ bf: q.bf, zx: x + g.X[z.c0], zw: g.X[q.ce] - g.X[z.c0] - sp, zy: by + v.a, zh: v.b - v.a, cut: v.cut });
+    }
+    for (const z of zones) if (z.bf.fill) fillRect(this, dl, z.zx, z.zy, z.zw, z.zh, z.bf.fill);
+    for (const v of vis) {
+      const [pl, pr] = cellSidePad(v.c, v.cw);
+      this.drawFlowParas(dl, v.c.paras, v.cx + pl, by, v.cw - pl - pr, k);
+    }
+    for (const v of vis) {
+      const bf = bfs[v.c.bf];
+      if (!bf || !v.v) continue;
+      this.drawBox(dl, bf, v.cx, v.cy, v.cw, v.chh, v.v.cut);
+    }
+    for (const z of zones) this.drawBox(dl, z.bf, z.zx, z.zy, z.zw, z.zh, z.cut);
+  }
+  /* 칸 글 가운데 k 쪽에 놓인 줄만 */
+  drawFlowParas(dl, paras, ox, by, width, k) {
+    for (const p of paras) {
+      if (!p.ls.length) continue;
+      const ps = this.doc.paraShapes[p.ps];
+      for (let li = 0; li < p.ls.length; li++) {
+        const l = p.ls[li];
+        if (l.fk !== k) continue;
+        const oy = by + l.fy + l.fg.sh - l.y;
+        if (li === 0 || p.ls[li - 1].fk !== k) { let e = li + 1; while (e < p.ls.length && p.ls[e].fk === k) e++; this.drawParaBorder(dl, p, ps, ox, oy, width, li, e); }
+        layLine(this, dl, p, li, ox, oy, { head: li === 0 ? p._head || null : null });
+        if (li === 0) this.drawFloats(dl, p, ox, oy, width);
+      }
+      for (const c of p.ctrls) {
+        const N = c._flow;
+        if (c.kind !== 'tbl' || !N || k < N.k0 || k > N.end.k) continue;
+        const o = c.obj, s = N.host.find(g => g.k === k);
+        const x = o.tac ? tacLeft(this.doc, p, p.ls.find(l => l.fk === N.k0) || p.ls[0], o, ox) : this.floatLeft(o, ox, width);
+        this.drawFlow(dl, c, N, k, x, by + (s ? s.sh : 0));
+      }
     }
   }
-  /* 표 — opt.a~opt.b(표 좌표)만 그린다(쪽 나눔). opt.hdr 이면 제목 줄을 먼저 */
-  drawTable(dl, t, x, y, opt) {
-    const g = tableGrid(t), H = g.Y[g.rows];
-    const a = opt && opt.a != null ? opt.a : 0, b = opt && opt.b != null ? opt.b : H;
-    let py = y;
-    if (opt && opt.hdr) { const hh = g.Y[opt.hdr]; this.drawTableRange(dl, t, g, x, py, 0, hh); py += hh; }
-    this.drawTableRange(dl, t, g, x, py, a, b);
+  /* 영역 속성의 끝 주소는 마지막 셀의 시작 칸 — 그 셀이 합쳐져 있으면 끝까지 넓힌다 */
+  zoneSpan(t, g, z) {
+    const bf = this.doc.borderFills[z.bf];
+    if (!bf || z.c1 >= g.cols || z.r1 >= g.rows || z.c1 < z.c0 || z.r1 < z.r0) return null;
+    let ce = z.c1 + 1, re = z.r1 + 1;
+    for (const c of t.cells) if (c.row >= z.r0 && c.row <= z.r1 && c.col >= z.c0 && c.col <= z.c1) { ce = Math.max(ce, c.col + c.cs); re = Math.max(re, c.row + c.rs); }
+    return { bf, ce: Math.min(ce, g.cols), re: Math.min(re, g.rows) };
+  }
+  /* 칸(또는 영역) 테두리. 쪽에서 잘린 칸에는 대각선을 긋지 않는다 */
+  drawBox(dl, bf, x, y, w, h, cut) {
+    edge(dl, x, y, x + w, y, bf.lines[2]);
+    edge(dl, x, y + h, x + w, y + h, bf.lines[3]);
+    edge(dl, x, y, x, y + h, bf.lines[0]);
+    edge(dl, x + w, y, x + w, y + h, bf.lines[1]);
+    if (!cut && bf.slash && bf.diag && bf.diag.type) edge(dl, x, y + h, x + w, y, bf.diag);
+    if (!cut && bf.backslash && bf.diag && bf.diag.type) edge(dl, x, y, x + w, y + h, bf.diag);
   }
   drawTableRange(dl, t, g, x, py, a, b) {
     const bfs = this.doc.borderFills, sp = t.spacing || 0;
@@ -3353,24 +3741,16 @@ class Layout {
     /* 영역 속성(여러 셀을 하나처럼) — 배경은 셀 배경 위에, 선·대각선은 맨 위에 */
     const zones = [];
     for (const z of t.zones || []) {
-      const bf = bfs[z.bf];
-      if (!bf || z.c1 >= g.cols || z.r1 >= g.rows || z.c1 < z.c0 || z.r1 < z.r0) continue;
-      /* 끝 주소는 마지막 셀의 시작 칸 — 그 셀이 합쳐져 있으면 끝까지 넓힌다 */
-      let ce = z.c1 + 1, re = z.r1 + 1;
-      for (const c of t.cells) if (c.row >= z.r0 && c.row <= z.r1 && c.col >= z.c0 && c.col <= z.c1) { ce = Math.max(ce, c.col + c.cs); re = Math.max(re, c.row + c.rs); }
-      ce = Math.min(ce, g.cols); re = Math.min(re, g.rows);
-      const t0 = g.Y[z.r0], t1 = g.Y[re], v0 = Math.max(t0, a), v1 = Math.min(t1, b);
+      const q = this.zoneSpan(t, g, z);
+      if (!q) continue;
+      const { bf, ce, re } = q, t0 = g.Y[z.r0], t1 = g.Y[re], v0 = Math.max(t0, a), v1 = Math.min(t1, b);
       if (v1 <= v0 + 0.5) continue;
       zones.push({ bf, zx: x + g.X[z.c0], zw: g.X[ce] - g.X[z.c0] - sp, zy: py + (v0 - a), zh: v1 - v0, cut: v0 > t0 + 1 || v1 < t1 - 1 });
     }
     for (const z of zones) if (z.bf.fill) fillRect(this, dl, z.zx, z.zy, z.zw, z.zh, z.bf.fill);
     for (const v of vis) {
       const c = v.c;
-      let pl = c.pad[0], pr = c.pad[1];
-      /* 셀이 좁으면 한컴은 여백을 줄여 글자 칸을 확보한다 — 줄 폭으로 거꾸로 맞춘다 */
-      let need = 0;
-      for (const p of c.paras) for (const l of p.ls) need = Math.max(need, l.x + l.w);
-      if (need > v.cw - pl - pr + 2 && pl + pr > 0) { const k = Math.max(0, v.cw - need) / (pl + pr); pl *= k; pr *= k; }
+      const [pl, pr] = cellSidePad(c, v.cw);
       if (v.cut) dl.push({ k: 'clip', x: v.cx, y: v.cy, w: v.cw, h: v.chh });
       this.drawParas(dl, c.paras, v.cx + pl, py + (v.L.oy - a), v.cw - pl - pr);
       if (v.cut) dl.push({ k: 'unclip' });
@@ -3378,21 +3758,9 @@ class Layout {
     for (const v of vis) {
       const bf = bfs[v.c.bf];
       if (!bf) continue;
-      const { cx, cy, cw, chh } = v;
-      edge(dl, cx, cy, cx + cw, cy, bf.lines[2]);
-      edge(dl, cx, cy + chh, cx + cw, cy + chh, bf.lines[3]);
-      edge(dl, cx, cy, cx, cy + chh, bf.lines[0]);
-      edge(dl, cx + cw, cy, cx + cw, cy + chh, bf.lines[1]);
-      if (!v.cut && bf.slash && bf.diag && bf.diag.type) edge(dl, cx, cy + chh, cx + cw, cy, bf.diag);
-      if (!v.cut && bf.backslash && bf.diag && bf.diag.type) edge(dl, cx, cy, cx + cw, cy + chh, bf.diag);
+      this.drawBox(dl, bf, v.cx, v.cy, v.cw, v.chh, v.cut);
     }
-    for (const z of zones) {
-      const bf = z.bf, { zx, zy, zw, zh } = z;
-      edge(dl, zx, zy, zx + zw, zy, bf.lines[2]); edge(dl, zx, zy + zh, zx + zw, zy + zh, bf.lines[3]);
-      edge(dl, zx, zy, zx, zy + zh, bf.lines[0]); edge(dl, zx + zw, zy, zx + zw, zy + zh, bf.lines[1]);
-      if (!z.cut && bf.slash && bf.diag && bf.diag.type) edge(dl, zx, zy + zh, zx + zw, zy, bf.diag);
-      if (!z.cut && bf.backslash && bf.diag && bf.diag.type) edge(dl, zx, zy, zx + zw, zy + zh, bf.diag);
-    }
+    for (const z of zones) this.drawBox(dl, z.bf, z.zx, z.zy, z.zw, z.zh, z.cut);
   }
   /* 그리기 개체 — 원래 크기 좌표를 행렬로 옮긴다 */
   drawGso(dl, g, r) {
@@ -3560,7 +3928,8 @@ class Layout {
       this.pages.push(p);
       return p;
     };
-    let page = newPage(), col = 0, lastY = -1, first = true, lastPara = null, lastPitch = 0, reserve = -1, pending = [], splitTop = null;
+    let page = newPage(), col = 0, lastY = -1, first = true, lastPara = null, lastPitch = 0, reserve = null, least = 0, pending = [], splitTop = null;
+    const before = r => !!r && (this.pages.length - 1 < r[0] || (this.pages.length - 1 === r[0] && col < r[1]));
     for (const para of sec.paras) {
       for (const c of para.ctrls) if (c.kind === 'cold' && c !== sec.cold && para !== sec.paras[0]) { cols = c; colList = colBoxes(cols); }
       if (!para.ls.length) { page.lines.push({ para, li: -1, col }); continue; }
@@ -3576,18 +3945,20 @@ class Layout {
             (splitTop != null && lastPara !== para && ls.y + 10 >= splitTop);
           if (brkPage || up || (brkCol && col + 1 < colList.length)) {
             splitTop = null;
-            if ((brkCol || up) && !brkPage && col + 1 < colList.length) col++;
-            else {
+            const step = () => { if (col + 1 < colList.length) col++; else { page = newPage(); col = 0; } };
+            if (brkPage) {
+              /* 앞 쪽의 표가 여러 쪽을 차지하면 표가 끝나는 쪽의 다음 쪽에서 시작한다 */
               page = newPage(); col = 0;
-              /* 앞 쪽의 표가 여러 쪽을 차지하면 그 쪽들은 표만 있다 — 표가 끝나는 쪽으로 간다.
-                 쪽 나누기가 걸린 문단이면 표가 끝나는 쪽의 다음 쪽에서 시작한다 */
-              while (this.pages.length - 1 < reserve + (brkPage ? 1 : 0)) page = newPage();
+              while (reserve && this.pages.length - 1 <= reserve[0]) page = newPage();
+            } else {
+              step();
+              /* 앞 쪽의 표가 여러 쪽을 차지하면 그 쪽들은 표만 있다 — 표가 끝나는 쪽으로 간다 */
+              while (before(reserve)) step();
               /* 표가 끝나는 쪽에 왔는데 이 줄이 표 나머지보다 한참 위에서 시작한다 — 한컴은 그 다음 쪽으로 넘겼다 */
-              const here = this.pages.length - 1;
-              const block = pending.filter(pd => pd.last === here && pd.c._plan);
-              if (block.length && !brkPage) {
-                const bot = Math.max(...block.map(pd => planBottom(pd.c, pd.c._plan)));
-                if (ls.y + 200 < bot && ls.y < bot * 0.5) { page = newPage(); pending = pending.filter(pd => pd.last !== here); }
+              const here = this.pages.length - 1, block = pending.filter(pd => pd.o.wrap === 1 && pd.last[0] === here && pd.last[1] === col);
+              if (block.length) {
+                const bot = Math.max(...block.map(pd => pd.F.end.y + pd.o.om[3]));
+                if (ls.y + 200 < bot && ls.y < bot * 0.5) { step(); pending = pending.filter(pd => !block.includes(pd)); }
               }
             }
             paraTop = null;
@@ -3597,41 +3968,45 @@ class Layout {
         lastY = ls.y; lastPara = para; lastPitch = ls.h + ls.sp;
         page.lines.push({ para, li, col, colBox: colList[col] || colList[0] });
         if (paraTop == null) paraTop = anchorParaTop(this.doc, page.lines, page.lines.length - 1);
-        /* 여러 쪽 표가 끝나는 쪽의 첫 줄 */
-        if (pending.length && !ls._synth) {
+        /* 여러 쪽 표가 끝나는 쪽의 첫 줄 — 저장된 자리가 우리가 계산한 표 끝과 맞는지 본다 */
+        if (pending.length) {
           const pi = this.pages.length - 1;
           pending = pending.filter(pd => {
-            if (pd.last !== pi) return pd.last > pi;
-            if (page.lines.length === 1 || page.lines.slice(0, -1).every(e => e.li < 0)) {
+            if (pd.last[0] !== pi || pd.last[1] !== col) return pd.last[0] > pi || (pd.last[0] === pi && pd.last[1] > col);
+            if (!ls._synth && pd.o.wrap === 1 && page.lines.slice(0, -1).every(e => e.li < 0 || e.col !== col)) {
               const ps = this.doc.paraShapes[para.ps] || {};
-              const hint = ls.y - pd.c.obj.om[3] - (li === 0 ? (ps.before || 0) : 0);
-              pd.c._plan = planTableSplit(pd.c, pd.top, bodyH, hint);
+              if (Math.abs(ls.y - pd.o.om[3] - (li === 0 ? (ps.before || 0) : 0) - pd.F.end.y) > 300 && pd.F.from === Infinity) pd.F.from = 1;
             }
             return false;
           });
         }
-        /* 이 줄에 달린 '자리 차지' 표가 쪽을 넘으면 그 사이 쪽을 미리 만든다(가운데 쪽에는 줄이 없다) */
+        /* 이 줄에 달린 표가 쪽을 넘으면 그 사이 쪽을 미리 만든다(가운데 쪽에는 줄이 없다) */
         const s0 = ls.start, s1 = li + 1 < para.ls.length ? para.ls[li + 1].start : para.text.length + 1;
         for (const [pos, c] of para.ctrlAt) {
-          if (pos < s0 || pos >= s1 || c.kind !== 'tbl' || !c.obj || c.obj.tac || c.obj.wrap !== 1) continue;
+          if (pos < s0 || pos >= s1 || c.kind !== 'tbl' || !c.obj) continue;
           const o = c.obj;
-          let top;
-          if (o.vrel === 2) top = paraTop + o.vo + (o.valign === 0 ? o.om[2] : 0);
-          else if (o.vrel === 1) top = o.vo;
-          else top = o.vo - bodyY;
-          const plan = planTableSplit(c, top, bodyH);
-          c._plan = plan;
-          if (plan.length > 1) {
-            if (!plan[0].empty) splitTop = splitTop == null ? plan[0].y : Math.min(splitTop, plan[0].y);
-            else splitTop = splitTop == null ? -1 : splitTop;
-            reserve = Math.max(reserve, this.pages.length - 1 + plan.length - 1);
-            pending.push({ c, top, last: this.pages.length - 1 + plan.length - 1 });
-          }
+          c._flow = null; dropFlow(c);
+          /* 글자처럼 취급한 표는 한글도 나누지 않는다 — 종이 밖으로 나가 글이 사라질 때만 다음 쪽으로 이어 붙인다 */
+          if (o.tac && bodyY + ls.y + o.om[2] + tableLow(c) <= pg.h && !tableTurns(c)) continue;
+          const F = tableFlow(c, o.tac ? ls.y + o.om[2] : flowTop(o, paraTop, bodyY), bodyH, pg.h - bodyY);
+          if (!F) continue;
+          c._flow = F; this.flowed = true;
+          const pi = this.pages.length - 1, nc = o.w <= (colList[col] || colList[0]).w * 1.1 ? colList.length : 1;
+          if (o.tac || nc > 1) F.from = 0;                       /* 원본 방식을 확인하지 못한 배치 */
+          F.at = [];
+          for (let k = 0; k <= F.end.k; k++) F.at.push(nc > 1 ? [pi + Math.floor((col + k) / nc), (col + k) % nc] : [pi + k, col]);
+          F.col0 = colList[col] || colList[0]; F.cols = colList;
+          const end = F.at[F.end.k];
+          least = Math.max(least, end[0]);
+          if (!F.end.k || (!o.tac && o.wrap > 1)) continue;      /* 글 앞·뒤에 놓인 표는 본문 줄을 밀지 않는다 */
+          if (o.tac || o.wrap === 1 || o.w >= F.col0.w * 0.7) { const y = F.S[0].k === 0 ? F.y0 : -1; splitTop = splitTop == null ? y : Math.min(splitTop, y); }
+          if (!reserve || end[0] > reserve[0] || (end[0] === reserve[0] && end[1] > reserve[1])) reserve = end;
+          pending.push({ F, o, last: end });
         }
         if (ls._brk) lastY = 1e9;                         /* 줄 만들기가 '다음 쪽'으로 표시한 줄 */
       }
     }
-    while (this.pages.length - 1 < reserve) newPage();
+    while (this.pages.length - 1 < least) newPage();
     this.sec = null;
   }
 
@@ -3664,7 +4039,7 @@ class Layout {
     const layer = w => w === 2 ? 0 : w === 3 ? 2 : 1;
     const floats = page.floats.slice().sort((a, b) => (a.c.obj.z || 0) - (b.c.obj.z || 0));
     const drawFloat = f => {
-      if (f.c.kind === 'tbl') this.drawTable(dl, f.c, f.r.x, f.r.y, f.opt || {});
+      if (f.k != null) this.drawFlow(dl, f.c, f.c._flow, f.k, f.r.x, page.bodyY);
       else this.drawObj(dl, f.c, f.r, {});
     };
     floats.filter(f => layer(f.c.obj.wrap) === 0).forEach(drawFloat);
@@ -3683,7 +4058,7 @@ class Layout {
       }
       layLine(this, dl, para, li, box.x, page.bodyY, { head: li === 0 ? para._head : null });
     }
-    for (const ct of page.cont) this.drawTable(dl, ct.t, ct.x, ct.y, ct.opt);
+    for (const ct of page.cont) this.drawFlow(dl, ct.t, ct.t._flow, ct.k, ct.x, page.bodyY);
     floats.filter(f => layer(f.c.obj.wrap) === 1).forEach(drawFloat);
     floats.filter(f => layer(f.c.obj.wrap) === 2).forEach(drawFloat);
     this.drawHF(dl, page);
@@ -3717,17 +4092,16 @@ class Layout {
     }
     return { x, y, w: o.w, h: o.h };
   }
-  /* 쪽 아래를 넘는 표 — 쪽 짜기에서 세운 계획대로 다음 쪽들에 나눠 싣는다 */
-  placeSplit(pi, c, r) {
-    const page = this.pages[pi];
-    const plan = c._plan && c._plan.length ? c._plan : planTableSplit(c, r.y - page.bodyY, page.bodyH);
-    plan.forEach((pt, k) => {
-      const pg = this.pages[pi + k];
-      if (!pg || pt.empty) return;
-      const opt = { a: pt.a, b: pt.b };
-      if (pt.hdr) { opt.hdr = pt.hdr; opt.dy = pt.dy; }
-      if (k === 0) page.floats.push({ c, r: { x: r.x, y: r.y, w: r.w, h: r.h }, opt });
-      else pg.cont.push({ t: c, x: r.x, y: pg.bodyY + pt.y, opt });
+  /* 쪽을 넘는 표 — 쪽 짜기에서 정한 쪽마다 조각을 하나씩 싣는다 */
+  placeFlow(c, r) {
+    const F = c._flow;
+    F.at.forEach(([pi, ci], k) => {
+      const pg = this.pages[pi];
+      if (!pg) return;
+      const x = r.x + (F.cols[ci] || F.col0).x - F.col0.x;
+      if (k === 0) pg.floats.push({ c, r: { x, y: r.y, w: r.w, h: r.h }, k });
+      else pg.cont.push({ t: c, x, k });
+      if (k >= F.from && !this.loose.includes(pi)) this.loose.push(pi);
     });
   }
   /* 문단 번호·자동 번호를 문서 순서대로 매긴다 */
@@ -3753,21 +4127,23 @@ class Layout {
   /* 쪽마다 떠 있는 개체 자리를 정한다(쪽 순서대로 — 넘친 표가 다음 쪽으로 간다) */
   prepare() {
     this.pages.forEach(p => { p.floats = []; p.cont = []; });
-    this.pages.forEach((page, pi) => {
+    this.loose = [];
+    this.pages.forEach(page => {
       this.sec = page.secRef;
       for (const { para, li, colBox } of page.lines) {
         if (li < 0) continue;
         const box = colBox || { x: page.bodyX, w: page.bodyW };
         const s0 = para.ls[li].start, s1 = li + 1 < para.ls.length ? para.ls[li + 1].start : para.text.length + 1;
         for (const [pos, c] of para.ctrlAt) {
-          if (pos < s0 || pos >= s1 || !c.obj || c.obj.tac) continue;
-          const r = this.floatRect(page, para, li, c.obj, box);
-          if (c.kind === 'tbl' && c.obj.wrap === 1) this.placeSplit(pi, c, r);
+          if (pos < s0 || pos >= s1 || !c.obj || (c.obj.tac && !c._flow)) continue;
+          const o = c.obj, r = o.tac ? { x: tacLeft(this.doc, para, para.ls[li], o, box.x), y: 0, w: o.w, h: o.h } : this.floatRect(page, para, li, o, box);
+          if (c._flow) this.placeFlow(c, r);
           else page.floats.push({ c, r });
         }
         if (li === 0) this.hfCollect(page, para);
       }
     });
+    this.loose.sort((a, b) => a - b);
     this.sec = null;
   }
   hfCollect(page, para) {
@@ -3799,11 +4175,32 @@ class Layout {
     }
   }
 
+  /* 여러 쪽 표 뒤에 글도 그림도 없이 남은 끝 쪽은 만들지 않는다 — 칸의 빈 자투리나 빈 문단만 넘어간 쪽
+     (공식 PDF 314개, 881쪽에는 글 없는 쪽이 하나도 없었다) */
+  dropBlankTail() {
+    const flows = [];
+    for (const s of this.doc.sections) for (const p of s.paras) for (const c of p.ctrls) if (c._flow && c._flow.at) flows.push(c);
+    const inked = (p, a, b) => { for (let k = a; k < b;) { const c = p.text[k]; if (c >= 32) { if (isInk(String.fromCharCode(c))) return true; k++; } else k += CH_SINGLE.has(c) ? 1 : 8; } return false; };
+    const lineFull = (p, li, k) => {
+      const a = li < 0 ? 0 : p.ls[li].start, b = li >= 0 && li + 1 < p.ls.length ? p.ls[li + 1].start : p.text.length + 1;
+      return inked(p, a, Math.min(b, p.text.length)) || [...p.ctrlAt].some(([pos, c]) => pos >= a && pos < b && (c.obj ? !(c._flow && k != null) : c.kind === 'fn' || c.kind === 'en'));
+    };
+    const flowFull = (t, k) => (t.caption && k === t._flow.end.k) || t.cells.some(c => c.paras.some(p =>
+      p.ls.some((l, li) => l.fk === k && lineFull(p, li, k)) || p.ctrls.some(n => n.kind === 'tbl' && n._flow && k >= n._flow.k0 && k <= n._flow.end.k && flowFull(n, k))));
+    while (this.pages.length > 1) {
+      const pi = this.pages.length - 1;
+      if (!flows.some(t => { const e = t._flow.at[t._flow.end.k][0]; return e === pi || e === pi - 1; })) break;
+      if (this.pages[pi].lines.some(e => lineFull(e.para, e.li)) || flows.some(t => t._flow.at.some(([q], k) => q === pi && flowFull(t, k)))) break;
+      this.pages.pop();
+    }
+  }
   /* 문서 전체 */
   run() {
     const doc = this.doc;
     synthDocument(doc);
+    if (doc._long) doc.sections.forEach(sec => markPush(doc, sec.paras));
     doc.sections.forEach((sec, si) => this.layoutSection(sec, si));
+    if (doc._long) this.dropBlankTail();
     this.numberAll();
     let num = (doc.startNum && doc.startNum.page) || 1;
     let hf = { header: [], footer: [], pgnp: null };
@@ -3848,9 +4245,26 @@ function eqText(s) {
   return t;
 }
 
+/* 여러 쪽에 걸친 표가 있는 문서로 바꾼다: 칸 여백을 표 여백으로 맞추고, 자리 차지 개체가 밀어낸 줄을 되짚는다 */
+function longTables(doc) {
+  doc._long = true;
+  const box = s => { if (s.text) walk(s.text.paras); (s.children || []).forEach(box); };
+  const walk = paras => {
+    for (const p of paras || []) for (const c of p.ctrls) {
+      if (c.kind === 'tbl') {
+        c._flow = null; delete c._grid;
+        for (const x of c.cells) { if (x.pad2) x.pad = x.pad2; delete x._he; walk(x.paras); }
+      } else if (c.kind === 'gso' && c.shape) box(c.shape);
+      else if (c.paras) walk(c.paras);
+      if (c.caption) walk(c.caption.paras);
+    }
+  };
+  doc.sections.forEach(s => walk(s.paras));
+}
 function layoutDocument(doc) {
-  const L = new Layout(doc);
-  const pages = L.run();
+  let L = new Layout(doc), pages = L.run();
+  /* 한 쪽 표만 있는 문서는 지금까지의 계산을 그대로 둔다 */
+  if (L.flowed && !doc._long) { longTables(doc); L = new Layout(doc); pages = L.run(); }
   return { L, pages };
 }
 
@@ -5160,6 +5574,152 @@ const PX96 = 96 / 7200;                           /* 100% = 96dpi */
 function fmtSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB'; }
 function baseName(n) { return (n || '문서').replace(/\.(hwpx?|hml)$/i, ''); }
 
+/* ── 글이 빠지지 않았나 ──
+   쪽마다 실제로 그릴 목록을 훑어 종이 밖으로 나가거나 잘려서 안 보이는 글자를 세고, 어느 쪽에도 그리지 않은 줄을 찾는다.
+   하나라도 있으면 화면과 저장 전에 알린다 — 글이 말없이 사라지는 일이 없게 */
+const isInk = ch => !!ch && ch.charCodeAt(0) > 32 && !/\s/.test(ch);
+function hiddenChars(items, pg) {
+  let m = [1, 0, 0, 1, 0, 0], n = 0;
+  const st = [], clips = [];
+  const at = (x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+  const seen = (x, y) => {
+    const q = at(x, y);
+    return q[0] >= 0 && q[1] >= 0 && q[0] <= pg.w && q[1] <= pg.h && clips.every(c => q[0] >= c[0] && q[1] >= c[1] && q[0] <= c[2] && q[1] <= c[3]);
+  };
+  for (const it of items) {
+    if (it.k === 'save') st.push(m);
+    else if (it.k === 'restore') m = st.pop() || m;
+    else if (it.k === 'tf') {
+      const a = m, b = it.m;
+      m = [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
+    } else if (it.k === 'clip') {
+      const a = at(it.x, it.y), b = at(it.x + it.w, it.y + it.h);
+      clips.push([Math.min(a[0], b[0]) - 20, Math.min(a[1], b[1]) - 20, Math.max(a[0], b[0]) + 20, Math.max(a[1], b[1]) + 20]);
+    } else if (it.k === 'unclip') clips.pop();
+    else if (it.k === 't') { for (const c of it.chars) if (isInk(c.ch) && !seen(c.x + c.w / 2, it.y - it.size * 0.35)) n++; }
+    else if (it.k === 'eq' && !seen(it.x + it.w / 2, it.y + it.h / 2)) n += [...it.text].filter(isInk).length;
+  }
+  return n;
+}
+/* 어느 쪽에도 그리지 않은 글. 각주·미주는 아직 그리지 않으므로 따로 센다. 머리말·꼬리말은 감추기가 있어 보지 않는다 */
+function undrawnChars(doc) {
+  const r = { n: 0, notes: 0, noteN: 0 };
+  const count = (p, a, b) => {
+    let n = 0;
+    for (let k = a; k < b;) { const c = p.text[k]; if (c >= 32) { if (isInk(String.fromCharCode(c))) n++; k++; } else k += CH_SINGLE.has(c) ? 1 : 8; }
+    return n;
+  };
+  const shape = (s, note) => { if (s.text) walk(s.text.paras, note); (s.children || []).forEach(x => shape(x, note)); };
+  const walk = (paras, note) => {
+    for (const p of paras) {
+      let n = p.ls.length ? 0 : count(p, 0, p.text.length);
+      p.ls.forEach((l, li) => { if (!l.on) n += count(p, l.start, li + 1 < p.ls.length ? p.ls[li + 1].start : p.text.length); });
+      if (note) r.noteN += n; else r.n += n;
+      for (const c of p.ctrls) {
+        if (c.caption && c.caption.paras) walk(c.caption.paras, note);
+        if (c.kind === 'tbl') c.cells.forEach(x => walk(x.paras, note));
+        else if (c.kind === 'gso' && c.shape) shape(c.shape, note);
+        else if ((c.kind === 'fn' || c.kind === 'en') && c.paras) { r.notes++; walk(c.paras, true); }
+      }
+    }
+  };
+  doc.sections.forEach(s => walk(s.paras, false));
+  return r;
+}
+/* 문서를 연 뒤 한 번 훑는다. 긴 문서에서 화면이 멈추지 않게 틈틈이 쉬고, 저장은 이 검사가 끝난 뒤에 시작한다 */
+async function checkDoc(ent) {
+  const lost = new Map(), loose = ent.L.loose.slice();
+  let t = performance.now();
+  for (let k = 0; k < ent.pages.length; k++) {
+    const p = ent.pages[k];
+    let n = 0;
+    ent.L.turned = false;
+    try { n = hiddenChars(ent.L.paintPage(p), p); } catch (e) { console.warn(e); n = -1; }     /* 그리지 못한 쪽 */
+    if (ent.L.turned && !loose.includes(k)) loose.push(k);
+    if (n) lost.set(k, n);
+    if (performance.now() - t > 40) { await new Promise(r => setTimeout(r, 0)); t = performance.now(); }
+  }
+  ent.chk = { loose: loose.sort((a, b) => a - b), lost, none: undrawnChars(ent.doc) };
+  if (curEnt() === ent) showCheck();
+}
+/* 쪽 번호 묶기: 2, 5~12쪽 */
+function pageRuns(idx) {
+  const runs = [];
+  for (let k = 0; k < idx.length;) {
+    let j = k;
+    while (j + 1 < idx.length && idx[j + 1] === idx[j] + 1) j++;
+    runs.push(j > k ? (idx[k] + 1) + '~' + (idx[j] + 1) : String(idx[k] + 1));
+    k = j + 1;
+  }
+  return runs.length > 8 ? runs.slice(0, 8).join(', ') + '쪽 등 ' + idx.length + '개 쪽' : runs.join(', ') + '쪽';
+}
+/* 안내 문장 [머리말, 덧붙임] 목록 — idx 를 주면 그 쪽에 걸리는 것만 */
+function checkLines(ent, idx) {
+  const c = ent && ent.chk, out = [];
+  if (!c) return out;
+  const pick = a => idx ? a.filter(k => idx.includes(k)) : a;
+  const loose = pick(c.loose), lost = pick([...c.lost.keys()]), n = lost.reduce((s, k) => s + Math.max(0, c.lost.get(k)), 0);
+  const whole = !c.lost.size && !c.none.n && !c.none.noteN;
+  if (loose.length) out.push([pageRuns(loose) + ' 표가 원본과 다르게 보일 수 있습니다.',
+    '파일에 적힌 줄 위치가 표 크기와 맞지 않아 직접 맞췄습니다.' + (whole ? ' 글은 빠지지 않게 이어 붙였습니다.' : '')]);
+  if (lost.length) out.push([n ? pageRuns(lost) + '에서 글 ' + n.toLocaleString() + '자가 종이 밖으로 나가 보이지 않습니다.' : pageRuns(lost) + '을 그리지 못했습니다.',
+    'PDF·인쇄·그림에서도 빠집니다. 본문 글은 글자 복사와 TXT 저장에 들어 있습니다.']);
+  if (c.none.n) out.push(['글 ' + c.none.n.toLocaleString() + '자가 어느 쪽에도 나오지 않습니다.', 'PDF·인쇄·그림에서도 빠집니다. 글자 복사와 TXT 저장에는 들어 있습니다.']);
+  if (c.none.noteN) out.push(['각주·미주 ' + c.none.notes + '개(글 ' + c.none.noteN.toLocaleString() + '자)는 화면과 PDF에 나오지 않습니다.', '글자 복사와 TXT 저장에는 들어 있습니다.']);
+  return out;
+}
+/* 쪽 보기 위쪽 띠, 쪽마다 붙는 표시, 저장 단추 위 안내 */
+function showCheck() {
+  const ent = curEnt(), box = $('#pgNote'), lines = checkLines(ent);
+  box.innerHTML = '';
+  lines.forEach(([a, b], i) => {
+    const p = document.createElement('p'), h = document.createElement('b');
+    h.textContent = (i ? '' : '이 문서는 ') + a;
+    p.append(h, ' ' + b);
+    box.appendChild(p);
+  });
+  box.classList.toggle('hide', !lines.length);
+  if (ent && ent.chk) for (const el of $('#pages').children) {
+    const k = +el.dataset.i, n = el.querySelector('.pn');
+    if (n) n.textContent = (k + 1) + ' / ' + ent.pages.length + (ent.chk.lost.has(k) ? ' · 안 보이는 글이 있음' : ent.chk.loose.includes(k) ? ' · 표가 원본과 다를 수 있음' : '');
+  }
+  showSaveWarn();
+}
+function showSaveWarn() {
+  const lines = checkLines(curEnt(), pickedPages()), el = $('#saveWarn');
+  el.textContent = lines.map(l => l[0]).join(' ') + (lines.length ? ' 저장한 뒤 원본과 맞춰 보세요.' : '');
+  el.classList.toggle('hide', !lines.length);
+}
+/* 저장·인쇄 직전 확인. 브라우저 기본 확인 창은 막혀 있을 수 있어(앱 안 브라우저, 창 차단) 화면 안에 직접 띄운다 */
+async function okToSave(jobs, verb) {
+  const items = [];
+  for (const { ent, idx } of jobs) {
+    await ent.checking;
+    const lines = checkLines(ent, idx);
+    if (!lines.length) continue;
+    if (jobs.length > 1) items.push([ent.name, lines.map(l => l[0]).join(' ')]);
+    else lines.forEach(([a, b], i) => items.push([(i ? '' : '이 문서는 ') + a, b]));
+  }
+  if (!items.length) return true;
+  if (items.length > 6) items.splice(6, items.length, ['그 밖에 ' + (items.length - 6) + '개 문서', '도 원본과 맞춰 보세요.']);
+  const d = $('#askBox'), box = $('#askMsg');
+  if (!d.showModal) return confirm(items.map(x => x.join(' ')).join('\n') + '\n\n이대로 ' + verb + '할까요?');
+  $('#askTitle').textContent = verb + '하기 전에 확인하세요';
+  $('#askYes').textContent = '그대로 ' + verb;
+  box.innerHTML = '';
+  for (const [a, b] of items) {
+    const p = document.createElement('p'), h = document.createElement('b');
+    h.textContent = a;
+    p.append(h, ' ' + b);
+    box.appendChild(p);
+  }
+  d.returnValue = '';
+  return new Promise(done => {
+    d.addEventListener('close', () => done(d.returnValue === 'yes'), { once: true });
+    d.showModal();
+  });
+}
+
 /* ── 파일 넣기 ── */
 function initDrop() {
   const drop = $('#drop'), inp = $('#file');
@@ -5210,6 +5770,7 @@ async function openEntry(ent) {
     const doc = await openDocument(u8);
     const { L, pages } = layoutDocument(doc);
     Object.assign(ent, { doc, L, pages, status: 'ok' });
+    ent.checking = checkDoc(ent);
   } catch (e) {
     ent.status = 'err'; ent.err = errText(e);
     console.warn(e);
@@ -5252,6 +5813,7 @@ function showDoc(i, jump) {
   $('#dropCard').classList.add('small');
   renderChips();
   $('#vTitle').textContent = ent.name;
+  $('#pgNote').classList.add('hide');
   const box = $('#pages');
   box.innerHTML = '';
   if (io) io.disconnect();
@@ -5285,6 +5847,7 @@ function showDoc(i, jump) {
   S.pageNow = 0;
   updatePageNow();
   updRangeHint();
+  showCheck();
   if (AD.ready) AD.showSide();
   updateMbar();
   if (jump) jumpToView();
@@ -5456,7 +6019,7 @@ function fillInfo(ent) {
   const note = (cls, html) => { const p = document.createElement('p'); p.className = 'note ' + cls; p.innerHTML = html; notes.appendChild(p); };
   if (missing.length) {
     const nm = missing.slice(0, 3).map(s => s.replace(/[<>&]/g, '')).join(', ') + (missing.length > 3 ? ' 외 ' + (missing.length - 3) + '개' : '');
-    note('info', '이 기기에 없는 글꼴(<b>' + nm + '</b>)은 비슷한 글꼴로 대신 그립니다.' + (doc._synth ? '' : ' 줄바꿈과 쪽 나눔은 원본 위치 그대로입니다.'));
+    note('info', '이 기기에 없는 글꼴(<b>' + nm + '</b>)은 비슷한 글꼴로 대신 그립니다.' + (doc._synth ? '' : ' 줄바꿈은 한글이 파일에 저장해 둔 위치를 따릅니다.'));
   }
   if (doc._synth) note('warn', (doc.fmt === 'HML' ? '한글 XML(HWPML) 문서에는' : '이 파일에는') + ' 한글이 계산해 둔 줄 배치 정보가 없어' + (doc.fmt === 'HML' ? '' : '(전자결재 등 다른 프로그램이 만든 파일)') + ' <b>줄바꿈을 직접 계산</b>했습니다. 원본과 줄·쪽이 조금 다를 수 있습니다.');
   if (doc.warn && doc.warn.size) note('warn', [...doc.warn].join(' · ') + ' 이(가) 있습니다. 이런 개체는 <b>간략히 그리거나 빠질 수 있으니</b> 원본과 대조해 보세요.');
@@ -5515,6 +6078,7 @@ function updRangeHint() {
   if (!ent || ent.status !== 'ok') return;
   const idx = pickedPages();
   $('#rangeHint').textContent = idx.length ? rangeLabel(idx, ent.pages.length) : '쪽 번호를 적어 주세요';
+  showSaveWarn();
 }
 
 /* ── 진행 표시 ── */
@@ -5548,6 +6112,7 @@ async function savePdf() {
   const idx = pickedPages();
   if (!idx.length) { toast('저장할 쪽 번호를 적어 주세요. 예: 1-3, 5'); $('#pick').focus(); return; }
   setBusy(true);
+  if (!await okToSave([{ ent, idx }], '저장')) { setBusy(false); return; }
   progress(true, 0, 'PDF 만드는 중…');
   try {
     const blob = await makePdfBlob(ent, idx);
@@ -5571,6 +6136,7 @@ async function printDoc() {
   if (!idx.length) { toast('인쇄할 쪽 번호를 적어 주세요.'); return; }
   if (IA.on) toast('앱 안에서는 인쇄 창이 뜨지 않을 수 있습니다. 위쪽 「' + $('#iaGo').textContent + '」를 눌러 주세요.', 5200);
   setBusy(true);
+  if (!await okToSave([{ ent, idx }], '인쇄')) { setBusy(false); return; }
   progress(true, 0, '인쇄할 PDF 준비 중…');
   try {
     const blob = await makePdfBlob(ent, idx, '인쇄 준비');
@@ -5611,6 +6177,7 @@ async function saveImages() {
   const idx = pickedPages();
   if (!idx.length) { toast('저장할 쪽 번호를 적어 주세요.'); return; }
   setBusy(true);
+  if (!await okToSave([{ ent, idx }], '저장')) { setBusy(false); return; }
   const files = [];
   try {
     const c = document.createElement('canvas');
@@ -5651,30 +6218,40 @@ function docText(doc) {
       if (c === 30 || c === 31) { s += ' '; k++; continue; }
       if (CH_SINGLE.has(c)) { k++; continue; }
       if (c === 9) s += '\t';
+      const q = p.ctrlAt && p.ctrlAt.get(k);
+      if (q && q.kind === 'eq') s += eqText(q.script);
       k += 8;
     }
     return s;
   };
-  const walk = (paras, depth) => {
+  const walk = paras => {
     for (const p of paras) {
       const s = paraStr(p);
       if (s.trim()) out.push(s);
-      for (const c of p.ctrls) {
-        if (c.kind === 'tbl' && depth < 8) {
-          const rows = new Map();
-          for (const cl of c.cells) { if (!rows.has(cl.row)) rows.set(cl.row, []); rows.get(cl.row).push(cl); }
-          for (const r of [...rows.keys()].sort((a, b) => a - b)) {
-            const cells = rows.get(r).sort((a, b) => a.col - b.col);
-            out.push(cells.map(cl => cl.paras.map(paraStr).join(' ').replace(/\s+/g, ' ').trim()).join('\t'));
-          }
-        } else if (c.kind === 'gso' && c.shape) {
-          const ws = s => { if (s.text) walk(s.text.paras, depth + 1); (s.children || []).forEach(ws); };
-          ws(c.shape);
-        } else if ((c.kind === 'fn' || c.kind === 'en') && c.paras) walk(c.paras, depth + 1);
-      }
+      p.ctrls.forEach(inside);
     }
   };
-  doc.sections.forEach(sec => walk(sec.paras, 0));
+  const shape = s => { if (s.text) walk(s.text.paras); (s.children || []).forEach(shape); };
+  const inside = c => {
+    const cap = c.caption && c.caption.paras, up = cap && c.caption.side === 'TOP';
+    if (up) walk(cap);
+    if (c.kind === 'tbl') {
+      if (c.cells.length === 1) walk(c.cells[0].paras);        /* 글 전체를 감싼 한 칸짜리 표 */
+      else {
+        const rows = new Map();
+        for (const cl of c.cells) { if (!rows.has(cl.row)) rows.set(cl.row, []); rows.get(cl.row).push(cl); }
+        for (const r of [...rows.keys()].sort((a, b) => a - b)) {
+          const cells = rows.get(r).sort((a, b) => a.col - b.col);
+          out.push(cells.map(cl => cl.paras.map(paraStr).join(' ').replace(/\s+/g, ' ').trim()).join('\t'));
+          /* 칸 안에 든 표·글상자·각주는 그 줄 다음에 이어 적는다 */
+          for (const cl of cells) for (const p of cl.paras) p.ctrls.forEach(inside);
+        }
+      }
+    } else if (c.kind === 'gso' && c.shape) shape(c.shape);
+    else if ((c.kind === 'fn' || c.kind === 'en') && c.paras) walk(c.paras);
+    if (cap && !up) walk(cap);
+  };
+  doc.sections.forEach(sec => walk(sec.paras));
   return out.join('\n').replace(/\n{3,}/g, '\n\n');
 }
 async function copyText() {
@@ -5704,6 +6281,7 @@ async function saveAll() {
   const list = S.docs.filter(d => d.status === 'ok');
   if (!list.length) return;
   setBusy(true);
+  if (!await okToSave(list.map(ent => ({ ent, idx: null })), '저장')) { setBusy(false); return; }
   const files = [];
   try {
     for (let i = 0; i < list.length; i++) {
@@ -5946,6 +6524,7 @@ initInApp();
 if (!document.body.classList.contains('ia-lock')) AD.init();
 
 </script>
-<div class="kz-foot" role="contentinfo"><div class="kz-foot-links"><a href="/">홈</a><a href="/about.html">소개</a><a href="/privacy.html">개인정보처리방침</a><a href="/contact.html">문의하기</a><a href="/sitemap.html">사이트맵</a></div><div class="kz-foot-note">ktoolzip · 설치 없이 쓰는 무료 웹 도구 모음</div></div>
+<section class="kz-more" aria-labelledby="kz-more-h"><h2 id="kz-more-h">함께 쓰면 좋은 도구</h2><ul><li><a href="/hwpx_to_hwp/"><b>HWPX HWP 변환</b><span>HWPX 문서를 예전 형식 HWP로 바꾸기</span></a></li><li><a href="/odt_editor/"><b>ODT 파일 열기·편집</b><span>ODT 문서를 열어 고치고 ODT·워드·PDF로 저장</span></a></li><li><a href="/doc_compress/"><b>문서 파일 용량 줄이기</b><span>문서 속 사진을 줄여 한글·워드·PPT 파일 용량 낮추기</span></a></li><li><a href="/pdf_edit/"><b>PDF 편집</b><span>PDF 속 글자를 고치고 글·그림을 더해 다시 저장</span></a></li></ul><p class="kz-g">활용 가이드: <a href="/guides/browser-local-file-tools/">서류 PDF 세 개를 메일 한 통으로: 10MB 제한에 8.8MB 파일이 걸리는 이유</a></p></section>
+<div class="kz-foot" role="contentinfo"><div class="kz-foot-links"><a href="/">홈</a><a href="/guides/">가이드</a><a href="/about">소개</a><a href="/privacy">개인정보처리방침</a><a href="/contact">문의하기</a><a href="/sitemap">사이트맵</a></div><div class="kz-foot-note">ktoolzip · 설치 없이 쓰는 무료 웹 도구 모음</div></div>
 </body>
 </html>
